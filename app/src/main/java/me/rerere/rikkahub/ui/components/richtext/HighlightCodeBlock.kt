@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -165,7 +166,7 @@ fun HighlightCodeBlock(
     renderVisuals: Boolean = true,
 ) {
     androidx.compose.runtime.CompositionLocalProvider(LocalChatProseDecorationsEnabled provides false) {
-        HighlightCodeBlockBody(code, language, modifier, completeCodeBlock, style, renderVisuals)
+        HighlightCodeBlockBody(code, language, modifier.then(Modifier.testTag("highlight-code-block")), completeCodeBlock, style, renderVisuals)
     }
 }
 

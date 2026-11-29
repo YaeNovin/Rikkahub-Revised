@@ -79,10 +79,12 @@ class AcademicProseDeviceTest {
         val result = mutableListOf<WebView>()
         instrumentation.runOnMainSync {
             fun visit(view: android.view.View) {
-                if (view is WebView) result += view
+                if (view is WebView && view.isShown) result += view
                 if (view is android.view.ViewGroup) repeat(view.childCount) { visit(view.getChildAt(it)) }
             }
-            visit(host.window.decorView)
+            val roots = if (android.os.Build.VERSION.SDK_INT >= 29)
+                android.view.inspector.WindowInspector.getGlobalWindowViews() else listOf(host.window.decorView)
+            roots.forEach(::visit)
         }
         return result
     }
@@ -151,6 +153,21 @@ class AcademicProseDeviceTest {
         compose.runOnIdle { source = "本文<app><lem>春</lem><rdg wit=\"#A\">花</rdg><note>底本は春。</note></app><note n=\"一\">校注の詳細</note>。" }
         val apparatus = ready("document.querySelectorAll('details').length===3")
         val before = js(apparatus, "document.getElementById('academic').clientHeight").toInt()
+        val anchor = org.json.JSONArray(js(apparatus, "JSON.stringify((()=>{const r=document.querySelector('details summary').getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2,innerWidth]})())").trim('"').replace("\\\"", "\""))
+        val ratio = apparatus.width / anchor.getDouble(2).toFloat()
+        compose.onNodeWithTag("academic-prose").performTouchInput {
+            click(Offset(anchor.getDouble(0).toFloat() * ratio, anchor.getDouble(1).toFloat() * ratio))
+        }
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("reference-bubble").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+        assertEquals(before, js(apparatus, "document.getElementById('academic').clientHeight").toInt())
+        assertEquals("0", js(apparatus, "document.querySelectorAll('details[open]').length"))
+        ready("document.querySelectorAll('details.apparatus').length===1 && document.getElementById('academic').textContent.includes('A：花')")
+        capture("apparatus-bubble-dark")
+        compose.onNodeWithText("关闭").assertDoesNotExist()
+        compose.onNodeWithTag("reference-bubble").performTouchInput { click(center) }
+        compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+        dismissReferenceBubbleOutside(compose, host)
         js(apparatus, "document.querySelectorAll('details').forEach(n=>n.open=true)")
         compose.waitUntil(5000) { js(apparatus, "document.getElementById('academic').clientHeight").toInt() > before }
         compose.waitUntil(5000) {
@@ -161,6 +178,38 @@ class AcademicProseDeviceTest {
         capture("apparatus-expanded-dark")
         compose.runOnIdle { enabled = false }
         ready("document.querySelectorAll('details').length===0 && document.getElementById('academic').textContent.includes('底本')")
+    }
+
+    @Test fun inlineCodeWrappedNotationWorksForBothRolesAndThemes() {
+        for (isDark in listOf(false, true)) for (role in MarkdownRenderMode.entries) {
+            compose.runOnIdle {
+                dark = isDark; mode = role; scale = if (isDark) 1.3f else 1f
+                source = "行内 `<ruby>漢字<rt>かんじ</rt></ruby>` `/t͡ʃ/` `${'$'}x_i^2${'$'}` `\\ce{H2O}` 普通代码 `val value = 42`。"
+            }
+            val inline = ready("document.querySelectorAll('ruby').length===1 && document.querySelectorAll('.katex').length===2")
+            assertEquals("1", js(inline, "document.querySelectorAll('.ipa').length"))
+            assertEquals("0", js(inline, "document.querySelectorAll('.math-error').length"))
+            assertEquals("true", js(inline, "document.getElementById('academic').textContent.includes('val value = 42')"))
+            capture("inline-code-${role.name}-${if (isDark) "dark" else "light"}")
+            compose.runOnIdle { source = "`<vertical lang=\"ja\"><ruby>古語<rt>こご</rt></ruby><tcy>12</tcy>ゐゑ。</vertical>`" }
+            val vertical = ready("!!document.querySelector('.vertical-rl .tcy')")
+            assertEquals("\"vertical-rl\"", js(vertical, "getComputedStyle(document.querySelector('.vertical-rl')).writingMode"))
+            assertEquals("\"all\"", js(vertical, "getComputedStyle(document.querySelector('.tcy')).textCombineUpright"))
+            capture("inline-code-vertical-${role.name}-${if (isDark) "dark" else "light"}")
+            compose.runOnIdle { source = "`<app><lem>春</lem><rdg wit=\"#A\">花</rdg></app><note n=\"一\">校注の詳細</note>`" }
+            val apparatus = ready("document.querySelectorAll('details.apparatus').length===2")
+            assertEquals("0", js(apparatus, "document.querySelectorAll('details[open]').length"))
+            val anchor = org.json.JSONArray(js(apparatus, "JSON.stringify((()=>{const r=document.querySelector('details summary').getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2,innerWidth]})())").trim('"').replace("\\\"", "\""))
+            val ratio = apparatus.width / anchor.getDouble(2).toFloat()
+            compose.onNodeWithTag("academic-prose").performTouchInput {
+                click(Offset(anchor.getDouble(0).toFloat() * ratio, anchor.getDouble(1).toFloat() * ratio))
+            }
+            ready("document.querySelectorAll('details.apparatus').length===0 && document.getElementById('academic').textContent.includes('A：花')")
+            compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+            capture("inline-code-note-${role.name}-${if (isDark) "dark" else "light"}")
+            compose.onNodeWithText("关闭").assertDoesNotExist()
+            dismissReferenceBubbleOutside(compose, host)
+        }
     }
 
     @Test fun linksWaitForAGestureAndIncompleteStreamingMarkupKeepsItsSource() {

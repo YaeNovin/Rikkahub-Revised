@@ -17,23 +17,29 @@ import org.jsoup.Jsoup
  * - Syntax highlighting via highlight.js
  */
 fun buildMarkdownPreviewHtml(context: Context, markdown: String, colorScheme: ColorScheme,
-    linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true): String {
+    linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
+    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): String {
     val htmlTemplate = context.assets.open("html/mark.html").bufferedReader().use { it.readText() }
-    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math)
+    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math, renderMode)
 }
 
 internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, colorScheme: ColorScheme,
-    linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true): String {
-    val prepared = decorateInlineIpa(protectMarkdownMath(normalizeMarkdownLatex(protectAcademicProse(protectProseLiteralHtml(markdown)))))
+    linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
+    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): String {
+    val inlineProse = promoteAcademicInlineCode(markdown)
+    val protected = protectAcademicProse(protectProseLiteralHtml(inlineProse))
+    val source = if (renderMode == MarkdownRenderMode.USER_MESSAGE) preserveUserMessageSource(protected) else protected
+    val prepared = decorateInlineIpa(protectMarkdownMath(normalizeMarkdownLatex(source)))
     val prefix = "RIKKAACADEMIC" + java.util.UUID.randomUUID().toString().replace("-", "")
     val fragments = linkedMapOf<String, String>()
-    val encoded = Regex("""<(span|div) $ACADEMIC_SOURCE="[A-Za-z0-9+/=]+"></\1>""").replace(prepared) { match ->
+    val encoded = academicSourcePattern.replace(prepared) { match ->
         val token = prefix + fragments.size + "END"
         fragments[token] = academicProseHtml(Jsoup.parseBodyFragment(match.value).body().childNodes(), linguistic, math)
         if (match.groupValues[1] == "div") "\n\n$token\n\n" else token
     }
     val payload = buildJsonObject { fragments.forEach { (token, html) -> put(token, html) } }.toString().toJavaScriptStringLiteral()
     return htmlTemplate
+        .replace("{{USER_MESSAGE_MODE}}", (renderMode == MarkdownRenderMode.USER_MESSAGE).toString())
         .replace("{{ACADEMIC_FRAGMENTS_JSON}}", payload)
         .replace("{{BACKGROUND_COLOR}}", colorScheme.background.toCssHex())
         .replace("{{ON_BACKGROUND_COLOR}}", colorScheme.onBackground.toCssHex())

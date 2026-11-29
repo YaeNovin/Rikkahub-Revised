@@ -1,7 +1,55 @@
 /* Fixed offline prose typesetter. Authored content is sanitized in Kotlin; no eval or fetch. */
 window.rikkaTypesetAcademic=async function(root){'use strict';
  window.__rikkaRenderStatus='loading';
+ function closeBubble(){const bubble=document.getElementById('rikka-reference-bubble');if(bubble){const anchor=bubble.__anchor;bubble.remove();if(anchor?.isConnected)anchor.focus({preventScroll:true});}}
+ function showBubble(anchor,title,body){
+  closeBubble();
+  const bubble=document.createElement('div');bubble.id='rikka-reference-bubble';bubble.className='reference-bubble';
+  bubble.setAttribute('role','dialog');bubble.setAttribute('aria-label',title);bubble.tabIndex=-1;
+  const heading=document.createElement('strong');heading.textContent=title;bubble.append(heading,body);
+  bubble.__anchor=anchor;document.body.append(bubble);
+  const rect=anchor.getBoundingClientRect(),box=bubble.getBoundingClientRect(),margin=8;
+  bubble.style.left=Math.max(margin,Math.min(innerWidth-box.width-margin,rect.left+(rect.width-box.width)/2))+'px';
+  const below=rect.bottom+margin,above=rect.top-box.height-margin;
+  bubble.style.top=Math.max(margin,Math.min(innerHeight-box.height-margin,below+box.height<=innerHeight-margin?below:above))+'px';
+  bubble.focus({preventScroll:true});
+ }
+ if(!document.__rikkaAcademicActions){
+  document.__rikkaAcademicActions=true;
+  document.addEventListener('click',event=>{
+   const target=event.target instanceof Element?event.target:null;if(!target)return;
+   if(!event.isTrusted){if(target.closest('details.apparatus > summary,a[href^="rikka-citation:"]'))event.preventDefault();return;}
+   const summary=target.closest('details.apparatus > summary');
+   if(summary){
+    event.preventDefault();event.stopPropagation();
+    const details=summary.parentElement,rect=summary.getBoundingClientRect(),source=details.dataset.rikkaNoteSource;
+    if(window.RikkaProse&&typeof window.RikkaProse.note==='function'&&source){
+     closeBubble();
+     window.RikkaProse.note(source,rect.left,rect.top,rect.width,rect.height);return;
+    }
+    const body=document.createElement('div');body.className='reference-bubble-content';
+    for(const node of details.childNodes)if(node!==summary)body.append(node.cloneNode(true));
+    if(document.getElementById('rikka-reference-bubble')?.__anchor===summary){closeBubble();return;}
+    showBubble(summary,summary.textContent,body);return;
+   }
+   const citation=target.closest('a[href^="rikka-citation:"]');
+   if(citation&&!citation.hasAttribute('data-reference-jump')){
+    const rect=citation.getBoundingClientRect();
+    if(window.RikkaProse&&typeof window.RikkaProse.citation==='function'){
+     closeBubble();
+     event.preventDefault();event.stopPropagation();
+     window.RikkaProse.citation(citation.getAttribute('href').slice('rikka-citation:'.length),rect.left,rect.top,rect.width,rect.height);return;
+    }
+   }
+   if(!target.closest('#rikka-reference-bubble'))closeBubble();
+  });
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeBubble();});
+  window.addEventListener('resize',closeBubble);
+  document.addEventListener('scroll',event=>{if(!event.target.closest?.('#rikka-reference-bubble'))closeBubble();},true);
+ }
+ root.querySelectorAll('details.apparatus > summary').forEach(n=>n.setAttribute('aria-haspopup','dialog'));
  function prepareExport(){
+  closeBubble();
   if(root.dataset.exported)return;root.dataset.exported='true';
   root.querySelectorAll('details').forEach(n=>n.open=true);
   root.querySelectorAll('.vertical-scroll').forEach(wrap=>{

@@ -1,7 +1,12 @@
 // Production Kotlin-generated prose pages, real local KaTeX/mhchem and W3C Ruby layout.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/academic-prose');
+let chromium;
+try { ({chromium}=require('playwright')); }
+catch (error) {
+ if(error.code!=='MODULE_NOT_FOUND')throw error;
+ ({chromium}=require(path.join(root,'web-ui/node_modules/@playwright/test')));
+}
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true}),results=[];
  try{
@@ -20,11 +25,11 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/ac
     await page.goto('https://rikkahub.local/');
     await page.waitForFunction(()=>window.__rikkaRenderStatus==='ready');
     await page.addStyleTag({content:'html{background:var(--bg)!important}'});
-    const main=page.locator(name.startsWith('preview')?'#content':'#academic');
+    const main=page.locator(name.includes('preview')?'#content':'#academic');
     assert.deepEqual(errors,[],name);assert.deepEqual(remote,[],name);
     assert.equal(await main.locator('script,img').count(),0,name);
     assert.equal(await page.locator('.math-error').count(),0,name);
-    if(name.startsWith('inline')&&!name.includes('disabled')){
+    if(/^inline-(light|dark)/.test(name)&&!name.includes('disabled')){
      assert.equal(await page.locator('ruby').count(),2);assert.equal(await page.locator('.ipa').count(),2);
      const ruby=await page.locator('ruby').first().evaluate(n=>({base:n.firstChild.textContent,reading:n.querySelector('rt').textContent,top:n.querySelector('rt').getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom}));
      assert.equal(ruby.base,'汉字');assert.equal(ruby.reading,'hàn zì');assert.ok(ruby.top<ruby.bottom);
@@ -34,15 +39,26 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/ac
     if(name.startsWith('math'))assert.equal(await page.locator('.prose-math .katex').count(),4);
     if(name.startsWith('tree'))assert.ok(await page.locator('.syntax-tree svg text').count()>=3);
     if(name.startsWith('preview')){
-     assert.equal(await main.locator('ruby').count(),1);assert.equal(await main.locator('.prose-math>.katex').count(),2);
-     assert.equal(await main.locator('code').innerText(),'\\ce{literal}');
+     assert.equal(await main.locator('ruby').count(),1);assert.equal(await main.locator('.prose-math>.katex').count(),3);
+    }
+    if(name.startsWith('inline-code')){
+     assert.equal(await main.locator('ruby').count(),2);
+     assert.equal(await main.locator('.ipa').count(),1);
+     assert.equal(await main.locator('.prose-math>.katex').count(),2);
     }
     if(name.startsWith('apparatus')){
      const before=await page.locator('#academic').evaluate(n=>n.getBoundingClientRect().height);
      await page.locator('details>summary').first().click();
-     assert.ok(await page.locator('details').first().evaluate(n=>n.open));
-     assert.ok(await page.locator('#academic').evaluate(n=>n.getBoundingClientRect().height)>before);
-     assert.match(await page.locator('.reading').first().innerText(),/A：花/);
+     const bubble=page.locator('#rikka-reference-bubble');
+     await bubble.waitFor({state:'visible'});
+     assert.equal(await bubble.locator('button').count(),0);
+     assert.equal(await page.locator('details[open]').count(),0);
+     assert.equal(await page.locator('#academic').evaluate(n=>n.getBoundingClientRect().height),before);
+     assert.match(await bubble.locator('.reading').first().innerText(),/A：花/);
+     await bubble.locator('strong').first().click();
+     assert.equal(await bubble.count(),1,'Inside clicks preserve the note');
+     await page.mouse.click(width-4,796);
+     assert.equal(await bubble.count(),0,'Outside clicks dismiss the note');
     }
     if(name.startsWith('vertical')){
      assert.equal(await page.locator('.vertical-rl').evaluate(n=>getComputedStyle(n).writingMode),'vertical-rl');

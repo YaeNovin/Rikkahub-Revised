@@ -6,6 +6,7 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.MarkdownParser
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
@@ -14,8 +15,9 @@ import me.rerere.rikkahub.utils.escapeHtml
 import me.rerere.rikkahub.utils.webLinkUrl
 
 internal const val ACADEMIC_SOURCE = "data-rikka-academic"
-private const val MAX_PROSE_FRAGMENT = 32768
-private val academicTags = Regex("""<(ruby|ipa|syntax-tree|vertical|app|choice|note|div)\b[^>]*>""", RegexOption.IGNORE_CASE)
+internal const val MAX_PROSE_FRAGMENT = 32768
+internal val academicSourcePattern = Regex("""<(span|div) $ACADEMIC_SOURCE="[A-Za-z0-9+/=]+"></\1>""")
+private val academicTags = Regex("""<(ruby|ipa|syntax-tree|vertical|app|choice|note|tcy|unclear|supplied|gap|lb|div)\b[^>]*>""", RegexOption.IGNORE_CASE)
 private val inlineIpa = Regex("""(?<![\w/:\\])/(?!/)([^/\r\n<>`]{1,128})/(?![\w/])""")
 private val ipaSymbols = Regex("[\u0250-\u02ff\u0300-\u036f\u1d00-\u1d7f]")
 
@@ -67,11 +69,13 @@ internal fun protectAcademicProse(content: String): String {
         if (start <= consumed || ranges.any { start in it && it.first != start }) return@forEach
         val tag = opening.groupValues[1].lowercase()
         if (tag == "div" && !Regex("""(?:vertical-rl|vertical-lr)""").containsMatchIn(opening.value)) return@forEach
-        val close = Regex("""</$tag\s*>""", RegexOption.IGNORE_CASE).find(content, opening.range.last + 1) ?: return@forEach
-        if (close.range.last - start >= MAX_PROSE_FRAGMENT) return@forEach
-        val source = content.substring(start, close.range.last + 1)
-        edits += (start..close.range.last) to academicSourceMarker(source, tag in setOf("vertical", "div", "syntax-tree"))
-        consumed = close.range.last
+        val end = if (tag in setOf("gap", "lb") && opening.value.endsWith("/>")) opening.range.last else {
+            Regex("""</$tag\s*>""", RegexOption.IGNORE_CASE).find(content, opening.range.last + 1)?.range?.last ?: return@forEach
+        }
+        if (end - start >= MAX_PROSE_FRAGMENT) return@forEach
+        val source = content.substring(start, end + 1)
+        edits += (start..end) to academicSourceMarker(source, tag in setOf("vertical", "div", "syntax-tree"))
+        consumed = end
     }
     return StringBuilder(content).apply { edits.asReversed().forEach { (range, value) -> replace(range.first, range.last + 1, value) } }.toString()
 }
@@ -94,10 +98,30 @@ internal fun academicSource(element: Element): String? = element.attr(ACADEMIC_S
 internal fun hasAcademicProse(element: Element): Boolean = element.hasAttr(ACADEMIC_SOURCE) ||
     element.select("[$ACADEMIC_SOURCE], span.math").isNotEmpty()
 
+internal data class AcademicNotePreview(val title: String, val markup: String)
+
+/** Rebuild from the bounded original TEI source, never from typeset KaTeX DOM or bridge HTML. */
+internal fun academicNotePreview(encodedSource: String, settings: LinguisticRenderingSettings, math: Boolean): AcademicNotePreview? {
+    if (encodedSource.length !in 1..(MAX_PROSE_FRAGMENT * 4)) return null
+    val source = runCatching { String(Base64.getDecoder().decode(encodedSource), Charsets.UTF_8) }.getOrNull() ?: return null
+    if (source.length > MAX_PROSE_FRAGMENT) return null
+    val original = Jsoup.parseBodyFragment(source).body().children().singleOrNull() ?: return null
+    if (original.normalName() !in setOf("app", "choice", "note")) return null
+    val safe = Jsoup.parseBodyFragment(academicProseHtml(listOf(original), settings, math)).apply {
+        outputSettings().prettyPrint(false)
+    }
+    val details = safe.selectFirst("details.apparatus") ?: return null
+    val summary = details.children().firstOrNull { it.normalName() == "summary" } ?: return null
+    val title = summary.text().take(240)
+    summary.remove()
+    return AcademicNotePreview(title, details.html())
+}
+
 /** Rebuild an allowlisted DOM. Original style, URLs, event handlers and namespace declarations never survive. */
 internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingSettings, math: Boolean,
     decorations: ChatInlineOptions = ChatInlineOptions()): String {
-    val output = Element("div")
+    // Pretty printing collapses consecutive spaces in code fragments and annotated prose.
+    val output = Document("").apply { outputSettings().prettyPrint(false) }.appendElement("div")
     var count = 0
     fun append(node: Node, parent: Element, depth: Int) {
         if (++count > 4096 || depth > 32) { parent.appendText("[内容过长，请拆分段落]"); return }
@@ -130,6 +154,11 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
         val lang = node.attr("lang").takeIf { Regex("[A-Za-z0-9-]{1,48}").matches(it) }
         fun children(target: Element) { node.childNodes().forEach { append(it, target, depth + 1) } }
         fun literal() { parent.appendText(node.outerHtml()) }
+        fun noteDetails(): Element = parent.appendElement("details").addClass("apparatus").also { details ->
+            val source = node.outerHtml()
+            if (source.length <= MAX_PROSE_FRAGMENT) details.attr("data-rikka-note-source",
+                Base64.getEncoder().encodeToString(source.toByteArray(Charsets.UTF_8)))
+        }
         when {
             tag == "ipa" || tag == "span" && node.hasClass("ipa") -> {
                 if (!settings.ipa) { parent.appendText("/" + node.text().trim().trim('/', '[', ']') + "/"); return }
@@ -154,7 +183,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             }
             tag == "app" -> {
                 if (!settings.literary) { literal(); return }
-                val details = parent.appendElement("details").addClass("apparatus")
+                val details = noteDetails()
                 val lemma = node.children().firstOrNull { it.normalName() == "lem" }
                 val summary = details.appendElement("summary")
                 if (lemma == null) summary.appendText("校勘注") else append(lemma, summary, depth + 1)
@@ -168,7 +197,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             }
             tag == "choice" -> {
                 if (!settings.literary) { literal(); return }
-                val details = parent.appendElement("details").addClass("apparatus")
+                val details = noteDetails()
                 val preferred = node.children().firstOrNull { it.normalName() in setOf("corr", "reg", "expan") }
                     ?: node.children().firstOrNull()
                 val summary = details.appendElement("summary")
@@ -181,7 +210,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             }
             tag == "note" -> {
                 if (!settings.literary) { literal(); return }
-                val details = parent.appendElement("details").addClass("apparatus")
+                val details = noteDetails()
                 details.appendElement("summary").text("〔" + node.attr("n").take(40).ifBlank { "注" } + "〕")
                 children(details.appendElement("div"))
             }
@@ -206,6 +235,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
                 val href = webLinkUrl(node.attr("href"))
                 if (href == null) children(parent) else children(parent.appendElement("a").attr("href", href))
             }
+            tag in setOf("lb", "gap", "supplied", "unclear", "tcy") && !settings.literary -> literal()
             tag == "lb" -> parent.appendElement("br")
             tag == "gap" -> parent.appendElement("span").text("〔缺文" + node.attr("extent").take(24) + "〕")
             tag == "supplied" -> { parent.appendText("〔"); children(parent); parent.appendText("〕") }

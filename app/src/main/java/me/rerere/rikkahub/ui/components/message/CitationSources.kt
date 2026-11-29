@@ -7,6 +7,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -47,15 +50,21 @@ internal fun CitationSources(annotations: List<UIMessageAnnotation>, onKnowledge
                         modifier = Modifier.fillMaxWidth().testTag("citation-source-link"),
                     ) else Text("${index + 1}. $title（来源地址不可用）", style = MaterialTheme.typography.bodySmall)
                 }
-                is UIMessageAnnotation.KnowledgeCitation -> TextButton(
-                    onClick = { onKnowledge(annotation) },
-                    modifier = Modifier.fillMaxWidth().testTag("knowledge-citation-link"),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Column(Modifier.fillMaxWidth()) {
-                        Text("${index + 1}. ${annotation.title}", style = MaterialTheme.typography.bodyMedium)
-                        Text(knowledgeCitationLocation(annotation), style = MaterialTheme.typography.labelSmall)
+                is UIMessageAnnotation.KnowledgeCitation -> {
+                    var anchor by remember { mutableStateOf(Rect.Zero) }
+                    var preview by remember { mutableStateOf(false) }
+                    TextButton(
+                        onClick = { preview = true },
+                        modifier = Modifier.fillMaxWidth().onGloballyPositioned { anchor = it.boundsInWindow() }.testTag("knowledge-citation-link"),
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text("${index + 1}. ${annotation.title}", style = MaterialTheme.typography.bodyMedium)
+                            Text(knowledgeCitationLocation(annotation), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
+                    if (preview) InternalCitationBubble(knowledgeCitationPreview(annotation), anchor,
+                        onDismiss = { preview = false }, onKnowledge = onKnowledge, onMessage = null)
                 }
                 else -> Unit
             }

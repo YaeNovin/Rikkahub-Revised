@@ -94,6 +94,45 @@ class GitHubCardsUiTest {
         compose.runOnIdle { assertEquals(source.url, opened) }
     }
 
+    @Test fun messageCitationWaitsForTheJumpActionInsideTheBubble() {
+        val messageId = "123e4567-e89b-12d3-a456-426614174000"
+        var selected by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
+        var jumped = false
+        val preview = me.rerere.rikkahub.ui.components.message.InternalCitationPreview("已有消息", "引用的上下文", messageId = messageId)
+        compose.runOnUiThread { host.setContent {
+            CompositionLocalProvider(LocalSettings provides Settings(),
+                me.rerere.rikkahub.ui.components.richtext.LocalCitationPreviewAction provides { id, bounds ->
+                    assertEquals("message:$messageId", id); selected = bounds; true
+                }) {
+                MaterialTheme(colorScheme = darkColorScheme()) {
+                    Surface { me.rerere.rikkahub.ui.components.richtext.MarkdownBlock("来源[citation:message:$messageId]") }
+                    selected?.let { bounds ->
+                        me.rerere.rikkahub.ui.components.message.InternalCitationBubble(preview, bounds,
+                            onDismiss = { selected = null }, onKnowledge = {}, onMessage = { id ->
+                                assertEquals(messageId, id); jumped = true
+                            })
+                    }
+                }
+            }
+        } }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithContentDescription("引用 1").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithContentDescription("引用 1").performClick()
+        compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+        assertFalse(jumped)
+        compose.onNodeWithText("引用的上下文").assertIsDisplayed()
+        compose.onNodeWithText("关闭").assertDoesNotExist()
+        compose.onNodeWithText("引用的上下文").performTouchInput { click(center) }
+        compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+        dismissReferenceBubbleOutside(compose, host)
+        assertFalse(jumped)
+        compose.onNodeWithContentDescription("引用 1").performClick()
+        compose.onNodeWithTag("reference-open-message").performClick()
+        compose.runOnIdle { assertTrue(jumped) }
+        compose.onAllNodesWithTag("reference-bubble").assertCountEquals(0)
+    }
+
     @Test fun knowledgeCitationOpensTheExactLocalChunkAndRejectsMismatchedDocument() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
@@ -125,6 +164,12 @@ class GitHubCardsUiTest {
             } }
             compose.onAllNodesWithTag("knowledge-citation-source").assertCountEquals(0)
             compose.onNodeWithTag("knowledge-citation-link").performClick()
+            compose.onNodeWithTag("reference-bubble").assertIsDisplayed()
+            compose.onAllNodesWithTag("knowledge-citation-source").assertCountEquals(0)
+            compose.onNodeWithText("关闭").assertDoesNotExist()
+            dismissReferenceBubbleOutside(compose, host)
+            compose.onNodeWithTag("knowledge-citation-link").performClick()
+            compose.onNodeWithTag("reference-open-knowledge").performClick()
             compose.waitUntil(10_000) {
                 compose.waitForIdle()
                 compose.onAllNodesWithTag("knowledge-citation-source").fetchSemanticsNodes().isNotEmpty()
@@ -135,6 +180,7 @@ class GitHubCardsUiTest {
             compose.onNodeWithText("关闭").performClick()
             runBlocking { repository.deleteDocument(citation.documentId) }
             compose.onNodeWithTag("knowledge-citation-link").performClick()
+            compose.onNodeWithTag("reference-open-knowledge").performClick()
             compose.waitUntil(10_000) {
                 compose.waitForIdle()
                 compose.onAllNodesWithTag("knowledge-citation-source").fetchSemanticsNodes().isNotEmpty()

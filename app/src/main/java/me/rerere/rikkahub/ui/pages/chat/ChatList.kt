@@ -72,6 +72,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -265,6 +266,18 @@ fun ChatList(
     onToggleFavorite: ((MessageNode) -> Unit)? = null,
     onConversationSystemPromptChange: ((String?) -> Unit)? = null,
 ) {
+    val citationConversation by rememberUpdatedState(conversation)
+    val citationJump by rememberUpdatedState(onJumpToMessage)
+    val citationContext = remember(conversation.id) {
+        me.rerere.rikkahub.ui.components.message.MessageCitationContext(
+            resolve = { id -> me.rerere.rikkahub.ui.components.message.messageCitationPreview(citationConversation, id) },
+            jump = { id ->
+                val index = citationConversation.messageNodes.indexOfFirst { it.messages.getOrNull(it.selectIndex)?.id?.toString() == id }
+                if (index >= 0) citationJump(index)
+            },
+        )
+    }
+    CompositionLocalProvider(me.rerere.rikkahub.ui.components.message.LocalMessageCitationContext provides citationContext) {
     AnimatedContent(
         targetState = previewMode,
         label = "ChatListMode",
@@ -317,6 +330,7 @@ fun ChatList(
                 onConversationSystemPromptChange = onConversationSystemPromptChange,
             )
         }
+    }
     }
 }
 

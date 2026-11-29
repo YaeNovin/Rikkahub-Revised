@@ -385,7 +385,16 @@
         // The markdown content to render (base64 encoded)
         const markdownBase64 = `{{MARKDOWN_BASE64}}`;
         let markdownContent = Base64.decode(markdownBase64);
-        // Kotlin protects notation outside code/URLs; only these sanitized fragments become DOM.
+        const userMessageMode = {{USER_MESSAGE_MODE}};
+        if (userMessageMode) {
+            const sourceLines = markdownContent.split('\n');
+            md.renderer.rules.code_block = function(tokens, index) {
+                const token = tokens[index];
+                const source = token.map ? sourceLines.slice(token.map[0], token.map[1]).join('\n') : token.content;
+                return '<div class="user-prose-block" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px">' + md.utils.escapeHtml(source) + '</div>\n';
+            };
+        }
+        // Kotlin extracts explicit prose notation (also from inline code); only sanitized fragments become DOM.
         const academicFragments = JSON.parse({{ACADEMIC_FRAGMENTS_JSON}});
 
         // Render markdown with markdown-it

@@ -8,6 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -25,12 +28,25 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 
 // WebView invokes annotated methods reflectively; the declaring class must be public on the JVM.
-internal class ProseHeightBridge(private val update: (Float) -> Unit) {
+internal class ProseHeightBridge(
+    private val update: (Float) -> Unit,
+    private val interaction: (String, String, Rect) -> Unit = { _, _, _ -> },
+) {
     @Volatile var active = true
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     @android.webkit.JavascriptInterface fun resized(value: Float) {
         if (value.isFinite() && value in 1f..24000f) handler.post { if (active) update(value) }
     }
+    private fun dispatch(kind: String, value: String, left: Float, top: Float, width: Float, height: Float) {
+        if (value.length !in 1..(MAX_PROSE_FRAGMENT * 4) ||
+            listOf(left, top, width, height).any { !it.isFinite() || kotlin.math.abs(it) > 100000f } ||
+            width <= 0f || height <= 0f) return
+        handler.post { if (active) interaction(kind, value, Rect(left, top, left + width, top + height)) }
+    }
+    @android.webkit.JavascriptInterface fun note(value: String, left: Float, top: Float, width: Float, height: Float) =
+        dispatch("note", value, left, top, width, height)
+    @android.webkit.JavascriptInterface fun citation(value: String, left: Float, top: Float, width: Float, height: Float) =
+        dispatch("citation", value, left, top, width, height)
 }
 
 internal fun buildAcademicProsePage(
@@ -40,6 +56,14 @@ internal fun buildAcademicProsePage(
     quoteColor: Color = colors.primary,
 ): String {
     val markup = academicProseHtml(nodes, settings, math, decorations)
+    return buildAcademicProseMarkupPage(markup, colors, foreground, fontSize, preserveLines, fontWeight, quoteColor)
+}
+
+/** Call only with HTML already rebuilt by academicProseHtml / academicNotePreview. */
+internal fun buildAcademicProseMarkupPage(
+    markup: String, colors: ColorScheme, foreground: Color = colors.onSurface, fontSize: Float = 16f,
+    preserveLines: Boolean = false, fontWeight: Int = 400, quoteColor: Color = colors.primary,
+): String {
     val assets = "$WEB_VIEW_ASSET_URL/html/renderers"
     val size = fontSize.takeIf { it.isFinite() }?.coerceIn(8f, 96f) ?: 16f
     return """
@@ -82,9 +106,26 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
     val density = LocalDensity.current
     val exporting = LocalExportContext.current
     val uriHandler = LocalUriHandler.current
+    val citationPreview by rememberUpdatedState(LocalCitationPreviewAction.current)
+    val clickCitation by rememberUpdatedState(onClickCitation)
+    val display by rememberUpdatedState(LocalSettings.current.displaySetting)
+    val colors = MaterialTheme.colorScheme
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+    var selectedNote by remember(html) { mutableStateOf<Pair<AcademicNotePreview, Rect>?>(null) }
     // Remember measured height across theme reloads and streaming updates.
     var height by remember { mutableStateOf(48.dp) }
-    val bridge = remember(html) { ProseHeightBridge { value -> height = value.coerceIn(24f, 6000f).dp } }
+    val bridge = remember(html, density.density) {
+        ProseHeightBridge(update = { value -> height = value.coerceIn(24f, 6000f).dp }, interaction = { kind, value, rect ->
+            val scale = density.density
+            val anchor = Rect(bounds.left + rect.left * scale, bounds.top + rect.top * scale,
+                bounds.left + rect.right * scale, bounds.top + rect.bottom * scale)
+            if (kind == "citation") {
+                if (citationPreview?.invoke(value, anchor) != true) clickCitation(value)
+            } else academicNotePreview(value, display.linguisticRendering, display.enableLatexRendering)?.let {
+                selectedNote = it to anchor
+            }
+        })
+    }
     DisposableEffect(bridge) { onDispose { bridge.active = false } }
     val state = rememberWebViewState(html, baseUrl = WEB_VIEW_BASE_URL, interfaces = mapOf("RikkaProse" to bridge), settings = {
         blockNetworkLoads = true; allowContentAccess = false; allowFileAccess = false
@@ -108,10 +149,16 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
             kotlinx.coroutines.delay(100)
         }
     }
-    WebView(state, modifier.fillMaxWidth().testTag("academic-prose"), deferUntilVisible = !exporting,
+    WebView(state, modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInWindow() }.testTag("academic-prose"), deferUntilVisible = !exporting,
         preferParentVerticalScroll = true, transparentBackground = true, nativeZoomEnabled = false,
         previewHeight = height, onNavigate = { url ->
             if (url.startsWith("rikka-citation:")) onClickCitation(url.removePrefix("rikka-citation:"))
             else me.rerere.rikkahub.utils.webLinkUrl(url)?.let(uriHandler::openUri)
         })
+    selectedNote?.let { (note, anchor) ->
+        ReferenceBubble(anchor, note.title, onDismiss = { selectedNote = null }) {
+            val noteHtml = remember(note, colors) { buildAcademicProseMarkupPage(note.markup, colors) }
+            AcademicProsePage(noteHtml, onClickCitation = onClickCitation)
+        }
+    }
 }

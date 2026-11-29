@@ -4,14 +4,13 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.Assert.assertNotSame
 
 class UserMessageSourcePreserverTest {
     @Test
-    fun `bare pasted source stays intact across common languages`() {
+    fun `unfenced pasted source never becomes an inferred code panel`() {
         val samples = linkedMapOf(
             "c" to "#include <stdio.h>\nint main(void) {\n    printf(\"hello\\n\");\n}",
             "cpp" to "#include <iostream>\nstd::vector<int> values = {1, 2};\nstd::cout << values[0];",
@@ -40,8 +39,9 @@ class UserMessageSourcePreserverTest {
         samples.forEach { (language, source) ->
             val document = buildMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE)
             val codeBlocks = document.select("pre code")
-            assertEquals("$language should be rendered as one source block", 1, codeBlocks.size)
-            assertEquals(language, source, codeBlocks.single().wholeText().trimEnd('\n'))
+            assertTrue("$language must not create an inferred code panel", codeBlocks.isEmpty())
+            assertTrue("$language must remain visible", document.body().wholeText().isNotBlank())
+            if (language == "php") assertTrue(document.body().wholeText().contains("<?php"))
         }
     }
 
@@ -66,11 +66,11 @@ class UserMessageSourcePreserverTest {
         val document = buildMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE)
         val blocks = document.select("pre code").map { it.wholeText().trimEnd('\n') }
 
-        assertEquals(3, blocks.size)
-        assertTrue(blocks[0].contains("Demo<T>"))
-        assertTrue(blocks[0].contains("List<String>"))
-        assertTrue(blocks[1].contains("# user comment\n    return"))
-        assertTrue(blocks[2].contains("#!/usr/bin/env bash\necho \"${'$'}HOME\""))
+        assertTrue(blocks.isEmpty())
+        assertTrue(document.body().wholeText().contains("Demo<T>"))
+        assertTrue(document.body().wholeText().contains("List<String>"))
+        assertTrue(document.body().wholeText().contains("Hello {name}"))
+        assertTrue(document.body().wholeText().contains("${'$'}HOME"))
     }
 
     @Test
@@ -148,7 +148,6 @@ class UserMessageSourcePreserverTest {
         val standard = preloadMarkdownDocument(source, MarkdownRenderMode.STANDARD)
         val user = preloadMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE)
 
-        assertNotEquals(standard.body().wholeText(), user.body().wholeText())
         assertNotSame(standard, user)
         // The current standard renderer also protects raw tag-shaped source.
         // Mode isolation must not require discarding text from assistant output.
@@ -156,5 +155,42 @@ class UserMessageSourcePreserverTest {
         assertTrue(user.body().wholeText().contains("#include <iostream>"))
         assertTrue(isMarkdownDocumentCached(source, MarkdownRenderMode.STANDARD))
         assertTrue(isMarkdownDocumentCached(source, MarkdownRenderMode.USER_MESSAGE))
+    }
+
+    @Test fun `foreign language prose and half width symbols remain ordinary Markdown`() {
+        val samples = listOf(
+            "return to Tokyo (東京);\nclass discussion: API -> UI;\nif possible, use Version 2.0 (Beta).",
+            "English: hello, world!\nFrançais: déjà vu; Español: ¿qué tal?\n日本語: こんにちは (test);",
+            "SELECT the right option;\nprint your name (optional);\nconstellation: Orion -> 星座。",
+            "a = b;\n    continuation (item_1);\n\tIndented English: (A) [B] {C};",
+        )
+        for (source in samples) {
+            assertFalse(preprocessMarkdownContent(source, MarkdownRenderMode.USER_MESSAGE).contains("``` plaintext"))
+            assertTrue(source, buildMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE).select("pre").isEmpty())
+        }
+    }
+
+    @Test fun `only explicit fenced Markdown creates user code panels`() {
+        for (source in listOf("```\nEnglish (x);\n```", "~~~plaintext\nEnglish (x);\n~~~",
+            "> ```text\n> English (x);\n> ```", "```python\nprint(1)")) {
+            assertEquals(source, 1, buildMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE).select("pre code").size)
+        }
+        for (source in listOf("    English (x);\n    next();", "\tEnglish (x);", "    ```\n    text\n    ```")) {
+            assertTrue(source, buildMarkdownDocument(source, MarkdownRenderMode.USER_MESSAGE).select("pre").isEmpty())
+        }
+        assertEquals(1, buildMarkdownDocument("    code();", MarkdownRenderMode.STANDARD).select("pre code").size)
+    }
+
+    @Test fun `user whole message preview also requires explicit fences for code blocks`() {
+        val source = "return to Tokyo (東京);\n\n    continuation (A);\n    next (B);\n\n~~~text\nexplicit (C);\n~~~"
+        val template = java.io.File("src/main/assets/html/mark.html").readText()
+        val directory = java.io.File("build/reports/academic-prose").apply { mkdirs() }
+        listOf("light" to androidx.compose.material3.lightColorScheme(), "dark" to androidx.compose.material3.darkColorScheme()).forEach { (theme, colors) ->
+            val html = buildMarkdownPreviewHtml(template, source, colors, renderMode = MarkdownRenderMode.USER_MESSAGE)
+            assertTrue(html.contains("const userMessageMode = true;"))
+            assertEquals(source, org.jsoup.Jsoup.parse(html).getElementById("preview-fallback")!!.wholeText())
+            directory.resolve("user-fences-preview-$theme.html").writeText(html)
+        }
+        assertTrue(buildMarkdownPreviewHtml(template, source, androidx.compose.material3.lightColorScheme()).contains("const userMessageMode = false;"))
     }
 }

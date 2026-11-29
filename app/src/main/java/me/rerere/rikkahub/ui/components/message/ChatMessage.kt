@@ -291,6 +291,7 @@ fun ChatMessage(
                         colorScheme = colorScheme,
                         linguistic = settings.linguisticRendering,
                         math = settings.enableLatexRendering,
+                        renderMode = if (message.role == MessageRole.USER) MarkdownRenderMode.USER_MESSAGE else MarkdownRenderMode.STANDARD,
                     ) }
                 }
             },
@@ -437,11 +438,12 @@ internal fun MessagePartsBlock(
     // 消息输出HapticFeedback
     val hapticFeedback = LocalHapticFeedback.current
     var selectedKnowledgeCitation by remember { mutableStateOf<UIMessageAnnotation.KnowledgeCitation?>(null) }
+    var selectedCitationPreview by remember { mutableStateOf<Pair<InternalCitationPreview, androidx.compose.ui.geometry.Rect>?>(null) }
+    val messageCitations by rememberUpdatedState(LocalMessageCitationContext.current)
     val annotationState by rememberUpdatedState(annotations)
     val partsState by rememberUpdatedState(parts)
     val loadingState by rememberUpdatedState(loading)
     val uriHandler by rememberUpdatedState(LocalUriHandler.current)
-    val citationContext by rememberUpdatedState(context)
     val linkActions by rememberUpdatedState(me.rerere.rikkahub.ui.components.richtext.LocalLinkActionHandler.current)
     val resolveCitation = remember {
         { citationId: String ->
@@ -451,17 +453,29 @@ internal fun MessagePartsBlock(
                     if (citation.id != citationId) null else webLinkUrl(citation.url)?.let {
                         me.rerere.rikkahub.ui.components.richtext.LinkTarget(it, citation.title)
                     }
-                }.also {
-                    if (it == null) Toast.makeText(citationContext, "找不到此引用的网页地址。", Toast.LENGTH_SHORT).show()
                 }
+        }
+    }
+    val previewCitation: (String, androidx.compose.ui.geometry.Rect) -> Boolean = remember {
+        { citationId, anchor ->
+            val knowledge = annotationState.filterIsInstance<UIMessageAnnotation.KnowledgeCitation>()
+                .firstOrNull { it.chunkId == citationId.removePrefix("knowledge:") }
+            val local = knowledge?.let(::knowledgeCitationPreview) ?: messageCitations?.resolve?.invoke(citationId)
+            if (local != null) {
+                selectedCitationPreview = local to anchor
+                true
+            } else if (resolveCitation(citationId) != null) false
+            else {
+                selectedCitationPreview = InternalCitationPreview("引用来源不可用", "未找到此引用对应的知识库片段或已有消息，无法跳转。") to anchor
+                true
+            }
         }
     }
     val handleClickCitation: (String) -> Unit = remember {
         { citationId ->
-            val knowledge = annotationState.filterIsInstance<UIMessageAnnotation.KnowledgeCitation>()
-                .firstOrNull { it.chunkId == citationId.removePrefix("knowledge:") }
-            if (knowledge != null) selectedKnowledgeCitation = knowledge
-            else resolveCitation(citationId)?.let { uriHandler.openUri(it.url) }
+            if (!previewCitation(citationId, androidx.compose.ui.geometry.Rect.Zero)) {
+                resolveCitation(citationId)?.let { uriHandler.openUri(it.url) }
+            }
         }
     }
     val handleLongClickCitation: (String) -> Unit = remember {
@@ -479,6 +493,7 @@ internal fun MessagePartsBlock(
 
     // Render parts in original order (group thinking/tool as chain-of-thought)
     val groupedParts = remember(parts) { parts.groupMessageParts() }
+    CompositionLocalProvider(me.rerere.rikkahub.ui.components.richtext.LocalCitationPreviewAction provides previewCitation) {
     groupedParts.fastForEach { block ->
         when (block) {
             is MessagePartBlock.ThinkingBlock -> {
@@ -796,5 +811,10 @@ internal fun MessagePartsBlock(
     }
     selectedKnowledgeCitation?.let { citation ->
         KnowledgeCitationSheet(citation, onDismiss = { selectedKnowledgeCitation = null })
+    }
+    selectedCitationPreview?.let { (preview, anchor) ->
+        InternalCitationBubble(preview, anchor, onDismiss = { selectedCitationPreview = null },
+            onKnowledge = { selectedKnowledgeCitation = it }, onMessage = messageCitations?.jump)
+    }
     }
 }

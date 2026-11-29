@@ -12,6 +12,12 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,7 +45,7 @@ import org.intellij.markdown.parser.MarkdownParser
 import org.jsoup.parser.Parser
 
 internal data class MarkdownCitation(val id: String, val label: String)
-private val citationId = Regex("[A-Za-z0-9_-]{1,128}")
+private val citationId = Regex("(?:(?:knowledge|message):)?[A-Za-z0-9_-]{1,128}")
 private val compactCitation = Regex("""\[citation\s*:\s*([^\r\n\]]+)\]""", RegexOption.IGNORE_CASE)
 private val literalHtmlOpening = Regex("""^<\s*(code|pre|samp|kbd|script|style)(?:\s[^>]*)?>$""", RegexOption.IGNORE_CASE)
 private val citationParser by lazy { MarkdownParser(GFMFlavourDescriptor()) }
@@ -117,6 +123,8 @@ internal fun AnnotatedString.Builder.appendCitationBadge(
         ),
     ) {
         val longClick = LocalCitationLinkAction.current
+        val preview = LocalCitationPreviewAction.current
+        var anchor by remember { mutableStateOf(Rect.Zero) }
         val surface = rememberReadableTextSurface(colorScheme.primary.copy(alpha = .12f), colorScheme.primary)
         val viewConfiguration = LocalViewConfiguration.current
         val inlineConfiguration = remember(viewConfiguration) {
@@ -129,7 +137,10 @@ internal fun AnnotatedString.Builder.appendCitationBadge(
         CompositionLocalProvider(LocalViewConfiguration provides inlineConfiguration) {
             DisableSelection {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(surface.container)
-                    .combinedClickable(onClick = { onClickCitation(citation.id) },
+                    .onGloballyPositioned { anchor = it.boundsInWindow() }
+                    .combinedClickable(onClick = {
+                        if (preview?.invoke(citation.id, anchor) != true) onClickCitation(citation.id)
+                    },
                         onLongClick = longClick?.let { { it(citation.id) } })
                     .semantics(mergeDescendants = true) { contentDescription = "引用 ${citation.label}" }, contentAlignment = Alignment.Center) {
                     Text(citation.label, color = surface.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis,

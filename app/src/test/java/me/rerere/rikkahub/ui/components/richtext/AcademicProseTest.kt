@@ -24,7 +24,7 @@ class AcademicProseTest {
     }
 
     @Test fun codeDestinationsEscapesAndUnfinishedMarkupRemainLiteral() {
-        for (source in listOf("`<ruby>漢<rt>かん</rt></ruby> /ɐ/ ${'$'}x^2${'$'}`",
+        for (source in listOf(
             "```text\n<ruby>漢<rt>かん</rt></ruby>\n\\ce{H2O}\n```",
             "    <ruby>漢<rt>かん</rt></ruby>", "<code>/ɐ/ ${'$'}x^2${'$'}</code>",
             "[path](https://example.org/ɐ/)", "\\/ɐ/", "<ruby>漢<rt>かん")) {
@@ -58,6 +58,35 @@ class AcademicProseTest {
         assertTrue(doc.text().contains("sic：旧"))
         assertTrue(doc.text().contains("corr：舊"))
         assertTrue(doc.text().contains("说明"))
+    }
+
+    @Test fun noteBubblesRebuildSanitizedContentAndKeepWitnessesAndRuby() {
+        val doc = Jsoup.parseBodyFragment(rendered("<app><lem>春</lem><rdg wit=\"#A\">花<ruby>漢<rt>かん</rt></ruby></rdg><note>说明</note></app>"))
+        val details = doc.selectFirst("details.apparatus")!!
+        assertFalse(details.hasAttr("open"))
+        val preview = academicNotePreview(details.attr("data-rikka-note-source"), LinguisticRenderingSettings(), true)!!
+        assertTrue(preview.title.startsWith("春"))
+        val body = Jsoup.parseBodyFragment(preview.markup)
+        assertTrue(body.text().contains("A：花"))
+        assertEquals("かん", body.selectFirst("ruby rt")!!.text())
+        assertTrue(body.text().contains("说明"))
+        assertNull(academicNotePreview(details.attr("data-rikka-note-source"), LinguisticRenderingSettings(literary = false), true))
+    }
+
+    @Test fun noteBubbleRejectsInvalidSourcesAndDropsRemoteContent() {
+        fun encoded(source: String) = java.util.Base64.getEncoder().encodeToString(source.toByteArray(Charsets.UTF_8))
+        assertNull(academicNotePreview("invalid", LinguisticRenderingSettings(), true))
+        assertNull(academicNotePreview(encoded("<script>alert(1)</script>"), LinguisticRenderingSettings(), true))
+        assertNull(academicNotePreview(encoded("<note>a</note><note>b</note>"), LinguisticRenderingSettings(), true))
+        val preview = academicNotePreview(encoded("<note onclick=\"alert(1)\">文本<img src=\"https://bad.test/a\"></note>"), LinguisticRenderingSettings(), true)!!
+        assertTrue(Jsoup.parseBodyFragment(preview.markup).select("img,script,[onclick],[src]").isEmpty())
+    }
+
+    @Test fun internalCitationPrefixesHaveTheSameBadgesInBothNativeRenderModes() {
+        MarkdownRenderMode.entries.forEach { mode ->
+            val doc = buildMarkdownDocument("[citation:knowledge:chunk1,message:123e4567-e89b-12d3-a456-426614174000]", mode)
+            assertEquals(listOf("knowledge:chunk1", "message:123e4567-e89b-12d3-a456-426614174000"), doc.select("a").map { it.attr("href") })
+        }
     }
 
     @Test fun verticalPreservesHistoricalKanaAndOnlyControlledLayout() {
@@ -117,8 +146,16 @@ class AcademicProseTest {
     @Test fun generatedPagesForOfflineBrowserAndMobileChecks() {
         val fixtures = linkedMapOf(
             "inline" to "这是<ruby>汉字<rt>hàn zì</rt></ruby>、<ruby lang=\"zh-Bopo\" data-position=\"inter-character\">漢<rt>ㄏㄢˋ</rt></ruby>，读作 /ˈlɪŋ.ɡwɪs.tɪks/。英文 <ipa>kat</ipa>。",
+            "inline-code" to "行内代码中的公式 `${'$'}x_i^2+\\frac{1}{2}${'$'}` 与化学式 `\\ce{H2O}`。" +
+                "`<ruby>漢字<rt>かんじ</rt></ruby>` 和 `/t͡ʃ/`。" +
+                "`<app><lem>春</lem><rdg wit=\"#A\">花</rdg></app><note n=\"1\">校注</note>`。\n\n" +
+                "`<vertical lang=\"ja\"><ruby>古語<rt>こご</rt></ruby>、<tcy>12</tcy>。ゐゑ</vertical>`\n\n" +
+                "普通代码 `val value = 42`。",
             "vertical" to "<vertical lang=\"ja\"><ruby>古語<rt>こご</rt></ruby>。「ゐゑヰヱ」々ゝゞ〱〲、<tcy>12</tcy>。" + "<ruby>物語<rt>ものがたり</rt></ruby>の文。".repeat(38) + "</vertical>",
             "apparatus" to "本文<app><lem>春</lem><rdg wit=\"#A\">花</rdg><rdg wit=\"#B\">芳</rdg><note>底本は春。</note></app>、<choice><sic>旧</sic><corr>舊</corr></choice><note n=\"一\">校注の詳細</note>。",
+            "reference-bubbles" to "本文<app><lem>春</lem><rdg wit=\"#A\">花</rdg><note>底本は春。</note></app>。" +
+                "<note n=\"一\">校注の詳細<ruby>漢<rt>かん</rt></ruby></note>。" +
+                "[citation,1](knowledge:chunk1) [citation,2](message:123e4567-e89b-12d3-a456-426614174000) [参考网页](https://example.test/)",
             "math" to "紧邻${'$'}x_i^2+\\frac{1}{2}${'$'}中文。\\(\\ce{2H2 + O2 -> 2H2O}\\)；\\pu{123 kJ mol-1}。\n\n\\[\\begin{align}x&=1\\\\y&=2\\end{align}\\]",
             "tree" to "<syntax-tree>{\"version\":1,\"root\":{\"label\":\"S\",\"children\":[{\"label\":\"NP\"},{\"label\":\"VP\"}]}}</syntax-tree>",
             "unsafe" to "<ruby onclick=\"fetch('https://bad.test')\">漢<rt><img src=\"https://bad.test/a\" onerror=\"alert(1)\">かん</rt></ruby><ipa>ɐ</ipa>",
@@ -129,6 +166,8 @@ class AcademicProseTest {
             listOf("light" to lightColorScheme(), "dark" to darkColorScheme()).forEach { (theme, colors) ->
                 val nodes = buildMarkdownDocument(source).body().childNodes()
                 directory.resolve("$name-$theme.html").writeText(buildAcademicProsePage(nodes, LinguisticRenderingSettings(), true, colors))
+                if (name == "inline-code") directory.resolve("$name-preview-$theme.html").writeText(
+                    buildMarkdownPreviewHtml(File("src/main/assets/html/mark.html").readText(), source, colors))
                 if (name == "inline") directory.resolve("$name-$theme-disabled.html").writeText(buildAcademicProsePage(nodes,
                     LinguisticRenderingSettings(ipa = false, ruby = false, literary = false), false, colors))
             }

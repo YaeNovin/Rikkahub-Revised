@@ -166,6 +166,7 @@ internal fun buildMarkdownDocument(
 ): Document = synchronized(htmlParserLock) {
     val preprocessed = preprocessMarkdownContent(content, renderMode)
     val tree = parser.buildMarkdownTreeFromString(preprocessed)
+    val unfencedUserBlocks = mutableListOf<String>()
     // The library writes <pre> as raw HTML but passes <code> through its tag
     // renderer. Mark that source node, then pass completion to the block wrapper.
     val html = HtmlGenerator(preprocessed, tree, flavour).generateHtml { node, tag, attributes ->
@@ -190,11 +191,21 @@ internal fun buildMarkdownDocument(
             node.children.none { it.type == org.intellij.markdown.MarkdownTokenTypes.CODE_FENCE_END }
         ) {
             attributes + "data-rikka-complete=\"false\""
+        } else if (tag.toString() == "code" && renderMode == MarkdownRenderMode.USER_MESSAGE &&
+            node.type == org.intellij.markdown.MarkdownElementTypes.CODE_BLOCK) {
+            // Indentation is message layout, not an implicit request for a code panel.
+            val index = unfencedUserBlocks.size
+            unfencedUserBlocks += preprocessed.substring(node.startOffset, node.endOffset)
+            attributes + "data-rikka-user-prose=\"$index\""
         } else {
             attributes
         }
     }
     Jsoup.parse(html).also { document ->
+        document.select("pre > code[data-rikka-user-prose]").forEach { code ->
+            val original = code.attr("data-rikka-user-prose").toIntOrNull()?.let(unfencedUserBlocks::getOrNull) ?: return@forEach
+            code.parent()?.replaceWith(Element("p").text(original))
+        }
         // Only the post-parse decorator may create native repository cards.
         document.select("[data-rikka-github-repository]").removeAttr("data-rikka-github-repository")
         document.select("pre > code[data-rikka-complete=false]").forEach { code ->
