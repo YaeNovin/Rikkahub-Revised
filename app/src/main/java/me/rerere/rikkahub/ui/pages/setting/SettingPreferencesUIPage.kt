@@ -68,6 +68,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
     val toaster = LocalToaster.current
     val scope = rememberCoroutineScope()
     val chatFontFamily = rememberChatFontFamily(displaySetting)
+    val handwriting = remember(context) { me.rerere.rikkahub.ui.theme.handwritingFont(context) }
 
     fun updateDisplaySetting(setting: DisplaySetting) {
         displaySetting = setting
@@ -281,11 +282,20 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                                 optionLeading = { family ->
                                     Text(
                                         text = "Aa",
-                                        fontFamily = family.toFontFamilyUI(chatFontFamily),
+                                        fontFamily = if (family == ChatFontFamily.HANDWRITING) handwriting else family.toFontFamilyUI(chatFontFamily),
                                     )
                                 }
                             )
                         }
+                    )
+                    item(
+                        headlineContent = { Text("新版 Emoji") },
+                        supportingContent = { Text("使用随包 Noto Emoji 2D 2.057（Emoji 18.0）；关闭后优先系统字形，缺字仍由随包字体补齐。") },
+                        trailingContent = {
+                            Switch(displaySetting.useBundledEmoji, onCheckedChange = {
+                                updateDisplaySetting(displaySetting.copy(useBundledEmoji = it))
+                            })
+                        },
                     )
                     item(
                         headlineContent = { Text(stringResource(R.string.setting_display_page_custom_font_title)) },
@@ -441,6 +451,7 @@ private fun ChatFontFamily.labelUI(): String = when (this) {
     ChatFontFamily.DEFAULT -> stringResource(R.string.setting_display_page_chat_font_family_default)
     ChatFontFamily.SERIF -> stringResource(R.string.setting_display_page_chat_font_family_serif)
     ChatFontFamily.MONOSPACE -> stringResource(R.string.setting_display_page_chat_font_family_monospace)
+    ChatFontFamily.HANDWRITING -> "手写艺术字 · Caveat 2.000"
     ChatFontFamily.CUSTOM -> stringResource(R.string.setting_display_page_chat_font_family_custom)
 }
 
@@ -448,6 +459,7 @@ private fun ChatFontFamily.toFontFamilyUI(customFontFamily: FontFamily): FontFam
     ChatFontFamily.DEFAULT -> FontFamily.Default
     ChatFontFamily.SERIF -> FontFamily.Serif
     ChatFontFamily.MONOSPACE -> FontFamily.Monospace
+    ChatFontFamily.HANDWRITING -> customFontFamily
     ChatFontFamily.CUSTOM -> customFontFamily
 }
 

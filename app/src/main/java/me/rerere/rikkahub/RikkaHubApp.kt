@@ -95,6 +95,7 @@ class RikkaHubApp : Application(), SingletonImageLoader.Factory {
             modules(appModule, viewModelModule, dataSourceModule, repositoryModule)
         }
         this.createNotificationChannel()
+        me.rerere.rikkahub.ui.theme.initializeBundledEmoji(this, get<AppScope>())
 
         // install crash handler
         get<AppScope>().launch(Dispatchers.IO) {

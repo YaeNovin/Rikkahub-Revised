@@ -68,6 +68,8 @@ import org.koin.compose.koinInject
 import java.io.File
 import kotlin.uuid.Uuid
 import com.dokar.sonner.ToastType
+import me.rerere.rikkahub.utils.avatarInitial
+import me.rerere.rikkahub.ui.theme.withEmojiStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -88,7 +90,10 @@ fun TextAvatar(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = text.take(1).uppercase(),
+            text = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(
+                androidx.compose.ui.text.AnnotatedString(remember(text) { avatarInitial(text) }),
+                me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
+            style = MaterialTheme.typography.bodyLarge.withEmojiStyle(me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
             color = LocalContentColor.current,
             maxLines = 1,
             overflow = TextOverflow.Clip,
@@ -208,7 +213,10 @@ fun UIAvatar(
 
                     is Avatar.Emoji -> {
                         Text(
-                            text = value.content,
+                            text = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(
+                                androidx.compose.ui.text.AnnotatedString(value.content),
+                                me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
+                            style = MaterialTheme.typography.bodyLarge.withEmojiStyle(me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
                             autoSize = TextAutoSize.StepBased(
                                 minFontSize = 15.sp,
                                 maxFontSize = 30.sp,

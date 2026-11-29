@@ -54,15 +54,19 @@ internal fun buildAcademicProsePage(
     colors: ColorScheme, foreground: Color = colors.onSurface, fontSize: Float = 16f,
     preserveLines: Boolean = false, fontWeight: Int = 400, decorations: ChatInlineOptions = ChatInlineOptions(),
     quoteColor: Color = colors.primary,
+    chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
+    bundledEmoji: Boolean = true,
 ): String {
     val markup = academicProseHtml(nodes, settings, math, decorations)
-    return buildAcademicProseMarkupPage(markup, colors, foreground, fontSize, preserveLines, fontWeight, quoteColor)
+    return buildAcademicProseMarkupPage(markup, colors, foreground, fontSize, preserveLines, fontWeight, quoteColor, chatFont, bundledEmoji)
 }
 
 /** Call only with HTML already rebuilt by academicProseHtml / academicNotePreview. */
 internal fun buildAcademicProseMarkupPage(
     markup: String, colors: ColorScheme, foreground: Color = colors.onSurface, fontSize: Float = 16f,
     preserveLines: Boolean = false, fontWeight: Int = 400, quoteColor: Color = colors.primary,
+    chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
+    bundledEmoji: Boolean = true,
 ): String {
     val assets = "$WEB_VIEW_ASSET_URL/html/renderers"
     val size = fontSize.takeIf { it.isFinite() }?.coerceIn(8f, 96f) ?: 16f
@@ -71,11 +75,12 @@ internal fun buildAcademicProseMarkupPage(
         <meta name="rikkahub-preview" content="academic-prose-v1">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $assets/; style-src 'unsafe-inline' $assets/; font-src $assets/; img-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-        <link rel="stylesheet" href="$assets/katex.min.css"><link rel="stylesheet" href="$assets/academic-prose.css">
+        <link rel="stylesheet" href="$assets/katex.min.css"><link rel="stylesheet" href="$assets/academic-prose.css"><link rel="stylesheet" href="$assets/symbols-v1.css">
         <style>:root{--fg:${foreground.toCssHex()};--bg:${colors.surface.toCssHex()};--accent:${colors.primary.toCssHex()};--quote:${quoteColor.toCssHex()};--panel:${colors.surfaceContainerHigh.toCssHex()};font-size:${size}px;font-weight:${fontWeight.coerceIn(100, 900)}}
-        #academic{white-space:${if (preserveLines) "pre-wrap" else "normal"}}</style>
-        </head><body><article id="academic">$markup</article>
+        #academic{white-space:${if (preserveLines) "pre-wrap" else "normal"};font-family:${chatFont.toProseCssFont()}}</style>
+        </head><body data-bundled-emoji="$bundledEmoji"><article id="academic">$markup</article>
         <script src="$assets/katex.min.js"></script><script src="$assets/mhchem.min.js"></script>
+        <script src="$assets/symbols-data-v1.js"></script><script src="$assets/symbols-v1.js"></script>
         <script src="$assets/linguistics-v1.js"></script><script src="$assets/academic-prose.js"></script></body></html>
     """.trimIndent()
 }
@@ -94,9 +99,9 @@ internal fun AcademicProse(nodes: List<Node>, modifier: Modifier = Modifier, onC
     val quoteColor = me.rerere.rikkahub.ui.theme.chatQuoteAccent(colors.primary,
         LocalTextSurfaceBackgrounds.current ?: listOf(colors.surface), textColor)
     val markup = nodes.joinToString("") { it.outerHtml() }
-    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor) {
+    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor) {
         buildAcademicProsePage(nodes, display.linguisticRendering, display.enableLatexRendering, colors, textColor, cssFontSize, preserve,
-            style.fontWeight?.weight ?: 400, decorations, quoteColor)
+            style.fontWeight?.weight ?: 400, decorations, quoteColor, display.chatFontFamily, display.useBundledEmoji)
     }
     AcademicProsePage(html, modifier, onClickCitation)
 }
@@ -157,7 +162,9 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
         })
     selectedNote?.let { (note, anchor) ->
         ReferenceBubble(anchor, note.title, onDismiss = { selectedNote = null }) {
-            val noteHtml = remember(note, colors) { buildAcademicProseMarkupPage(note.markup, colors) }
+            val noteHtml = remember(note, colors, display.chatFontFamily, display.useBundledEmoji) {
+                buildAcademicProseMarkupPage(note.markup, colors, chatFont = display.chatFontFamily, bundledEmoji = display.useBundledEmoji)
+            }
             AcademicProsePage(noteHtml, onClickCitation = onClickCitation)
         }
     }

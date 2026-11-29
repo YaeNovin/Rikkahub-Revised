@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import me.rerere.rikkahub.ui.theme.chatQuoteSeed
 import me.rerere.rikkahub.ui.theme.currentTextPaletteSeed
+import me.rerere.rikkahub.ui.theme.withEmojiStyle
 
 internal fun AnnotatedString.linkTargetAt(offset: Int): LinkTarget? {
     if (offset !in text.indices) return null
@@ -62,11 +63,17 @@ fun LinkText(
     maxLines: Int = Int.MAX_VALUE,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
 ) {
+    val symbolFonts = me.rerere.rikkahub.ui.theme.rememberSymbolFonts()
+    val prose = LocalChatProseDecorationsEnabled.current
+    val symbolText = remember(text, symbolFonts, prose) { if (prose) text.withSymbolFontFallback(symbolFonts) else text }
+    val display = me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting
+    val emojiStyle = style.withEmojiStyle(display.useBundledEmoji)
+    val glyphText = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(symbolText, display.useBundledEmoji)
     val requestedColor = color.takeUnless { it == Color.Unspecified }
         ?: style.color.takeUnless { it == Color.Unspecified } ?: LocalContentColor.current
     val surface = rememberReadableTextSurface(Color.Transparent, requestedColor)
-    val readableText = remember(text, surface.backgrounds, surface.foreground) {
-        text.withReadableSpans(surface.backgrounds, surface.foreground)
+    val readableText = remember(glyphText, surface.backgrounds, surface.foreground) {
+        glyphText.withReadableSpans(surface.backgrounds, surface.foreground)
     }
     val options = if (LocalChatProseDecorationsEnabled.current) LocalChatInlineOptions.current else ChatInlineOptions()
     val plan = remember(text, options) { analyzeChatInline(text, options) }
@@ -120,7 +127,7 @@ fun LinkText(
         }
     }
     CompositionLocalProvider(LocalViewConfiguration provides if (interceptLinks) linkConfiguration else viewConfiguration) {
-        Text(decorated.text, modifier.then(gesture), color = surface.foreground, fontWeight = fontWeight, style = style,
+        Text(decorated.text, modifier.then(gesture), color = surface.foreground, fontWeight = fontWeight, style = emojiStyle,
             softWrap = softWrap, overflow = overflow, maxLines = maxLines, inlineContent = decorated.inlineContent,
             onTextLayout = { layout = it })
     }

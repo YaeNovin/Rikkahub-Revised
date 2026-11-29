@@ -41,6 +41,7 @@ fun DisplaySetting.resolveChatFontFamily(context: Context): FontFamily = when (c
     ChatFontFamily.DEFAULT -> FontFamily.Default
     ChatFontFamily.SERIF -> FontFamily.Serif
     ChatFontFamily.MONOSPACE -> FontFamily.Monospace
+    ChatFontFamily.HANDWRITING -> handwritingFont(context)
     ChatFontFamily.CUSTOM -> loadCustomFontFamily(context, chatCustomFontPath) ?: FontFamily.Default
 }
 

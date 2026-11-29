@@ -9,6 +9,7 @@ coreKtx = "1.19.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
+emoji2 = "1.7.0"
 commons-text = "1.15.0"
 lifecycleRuntimeKtx = "2.11.0"
 activityCompose = "1.13.0"
@@ -70,6 +71,7 @@ diffutils = "4.17"
 poi = "5.4.1"
 
 [libraries]
+androidx-emoji2 = { module = "androidx.emoji2:emoji2", version.ref = "emoji2" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-compose-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

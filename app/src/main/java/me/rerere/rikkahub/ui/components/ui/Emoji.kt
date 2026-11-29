@@ -37,6 +37,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +60,7 @@ import me.rerere.hugeicons.stroke.Search01
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.utils.Emoji
 import me.rerere.rikkahub.utils.EmojiData
-import org.koin.compose.koinInject
+import me.rerere.rikkahub.ui.theme.withEmojiStyle
 
 @Preview
 @Composable
@@ -64,7 +70,11 @@ fun EmojiPicker(
     showSearch: Boolean = true,
     height: Int = 400
 ) {
-    val emojiData = koinInject<EmojiData>()
+    // The first JSON parse and index creation must not block opening the picker.
+    val koin = org.koin.compose.getKoin()
+    val emojiData by produceState<EmojiData?>(null, koin) {
+        value = withContext(Dispatchers.Default) { koin.get<EmojiData>().also { it.getAllEmojiVariants() } }
+    }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategoryIndex by remember { mutableIntStateOf(0) }
     var showModifierPicker by remember { mutableStateOf(false) }
@@ -74,7 +84,12 @@ fun EmojiPicker(
     val lazyListState: LazyGridState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
 
-    emojiData.let { data ->
+    val loaded = emojiData
+    if (loaded == null) {
+        Box(modifier.fillMaxWidth().height(height.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
+    }
+    loaded.let { data ->
         Box(modifier = modifier) {
             Column(
                 modifier = Modifier
@@ -168,8 +183,8 @@ fun EmojiPicker(
 
                 // Emoji grid
                 val selectedCategory = data.categories[selectedCategoryIndex]
-                val emojiVariants = remember(selectedCategoryIndex, data) {
-                    selectedCategory.getEmojiVariants()
+                val emojiVariants = remember(selectedCategoryIndex, data, searchQuery.isBlank()) {
+                    if (searchQuery.isBlank()) selectedCategory.getEmojiVariants() else data.getAllEmojiVariants()
                 }
 
                 val filteredEmojiVariants = remember(searchQuery, emojiVariants) {
@@ -186,7 +201,7 @@ fun EmojiPicker(
                 }
 
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 40.dp),
+                    columns = GridCells.Adaptive(minSize = 48.dp),
                     state = lazyListState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(4.dp),
@@ -240,7 +255,8 @@ private fun EmojiItem(
 ) {
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(48.dp)
+            .semantics { contentDescription = emoji.name }
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
@@ -254,8 +270,11 @@ private fun EmojiItem(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = emoji.emoji,
+            text = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(
+                androidx.compose.ui.text.AnnotatedString(emoji.emoji),
+                me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
             fontSize = 20.sp,
+            style = MaterialTheme.typography.bodyLarge.withEmojiStyle(me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
             textAlign = TextAlign.Center
         )
     }
@@ -303,7 +322,10 @@ private fun EmojiModifierPicker(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = variant.emoji,
+                                text = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(
+                                    androidx.compose.ui.text.AnnotatedString(variant.emoji),
+                                    me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
+                                style = MaterialTheme.typography.bodyLarge.withEmojiStyle(me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.useBundledEmoji),
                                 fontSize = 24.sp,
                                 textAlign = TextAlign.Center
                             )

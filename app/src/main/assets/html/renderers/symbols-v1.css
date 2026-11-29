@@ -1,0 +1,7 @@
+@font-face{font-family:RikkaMath;src:url('fonts/NotoSansMath-Regular.ttf') format('truetype');font-display:block}
+@font-face{font-family:RikkaSymbols;src:url('fonts/NotoSansSymbols2-Regular.ttf') format('truetype');font-display:block}
+@font-face{font-family:RikkaEmoji;src:url('fonts/NotoColorEmoji-emojicompat.ttf') format('truetype');font-display:block}
+@font-face{font-family:RikkaCaveat;src:url('fonts/Caveat.ttf') format('truetype');font-weight:400 700;font-display:block}
+.symbol-math{font-family:RikkaMath,serif}.symbol-extra{font-family:RikkaSymbols,sans-serif}.symbol-emoji{font-family:RikkaEmoji,sans-serif;font-weight:400;font-style:normal;letter-spacing:normal}
+/* System-first fallback also covers source text without changing its contents. */
+#academic code,#academic kbd,#academic pre,#content code,#content kbd,#content pre{font-family:monospace,RikkaEmoji}

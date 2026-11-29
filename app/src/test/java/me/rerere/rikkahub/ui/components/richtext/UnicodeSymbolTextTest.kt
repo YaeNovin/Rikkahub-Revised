@@ -1,0 +1,45 @@
+package me.rerere.rikkahub.ui.components.richtext
+
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import me.rerere.rikkahub.ui.theme.SymbolFontFamilies
+import me.rerere.rikkahub.data.datastore.ChatFontFamily
+import org.junit.Assert.*
+import org.junit.Test
+
+class UnicodeSymbolTextTest {
+    private val fonts = SymbolFontFamilies(FontFamily.Serif, FontFamily.Monospace, FontFamily.Cursive)
+
+    @Test fun fallbackKeepsOriginalTextSurrogatesAndAnnotations() {
+        val original = buildAnnotatedString {
+            append("中文 A 𝓐𝔄𝔸 ℬ ⇧ ♡")
+            addStringAnnotation("URL", "https://example.test", 5, 7)
+        }
+        val result = original.withSymbolFontFallback(fonts)
+        assertEquals(original.text, result.text)
+        assertEquals(original.getStringAnnotations(0, original.length), result.getStringAnnotations(0, result.length))
+        assertEquals(3, result.spanStyles.count { it.end - it.start == 2 })
+        assertEquals(SymbolFontRole.MATH, symbolFontRole(0x1D4D0))
+        assertNull(symbolFontRole('A'.code))
+        assertNull(symbolFontRole(0x2139)) // information emoji must retain its presentation selector
+        assertNull(symbolFontRole(0x2B50)) // system Emoji remains a system glyph when bundled style is off
+    }
+
+    @Test fun sourceCodeAndInlinePlaceholdersKeepTheirOwnFont() {
+        val original = buildAnnotatedString {
+            pushStringAnnotation(CHAT_LITERAL_TAG, "true"); append("𝓐𝔄"); pop()
+            pushStringAnnotation("androidx.compose.foundation.text.inlineContent", "fixture"); append("ℬ"); pop()
+        }
+        assertTrue(original.withSymbolFontFallback(fonts).spanStyles.isEmpty())
+    }
+
+    @Test fun cssUsesOrderedKnownFontNamesAndDoesNotConfuseSansWithSerif() {
+        assertEquals(FontFamily.SansSerif, parseFontFamily("sans-serif"))
+        assertEquals(FontFamily.SansSerif, parseFontFamily("'unknown', Arial, serif"))
+        assertEquals(FontFamily.Cursive, parseFontFamily("'Caveat', cursive"))
+        assertNull(parseFontFamily("my-serifish-font"))
+        assertEquals("RikkaCaveat,system-ui,RikkaEmoji,sans-serif", ChatFontFamily.HANDWRITING.toProseCssFont())
+    }
+}

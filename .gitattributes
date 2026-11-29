@@ -32,6 +32,10 @@ app/src/release/generated/baselineProfiles/*.txt text eol=lf
 
 # Preserve upstream formatting in the bundled OFL and unmodified Verovio module.
 /app/src/main/assets/html/renderers/fonts/DoulosSIL-OFL.txt whitespace=cr-at-eol
+# Preserve upstream OFL bytes and the hashes recorded in symbol-fonts-manifest.json.
+/app/src/main/assets/html/renderers/fonts/Caveat-OFL.txt whitespace=-trailing-space
+/app/src/main/assets/html/renderers/fonts/NotoSansMath-OFL.txt whitespace=-trailing-space
+/app/src/main/assets/html/renderers/fonts/NotoSansSymbols2-OFL.txt whitespace=-trailing-space
 /app/src/main/assets/html/renderers/verovio-6.4.1/verovio.mjs whitespace=-trailing-space
 
 # Highlight fixtures compare literal tokens and require LF across checkouts.

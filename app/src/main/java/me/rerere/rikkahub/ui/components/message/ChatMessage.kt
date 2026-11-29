@@ -292,6 +292,8 @@ fun ChatMessage(
                         linguistic = settings.linguisticRendering,
                         math = settings.enableLatexRendering,
                         renderMode = if (message.role == MessageRole.USER) MarkdownRenderMode.USER_MESSAGE else MarkdownRenderMode.STANDARD,
+                        chatFont = settings.chatFontFamily,
+                        bundledEmoji = settings.useBundledEmoji,
                     ) }
                 }
             },

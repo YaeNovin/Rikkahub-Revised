@@ -8,6 +8,7 @@
     <!-- KaTeX for LaTeX math rendering -->
     <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/katex.min.css">
     <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/academic-prose.css">
+    <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/symbols-v1.css">
     <style>:root{--fg:{{ON_BACKGROUND_COLOR}};--bg:{{BACKGROUND_COLOR}};--accent:{{PRIMARY_COLOR}};--panel:{{SURFACE_VARIANT_COLOR}}}</style>
 
     <!-- Highlight.js for syntax highlighting -->
@@ -194,7 +195,7 @@
         /* Theme colors are dynamically replaced by the Android app */
     </style>
 </head>
-<body>
+<body data-bundled-emoji="{{BUNDLED_EMOJI}}" style="font-family:{{CHAT_FONT_FAMILY}}">
     <div id="preview-status" role="status">正在排版…</div>
     <div id="content"><pre id="preview-fallback" style="white-space:pre-wrap;overflow-wrap:anywhere">{{MARKDOWN_FALLBACK}}</pre></div>
     <script>
@@ -214,6 +215,8 @@
     <script src="https://rikkahub.local/assets/html/renderers/katex.min.js"></script>
     <script src="https://rikkahub.local/assets/html/renderers/mhchem.min.js"></script>
     <script src="https://rikkahub.local/assets/html/renderers/linguistics-v1.js"></script>
+    <script src="https://rikkahub.local/assets/html/renderers/symbols-data-v1.js"></script>
+    <script src="https://rikkahub.local/assets/html/renderers/symbols-v1.js"></script>
     <script src="https://rikkahub.local/assets/html/renderers/academic-prose.js"></script>
     <script src="https://rikkahub.local/assets/html/renderers/markdown-it-katex.js"></script>
     <script src="https://rikkahub.local/assets/html/renderers/markdown-it-task-lists.min.js"></script>
@@ -416,6 +419,7 @@
                     });node.replaceWith(fragment);
                 }
                 if(Object.keys(academicFragments).length)await window.rikkaTypesetAcademic(document.getElementById('content'));
+                else window.rikkaTypesetSymbols(document.getElementById('content'), document.body.dataset.bundledEmoji!=='false');
 
                 // Render mermaid diagrams
                 const mermaidElements = document.querySelectorAll('.mermaid');
@@ -463,6 +467,12 @@
                     link.target = '_blank';
                     link.rel = 'noopener noreferrer';
                 });
+                // Export/preview readiness includes local symbol and decorative fonts.
+                if (document.fonts) {
+                    let fontTimer;
+                    try { await Promise.race([document.fonts.ready, new Promise(resolve => fontTimer = setTimeout(resolve, 8000))]); }
+                    finally { clearTimeout(fontTimer); }
+                }
                 clearTimeout(window.rikkaPreviewTimer);
                 window.__rikkaRenderStatus = 'ready';
                 document.getElementById('preview-status').hidden = true;

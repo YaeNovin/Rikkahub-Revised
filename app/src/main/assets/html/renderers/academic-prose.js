@@ -68,6 +68,7 @@ window.rikkaTypesetAcademic=async function(root){'use strict';
  window.rikkaPrepareExport=prepareExport;
  function finish(){window.__rikkaRenderStatus='ready';}
   try{
+   window.rikkaTypesetSymbols?.(root,document.body.dataset.bundledEmoji!=='false');
    root.querySelectorAll('.prose-math').forEach(n=>{
     let formula=n.textContent;
     formula=formula.replace(/\\begin\{(?:equation\*?|displaymath)\}([\s\S]*?)\\end\{(?:equation\*?|displaymath)\}/g,'$1')

@@ -1672,18 +1672,12 @@ private fun parseLegacyFontSize(
     )
 }
 
-private fun parseFontFamily(fontFamily: String): FontFamily? {
-    val normalized = fontFamily
-        .split(",")
-        .map { it.trim().trim('"', '\'').lowercase() }
-        .firstOrNull()
-        ?: return null
-
-    return when {
-        normalized.contains("mono") || normalized.contains("courier") -> FontFamily.Monospace
-        normalized.contains("serif") || normalized.contains("georgia") || normalized.contains("times") -> FontFamily.Serif
-        normalized.contains("sans") || normalized.contains("arial") || normalized.contains("helvetica") -> FontFamily.SansSerif
-        normalized.contains("cursive") -> FontFamily.Cursive
+internal fun parseFontFamily(fontFamily: String): FontFamily? = fontFamily.split(',').firstNotNullOfOrNull { family ->
+    when (family.trim().trim('"', '\'').lowercase()) {
+        "monospace", "ui-monospace", "courier", "courier new" -> FontFamily.Monospace
+        "sans-serif", "sans", "ui-sans-serif", "arial", "helvetica", "system-ui" -> FontFamily.SansSerif
+        "serif", "ui-serif", "georgia", "times", "times new roman" -> FontFamily.Serif
+        "cursive", "caveat" -> FontFamily.Cursive
         else -> null
     }
 }

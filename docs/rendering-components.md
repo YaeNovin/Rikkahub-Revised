@@ -10,6 +10,8 @@
 
 2026-11-21 开发增补：[语言学与外语渲染](linguistic-rendering.md)。新增 IPA、受控 Ruby 注音、逐词/词素释义、成分句法树和 UD 依存弧线；共用校验、设置与模型工具发现。
 
+2026-11-29 开发增补：[Emoji、花体字与符号字体](symbol-typography.md)。固定 Emoji 18.0、Noto Emoji 2D 2.057、Emoji2 1.7.0，以及数学符号回退和可选 Caveat 2.000 手写字体，统一原生聊天与 HTML 预览中的随包字体。
+
 ## 当前已有能力
 
 2026-09-24 增补：[数理绘图与法阵](math-plot-and-sigil.md)。新增 `math_plot`（含 `math_plan` 别名）的 JSXGraph 受限表达式绘图，以及 SVG 参数化 `sigil`，不是任意 JSXGraph/HTML 脚本运行入口。

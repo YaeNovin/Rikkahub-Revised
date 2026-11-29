@@ -1303,6 +1303,9 @@ enum class ChatFontFamily {
     @SerialName("monospace")
     MONOSPACE,
 
+    @SerialName("handwriting")
+    HANDWRITING,
+
     @SerialName("custom")
     CUSTOM,
 }
@@ -1364,6 +1367,7 @@ data class DisplaySetting(
     val chatFontFamily: ChatFontFamily = ChatFontFamily.DEFAULT,
     val chatCustomFontPath: String = "",
     val chatCustomFontName: String = "",
+    val useBundledEmoji: Boolean = true,
     val enableVolumeKeyScroll: Boolean = false,
     val volumeKeyScrollRatio: Float = 1.0f,
 )

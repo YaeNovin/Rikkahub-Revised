@@ -18,14 +18,18 @@ import org.jsoup.Jsoup
  */
 fun buildMarkdownPreviewHtml(context: Context, markdown: String, colorScheme: ColorScheme,
     linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
-    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): String {
+    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD,
+    chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
+    bundledEmoji: Boolean = true): String {
     val htmlTemplate = context.assets.open("html/mark.html").bufferedReader().use { it.readText() }
-    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math, renderMode)
+    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math, renderMode, chatFont, bundledEmoji)
 }
 
 internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, colorScheme: ColorScheme,
     linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
-    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): String {
+    renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD,
+    chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
+    bundledEmoji: Boolean = true): String {
     val inlineProse = promoteAcademicInlineCode(markdown)
     val protected = protectAcademicProse(protectProseLiteralHtml(inlineProse))
     val source = if (renderMode == MarkdownRenderMode.USER_MESSAGE) preserveUserMessageSource(protected) else protected
@@ -39,6 +43,8 @@ internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, co
     }
     val payload = buildJsonObject { fragments.forEach { (token, html) -> put(token, html) } }.toString().toJavaScriptStringLiteral()
     return htmlTemplate
+        .replace("{{CHAT_FONT_FAMILY}}", chatFont.toProseCssFont())
+        .replace("{{BUNDLED_EMOJI}}", bundledEmoji.toString())
         .replace("{{USER_MESSAGE_MODE}}", (renderMode == MarkdownRenderMode.USER_MESSAGE).toString())
         .replace("{{ACADEMIC_FRAGMENTS_JSON}}", payload)
         .replace("{{BACKGROUND_COLOR}}", colorScheme.background.toCssHex())
@@ -52,4 +58,11 @@ internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, co
         .replace("{{OUTLINE_VARIANT_COLOR}}", colorScheme.outlineVariant.toCssHex())
         .replace("{{MARKDOWN_BASE64}}", normalizeMarkdownProseLinks(encoded, linkEmails = false).base64Encode())
         .replace("{{MARKDOWN_FALLBACK}}", markdown.escapeHtml())
+}
+
+internal fun me.rerere.rikkahub.data.datastore.ChatFontFamily.toProseCssFont(): String = when (this) {
+    me.rerere.rikkahub.data.datastore.ChatFontFamily.SERIF -> "serif,RikkaEmoji"
+    me.rerere.rikkahub.data.datastore.ChatFontFamily.MONOSPACE -> "monospace,RikkaEmoji"
+    me.rerere.rikkahub.data.datastore.ChatFontFamily.HANDWRITING -> "RikkaCaveat,system-ui,RikkaEmoji,sans-serif"
+    else -> "system-ui,RikkaEmoji,sans-serif"
 }
