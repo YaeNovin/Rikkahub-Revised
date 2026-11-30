@@ -50,6 +50,12 @@ internal fun buildLinguisticRendererHtml(id: String, code: String, colors: Color
 
 @androidx.compose.runtime.Composable
 internal fun LinguisticCodePreview(html: String, onViewCreated: (android.webkit.WebView) -> Unit = {}) {
+    BoundedDataCodePreview(html, onViewCreated)
+}
+
+/** Shared lifecycle and natural-height measurement for offline data/text renderers. */
+@androidx.compose.runtime.Composable
+internal fun BoundedDataCodePreview(html: String, onViewCreated: (android.webkit.WebView) -> Unit = {}, maxHeight: androidx.compose.ui.unit.Dp = 400.dp) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val exporting = me.rerere.rikkahub.ui.components.ui.LocalExportContext.current
     // Keep the last measurement while theme/content reloads; resetting it on a
@@ -73,7 +79,7 @@ internal fun LinguisticCodePreview(html: String, onViewCreated: (android.webkit.
     )
     // Measure content, not the root's percentage min-height. One bounded measurement
     // per load avoids fixed empty boxes and does not poll while the user scrolls.
-    androidx.compose.runtime.LaunchedEffect(state.webView, state.isLoading, html, density, exporting) {
+    androidx.compose.runtime.LaunchedEffect(state.webView, state.isLoading, html, density, exporting, maxHeight) {
         if (exporting || state.isLoading) return@LaunchedEffect
         val view = state.webView ?: return@LaunchedEffect
         val deadline = android.os.SystemClock.elapsedRealtime() + 12_000
@@ -98,7 +104,7 @@ internal fun LinguisticCodePreview(html: String, onViewCreated: (android.webkit.
             val contentHeight = measurement?.get("height")?.jsonPrimitive?.doubleOrNull ?: 0.0
             val viewport = measurement?.get("viewport")?.jsonPrimitive?.doubleOrNull ?: 0.0
             if (contentHeight.isFinite() && contentHeight > 0 && viewport > 0 && view.height > 0) {
-                height.value = with(density) { (contentHeight * view.height / viewport).toFloat().toDp() }.coerceIn(88.dp, 400.dp)
+                height.value = with(density) { (contentHeight * view.height / viewport).toFloat().toDp() }.coerceIn(88.dp, maxHeight)
                 return@LaunchedEffect
             }
             kotlinx.coroutines.delay(100)

@@ -4,6 +4,7 @@ import me.rerere.rikkahub.data.render.MAX_DECLARATIVE_SOURCE_CHARS
 
 /** Presentation-only alias mapping. Renderer selection and source bytes stay unchanged. */
 internal fun rendererSourceHighlightLanguage(language: String, source: String? = null): String = when {
+    isTraceryRenderer(language) -> "json"
     scientificRenderer(language) != null -> "json"
     normalizeCodeFenceLanguage(language) == "jsxgraph" && geometryRenderer(language, source) == null -> "javascript"
     geometryRenderer(language) != null -> "json"

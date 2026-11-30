@@ -8,6 +8,28 @@ in Android application packages.
 
 ## Bundled Assets
 
+### Tracery playful grammar generation (2026-11-30)
+
+The dedicated `tracery` renderer uses the **unmodified tracery-grammar 2.8.4**
+source, packaged by v21 from Kate Compton's Tracery project. It is not the
+unrelated npm package named `tracery`. The app-owned Worker and UI adapters are
+separate files; no package lifecycle scripts, recursive npm dependencies,
+author callbacks or network services are used.
+
+Fixed archive: `https://registry.npmjs.org/tracery-grammar/-/tracery-grammar-2.8.4.tgz`.
+Pinned npm integrity and every selected asset's SHA-256/size are recorded in
+the [packaged manifest](../app/src/main/assets/html/renderers/tracery-v1/manifest.json).
+
+The npm package metadata declares **ISC**, but its archive has no LICENSE
+file. That original `package.json` and README are retained alongside the
+source. The original galaxykate/tracery project provides **Apache-2.0**;
+its complete `LICENSE.MD` from fixed commit
+`11db07cb8e3564477de7b9d1eef0b5bb5bd6f391` is also included as
+`html/renderers/tracery-v1/galaxykate-Apache-2.0.txt`. These distinct declarations
+are preserved rather than claiming the work is dual-licensed. Original author
+attribution is retained: Kate Compton (packaged by v21). Source and notice
+files remain separately replaceable. See [format and runtime boundaries](tracery-rendering.md).
+
 ### Offline sky rendering (2026-11-30)
 
 The dedicated `sky_map` renderer packages **d3-celestial 0.7.35**, its bundled

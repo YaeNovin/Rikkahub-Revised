@@ -27,6 +27,7 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
     if (isDeclarativeRenderer(renderer.id)) compileDeclarativeRenderSpec(renderer.id, source)
     if (renderer.id in linguisticRendererIds) compileLinguisticSpec(renderer.id, source)
     if (renderer.id in me.rerere.rikkahub.data.render.scientificRendererIds) me.rerere.rikkahub.data.render.compileScientificSpec(renderer.id, source)
+    if (renderer.id == "tracery") me.rerere.rikkahub.data.render.compileTracerySpec(source)
     if (renderer.id == "annotated_text") require(
         me.rerere.rikkahub.ui.components.richtext.protectAcademicProse(source) != source
     ) { "Provide complete ruby, ipa, vertical, app, choice, note or syntax-tree markup; call list_renderers for the subset" }
@@ -43,7 +44,7 @@ internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: Linguis
 internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true): List<Tool> = listOf(
     Tool(
         name = LIST_RENDERERS_TOOL_NAME,
-        description = "List Android chat renderers: offline scientific charts and 2D sky maps; paginated music, IPA, Ruby, gloss and syntax/dependency trees. Pass renderer for schema, aliases, limits and example. Scientific data require units/provenance/precision. HTML is manual static preview. Does not change settings.",
+        description = "List Android chat renderers: Tracery playful text generation; offline scientific charts and 2D sky maps; paginated music, IPA, Ruby, gloss and syntax/dependency trees. Pass renderer for schema, aliases, limits and example. Scientific data require units/provenance/precision. Tracery is bounded local grammar expansion, not author JavaScript or model reasoning. HTML is manual static preview. Does not change settings.",
         parameters = { InputSchema.Obj(buildJsonObject {
             put("renderer", buildJsonObject { put("type", "string"); put("description", "Optional renderer id/alias; omit for compact catalog.") })
         }) },

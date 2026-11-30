@@ -1,0 +1,36 @@
+{
+  "package": "tracery-grammar",
+  "version": "2.8.4",
+  "source": "https://registry.npmjs.org/tracery-grammar/-/tracery-grammar-2.8.4.tgz",
+  "integrity": "sha512-jUo1Qn1BY6dmlidn8pvbEiVOGVPcw19Qi+6CC+DrS4uJYFfVYLA//KguHU2bDfZrOFxlPkZfN7qf63elYm2pSQ==",
+  "npmLicenseMetadata": "ISC",
+  "originalProject": "https://github.com/galaxykate/tracery",
+  "originalLicense": "Apache-2.0",
+  "licenseNote": "npm tarball contains no LICENSE. Original Apache notice and npm package metadata are retained separately; no claim of dual licensing.",
+  "files": [
+    {
+      "path": "tracery-grammar-2.8.4.js",
+      "sha256": "614de52159ac4cd161503204bb4b79b3514e1fd7136a3aa34dec4178a596a5da",
+      "bytes": 26809,
+      "member": "tracery.js"
+    },
+    {
+      "path": "package-2.8.4.json",
+      "sha256": "474ea2faf8c6de134b0803c25a781f743c3de05d43355dc0c5e79fe09a2c4f60",
+      "bytes": 368,
+      "member": "package.json"
+    },
+    {
+      "path": "README-2.8.4.md",
+      "sha256": "2160c29d02a134eb746c0263cdc152f0bf69621c44580278972037af9ff845a2",
+      "bytes": 2049,
+      "member": "README.md"
+    },
+    {
+      "path": "galaxykate-Apache-2.0.txt",
+      "sha256": "1594b231e4b39721ddd13d127212d3044c6f7c793de8d5662c24f049e87c4661",
+      "bytes": 11327,
+      "upstreamCommit": "11db07cb8e3564477de7b9d1eef0b5bb5bd6f391"
+    }
+  ]
+}
