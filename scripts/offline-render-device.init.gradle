@@ -1,0 +1,13 @@
+// Synthetic WebView/chat fixtures never share data with QA/release installations.
+gradle.beforeProject { project ->
+    project.extensions.extraProperties.set('kotlin.compiler.execution.strategy', 'in-process')
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                def debug = android.buildTypes.getByName('debug')
+                debug.applicationIdSuffix = '.revised.offlinerenderqa'
+                debug.versionNameSuffix = '-offline-render-qa-debug'
+            }
+        }
+    }
+}
