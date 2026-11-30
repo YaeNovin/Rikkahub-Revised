@@ -1,0 +1,74 @@
+[
+  {
+    "body": "Sun",
+    "date": "2026-11-29T00:00:00Z",
+    "raDeg": 244.53069,
+    "decDeg": -21.3728,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "version": "1.2",
+      "source": "NASA/JPL Horizons API"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  },
+  {
+    "body": "Sun",
+    "date": "2026-11-30T00:00:00Z",
+    "raDeg": 245.60327,
+    "decDeg": -21.54261,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "version": "1.2",
+      "source": "NASA/JPL Horizons API"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  },
+  {
+    "body": "Moon",
+    "date": "2026-11-29T00:00:00Z",
+    "raDeg": 130.02383,
+    "decDeg": 19.82643,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "version": "1.2",
+      "source": "NASA/JPL Horizons API"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  },
+  {
+    "body": "Moon",
+    "date": "2026-11-30T00:00:00Z",
+    "raDeg": 143.85019,
+    "decDeg": 14.53655,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "version": "1.2",
+      "source": "NASA/JPL Horizons API"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  },
+  {
+    "body": "Mars",
+    "date": "2026-11-29T00:00:00Z",
+    "raDeg": 153.67447,
+    "decDeg": 13.30025,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "source": "NASA/JPL Horizons API",
+      "version": "1.2"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27499%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  },
+  {
+    "body": "Mars",
+    "date": "2026-11-30T00:00:00Z",
+    "raDeg": 154.04848,
+    "decDeg": 13.18948,
+    "reference": "NASA/JPL Horizons DE441, Earth geocenter, astrometric ICRF, quantity 1, UTC; printed to 0.00001 degree",
+    "signature": {
+      "source": "NASA/JPL Horizons API",
+      "version": "1.2"
+    },
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27499%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272026-11-29%2000%3A00%27&STOP_TIME=%272026-11-30%2000%3A00%27&STEP_SIZE=%271%20d%27&QUANTITIES=%271%27&CSV_FORMAT=%27YES%27&ANG_FORMAT=%27DEG%27&REF_SYSTEM=%27ICRF%27"
+  }
+]

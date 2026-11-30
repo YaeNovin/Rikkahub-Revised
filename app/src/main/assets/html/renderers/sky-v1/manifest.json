@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "runtimeNetwork": false,
+  "packages": {
+    "d3-celestial": {
+      "version": "0.7.35",
+      "integrity": "sha512-cURxIl0E+FGWnYj6gTDt80SjuiM9lklcGykj/skVy7glDg5nj/QxTUoPPArU+bpEQ+1fLy5hi920OvJ/TgliRw==",
+      "source": "https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz"
+    },
+    "maplibre-gl": {
+      "version": "6.4.1",
+      "integrity": "sha512-KzxQKtfBu/pSz1C+yW1hNS9eyj2h2lC7ufdAi6/SEt177n3oAfDfmUmslRfJdXY7ReAFBcnvwsqmiyoDhtA9GQ==",
+      "source": "https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.4.1.tgz"
+    }
+  },
+  "files": [
+    {
+      "path": "vendor/d3-celestial-0.7.35/celestial.min.js",
+      "bytes": 124709,
+      "sha256": "c9bddddde8a4774506adf903d2514cf0bde5a57446c164025ad5b1fabf419119",
+      "package": "d3-celestial",
+      "member": "celestial.min.js"
+    },
+    {
+      "path": "vendor/d3-celestial-0.7.35/d3-3.5.17.min.js",
+      "bytes": 151736,
+      "sha256": "54add204da301145a792a3a60cff7677e827b4c189b2668311d7428581edaeec",
+      "package": "d3-celestial",
+      "member": "lib/d3.min.js"
+    },
+    {
+      "path": "licenses/d3-celestial-0.7.35-BSD-3-Clause.txt",
+      "bytes": 1491,
+      "sha256": "95e8d6c281db702112e3f990c9c2958a4b412e2cfc09d419ec33f1227aa8dce4",
+      "package": "d3-celestial",
+      "member": "LICENSE"
+    },
+    {
+      "path": "licenses/d3-celestial-0.7.35-README.md",
+      "bytes": 41302,
+      "sha256": "3083d5f94596a2c2674d24f99dddb79b9b6055bb6e5ccae255d436a134f1289f",
+      "package": "d3-celestial",
+      "member": "readme.md"
+    },
+    {
+      "path": "licenses/d3-celestial-data-README.md",
+      "bytes": 7840,
+      "sha256": "78e869dbc69f9552882d82c9ed1db0e2527a3ed181b083ee163942ff9325883a",
+      "package": "d3-celestial",
+      "member": "data/readme.md"
+    },
+    {
+      "path": "data/stars.6.json",
+      "bytes": 656721,
+      "sha256": "0297b8fa3adfbce1dc26566f61c4abcc1df4f29c6a28729ca06b56d1c6d25602",
+      "package": "d3-celestial",
+      "member": "data/stars.6.json"
+    },
+    {
+      "path": "data/constellations.lines.json",
+      "bytes": 27136,
+      "sha256": "294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c",
+      "package": "d3-celestial",
+      "member": "data/constellations.lines.json"
+    },
+    {
+      "path": "data/mw.json",
+      "bytes": 534254,
+      "sha256": "aee221a7a0e879418e685de00c3e68fbdfac5667c0a8aab74929ef9cf4aab4fb",
+      "package": "d3-celestial",
+      "member": "data/mw.json"
+    },
+    {
+      "path": "vendor/maplibre-gl-6.4.1/maplibre-gl.mjs",
+      "bytes": 567005,
+      "sha256": "97e8b9a39ab8b823d6a0caf9c312237262bc9138a6162d9e29606f5f8d24127d",
+      "package": "maplibre-gl",
+      "member": "dist/maplibre-gl.mjs"
+    },
+    {
+      "path": "vendor/maplibre-gl-6.4.1/maplibre-gl-shared.mjs",
+      "bytes": 482036,
+      "sha256": "fcf4d81450df235da0aea74897cc23926774b5228d38ae1de6a7d701c5905785",
+      "package": "maplibre-gl",
+      "member": "dist/maplibre-gl-shared.mjs"
+    },
+    {
+      "path": "vendor/maplibre-gl-6.4.1/maplibre-gl-worker.mjs",
+      "bytes": 18592,
+      "sha256": "ce4957017fe705ac2f9ebef206cca966d08d8621756c39326a78cf09757e7d75",
+      "package": "maplibre-gl",
+      "member": "dist/maplibre-gl-worker.mjs"
+    },
+    {
+      "path": "vendor/maplibre-gl-6.4.1/maplibre-gl.css",
+      "bytes": 83195,
+      "sha256": "8e2dbbab312dc57656fbb76e9fa5308c75c9d7c7ba5808a7d55bcdb64cc813fa",
+      "package": "maplibre-gl",
+      "member": "dist/maplibre-gl.css"
+    },
+    {
+      "path": "licenses/maplibre-gl-6.4.1-LICENSE.txt",
+      "bytes": 5984,
+      "sha256": "ee5fc05a0677eaf69601d2c7db0d9ecd6cc27c3abc1d0733bc9ed34707cf8ef2",
+      "package": "maplibre-gl",
+      "member": "LICENSE.txt"
+    },
+    {
+      "path": "licenses/d3-3.5.17-BSD-3-Clause.txt",
+      "bytes": 1429,
+      "sha256": "e4796bd1fdc09e06a3683957a177d59b38aec4143df81b2d25472438f5763482",
+      "source": "https://raw.githubusercontent.com/d3/d3/v3.5.17/LICENSE"
+    }
+  ]
+}

@@ -216,13 +216,15 @@ private fun HighlightCodeBlockBody(
         canRenderInteractiveCodeBlock(normalizedLanguage, code)
     val linguisticId = remember(normalizedLanguage) { me.rerere.rikkahub.data.render.RendererCatalog.find(normalizedLanguage)?.id?.takeIf { it in me.rerere.rikkahub.data.render.linguisticRendererIds } }
     val canRenderLinguistic = renderComplete && linguisticId != null && settings.displaySetting.linguisticRendering.enabled(linguisticId) && code.length <= me.rerere.rikkahub.data.render.MAX_LINGUISTIC_SOURCE_CHARS
+    val scienceId = remember(normalizedLanguage) { scientificRenderer(normalizedLanguage) }
+    val canRenderScience = renderComplete && scienceId != null && code.length <= me.rerere.rikkahub.data.render.MAX_SCIENTIFIC_SOURCE_CHARS
     val linguisticForeground = rememberReadableTextSurface(richContent.container, androidx.compose.material3.LocalContentColor.current).foreground
     val linguisticBaseColors = MaterialTheme.colorScheme
     val linguisticColors = remember(linguisticBaseColors, linguisticForeground) {
         linguisticBaseColors.copy(onSurface = linguisticForeground, onSurfaceVariant = linguisticForeground)
     }
     val linguisticFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    val canShowVisualPreview = renderVisuals && (canRenderLinguistic || canInlinePreview || canRenderMermaid || canRenderInteractive || canRenderTerminal || canRenderGeometry)
+    val canShowVisualPreview = renderVisuals && (canRenderScience || canRenderLinguistic || canInlinePreview || canRenderMermaid || canRenderInteractive || canRenderTerminal || canRenderGeometry)
     val badgeDocument = rememberMarkdownFenceBadges(code, renderVisuals && renderComplete && isMarkdownBadgeFence(normalizedLanguage))
     val canRenderBadges = badgeDocument?.badges?.isNotEmpty() == true
     val canTogglePreview = canShowVisualPreview || canRenderBadges
@@ -240,6 +242,7 @@ private fun HighlightCodeBlockBody(
     ) {
         when {
             !canShowVisualPreview -> null
+            canRenderScience -> buildScientificRendererHtml(requireNotNull(scienceId), code, linguisticColors, renderErrorMessage, linguisticFontScale)
             canRenderLinguistic -> buildLinguisticRendererHtml(requireNotNull(linguisticId), code, linguisticColors, renderErrorMessage, linguisticFontScale)
             canRenderGeometry -> buildGeometryPreviewHtml(requireNotNull(geometry), code, darkMode)
             canRenderTerminal -> buildTerminalPreviewHtml(code, darkMode)
@@ -321,6 +324,7 @@ private fun HighlightCodeBlockBody(
             }
             Column(Modifier.fillMaxWidth().padding(if (canRenderGeometry) 0.dp else 12.dp)) {
                 when {
+                    canRenderScience -> ScientificCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })
                     canRenderLinguistic -> LinguisticCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })
                     canRenderGeometry -> GeometryCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })
                     canRenderTerminal -> TerminalCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })
@@ -642,7 +646,7 @@ private fun HighlightCodeActions(
     ) {
         Text(
             text = when {
-                isTerminalFence(language) -> "$language · 只读展示"
+                isTerminalFence(language) -> language
                 normalizeCodeFenceLanguage(language) == "html" -> "$language · 手动静态预览"
                 else -> language
             },

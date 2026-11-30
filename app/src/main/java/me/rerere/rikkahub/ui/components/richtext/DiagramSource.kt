@@ -65,6 +65,8 @@ internal fun resolveDiagramLanguage(language: String, code: String): String {
     if (code.length > MAX_DIAGRAM_SOURCE_LENGTH) return declared
     if (declared in GENERIC_JSON_LANGUAGES) {
         val data = parseDiagramData(source)
+        // Scientific schema needs explicit discovery/validation, never raw ECharts inference.
+        if (data is JsonObject && "precision" in data && "origin" in data && "sources" in data) return declared
         if (data is JsonArray && data.isNotEmpty() && data.all { it.isGeoJson() }) return "geojson"
         val json = data as? JsonObject
         if (json != null) {

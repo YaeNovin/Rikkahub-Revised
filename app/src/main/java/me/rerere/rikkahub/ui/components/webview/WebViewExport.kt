@@ -29,7 +29,10 @@ internal val WEBVIEW_EXPORT_PROBE = """
         // Natural-height diagrams (scores, SVG, Mermaid) must not export just
         // their scrolled viewport. Canvas charts/maps keep their fixed viewport.
         const diagram = document.querySelector('#diagram-container') || document.querySelector('#renderer');
-        if (diagram && !diagram.querySelector('canvas') && !diagram.classList.contains('leaflet-container')) {
+        const scientific = document.querySelector('meta[name=rikkahub-preview][content=scientific-v1]');
+        // Scientific pages explicitly fit their chart viewport or scale the SVG viewBox.
+        // Generic CSS resizing would crop an ECharts SVG that has no viewBox.
+        if (diagram && !scientific && !diagram.querySelector('canvas') && !diagram.classList.contains('leaflet-container')) {
           style.textContent += '#diagram-container,#renderer{overflow:visible!important;height:auto!important;min-height:0!important}' +
             '#diagram-container svg,#renderer svg{max-width:100%!important;height:auto!important}';
           diagram.scrollLeft = diagram.scrollTop = 0;

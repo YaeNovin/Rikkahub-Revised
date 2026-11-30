@@ -14,7 +14,7 @@ internal data class RendererSpec(
 )
 
 internal object RendererCatalog {
-    const val version = 10
+    const val version = 12
     private const val curveNotes = " Shared curve layer: {type:curve,formula:hypotrochoid|epitrochoid|lissajous|harmonic,radius:80}. " +
         "Default formula hypotrochoid. Trochoids: fixed integer 1..24 (default 7), rolling integer 1..12 (default 3), " +
         "pen 0..2 (default .7, distance/rolling radius); hypotrochoid requires fixed>rolling. " +
@@ -25,7 +25,7 @@ internal object RendererCatalog {
         "generated closed paths fit within radius. Fixed app-owned formulas and sampling, no expression/script/samples fields; " +
         "<=24000 curve vertices after symmetry copies. " +
         "Example layer: {\"type\":\"curve\",\"formula\":\"hypotrochoid\",\"fixed\":7,\"rolling\":3,\"pen\":0.7,\"radius\":80}."
-    val entries = musicRendererSpecs + linguisticRendererSpecs + listOf(
+    val entries = scientificRendererSpecs + musicRendererSpecs + linguisticRendererSpecs + listOf(
         RendererSpec("annotated_text", "Annotated literary / linguistic prose", "Controlled inline HTML and TEI critical-apparatus subset; no code fence",
             """<vertical lang="ja"><ruby>古語<rt>こご</rt></ruby>の文。<app><lem>春</lem><rdg wit="#A">花</rdg><note>異文</note></app></vertical>""",
             setOf("annotated_text", "literature", "critical_apparatus"), maxChars = 32768,

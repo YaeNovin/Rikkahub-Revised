@@ -1,0 +1,16 @@
+// Local JVM/rendering checks against the production release source set; no APK replacement.
+gradle.beforeProject { project ->
+    project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        minHeapSize = '64m'
+        maxHeapSize = '384m'
+        maxParallelForks = 1
+    }
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            def components = project.extensions.getByName('androidComponents')
+            components.beforeVariants(components.selector().withBuildType('release')) { variant ->
+                variant.enableUnitTest = true
+            }
+        }
+    }
+}

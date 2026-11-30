@@ -92,6 +92,10 @@ private const val FULLSCREEN_PREVIEW_BODY_CLASS = "rikkahub-fullscreen-preview"
 private const val READONLY_TERMINAL_SELECTOR = "meta[name=rikkahub-preview][content=terminal-readonly]"
 private const val MUSIC_SCORE_SELECTOR = "meta[name=rikkahub-preview][content=music-score]"
 private const val LINGUISTIC_SELECTOR = "meta[name=rikkahub-preview][content=linguistic-v1]"
+private const val SCIENTIFIC_SELECTOR = "meta[name=rikkahub-preview][content=scientific-v1]"
+
+internal fun isScientificPreview(content: String): Boolean =
+    content.contains("scientific-v1") && Jsoup.parse(content).head().selectFirst(SCIENTIFIC_SELECTOR) != null
 
 internal fun isLinguisticPreview(content: String): Boolean =
     content.contains("linguistic-v1") && Jsoup.parse(content).head().selectFirst(LINGUISTIC_SELECTOR) != null
@@ -103,12 +107,17 @@ internal fun isMusicScorePreview(content: String): Boolean =
     content.contains("music-score") && Jsoup.parse(content).head().selectFirst(MUSIC_SCORE_SELECTOR) != null
 
 internal fun previewSupportsGlobalBackground(content: String): Boolean =
-    !isReadonlyTerminalPreview(content) && !isMusicScorePreview(content) && (!me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) ||
+    !isScientificPreview(content) && !isReadonlyTerminalPreview(content) && !isMusicScorePreview(content) && (!me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) ||
         me.rerere.rikkahub.ui.components.richtext.isDecorativeGeometryPreview(content))
 
 internal fun prepareFullscreenPreviewHtml(content: String, useGlobalBackground: Boolean = false): String {
     if (content.isBlank()) return content
     val document = Jsoup.parse(content)
+    if (document.head().selectFirst(SCIENTIFIC_SELECTOR) != null) {
+        document.outputSettings().prettyPrint(false)
+        document.body().attr("data-scientific-fullscreen", "true")
+        return document.outerHtml()
+    }
     // Natural text selection, Ruby layout and ordered arcs own their scroll surfaces.
     if (document.head().selectFirst(LINGUISTIC_SELECTOR) != null) {
         document.outputSettings().prettyPrint(false)
@@ -249,12 +258,16 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
     val preview = cached?.takeIf { it.first == contentId }?.second
     val selfManagedPreview = remember(url, preview) {
         url.isEmpty() && (isReadonlyTerminalPreview(preview?.getOrNull().orEmpty()) ||
+            isScientificPreview(preview?.getOrNull().orEmpty()) ||
             isLinguisticPreview(preview?.getOrNull().orEmpty()) ||
             isMusicScorePreview(preview?.getOrNull().orEmpty()) ||
             me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(preview?.getOrNull().orEmpty()))
     }
     val geometryPreview = remember(url, preview) {
         url.isEmpty() && me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(preview?.getOrNull().orEmpty())
+    }
+    val scientificPreview = remember(url, preview) {
+        url.isEmpty() && isScientificPreview(preview?.getOrNull().orEmpty())
     }
     val backgroundSupported = remember(url, preview) {
         url.isEmpty() && preview?.isSuccess == true && previewSupportsGlobalBackground(preview.getOrThrow())
@@ -396,7 +409,7 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
             WebView(
                 state = state,
                 transparentBackground = url.isEmpty(),
-                nativeZoomEnabled = !geometryPreview,
+                nativeZoomEnabled = !geometryPreview && !scientificPreview,
                 onUpdated = { view ->
                     if (backgroundSupported) view.evaluateJavascript(
                         previewBackgroundScript(previewBackgroundEnabled, chromeForeground),
@@ -406,7 +419,7 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(it)
-                    .then(if (geometryPreview) Modifier.windowInsetsPadding(
+                    .then(if (geometryPreview || scientificPreview) Modifier.windowInsetsPadding(
                         WindowInsets.safeDrawing.union(WindowInsets.statusBarsIgnoringVisibility)
                             .union(WindowInsets.navigationBarsIgnoringVisibility).union(WindowInsets.displayCutout)
                     ).padding(bottom = 56.dp) else Modifier),

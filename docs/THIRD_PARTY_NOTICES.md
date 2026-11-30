@@ -8,6 +8,39 @@ in Android application packages.
 
 ## Bundled Assets
 
+### Offline sky rendering (2026-11-30)
+
+The dedicated `sky_map` renderer packages **d3-celestial 0.7.35**, its bundled
+**D3 3.5.17**, and **MapLibre GL JS 6.4.1** under `html/renderers/sky-v1/`.
+Vendor script/module/CSS bytes are unchanged. Full upstream BSD notices and
+MapLibre's additional notices are in that directory's `licenses/`, alongside
+the original d3-celestial README and data-format documentation. No Mapbox token,
+online styles, tiles, glyph service, sprites or CDN is used. MapLibre's worker
+and its shared module are deployed together, and loaded only for the GL view.
+
+Fixed archives:
+
+- `https://registry.npmjs.org/d3-celestial/-/d3-celestial-0.7.35.tgz`
+- `https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.4.1.tgz`
+
+The [packaged inventory](../app/src/main/assets/html/renderers/sky-v1/manifest.json)
+records pinned npm SHA-512 integrity and every selected file's SHA-256, size and
+archive member. `scripts/vendor_sky_assets.py` verifies that inventory offline;
+`--fetch` is an explicit development-time operation, never an app behavior.
+The separately supplied D3 notice is from its immutable `v3.5.17/LICENSE`, read
+through AnySearch when direct access to raw.githubusercontent.com failed.
+
+Scientific data retain their own source attribution; the library BSD license
+does not relicense upstream scientific catalogues. `stars.6.json` contains
+5044 XHIP-derived positions/magnitudes (Anderson & Francis 2012, VizieR V/137D),
+`constellations.lines.json` contains 89 line features derived from the upstream
+IAU constellation illustrations, and `mw.json` contains five Milky Way outline
+layers credited upstream to José R. Vieira. The original upstream source list
+is preserved in `sky-v1/licenses/d3-celestial-0.7.35-README.md`. These reference
+layers are not survey imagery, official constellation boundaries or a precision
+astrometry service. No translated star-name datasets or deep-sky catalogues are
+bundled. See [implementation and offline boundaries](offline-sky-rendering.md).
+
 ### Offline ECharts map data (2026-09-09)
 
 `html/maps/china.json` and `html/maps/world.json` are unchanged data files from

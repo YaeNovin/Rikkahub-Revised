@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;min-height:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;font-size:calc(15px * var(--text-scale,1));line-height:1.5}
+#renderer{height:100%;padding:0;position:relative;overflow:hidden}
+.science-viewport{position:relative;width:100%;height:100%;overflow:hidden;direction:ltr}
+.sky-engine-content,.sky-view{position:absolute;inset:0}
+.science-scene{position:absolute;transform-origin:0 0;max-width:none!important}
+.science-plot-scroll{width:max(100%,calc(280px * var(--text-scale,1)));overflow:visible}
+.science-chart{width:100%;height:340px;direction:ltr}.science-chart svg{max-width:none!important}
+.sky-svg{display:block;color:var(--fg);background:var(--bg);touch-action:pan-y}
+.sky-svg .grid{stroke:var(--line);stroke-width:.7;opacity:.6;fill:none}
+.sky-svg .connections{stroke:var(--fg);stroke-width:1;opacity:.6;fill:none}
+.sky-svg .star{fill:var(--accent);stroke:var(--bg);stroke-width:.8;cursor:pointer}
+.sky-svg text{fill:var(--fg);font-family:system-ui,sans-serif}
+.sky-svg .star:focus,.sky-svg .star.selected{stroke:var(--accent);stroke-width:3}
+.sky-basemap{pointer-events:none}.catalog-stars{fill:var(--fg);opacity:.7}
+.catalog-constellation{stroke:var(--accent);stroke-width:.7;opacity:.5;fill:none}
+.catalog-milky-way{fill:var(--accent);opacity:.05;stroke:none}
+.sky-gl-stage{position:absolute;inset:0;width:100%;height:100%;direction:ltr}.sky-gl-stage canvas{max-width:100%}
+/* Code-card chrome belongs to Compose. Data is available on demand in fullscreen. */
+.science-controls{display:none}
+body[data-scientific-fullscreen] .science-controls{display:flex;position:fixed;z-index:2;top:8px;right:8px;gap:4px}
+.science-controls button{font:inherit;color:var(--fg);font-size:20px;line-height:1;min-height:44px;width:44px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);opacity:.94}
+body[data-scientific-fullscreen] .science-scene{cursor:grab;touch-action:none}
+.science-info{color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;width:min(92vw,720px);max-height:80vh;padding:16px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.science-info::backdrop{background:#0008}.science-info h2{font-size:1.12em;margin:0 0 8px}.science-info p{margin:6px 0}
+.science-meta,.science-source-list{font-size:.9em}.science-meta dt,.science-source-list dt{font-weight:650}
+.science-meta dd,.science-source-list dd{margin:0 0 6px;white-space:pre-wrap}
+.science-axes{font-size:.9em;white-space:pre-wrap}.science-footnote{font-size:.85em;white-space:pre-wrap}
+.science-selection{white-space:pre-wrap;border-inline-start:3px solid var(--line);padding:6px 10px}.science-selection:empty{display:none}
+.science-info details{margin:12px 0}.science-info summary{cursor:pointer;min-height:36px}
+.science-table-scroll{overflow:auto;direction:ltr}.science-table{border-collapse:collapse;font-size:.85em;white-space:nowrap}
+.science-table td,.science-table th{border:1px solid var(--line);padding:6px 8px;text-align:start}
+.science-table button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);padding:4px;cursor:pointer}
+#render-error{color:var(--fg);padding:12px;white-space:pre-wrap;margin:0;max-height:100%;overflow:auto}
+.science-export .science-controls,.science-export .science-info{display:none!important}
