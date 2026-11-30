@@ -12,6 +12,14 @@
 
 2026-11-29 开发增补：[Emoji、花体字与符号字体](symbol-typography.md)。固定 Emoji 18.0、Noto Emoji 2D 2.057、Emoji2 1.7.0，以及数学符号回退和可选 Caveat 2.000 手写字体，统一原生聊天与 HTML 预览中的随包字体。
 
+2026-11-30 开发增补：[天文学展示与科学数据语义](astronomy-rendering.md)。目录版本 11、30 类；新增复用 ECharts 的科学数据图表与离线二维天球点图，明确单位、参考架、时间标度、误差和来源。Astronomy Engine 仍为独立本机评估，未开放运行时计算或接入 Aladin。
+
+同日离线增强：[星图底图与双渲染入口](offline-sky-rendering.md)，目录升至版本 12、仍为 30 类。随包 d3-celestial 0.7.35 / D3 3.5.17、5044 颗参考恒星、星座连线与银河轮廓；可选 MapLibre GL JS 6.4.1 平面墨卡托星区，脚本、Worker、样式与数据全部离线，无在线底图回退。
+
+同日娱乐扩展：[Tracery 趣味文字](tracery-rendering.md)，当前目录版本 **13 / 31 类**。使用固定离线 tracery-grammar 2.8.4，支持中文规则、小故事、名字和短诗卡片、固定种子、换组/复现/复制；实际展开在可终止的本地 Worker 中完成，结果不自动注入聊天上下文。
+
+同日[新版图像预览真机验证](scientific-preview-device-qa-20261130.md)：统一图像代码卡片，天文全屏支持拖动、双指缩放和按需信息；20 组主场景及 4 次聊天进入生产全屏页通过，外部渲染资源请求为 0。
+
 ## 当前已有能力
 
 2026-09-24 增补：[数理绘图与法阵](math-plot-and-sigil.md)。新增 `math_plot`（含 `math_plan` 别名）的 JSXGraph 受限表达式绘图，以及 SVG 参数化 `sigil`，不是任意 JSXGraph/HTML 脚本运行入口。
@@ -29,6 +37,7 @@
 | ABC 五线谱 | 本地 ABCJS 6.2.2 | `abc` / `abcjs`；目前主要是乐谱绘制 |
 | 简谱 | 项目自研 SVG 渲染器 | `jianpu` / `numbered` / `numbered-notation` / `简谱` 等别名 |
 | 语法铁路图 | 本地 railroad-diagrams 官方提交 `736dec7`，加项目内 EBNF / 构造语法解析器 | `railroad` / `railroad-diagram` / `grammar` / `ebnf`；支持受限 Diagram 构造语法及 Stack 多行顺序，不执行任意 JS |
+| Tracery 趣味文字 | 本地 tracery-grammar 2.8.4，独立 Worker | `tracery` / `tracery-grammar`；明确 JSON 规则、种子、变量和受限修饰器；不占用铁路图的 grammar 别名 |
 | SVG 与 HTML 预览 | Android WebView；SVG 图片文件另由 Coil SVG 解码 | `svg` / `html`，完整 XML 中的 SVG，以及未包裹代码块的 SVG；原始 SVG 按整个文档处理 |
 | LaTeX 数学公式 | 聊天内 JLaTeXMath Android 1.5；整条消息网页预览使用 KaTeX 0.16.8 | 行内/块级公式；网页预览另加载 mhchem 化学公式扩展，不能等同于原生聊天支持全部宏 |
 | 代码语法高亮与 Diff | 项目 Kotlin 高亮器（移植 highlight.js 语法）与 Compose DiffView | 多语言代码块、diff/patch 等；符合结构的独立统一 Diff 可识别 |
