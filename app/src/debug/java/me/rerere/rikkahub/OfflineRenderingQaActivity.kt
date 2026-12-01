@@ -44,10 +44,21 @@ class OfflineRenderingQaActivity : ComponentActivity() {
             "tracery-poem" -> "tracery" to """{"origin":["#时刻#，#花#。\n#风#。"],"时刻":["日暮","清晨"],"花":["桃花寄来一封信","海棠落在窗前"],"风":["远山仍在梦里","纸船驶向月色"]}"""
             "tracery-recursive" -> "tracery" to """{"origin":"#origin#"}"""
             "tracery-literal" -> "tracery" to """{"origin":"<img src=https://external.invalid/x> <script>window.injected=true</script> 😀 /ɪ/ DOUBLEBACKSLASH"}"""
-            else -> "tracery" to TRACERY_EXAMPLE
+            "abc-long" -> "abc" to ("X:1\nT:Pagination QA\nM:4/4\nL:1/4\nK:C\n" + (1..24).joinToString("\n") { "C D E F | G A B c | c B A G | F E D C |" })
+            else -> requireNotNull(RendererCatalog.find(id)) { "Unknown synthetic renderer" }.let { it.id to it.example }
         }
         val colors=if(dark)darkColorScheme()else lightColorScheme()
-        val html=if(language=="tracery")buildTraceryRendererHtml(source,colors,scale)else buildScientificRendererHtml(language,source,colors,fontScale=scale)
+        val html=when {
+            language=="tracery" -> buildTraceryRendererHtml(source,colors,scale)
+            language in scientificRendererIds -> buildScientificRendererHtml(language,source,colors,fontScale=scale)
+            language in linguisticRendererIds -> buildLinguisticRendererHtml(language,source,colors,"Rendering failed")
+            language in setOf("math_plot","sigil","pattern") -> buildGeometryPreviewHtml(language,source,dark)
+            language=="terminal" -> buildTerminalPreviewHtml(source,dark)
+            language=="mermaid" -> buildMermaidHtml(source,colors)
+            language in setOf("svg","html") -> buildCodePreviewHtml(source,language)
+            else -> buildInteractiveRendererHtml(requireNotNull(InteractiveCodeRenderer.fromLanguage(language)),source,colors)
+        }
+        val previewId=if(mode=="controls")WebViewContentCache.store(cacheDir,html)else null
         File(filesDir,"offline-render-qa").apply{mkdirs()}.resolve("fixture.json").writeText(buildJsonObject {
             put("fixture",id);put("dark",dark);put("fontScale",scale);put("mode",mode);put("role",role);put("language",language)
         }.toString())
@@ -72,7 +83,7 @@ class OfflineRenderingQaActivity : ComponentActivity() {
                         val conversation=remember{Conversation(assistantId=assistant.id,messageNodes=listOf(
                             (if(role=="user")UIMessage.user(content)else UIMessage.assistant(content)).toMessageNode()))}
                         val toaster=com.dokar.sonner.rememberToasterState()
-                        val navigator=remember{Navigator(mutableStateListOf(Screen.Log))}
+                        val navigator=remember{Navigator(mutableStateListOf<androidx.navigation3.runtime.NavKey>(Screen.Log).apply { if(previewId!=null)add(Screen.WebView(contentId=previewId)) })}
                         val tts=me.rerere.rikkahub.ui.hooks.rememberCustomTtsState()
                         CompositionLocalProvider(LocalSettings provides settings,LocalNavController provides navigator,
                             LocalToaster provides toaster,LocalTTSState provides tts,LocalDarkMode provides dark) {

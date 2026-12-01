@@ -1,4 +1,4 @@
-"""Wireless-only real-device validation of synthetic Tracery, celestial and MapLibre renderers."""
+"""Real-device validation of synthetic Tracery, celestial and MapLibre renderers."""
 from __future__ import annotations
 import argparse
 import json
@@ -16,11 +16,13 @@ def main():
     parser.add_argument('--serial',required=True)
     parser.add_argument('--adb',default='adb')
     parser.add_argument('--install',action='store_true')
+    parser.add_argument('--allow-usb',action='store_true',help='Explicitly allow an authorized USB device')
     parser.add_argument('--smoke',action='store_true')
     parser.add_argument('--output',type=Path,default=ROOT/'build/reports/offline-render-device')
     args=parser.parse_args()
-    if not (re.fullmatch(r'\d{1,3}(?:\.\d{1,3}){3}:\d+',args.serial) or args.serial.endswith('._adb-tls-connect._tcp')):
-        parser.error('Only a wireless ADB serial is allowed')
+    wireless=bool(re.fullmatch(r'\d{1,3}(?:\.\d{1,3}){3}:\d+',args.serial) or args.serial.endswith('._adb-tls-connect._tcp'))
+    if not wireless and not args.allow_usb:
+        parser.error('Use --allow-usb to explicitly select an authorized USB device')
     a=Adb(args.adb,args.serial);out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     if args.install:
         folder=ROOT/'app/build/outputs/apk/debug';metadata=json.loads((folder/'output-metadata.json').read_text(encoding='utf-8'))
@@ -34,7 +36,7 @@ def main():
         a.run('shell','settings','put','system','screen_off_timeout','1800000')
         (out/'device.json').write_text(json.dumps({'model':a.run('shell','getprop','ro.product.model'),
             'android':a.run('shell','getprop','ro.build.version.release'),'webview':a.run('shell','dumpsys','webviewupdate'),
-            'connection':'wireless','wifiRetainedForAdb':True,'package':PACKAGE},ensure_ascii=False,indent=2),encoding='utf-8')
+            'connection':'wireless' if wireless else 'USB','wifiRetainedForAdb':wireless,'package':PACKAGE},ensure_ascii=False,indent=2),encoding='utf-8')
         fixtures=[('tracery',True,1,'full','assistant'),('celestial',True,1,'full','assistant'),('maplibre',True,1,'full','assistant')]
         if not args.smoke:
             fixtures += [('tracery',False,1,'full','assistant'),('tracery',True,2,'full','assistant'),
@@ -68,7 +70,7 @@ def main():
             (folder/'meminfo.txt').write_text(a.run('shell','dumpsys','meminfo',PACKAGE),encoding='utf-8')
             (folder/'logcat.txt').write_text(a.run('logcat','-d','--pid',pid,'-t','600'),encoding='utf-8')
             a.run('forward','--remove','tcp:'+forward);forward=None
-        (out/'results.json').write_text(json.dumps({'package':PACKAGE,'connection':'wireless','results':results},ensure_ascii=False,indent=2),encoding='utf-8')
+        (out/'results.json').write_text(json.dumps({'package':PACKAGE,'connection':'wireless' if wireless else 'USB','results':results},ensure_ascii=False,indent=2),encoding='utf-8')
         return 0 if all(r['passed'] for r in results) else 1
     finally:
         if forward:a.run('forward','--remove','tcp:'+forward)
