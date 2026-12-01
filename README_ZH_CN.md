@@ -22,20 +22,36 @@
 
 ## ✨ 你可以用它做什么
 
-- **用自己的供应商和模型聊天。** 接入 OpenAI、Gemini 或 Claude 兼容服务，使用流式回答、图片与文档输入、网页搜索和助手配置。
-- **管理长对话的上下文。** 从任意消息创建分支，自动总结历史，为助手绑定本地知识库、记忆或世界书。
-- **在对话中查看富文本和交互内容。** 浏览 Markdown 表格、搜索引用、公式、代码高亮、图表、关系图、曲谱和只读 ANSI 终端预览。
-- **按自己的习惯使用界面。** 可从壁纸提取文字颜色，开启 HEX 色块和引号高亮，使用语音服务或内置 Web 界面。
+- **用自己的供应商和模型聊天。** 接入 OpenAI、Gemini 或 Claude 兼容服务，配置助手和模型参数，使用流式回答，以及对应模型和协议支持的图片、音频、视频与文档输入。
+- **管理长对话的上下文。** 从消息创建分支、总结历史，为助手绑定记忆、本地知识库或世界书；引用可打开网页，也可定位到知识库的对应片段。
+- **在对话中阅读丰富内容。** 查看 Markdown 表格、数学与化学公式、代码高亮、图表、关系图、曲谱及只读 ANSI 终端输出。
+- **接入搜索与工具。** 配置网页搜索、供应商内置工具、MCP 和 Skills，通过交互式问答卡片收集结构化信息后继续对话。
+- **生成和整理媒体。** 使用支持的供应商生成或编辑图片，复用提示词与参考图，配合语音识别和朗读服务。
+- **按自己的习惯使用界面。** 选择壁纸取色、背景和材质，开启 HEX 色块、引号高亮、离线 Emoji 或可选手写字体；也可通过内置 Web 界面访问聊天和部分设置。
 
-功能覆盖随模型、协议和预览入口而异。当前源码的详细说明见[文档索引](docs/README.md)与[渲染支持清单](docs/rendering-roadmap-20261120.md)。
+<details>
+<summary>🔭 展开查看学科渲染与预览功能</summary>
+
+| 方向 | 可用内容 |
+| --- | --- |
+| 科学与天文学 | 离线星图、科学图表，携带单位、坐标、时间与来源信息；全屏缩放、拖动和保存图片。 |
+| 语言与文学 | IPA 音标、Ruby 注音、逐词/词素释义、句法树、依存弧线、竖排与校勘注。 |
+| 音乐 | ABC、简谱、MusicXML、MEI，支持谱面附件、长谱分页、和声标注与整谱 PDF 导出。 |
+| 图形与数据 | Mermaid、SVG、Graphviz、图表、地图、时序/波形与分子结构预览，全屏提供对应操作。 |
+| 趣味写作 | Tracery 规则卡片可生成名字、故事或短诗，通过种子复现结果。 |
+| 代码与符号 | 代码高亮、差异显示、只读终端，以及 Unicode 花体、离线 Emoji 和字体缺字回退。 |
+
+</details>
+
+功能覆盖随模型、协议和预览入口而异。科学图像用于展示提供的数据，不等同于实时巡天或自动星历计算。当前范围见[文档索引](docs/README.md)、[渲染指南](docs/rendering-components.md)与 [Web 界面指南](docs/webui.md)。
 
 <details>
 <summary>📚 版本记录与上游基线</summary>
 
+- [2.4.8-revised.15 发行说明](docs/release-notes-2.4.8-revised.15.md)和[验证记录](docs/release-verification-2.4.8-revised.15.md)
+- [2.4.8-revised.14 发行说明](docs/release-notes-2.4.8-revised.14.md)和[验证记录](docs/release-verification-2.4.8-revised.14.md)
 - [2.4.8-revised.13 发行说明](docs/release-notes-2.4.8-revised.13.md)和[验证记录](docs/release-verification-2.4.8-revised.13.md)
 - [2.4.8-revised.12 发行说明](docs/release-notes-2.4.8-revised.12.md)和[验证记录](docs/release-verification-2.4.8-revised.12.md)
-- [2.4.8-revised.11 发行说明](docs/release-notes-2.4.8-revised.11.md)和[验证记录](docs/release-verification-2.4.8-revised.11.md)
-- [2.4.8-revised.10 发行说明](docs/release-notes-2.4.8-revised.10.md)和[验证记录](docs/release-verification-2.4.8-revised.10.md)
 - [完整发行记录](https://github.com/YaeNovin/Rikkahub-Revised/releases)和[修改声明](docs/MODIFICATIONS.md)
 - 本发行系列的上游基线为 [RikkaHub 2.4.8 的 `8824e0e8`](https://github.com/rikkahub/rikkahub/commit/8824e0e841f2008b322ca8214a27a978e4b4abaa)。
 

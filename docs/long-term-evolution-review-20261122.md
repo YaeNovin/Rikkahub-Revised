@@ -72,7 +72,7 @@
 | 跨端可移植包 | 首版切片建议只传文本消息、当前选择、版本关系和有限附件，下一版逐步加引用及产物。导入前预览增量与丢失字段，重复导入幂等，每端用合成文件验证校验失败和回滚。社区 Tauri 桌面移植公开声明可导入 Android 备份，可作为边界试验参照。 [本地 Chatbox 导入器](../app/src/main/java/me/rerere/rikkahub/data/sync/importer/ChatboxImporter.kt) · [社区桌面移植](https://github.com/yuh-G/rikkahub-desktop) |
 | 本地优先增量同步 | 先做单用户、追加式消息和多设备游标。显示同步进度，附件按哈希续传，删除使用带期限的墓碑。草稿、标题、分支选择、记忆和文档各有不同冲突语义。只有当多人或多端同时编辑同一文本成为真实需求，再对比 CRDT、服务端同步与简单版本冲突。 [Ink & Switch](https://www.inkandswitch.com/essay/local-first/) · [Automerge](https://automerge.org/) · [PowerSync Kotlin SDK](https://docs.powersync.com/client-sdks/reference/kotlin) |
 | 端侧模型与桌面推理 | 先用现有兼容协议连接用户选择的本机/局域网推理服务，明确请求目的地。手机端以小模型做标题、分类或有限摘要的可退回实验。比较首字延迟、峰值内存、热量、电量、模型下载和磁盘占用，再决定端侧能力覆盖范围。 [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) · [llama.cpp](https://github.com/ggml-org/llama.cpp) |
-| 移动设备体验与后台 | 长会话、流式大段 Markdown、切版本、键盘、折叠屏、浏览器后台和低内存退出用真实场景计量。逐步引入按块渲染/挂载和焦点恢复。Web 重连以快照和序列号对账，Android 后台按系统约束持久化可恢复状态。 [Android 后台恢复](runtime-resume-memory-20261115.md) · [Web 后台验证](web-background-access-fix-2026-10-06.md) |
+| 移动设备体验与后台 | 长会话、流式大段 Markdown、切版本、键盘、折叠屏、浏览器后台和低内存退出用真实场景计量。逐步引入按块渲染/挂载和焦点恢复。Web 重连以快照和序列号对账，Android 后台按系统约束持久化可恢复状态。 [Android 后台恢复](runtime-resume-memory-20261115.md) · [Web 后台验证](webui.md) |
 | 工程与发布 | 默认 CI 从干净检出验证 Android 与 Web，共享契约同时在 Android JVM、Windows JVM、TypeScript 回放。逐轮增加真实 Android/WebView 和 Windows IME/安装升级验收。素材清单保存引擎、字体、运行时、来源、哈希与许可，覆盖资产更新与移除。 [构建维护](building.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · Yunzai CI（本地参考，未随仓库发布） |
 
 ## 四、KMP 与桌面路线

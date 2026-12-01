@@ -22,20 +22,36 @@ The latest stable release provides a versioned ARM64 APK and `SHA256SUMS.txt`. O
 
 ## ✨ What you can do
 
-- **Chat with your models.** Connect OpenAI-, Gemini-, or Claude-compatible providers. Use streaming chat, images, documents, web search, and assistant profiles.
-- **Keep the context you need.** Branch conversations, summarize long histories, and attach local knowledge bases, memories, or world books to an assistant.
-- **Read rich output in chat.** Use native Markdown tables, search citations, formulas, syntax highlighting, charts, diagrams, music notation, and read-only ANSI previews.
-- **Make the interface your own.** Use wallpaper-derived text colors, optional HEX swatches and quote highlighting, speech services, or the embedded Web UI.
+- **Chat with your models.** Connect OpenAI-, Gemini- or Claude-compatible providers, configure assistants and model parameters, and use streaming replies and supported image, audio, video or document inputs.
+- **Keep long conversations useful.** Branch from a message, summarize context, and attach memories, local knowledge bases or world books to assistants. Source citations can open a webpage or the matching knowledge passage.
+- **Read more than plain text.** View Markdown tables, formulas and chemistry, syntax highlighting, diagrams, charts, music notation and read-only ANSI output directly in chat.
+- **Use search and tools.** Configure web search services, provider tools, MCP and Skills; interactive questions can collect structured answers before a conversation continues.
+- **Create and organize media.** Generate and edit images with supported providers, reuse prompts and reference images, and use configured speech recognition or read-aloud services.
+- **Make the interface your own.** Choose wallpaper-derived text colors, backgrounds and materials, HEX swatches, quote highlights, offline Emoji and an optional handwriting font. An embedded Web interface offers browser access to chats and selected settings.
 
-Feature availability depends on the model, protocol, and preview surface. See the [documentation index](docs/README.md) and [rendering support matrix](docs/rendering-roadmap-20261120.md) for details about the current source.
+<details>
+<summary>🔭 Explore rendering and preview features</summary>
+
+| Area | Examples |
+| --- | --- |
+| Science and astronomy | Offline sky maps and scientific charts with units, coordinates, time and source information; fullscreen zoom, pan and image saving. |
+| Languages and literature | IPA, Ruby pronunciation guides, word/morpheme glosses, syntax trees, dependency arcs, vertical text and critical notes. |
+| Music | ABC, numbered notation, MusicXML and MEI; score attachments, long-score pagination, harmony labels and whole-score PDF export. |
+| Diagrams and data | Mermaid, SVG, Graphviz, charts, maps, sequence/waveform and molecule previews; dedicated fullscreen controls. |
+| Creative writing | Tracery cards turn rules into names, short stories or poems, with seeds for reproducing results. |
+| Code and symbols | Highlighted code, differences, read-only terminal output, Unicode artistic letters and bundled Emoji/font fallbacks. |
+
+</details>
+
+Features depend on the model, protocol and preview surface. Science renderers display supplied data; they do not provide a live telescope survey or automatically calculate an ephemeris. See the [documentation index](docs/README.md), [rendering guide](docs/rendering-components.md) and [Web interface guide](docs/webui.md) for the current scope.
 
 <details>
 <summary>📚 Release history and upstream baseline</summary>
 
+- [2.4.8-revised.15 release notes](docs/release-notes-2.4.8-revised.15.md) and [verification record](docs/release-verification-2.4.8-revised.15.md)
+- [2.4.8-revised.14 release notes](docs/release-notes-2.4.8-revised.14.md) and [verification record](docs/release-verification-2.4.8-revised.14.md)
 - [2.4.8-revised.13 release notes](docs/release-notes-2.4.8-revised.13.md) and [verification record](docs/release-verification-2.4.8-revised.13.md)
 - [2.4.8-revised.12 release notes](docs/release-notes-2.4.8-revised.12.md) and [verification record](docs/release-verification-2.4.8-revised.12.md)
-- [2.4.8-revised.11 release notes](docs/release-notes-2.4.8-revised.11.md) and [verification record](docs/release-verification-2.4.8-revised.11.md)
-- [2.4.8-revised.10 release notes](docs/release-notes-2.4.8-revised.10.md) and [verification record](docs/release-verification-2.4.8-revised.10.md)
 - [All releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) and [modification record](docs/MODIFICATIONS.md)
 - The upstream baseline for this release line is [RikkaHub 2.4.8 at `8824e0e8`](https://github.com/rikkahub/rikkahub/commit/8824e0e841f2008b322ca8214a27a978e4b4abaa).
 

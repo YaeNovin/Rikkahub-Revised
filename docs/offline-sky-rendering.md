@@ -61,11 +61,7 @@ python scripts/check_scientific_renderers.py
 
 第一条默认仅校验已随源码提供的 14 项资产及 SHA-256，不需要下载缓存；`--fetch` 才在开发时读取固定版本 npm 包，并验证固定 SHA-512 后选取必要文件。运行时没有下载行为，也不执行 npm 生命周期脚本。版本、来源、字节数和摘要见 [资产清单](../app/src/main/assets/html/renderers/sky-v1/manifest.json)。
 
-验证报告位于忽略的 `app/build/reports/offline-sky/`。最终生产源码编译与 **13 类、81 项 JVM 测试通过，失败/错误/跳过均为 0**。既有 **82 组**科学渲染浏览器场景通过；新增 **36 组**离线星图场景通过，包含 **10 组实际 WebGL/Worker** 用例，外部资源请求均为 **0**。
-
-新增用例使用生产 Kotlin 生成的 HTML，在浏览器离线模式中本地提供全部资源：4 类输入 × 浅深色 × 1/2 倍字号 × 320/412 像素宽度，另加 WebGL 缺失、星表缺失、上游库缺失及上下文丢失 4 类故障。检查实际 D3 投影、MapLibre 图层与星点、两侧接缝/中央经线、缩放、导出画布、来源与原始表格，以及地图销毁后画布释放。14 项发布资产的完整性、Python/JavaScript 语法、文档本地链接与 `git diff --check` 均通过。
-
-浏览器测试使用允许软件 WebGL 回退的 Chromium / Edge 环境；此结果不等于 Android WebView/手机 GPU 或低内存压力测试。后续[无线真机验证](offline-render-device-qa-20261130.md)已确认 V2301A / Android 16 / WebView 150 的真实 WebGL、随包 Worker、极区/全天图和聊天渲染；尚未进行低内存压力测试。两轮均未发布或推送代码。
+固定资产校验、输入约束与图形交互分别由 Python 清单校验、JVM 和离线浏览器脚本覆盖；浏览器的软件 WebGL 不能替代设备 GPU 验证。当前代表场景的本机与 Android 结果集中见[渲染交互记录](renderer-interaction-review-20261201.md)，正式安装包边界见[`.15` 验证](release-verification-2.4.8-revised.15.md)。星图的低内存压力、更多系统 WebView 与其他设备仍需单独确认。
 
 ## 上游文档
 
@@ -77,6 +73,4 @@ python scripts/check_scientific_renderers.py
 
 聊天图像内去除常驻数据来源、精度、操作提示和展开表格，沿用代码卡片的源码工具栏、预览和 PNG 保存按钮。全屏右上角提供放大、缩小、复位和信息图标，信息面板保留坐标、时间标度、来源、降级状态和按需数据表。支持单指拖动、双指缩放；SVG / ECharts 另支持滚轮和双击复位。图面缩放不改变原始科学数值。
 
-本次更新仅运行本机编译、浏览器手势与离线回归，详见[验证记录](scientific-preview-qa-20261130.md)。上面的 82 / 36 场景及无线真机结果保留为此前基线；它们不代表新界面已经通过手机验证。
-
-同日后续[新版真机回归](scientific-preview-device-qa-20261130.md)已验证更新后的全屏手势、按需信息和聊天入口；20 组主场景及 4 次生产全屏入口通过。旧界面基线与本机阶段的结果仍分别保留。
+图像卡片不显示图内操作按钮，全屏提供对应控件；取消保存保持相机，Canvas / WebGL 导出按固定临时位图链路处理。详见[统一交互与导出](renderer-interaction-review-20261201.md)。

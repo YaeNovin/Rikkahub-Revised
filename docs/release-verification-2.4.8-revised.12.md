@@ -26,7 +26,7 @@ Desktop、Three.js 原型、其测试/图片/文档、Gradle 插件和 Debug 清
 
 此前专项验证按各自文档保留，不能等同于本次正式包的完整回归：
 
-- [GitHub Token 与卡片](github-token-native-cards-20261120.md)、[OG 风格卡片](github-social-preview-20261120.md)
+- [GitHub Token 与卡片](https://github.com/YaeNovin/Rikkahub-Revised/blob/d0a4c7a9072d6b6443b70f849458846c2ba069d4/docs/github-token-native-cards-20261120.md)、[OG 风格卡片](https://github.com/YaeNovin/Rikkahub-Revised/blob/d0a4c7a9072d6b6443b70f849458846c2ba069d4/docs/github-social-preview-20261120.md)
 - [记忆同步与检索预算](memory-optimization-20261120.md)
 - [语言学](linguistic-rendering.md)、[音乐学](music-rendering.md)、[MiniMax 入口](minimax-endpoint-update-20261121.md)
 

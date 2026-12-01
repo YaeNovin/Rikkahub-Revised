@@ -132,19 +132,11 @@ node scripts/evaluate-astronomy-engine-browser.cjs
 
 首次 --fetch 只下载已固定完整性的 npm 包；已有本地包后不带参数即可离线运行。--refresh-references 可单独更新 JPL 参考；默认使用仓库内审阅过的六点夹具，不依赖实时网络。这里的评估脚本不是应用向模型开放的 API。
 
-## 首阶段验证记录（目录 v11）
+## 验证与复现
 
-本机报告位于忽略的 `app/build/reports/scientific-renderers/`、`app/build/test-results/testReleaseUnitTest/` 和 `build/reports/astronomy-engine-evaluation/`。使用合成图表和星点，不读取真实会话，不请求模型供应商。
+使用 `scripts/check_scientific_renderers.py` 编译生产构建器并运行数据约束、科学图表及离线星图测试。图像交互与 Canvas 保存的本机和设备结果统一见[交互验证](renderer-interaction-review-20261201.md)，本次正式包签名、资产与启动核验见[`.15` 记录](release-verification-2.4.8-revised.15.md)。
 
-最终生产源码编译与 **12 个类、74 项 JVM 测试通过，失败/错误/跳过均为 0**。覆盖单位维度、误差与限值、来源关联、时间/坐标拒绝规则，以及工具与围栏一致性。
-
-实际 Chromium / Edge 离线渲染 **82 组场景通过，外部资源请求为 0**：10 种输入 × 浅深主题 × 1/2 倍字号 × 320/412 像素宽度，加 2 组全屏。覆盖图表、全景/极区/地平图、接缝、选择和缩放、来源折叠、源代码注入隔离、1500 数据点与 512 星点、数据表、导出就绪及尺寸。误差棒按实际 SVG 中的主线和端帽逐一比对投影坐标；还检查刻度不越界、图表导出后误差棒仍完整、星图导出不改变纵横比。本轮据此修正了刻度拥挤、边缘标记裁切和通用导出样式缩放科学 SVG 的问题。
-
-共用预览/导出逻辑的 **33 组既有语言学 HTML 场景通过**。Astronomy Engine 的 Node 及浏览器 Worker 评估均通过六点 JPL 参考比较；这些参考点及往返变换检查不能替代全范围精度认证。Python/JavaScript 语法检查、本轮文档相对链接检查和 `git diff --check` 通过。
-
-本轮没有手机测试、完整 Android Lint、安装包发布或 GitHub 推送；浏览器结果不代替 Android WebView、低内存设备、旋转恢复或真机字体验证。
-
-后续 v12 的库版本、底图来源、离线策略和验证记录见[离线底图文档](offline-sky-rendering.md)。
+示意数据和声明精度不是观测真实性认证；测试不代表已实现实时星历、误差传播、任意单位换算或全部 GPU/低内存场景。历史测试流水已归档，功能契约、固定资源和现行命令继续保留。
 
 ## 规范与来源
 
@@ -155,6 +147,6 @@ node scripts/evaluate-astronomy-engine-browser.cjs
 
 ## 2026-11-30 图像预览与手势更新
 
-本轮仅本机验证，不执行 ADB、安装或手机测试。覆盖范围和结果见[图像预览本机验证](scientific-preview-qa-20261130.md)。此前[无线真机报告](offline-render-device-qa-20261130.md)对应更新前的界面，不作为本轮手势验证的证据。
+本轮仅本机验证，不执行 ADB、安装或手机测试。覆盖范围和结果见[图像预览本机验证](renderer-interaction-review-20261201.md)。此前[无线真机报告](renderer-interaction-review-20261201.md)对应更新前的界面，不作为本轮手势验证的证据。
 
-后续已完成[新界面无线真机回归](scientific-preview-device-qa-20261130.md)：20 组主场景、4 次聊天进入生产全屏页通过，包含 12 个科学图像页面的原生拖动与双指缩放，渲染外部请求为 0。
+后续已完成[新界面无线真机回归](renderer-interaction-review-20261201.md)：20 组主场景、4 次聊天进入生产全屏页通过，包含 12 个科学图像页面的原生拖动与双指缩放，渲染外部请求为 0。

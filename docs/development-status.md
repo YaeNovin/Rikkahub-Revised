@@ -1,32 +1,27 @@
 # 开发状态与文档范围
 
-更新：2026-11-28。当前正式版本为 [2.4.8-revised.13](release-notes-2.4.8-revised.13.md)，其发布验证见[验证记录](release-verification-2.4.8-revised.13.md)。带日期的审阅仍保留未完成事项，不能将其中的建议视为已实现功能。
+更新：2026-12-01。本次准备 `2.4.8-revised.15`（版本码 191），见[发行说明](release-notes-2.4.8-revised.15.md)和[验证记录](release-verification-2.4.8-revised.15.md)。公开安装包的实际状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。
 
-## 当前维护入口
+## 从哪里开始
 
-| 领域 | 现行文档 |
-| --- | --- |
-| 构建、缓存与设备验证 | [构建指南](building.md)、[脚本](../scripts/README.md)、[签名身份](RELEASE_SIGNING.md) |
-| 聊天、上下文与建议 | [聊天入口](chat-entry-improvements.md)、[上下文记忆](context-memory-upgrade.md)、[建议](chat-suggestions-upgrade.md)、[聊天链路审阅](chat-stack-review-20261118.md) |
-| 富文本与工具卡片 | [渲染组件](rendering-components.md)、[搜索引用修复](markdown-citation-repairs-20261119.md)、[HEX 与引号高亮](chat-inline-hex-and-quote-highlights.md)、[链接与图片工具](chat-links-and-image-tools.md) |
-| 外观 | [文字配色](text-color-modes.md)、[液态玻璃](liquid-glass.md)、[背景与输入栏](background-composer-fixes.md) |
-| 日志 | [日志设计](logging-reliability.md)、[重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md) |
-| 模型与协议 | [协议适配](model-protocol-adaptation-20261118.md)、[官方供应商补足](official-provider-audit-20261118.md)、[模型名称匹配](model-name-and-dark-text.md) |
+功能与开发入口集中在[文档索引](README.md)。[渲染组件](rendering-components.md)说明已接入能力，[渲染交互记录](renderer-interaction-review-20261201.md)区分本机和真机验证，[Web 指南](webui.md)说明浏览器的独立设置、媒体和兼容范围。
 
-## 文档清理原则
+带日期的模块审阅、分支机制讨论、分学科及长期路线仍保留未完成事项，属于当时的结论或计划。检索到这些文档不等于功能已实现；未重新测量的测试数量、行号和截图也不代表当前完整结果。
 
-本轮将早期动画、徽章、全屏与聊天建议审查，已实现的图片工具设计稿，阶段性 Web 验证，文字取色修复过程，以及本机 SDK/缓存迁移和安装记录移出公共文档目录。现行指南保留功能、限制、实现入口与可复现命令，原始记录归档在本机 `docs/local/`，不进入上传清单。
+## 本次文档整理
 
-历史发行说明、署名、许可证与签名连续性记录继续保留；近期逐模块审阅仍有未解决事项，作为带日期的审阅快照保留。审阅中的测试数量和源码行号只描述当时状态，不代表当前完整验证结果。
+- 合并 GitHub 卡片的设计、Token 和社交预览说明到现行仓库卡片指南。
+- 合并 Web 设置页、供应商向导、浏览器图片与后台访问说明，移除被后续独立配置方案替代的共享设置描述和品牌专用指引。
+- 将引号高亮的最终规则与验证边界收回富文本指南；将旧星图阶段性测试链接统一到现行渲染交互记录。
+- 共 13 份重复或被替代的文件移到忽略的 `docs/local/document-archive-20261201/`，保留原文、摘要与替代路径；历史发行说明、签名连续性、许可证、署名和未解决的审阅事项继续公开保留。
+- 修复索引和 README 中仍停留在 `.13` 的版本入口，补充当前渲染与软件功能介绍。旧版验证引用固定到整理前源码，避免把后续指南当成旧版本结果。
 
-用户提供的图片、聊天内容、日志和设备采集不直接作为公开测试夹具。壁纸颜色测试使用可重建的合成图案，运行时第三方资源保留来源、许可证与校验值。
+用户图片、聊天、设备日志、签名和本机路径不作为公开夹具。运行时离线资源保留来源、许可证及校验值，文档归档不删除应用资源。
 
-## 后续集成
+## 源码、构建与发布
 
-源码、测试、Room schema、离线资源与其许可证需按依赖成组审阅。Desktop 与 Three.js 原型列为独立实验组；不要仅遗漏文件而保留对它们的强制构建引用。
+Desktop 与 Three.js 原型继续作为本地独立实验；发布时导出不含相关构建引用和资源的源码，保留原工作目录的实验差异。源码、Room schema、渲染资源及第三方声明按依赖成组上传，正式包签名遵循[发布规范](RELEASE_SIGNING.md)。
 
-此前源码同步以远端 main 为基线，并整合远端组件分支的六项修复。冲突按缓存隔离、用户消息保护、抽屉与外观行为逐项处理。该次同步未发布安装包；随后以整合源码构建 `.10` 正式版，保留历史发行记录。
+上游整合来源见[组件记录](upstream-component-migration.md)，P0 基线与当时真机结果见[实施记录](development-baseline-alignment-20261119.md)。Daily Build 仍需手动运行并显式选择发布，普通推送与定时构建不会自行发安装包。
 
-当前开发目录已完成 P0 基线对齐，基于已发布 `.10` 提交继续工作并保留本地独有实验；固定渲染场景的真机验证与 QA 覆盖结果见[实施记录](development-baseline-alignment-20261119.md)，后续 Markdown 迁移范围见[上游同步审阅](markdown-upstream-sync-review-20261119.md)。
-
-Daily Build 的 nightly 标签修改和 APK 发布仅在手动运行并显式选择 `publish_nightly` 后执行，默认关闭。普通推送、定时构建不能自行发布安装包。
+上传前用 `scripts/prepare_github.py` 校验源码候选、凭据标记和文档链接；构建产物与设备证据保留在忽略目录，公开附件仅限正式 ARM64 APK 和校验文件。
