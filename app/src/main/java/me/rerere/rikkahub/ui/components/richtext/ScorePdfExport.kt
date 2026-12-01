@@ -6,8 +6,10 @@ import android.graphics.pdf.PdfDocument
 import android.webkit.WebView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Pdf01
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import com.caverock.androidsvg.SVG
@@ -91,8 +93,8 @@ internal fun ScorePdfExportAction(view: WebView?) {
             finally { withContext(NonCancellable + Dispatchers.IO) { file.delete() }; saving = false }
         }
     }
-    TextButton(enabled = view != null && !saving, onClick = {
+    IconButton(enabled = view != null && !saving, onClick = {
         saving = true
         launcher.launch("score_${System.currentTimeMillis()}.pdf")
-    }) { Text(if (saving) "正在导出…" else "整谱 PDF") }
+    }) { Icon(HugeIcons.Pdf01, contentDescription = if (saving) "正在导出整谱 PDF" else "整谱 PDF") }
 }

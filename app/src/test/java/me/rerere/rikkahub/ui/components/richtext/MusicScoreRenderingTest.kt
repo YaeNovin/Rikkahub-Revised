@@ -44,6 +44,8 @@ class MusicScoreRenderingTest {
             val html=buildInteractiveRendererHtml(pair.first,pair.second,if(dark)darkColorScheme() else lightColorScheme())
             assertTrue(html.contains("score-pages.js"));assertTrue(me.rerere.rikkahub.ui.pages.webview.isMusicScorePreview(html))
             File(dir,"$name-${if(dark) "dark" else "light"}.html").writeText(html)
+            if (name == "jianpu" && dark) File(dir,"jianpu-fullscreen-dark.html").writeText(
+                me.rerere.rikkahub.ui.pages.webview.prepareFullscreenPreviewHtml(html))
         }
         File(dir,"invalid-abc.html").writeText(buildInteractiveRendererHtml(InteractiveCodeRenderer.ABC,"X:1\nK:C\n"+"C ".repeat(8001),lightColorScheme()))
         File(dir,"invalid-xml.html").writeText(buildInteractiveRendererHtml(InteractiveCodeRenderer.MUSICXML,"<!DOCTYPE score-partwise [<!ENTITY x 'oops'>]>"+musicXml(1),lightColorScheme()))

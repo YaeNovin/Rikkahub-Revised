@@ -92,7 +92,7 @@ async function main(){
     await tableSummary.click();await page.waitForFunction(()=>document.querySelectorAll('.science-table tbody tr').length>0);
     if(name.startsWith('dense-chart'))assert.equal(await page.locator('.science-table tbody tr').count(),1500);
     if(name.startsWith('dense-sky'))assert.equal(await page.locator('.science-table tbody tr').count(),512);
-    if(name.startsWith('polar')){await page.locator('.science-table button').filter({hasText:'背面示意'}).click();assert((await page.locator('.science-selection').innerText()).includes('投影外'));}
+    if(name.startsWith('polar')){await page.getByRole('button',{name:'查看 背面示意',exact:true}).click();assert((await page.locator('.science-selection').innerText()).includes('投影外'));}
     if(name==='fullscreen.html')assert.equal(await page.locator('body').getAttribute('data-scientific-fullscreen'),'true');
     await tableSummary.click();await closeInfo(page);
     const beforeExport=await page.locator('#renderer svg').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));

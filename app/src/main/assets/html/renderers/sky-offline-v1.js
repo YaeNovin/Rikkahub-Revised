@@ -127,7 +127,7 @@ async function maplibre(root,data,catalog,ui,onFallback){
  map.on('click',e=>{const hits=map.queryRenderedFeatures(e.point,{layers:['input']});if(hits.length){const s=data.stars.find(s=>s.id===hits[0].properties.id);if(s)select(s);}});
  node('p','赤经向左增加 · 墨卡托纬度 ±85.05112878°',info,'science-axes');
  ui.table(info,['目标','经度 / '+data.coordinates.longitudeUnit,'纬度 / deg','星等','墨卡托可表示'],data.stars.map(s=>[
-  cell=>{const b=node('button',s.label,cell);b.type='button';b.addEventListener('click',()=>select(s));},s.longitude,s.latitude,s.magnitude??'未提供',Math.abs(s.latitude)<=85.05112878?'是':'否']));
+  cell=>{node('span',s.label,cell);const b=node('button',undefined,cell);RikkaRenderControls.icon(b,'info','查看 '+s.label);b.addEventListener('click',()=>select(s));},s.longitude,s.latitude,s.magnitude??'未提供',Math.abs(s.latitude)<=85.05112878?'是':'否']));
  observer=new ResizeObserver(()=>{if(!dead){map.setMinZoom(minimumZoom());map.resize();}});observer.observe(stage);
  root.__prepareExport=mode=>{if(mode==='message'&&!exporting&&!dead){exporting=true;window.__rikkaRenderStatus='loading';map.once('idle',()=>{window.__rikkaRenderStatus='ready';});map.resize();map.jumpTo(initial());map.triggerRepaint();}};
 }

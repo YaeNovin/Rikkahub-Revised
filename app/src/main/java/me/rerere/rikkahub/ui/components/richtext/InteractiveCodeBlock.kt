@@ -104,6 +104,7 @@ internal fun InteractiveCodeBlock(
         onCreated = onViewCreated,
         deferUntilVisible = !LocalExportContext.current,
         preferParentVerticalScroll = true,
+        nativeZoomEnabled = renderer !in setOf(InteractiveCodeRenderer.ECHARTS, InteractiveCodeRenderer.LEAFLET, InteractiveCodeRenderer.VEGA),
         transparentBackground = true,
         modifier = modifier
             .fillMaxWidth()
@@ -162,7 +163,7 @@ internal fun buildInteractiveRendererHtml(
             ${if (renderer == InteractiveCodeRenderer.MUSICXML) "#renderer { background: #fff; color: #222; border-radius: 8px; }" else ""}
             #renderer { background:#fff; color:#111; }
             .score-pager { position:sticky; top:0; display:flex; gap:8px; align-items:center; justify-content:center; background:${colorScheme.surface.toCssHex()}; color:$foreground; padding:4px; z-index:2; }
-            .score-pager button { color:inherit; font:inherit; min-height:40px; border:1px solid currentColor; border-radius:8px; background:transparent; padding:4px 12px; }
+            .score-pager button, .score-pager select { color:inherit; font:inherit; min-height:44px; border:1px solid currentColor; border-radius:8px; background:${colorScheme.surface.toCssHex()}; padding:4px 12px; }
             .score-pager button:disabled { opacity:.4; }
             .score-page > svg { width:100%; height:auto; color:#111; background:#fff; margin-bottom:8px; }
             body[data-score-fullscreen] { padding-bottom:72px; }
@@ -211,6 +212,7 @@ internal fun buildInteractiveRendererHtml(
             ${if (renderer.isScore) """<meta name="rikkahub-preview" content="music-score">""" else ""}
             <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.25, maximum-scale=8.0, user-scalable=yes">
             $stylesheet
+            <script src="$WEB_VIEW_ASSET_URL/html/renderers/render-controls.js"></script>
             ${scriptPath?.let { "<script src=\"$WEB_VIEW_ASSET_URL/html/$it\"></script>" }.orEmpty()}
             ${additionalRendererResources(renderer)}
             ${if (renderer.isScore) """<script src="$WEB_VIEW_ASSET_URL/html/renderers/score-pages.js"></script><script src="$WEB_VIEW_ASSET_URL/html/renderers/score-xml.js"></script>""" else ""}
@@ -276,6 +278,7 @@ internal fun buildInteractiveRendererHtml(
 }
 
 private fun echartsRendererScript(): String = """
+    root.dataset.rikkaInteraction = 'native';
     const config = JSON.parse(source);
     if (config.rikkaRenderError) throw new Error(config.rikkaRenderError);
     const option = config.option || config;
@@ -366,17 +369,38 @@ private fun echartsRendererScript(): String = """
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     });
     chart.setOption(option, { notMerge: true, lazyUpdate: true });
-    let resizePending = false;
+    let resizePending = false, resizeFrame = 0, disposed = false;
     const onResize = function() {
-        if (resizePending) return;
+        if (resizePending || disposed) return;
         resizePending = true;
-        requestAnimationFrame(function() {
+        resizeFrame = requestAnimationFrame(function() {
             resizePending = false;
+            if (disposed) return;
             chart.resize({ animation: { duration: 0 } });
         });
     };
-    if (typeof ResizeObserver === 'function') new ResizeObserver(onResize).observe(root);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+    if (observer) observer.observe(root);
     else window.addEventListener('resize', onResize);
+    window.rikkaResetPan = function() { if (!disposed) { chart.dispatchAction({type:'hideTip'}); chart.setOption(option, {notMerge:true}); } };
+    // Zoom data ranges only when the chart declares a dataZoom component.
+    // Legends/tooltips and Vega selections remain owned by their rendering engines.
+    if (option.dataZoom) window.rikkaZoomPan = function(factor) {
+        if (disposed || !Number.isFinite(factor) || factor <= 0) return;
+        const batch = (chart.getOption().dataZoom || []).map(function(range,index) {
+            const start = Number.isFinite(range.start) ? range.start : 0, end = Number.isFinite(range.end) ? range.end : 100;
+            const span = Math.max(1,Math.min(100,(end-start)/factor));
+            const left = Math.max(0,Math.min(100-span,(start+end-span)/2));
+            return {dataZoomIndex:index,start:left,end:left+span};
+        });
+        if (batch.length) chart.dispatchAction({type:'dataZoom',batch});
+    };
+    window.addEventListener('pagehide', function() {
+        disposed = true;
+        if (observer) observer.disconnect(); else window.removeEventListener('resize', onResize);
+        if (resizeFrame) cancelAnimationFrame(resizeFrame);
+        chart.dispose();
+    }, {once:true});
 """.trimIndent()
 
 private fun abcRendererScript(): String = """
@@ -429,6 +453,7 @@ private val SCORE_REFLOW_SCRIPT = """
 """.trimIndent()
 
 private fun leafletRendererScript(): String = """
+    root.dataset.rikkaInteraction = 'native';
     const config = JSON.parse(source);
     function object(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
     if (!object(config)) throw new Error('Map configuration must be a JSON object');
@@ -634,19 +659,42 @@ private fun leafletRendererScript(): String = """
             fitted = true;
         }
     }
-    requestAnimationFrame(refreshMapViewport);
-    setTimeout(refreshMapViewport, 120);
-    let resizePending = false;
+    const initialFrame = requestAnimationFrame(refreshMapViewport);
+    const initialTimer = setTimeout(refreshMapViewport, 120);
+    let resizePending = false, resizeFrame = 0, disposed = false;
+    let initialView = null;
+    map.whenReady(function() { requestAnimationFrame(function() { if (!disposed) initialView = {center:map.getCenter(),zoom:map.getZoom()}; }); });
     const onResize = function() {
-        if (resizePending) return;
+        if (resizePending || disposed) return;
         resizePending = true;
-        requestAnimationFrame(function() {
+        resizeFrame = requestAnimationFrame(function() {
             resizePending = false;
+            if (disposed) return;
             refreshMapViewport();
         });
     };
-    if (typeof ResizeObserver === 'function') new ResizeObserver(onResize).observe(root);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+    if (observer) observer.observe(root);
     else window.addEventListener('resize', onResize);
+    window.rikkaZoomPan = function(factor) {
+        if (!disposed && Number.isFinite(factor) && factor > 0) map.setZoom(map.getZoom()+Math.log2(factor),{animate:false});
+    };
+    window.rikkaHasZoomControls = true;
+    RikkaRenderControls.icon(root.querySelector('.leaflet-control-zoom-in'),'zoomIn','放大地图');
+    RikkaRenderControls.icon(root.querySelector('.leaflet-control-zoom-out'),'zoomOut','缩小地图');
+    window.rikkaResetPan = function() {
+        if (disposed) return;
+        map.closePopup();
+        if (initialView) map.setView(initialView.center, initialView.zoom, {animate:false});
+        else if (config.fitBounds !== false && bounds.isValid()) map.fitBounds(bounds, {padding:[16,16],maxZoom:zoomValue(config.maxFitZoom,useOffline && !basemapDisabled ? 6 : 14),animate:false});
+        else map.setView(center, zoom, {animate:false});
+    };
+    window.addEventListener('pagehide', function() {
+        disposed = true;
+        if (observer) observer.disconnect(); else window.removeEventListener('resize', onResize);
+        cancelAnimationFrame(initialFrame); cancelAnimationFrame(resizeFrame); clearTimeout(initialTimer);
+        map.remove();
+    }, {once:true});
 """.trimIndent()
 
 private fun railroadRendererScript(): String = """

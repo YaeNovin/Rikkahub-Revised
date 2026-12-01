@@ -1,6 +1,6 @@
 // Exercise production Kotlin-generated score HTML offline, including the real WASM Worker.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require(path.resolve(__dirname,'../web-ui/node_modules/@playwright/test')));}
 const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/music-renderers');
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true});const results=[];
@@ -33,6 +33,20 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/mu
           assert.notEqual(await page.locator('.score-page').innerHTML(),first);
           await page.getByRole('button',{name:'上一页'}).click();
           assert.equal(await page.locator('.score-page').getAttribute('data-page'),'1');
+          await page.getByRole('combobox',{name:'乐谱页码'}).selectOption(String(initial.pages-1));
+          assert.equal(await page.locator('.score-page').getAttribute('data-page'),String(initial.pages));
+          await page.locator('.score-page').focus();await page.keyboard.press('Home');
+          assert.equal(await page.locator('.score-page').getAttribute('data-page'),'1');
+          await page.keyboard.press('PageDown');assert.equal(await page.locator('.score-page').getAttribute('data-page'),'2');
+          await page.keyboard.press('End');assert.equal(await page.locator('.score-page').getAttribute('data-page'),String(initial.pages));
+          await page.keyboard.press('Home');
+          if(name.includes('fullscreen')){
+            await page.setViewportSize({width:360,height:300});
+            await page.waitForTimeout(200);
+            await page.locator('.score-page').evaluate(n=>n.focus({preventScroll:true}));await page.evaluate(()=>window.scrollTo(0,100));
+            assert(await page.evaluate(()=>scrollY>0));await page.keyboard.press('PageDown');assert.equal(await page.evaluate(()=>scrollY),0,'Page change must return to top');
+            await page.setViewportSize({width:360,height:640});await page.waitForTimeout(200);
+          }
         }
         for(const width of [320,412]){
           const old=await page.evaluate(()=>window.rikkaScoreInfo().revision);

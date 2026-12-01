@@ -42,6 +42,7 @@ internal fun additionalRendererScript(renderer: InteractiveCodeRenderer): String
         root.appendChild(document.importNode(documentSvg.documentElement, true));
     """
     InteractiveCodeRenderer.VEGA -> """
+        root.dataset.rikkaInteraction = 'native';
         if (!window.vegaEmbed || !window.vega || !window.vegaLite) throw new Error('Vega 依赖未完整加载，请更新系统 WebView');
         const spec = JSON.parse(source);
         if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new Error('需要 Vega/Vega-Lite JSON 对象');
@@ -60,6 +61,11 @@ internal fun additionalRendererScript(renderer: InteractiveCodeRenderer): String
             mode: spec.mark || spec.encoding || spec.layer || spec.hconcat || spec.vconcat ? 'vega-lite' : 'vega' });
         window.addEventListener('pagehide', function() { result.finalize(); }, { once: true });
         await result.view.runAsync();
+        const initialState = JSON.stringify(result.view.getState({
+            signals:function(name) { return !['width','height','padding','autosize'].includes(name); },
+            data:function(name) { return name.endsWith('_store'); }
+        }));
+        window.rikkaResetPan = function() { result.view.tooltip()(null, null, null, null); result.view.setState(JSON.parse(initialState)).runAsync().catch(fail); };
     """
     InteractiveCodeRenderer.MOLECULE -> """
         if (!window.SmilesDrawer || !SmilesDrawer.SvgDrawer) throw new Error('SmilesDrawer 未加载');

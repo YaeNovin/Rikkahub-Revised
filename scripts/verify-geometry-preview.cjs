@@ -126,7 +126,7 @@ async function main() {
               await page.evaluate(() => window.rikkaPrepareExport());
               const snapshot = name === 'sigil-advanced' ? await layer.evaluate(node => node.style.strokeDashoffset) : await layer.getAttribute('transform');
               await page.waitForTimeout(150); assert.equal(name === 'sigil-advanced' ? await layer.evaluate(node => node.style.strokeDashoffset) : await layer.getAttribute('transform'), snapshot);
-              assert.equal(await page.locator('#play').innerText(), '播放');
+              assert.equal(await page.locator('#play').getAttribute('aria-label'), '播放');
             }
           }
           violations.push(...await page.evaluate(() => window.__violations));

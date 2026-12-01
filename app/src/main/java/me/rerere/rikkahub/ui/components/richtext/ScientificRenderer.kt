@@ -41,6 +41,7 @@ internal fun buildScientificRendererHtml(id: String, source: String, colors: Col
         <script src="$assets/sky-v1/vendor/d3-celestial-0.7.35/celestial.min.js"></script>
         <script src="$assets/sky-offline-v1.js"></script>
         """ else ""}
+        <script src="$assets/render-controls.js"></script>
         <script src="$assets/scientific-gestures-v1.js"></script>
         <script src="$assets/scientific-v1.js"></script></head><body><main id="renderer"></main><pre id="render-error" hidden></pre>
         <script>window.__rikkaRenderStatus='loading';

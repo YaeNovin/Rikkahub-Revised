@@ -154,7 +154,8 @@ async function main() {
             assert.ok(await page.locator('#play').isDisabled());
           } else {
             await page.waitForTimeout(150); assert.equal((await frame(page)).hash, initial.hash, 'Static sketches do not loop');
-            assert.equal(await page.locator('#zoom-in,#zoom-out').count(), 0);
+            assert.equal(await page.getByRole('button',{name:'放大',exact:true}).count(), 1);
+            assert.equal(await page.getByRole('button',{name:'缩小',exact:true}).count(), 1);
             await pinch(page);
             assert.notEqual((await frame(page)).hash, initial.hash);
             await page.locator('#reset').click();

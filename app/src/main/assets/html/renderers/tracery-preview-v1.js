@@ -6,7 +6,7 @@ window.rikkaRenderTracery=async function(root,data){
  const node=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n;};
  node('h2',data.title,root);node('p','趣味文字 · 规则生成',root,'tracery-caption');
  const controls=node('div',undefined,root,'tracery-controls'),next=node('button','再来一组',controls),reset=node('button','复现初始',controls),stop=node('button','停止',controls),copy=node('button','复制结果',controls);
- for(const button of [next,reset,stop,copy])button.type='button';
+ for(const [button,key,label]of [[next,'variation','再来一组'],[reset,'reset','复现初始'],[stop,'stop','停止'],[copy,'copy','复制结果']])RikkaRenderControls.icon(button,key,label);
  const metadata=node('p','',root,'tracery-meta'),status=node('p','',root,'tracery-status');status.setAttribute('role','status');
  const output=node('div',undefined,root,'tracery-results');
  let worker=null,timer=null,token=0,seed=data.seed,outputs=[],disposed=false,exporting=false;
@@ -38,6 +38,7 @@ window.rikkaRenderTracery=async function(root,data){
   status.textContent='已复制结果';
  }catch(error){status.textContent='复制未完成，可在全屏中长按选取文字。';}});
  window.rikkaPrepareExport=()=>{if(!exporting){exporting=true;root.classList.add('tracery-export');}};
+ window.rikkaFinishExport=purpose=>{if(purpose==='snapshot'){exporting=false;root.classList.remove('tracery-export');}};
  await generate(data.seed);
 };
 })();

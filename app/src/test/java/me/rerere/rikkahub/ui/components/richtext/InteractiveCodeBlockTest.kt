@@ -170,10 +170,10 @@ class InteractiveCodeBlockTest {
             colorScheme = androidx.compose.material3.lightColorScheme(),
         )
 
-        assertEquals(
-            "https://rikkahub.local/assets/html/renderers/jianpu-preview.js",
-            org.jsoup.Jsoup.parse(html).selectFirst("script[src]")?.attr("src"),
-        )
+        val scripts = org.jsoup.Jsoup.parse(html).select("script[src]").map { it.attr("src") }
+        assertTrue(scripts.contains("https://rikkahub.local/assets/html/renderers/jianpu-preview.js"))
+        assertTrue(scripts.indexOf("https://rikkahub.local/assets/html/renderers/render-controls.js") <
+            scripts.indexOf("https://rikkahub.local/assets/html/renderers/score-pages.js"))
         assertTrue(me.rerere.rikkahub.ui.pages.webview.isMusicScorePreview(html))
         assertTrue(html.contains("title: Little Star\\n/key(C)\\nbpm: 96"))
     }

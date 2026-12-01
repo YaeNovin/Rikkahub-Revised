@@ -27,7 +27,7 @@ internal fun buildTraceryRendererHtml(source: String, colors: ColorScheme, fontS
         .tracery-controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tracery-controls button{min-height:44px;min-width:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}.tracery-controls button:disabled{opacity:.55;cursor:default}
         .tracery-status{white-space:pre-wrap;font-size:.9em}.tracery-output{margin:12px 0;padding:10px 12px;border-inline-start:3px solid var(--accent);white-space:pre-wrap;unicode-bidi:plaintext;user-select:text}
         #render-error{padding:12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}.tracery-export .tracery-controls{display:none}
-        </style><script src="$assets/tracery-preview-v1.js"></script></head><body><main id="renderer"></main><pre id="render-error" hidden></pre>
+        </style><script src="$assets/render-controls.js"></script><script src="$assets/tracery-preview-v1.js"></script></head><body><main id="renderer"></main><pre id="render-error" hidden></pre>
         <script>window.__rikkaRenderStatus='loading';(async()=>{try{const data=JSON.parse($data);if(data.error)throw new Error(data.error);
         await rikkaRenderTracery(document.getElementById('renderer'),data);
         }catch(error){window.__rikkaRenderStatus='error';const message=document.getElementById('render-error');message.hidden=false;message.textContent=String(error.message||error)+'\n请切换源码检查原始规则。';}})();</script>

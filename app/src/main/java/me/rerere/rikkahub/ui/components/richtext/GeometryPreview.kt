@@ -62,6 +62,7 @@ internal fun buildGeometryPreviewHtml(id: String, source: String, dark: Boolean 
     val foreground = if (dark) "#e6edf3" else "#24292f"
     val jsx = if (id == "math_plot") "<link rel=\"stylesheet\" href=\"$assets/jsxgraph-1.13.3.css\"><script defer src=\"$assets/jsxgraph-1.13.3.js\"></script>" else ""
     val scripts = buildList {
+        add("render-controls.js")
         add("geometry-core.js")
         add("geometry-gestures.js")
         if (id != "math_plot") add("decorative-effects.js")
@@ -76,7 +77,7 @@ internal fun buildGeometryPreviewHtml(id: String, source: String, dark: Boolean 
         <meta name="rikkahub-preview" content="geometry-typed">
         <meta name="rikkahub-geometry-kind" content="$id">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $scriptPolicy; style-src 'unsafe-inline' $assets/jsxgraph-1.13.3.css; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $scriptPolicy; style-src 'unsafe-inline' $assets/jsxgraph-1.13.3.css; connect-src 'none'; img-src data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
         <style>
         html,body{margin:0;width:100%;height:100%;background:$background;color:$foreground;font:13px system-ui,sans-serif;overflow:hidden}
         body{display:flex;flex-direction:column;box-sizing:border-box}header{padding:8px;flex-shrink:0}

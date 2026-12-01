@@ -92,7 +92,7 @@
     if (!disposed) renderDecorations();
   };
   function syncPlayback() {
-    play.textContent = wanted ? '暂停' : '播放';
+    RikkaRenderControls.icon(play, wanted ? 'pause' : 'play', wanted ? '暂停' : '播放');
     if (playing()) { if (!frame) frame = requestAnimationFrame(tick); } else stopFrame();
   }
   function tick(now) {
@@ -111,12 +111,19 @@
     if (playing()) frame = requestAnimationFrame(tick);
   }
   window.rikkaSetHostActive = active => { hostActive = active === true; if (!hostActive && gestures) gestures.cancel(); syncPlayback(); };
-  window.rikkaPrepareExport = () => {
+  let snapshotPlayback = null;
+  window.rikkaPrepareExport = purpose => {
+    if (purpose === 'snapshot' && snapshotPlayback === null) snapshotPlayback = wanted;
     wanted = false;
     // Detached chat export never plays: export the complete diagram, not an
     // empty first reveal frame. An already-playing preview freezes its current frame.
     if (elapsed === 0) revealStarted = false;
     renderDecorations(); syncPlayback();
+  };
+  window.rikkaFinishExport = purpose => {
+    if (purpose !== 'snapshot' || snapshotPlayback === null) return;
+    wanted = snapshotPlayback; snapshotPlayback = null;
+    if (!disposed) syncPlayback();
   };
   window.rikkaSetRenderEnvironment = environment => {
     hostEnvironment = Object.assign(hostEnvironment, environment);
@@ -386,6 +393,13 @@
     } else throw new Error('未知渲染器');
     gestures = RikkaGeometryGestures.attach(stage, gestureOps, fullscreen);
     window.rikkaResetPan = () => gestureOps.reset();
+    RikkaRenderControls.icon(byId('reset'),'reset','重置');
+    RikkaRenderControls.icon(byId('variation'),'variation','变换');
+    for(const [key,label,factor]of [['zoomIn','放大',1.25],['zoomOut','缩小',.8]]){
+      const button=document.createElement('button');RikkaRenderControls.icon(button,key,label);
+      button.addEventListener('click',()=>{const p={x:stage.clientWidth/2,y:stage.clientHeight/2};gestureOps.scale(factor,p,p);});
+      byId('controls').insertBefore(button,byId('reset'));
+    }
     window.rikkaSetPreviewBackground(transparentBackground);
   } catch (error) { fail(error); }
 })();

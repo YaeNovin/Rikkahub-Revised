@@ -133,7 +133,7 @@ function sky(root,data,catalog={stars:[],lines:[],milkyWay:[]},warning='',info){
   root.dataset.visibleStars=visible;root.dataset.starCount=data.stars.length;
   node('p',`当前投影 ${visible} / ${data.stars.length} 点`,info,'science-footnote');
   table(info,['目标','经度 / '+data.coordinates.longitudeUnit,'纬度 / deg','星等'+(data.magnitudeBand?' / '+data.magnitudeBand:''),'位置误差 / arcsec','投影内'],data.stars.map(s=>[
-    cell=>{const b=node('button',s.label,cell);b.type='button';b.addEventListener('click',()=>select(s));},s.longitude,s.latitude,s.magnitude??'未提供',s.uncertaintyArcsec??'未提供',at(s.longitudeDeg,s.latitude).visible?'是':'否'
+    cell=>{node('span',s.label,cell);const b=node('button',undefined,cell);RikkaRenderControls.icon(b,'info','查看 '+s.label);b.addEventListener('click',()=>select(s));},s.longitude,s.latitude,s.magnitude??'未提供',s.uncertaintyArcsec??'未提供',at(s.longitudeDeg,s.latitude).visible?'是':'否'
   ]));
 }
 async function renderSky(root,data,info){

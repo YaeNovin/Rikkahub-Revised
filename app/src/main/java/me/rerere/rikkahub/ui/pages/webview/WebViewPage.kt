@@ -6,6 +6,12 @@ import me.rerere.hugeicons.stroke.ArrowLeft01
 import me.rerere.hugeicons.stroke.Bug01
 import me.rerere.hugeicons.stroke.Earth
 import me.rerere.hugeicons.stroke.Refresh01
+import me.rerere.hugeicons.stroke.ZoomInArea
+import me.rerere.hugeicons.stroke.ZoomOutArea
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
@@ -101,6 +107,14 @@ internal fun isTraceryPreview(content: String): Boolean =
 internal fun isScientificPreview(content: String): Boolean =
     content.contains("scientific-v1") && Jsoup.parse(content).head().selectFirst(SCIENTIFIC_SELECTOR) != null
 
+/** Text/score pages use WebView zoom. Image cameras and data engines own their scale. */
+internal fun previewUsesNativeZoom(content: String): Boolean = when {
+    me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) || isScientificPreview(content) -> false
+    isReadonlyTerminalPreview(content) || isTraceryPreview(content) || isLinguisticPreview(content) || isMusicScorePreview(content) -> true
+    me.rerere.rikkahub.ui.components.richtext.isStaticHtmlPreview(content) -> Jsoup.parse(content).body().selectFirst("svg,canvas,img") == null
+    else -> false
+}
+
 internal fun isLinguisticPreview(content: String): Boolean =
     content.contains("linguistic-v1") && Jsoup.parse(content).head().selectFirst(LINGUISTIC_SELECTOR) != null
 
@@ -151,6 +165,10 @@ internal fun prepareFullscreenPreviewHtml(content: String, useGlobalBackground: 
     // Never infer executable dependencies from author HTML, including old markers.
     // Pre-policy cache entries are rejected by the cache namespace migration.
     document.body().addClass(FULLSCREEN_PREVIEW_BODY_CLASS)
+    if (document.head().selectFirst("meta[name=viewport]") == null) {
+        document.head().appendElement("meta").attr("name", "viewport")
+            .attr("content", "width=device-width,initial-scale=1")
+    }
     document.select("html,body").forEach {
         if (useGlobalBackground) it.addClass("rikka-preview-global-background") else it.removeClass("rikka-preview-global-background")
     }
@@ -285,6 +303,11 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
     val staticHtmlPreview = remember(url, preview) {
         url.isEmpty() && me.rerere.rikkahub.ui.components.richtext.isStaticHtmlPreview(preview?.getOrNull().orEmpty())
     }
+    val nativePreviewZoom = remember(url, preview) {
+        url.isNotEmpty() || previewUsesNativeZoom(preview?.getOrNull().orEmpty())
+    }
+    var scriptZoom by remember(contentId) { mutableStateOf(false) }
+    var initialPageScale by remember(contentId) { mutableStateOf<Float?>(null) }
     val decorativeChrome = geometryPreview && backgroundSupported && previewBackgroundEnabled
     val chromeForeground = previewBackgroundForeground()
     val state = if (url.isNotEmpty()) {
@@ -322,6 +345,16 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
     LaunchedEffect(state.webView, state.loadGeneration, state.isLoading, previewBackgroundEnabled, backgroundSupported, chromeForeground) {
         if (backgroundSupported && !state.isLoading) state.webView?.evaluateJavascript(
             previewBackgroundScript(previewBackgroundEnabled, chromeForeground), null)
+    }
+
+    LaunchedEffect(state.webView, state.loadGeneration, state.isLoading) {
+        val view = state.webView
+        if (state.isLoading) { initialPageScale = null; scriptZoom = false }
+        else if (view != null) {
+            @Suppress("DEPRECATION")
+            initialPageScale = view.scale
+            view.evaluateJavascript("typeof window.rikkaZoomPan === 'function' && !window.rikkaHasZoomControls;") { ready -> scriptZoom = ready == "true" }
+        }
     }
 
     BackHandler(onClose != null) { onClose?.invoke() }
@@ -419,7 +452,7 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
             WebView(
                 state = state,
                 transparentBackground = url.isEmpty(),
-                nativeZoomEnabled = !geometryPreview && !scientificPreview,
+                nativeZoomEnabled = nativePreviewZoom,
                 onUpdated = { view ->
                     if (backgroundSupported) view.evaluateJavascript(
                         previewBackgroundScript(previewBackgroundEnabled, chromeForeground),
@@ -446,7 +479,8 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
                     )
                     .padding(12.dp),
             ) {
-            Row {
+            Row(Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp - 24).coerceAtLeast(120).dp)
+                .horizontalScroll(rememberScrollState())) {
                 CompositionLocalProvider(
                     androidx.compose.material3.LocalContentColor provides if (decorativeChrome)
                         androidx.compose.material3.LocalContentColor.current else baseScheme.onSurface,
@@ -456,14 +490,33 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
                         Icon(HugeIcons.ArrowLeft01, contentDescription = stringResource(R.string.back), modifier = Modifier.size(18.dp))
                     }
                     if (isMusicScorePreview(preview?.getOrNull().orEmpty())) me.rerere.rikkahub.ui.components.richtext.ScorePdfExportAction(state.webView)
-                    if (!selfManagedPreview) {
+                    if (nativePreviewZoom || scriptZoom) {
+                        listOf(1.25f to HugeIcons.ZoomInArea, .8f to HugeIcons.ZoomOutArea).forEach { (factor, icon) ->
+                            IconButton(enabled = !state.isLoading && state.webView != null, modifier = Modifier.size(40.dp), onClick = {
+                                state.webView?.let { view ->
+                                    if (nativePreviewZoom) view.zoomBy(factor)
+                                    else view.evaluateJavascript("window.rikkaZoomPan && window.rikkaZoomPan($factor);", null)
+                                }
+                            }) { Icon(icon, if (factor > 1) "放大预览" else "缩小预览", modifier = Modifier.size(18.dp)) }
+                        }
+                    }
+                    if (!selfManagedPreview || nativePreviewZoom) {
                         IconButton(
-                            onClick = { state.webView?.evaluateJavascript("window.rikkaResetPan && window.rikkaResetPan();", null) },
+                            onClick = { state.webView?.let { view ->
+                                if (nativePreviewZoom) {
+                                    @Suppress("DEPRECATION")
+                                    val currentScale = view.scale
+                                    initialPageScale?.let { initial -> if (currentScale > 0) view.zoomBy(initial / currentScale) }
+                                    view.scrollTo(0, 0)
+                                }
+                                view.evaluateJavascript("window.rikkaResetPan && window.rikkaResetPan();", null)
+                            } },
                             modifier = Modifier.size(40.dp),
                         ) {
                             Icon(HugeIcons.Refresh01, contentDescription = "重置视图", modifier = Modifier.size(18.dp))
                         }
                     }
+                    me.rerere.rikkahub.ui.components.richtext.GraphSnapshotAction(state.webView, Modifier.size(40.dp))
                     if (backgroundSupported) {
                         androidx.compose.material3.IconToggleButton(
                             checked = settings.advancedAppearanceSetting.applyGlobalBackgroundToFullscreenPreview,

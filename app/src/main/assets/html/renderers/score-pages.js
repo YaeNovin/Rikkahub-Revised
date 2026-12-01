@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const ns = 'http://www.w3.org/2000/svg';
-  let pages = [], current = 0, revision = 0, stage, label, previous, next;
+  let pages = [], current = 0, revision = 0, stage, label, previous, next, selector;
   const svgTag = attrs => { const s = document.createElementNS(ns, 'svg'); for (const [k,v] of Object.entries(attrs)) s.setAttribute(k,v); return s; };
   function viewBox(svg) {
     const v = svg.viewBox.baseVal;
@@ -24,14 +24,21 @@
     svg.setAttribute('xmlns',ns); svg.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
     return svg;
   }
-  function show(index) {
+  function show(index, userAction = false) {
     if (!pages.length) return;
+    if (!Number.isInteger(index)) return;
     current = Math.max(0,Math.min(pages.length-1,index));
     stage.replaceChildren(pages[current].cloneNode(true));
     stage.dataset.page = String(current+1);
     label.textContent = (current+1)+' / '+pages.length;
+    selector.value = String(current);
+    stage.setAttribute('aria-label', '乐谱第 '+(current+1)+' 页，共 '+pages.length+' 页');
     previous.disabled = current === 0; next.disabled = current === pages.length-1;
     window.__rikkaScore = { version:1, pages:pages.length, page:current+1, revision };
+    if (userAction && document.body.hasAttribute('data-score-fullscreen')) {
+      window.scrollTo({top:0,left:0,behavior:'instant'});
+      document.getElementById('renderer').scrollTop = 0;
+    }
   }
   // Pack complete systems, never crop a staff/lyric/chord across page boundaries.
   function pack(systems) {
@@ -59,11 +66,21 @@
     if (pages.length>64) { pages=[]; throw Error('谱面超过 64 页，请拆分乐谱'); }
     revision++;
     const toolbar=document.createElement('nav');toolbar.className='score-pager';toolbar.setAttribute('aria-label','乐谱翻页');
-    previous=document.createElement('button');previous.textContent='上一页';previous.onclick=()=>show(current-1);
-    next=document.createElement('button');next.textContent='下一页';next.onclick=()=>show(current+1);
+    previous=document.createElement('button');RikkaRenderControls.icon(previous,'previous','上一页');previous.onclick=()=>show(current-1,true);
+    next=document.createElement('button');RikkaRenderControls.icon(next,'next','下一页');next.onclick=()=>show(current+1,true);
     label=document.createElement('span');label.setAttribute('aria-live','polite');
-    toolbar.append(previous,label,next);
-    stage=document.createElement('div');stage.className='score-page';
+    label.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+    selector=document.createElement('select');selector.setAttribute('aria-label','乐谱页码');
+    pages.forEach((page,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(index+1)+' / '+pages.length;selector.append(option);});
+    selector.onchange=()=>show(Number(selector.value),true);
+    toolbar.append(previous,selector,label,next);
+    stage=document.createElement('div');stage.className='score-page';stage.tabIndex=0;stage.setAttribute('role','group');
+    const key=event=>{
+      if(event.target.closest('input,textarea,select')||event.ctrlKey||event.metaKey||event.altKey)return;
+      const target={PageDown:current+1,PageUp:current-1,Home:0,End:pages.length-1}[event.key];
+      if(target!==undefined){show(target,true);event.preventDefault();}
+    };
+    toolbar.addEventListener('keydown',key);stage.addEventListener('keydown',key);
     root.replaceChildren(toolbar,stage);
     if(root.dataset.scoreNotice){const notice=document.createElement('p');notice.className='score-notice';notice.textContent=root.dataset.scoreNotice;notice.style.cssText='font-size:13px;padding:8px;color:#333;background:#f3f3f3';root.insertBefore(notice,stage);}
     show(current);
