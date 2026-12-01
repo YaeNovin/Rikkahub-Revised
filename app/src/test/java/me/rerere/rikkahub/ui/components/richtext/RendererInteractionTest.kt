@@ -33,6 +33,11 @@ class RendererInteractionTest {
                 if (route == "compose") continue
                 for (dark in listOf(false, true)) {
                     val colors = if (dark) darkColorScheme() else lightColorScheme()
+                    val source = if (spec.id == "echarts") JsonObject(
+                        Json.parseToJsonElement(spec.example).jsonObject + ("toolbox" to buildJsonObject {
+                            putJsonObject("feature") { putJsonObject("restore") {} }
+                        })
+                    ).toString() else spec.example
                     val html = when {
                         spec.id == "tracery" -> buildTraceryRendererHtml(spec.example, colors)
                         spec.id in scientificRendererIds -> buildScientificRendererHtml(spec.id, spec.example, colors)
@@ -42,7 +47,7 @@ class RendererInteractionTest {
                         spec.id == "mermaid" -> buildMermaidHtml(spec.example, colors)
                         spec.id in setOf("svg", "html") -> buildCodePreviewHtml(spec.example, spec.id)
                         spec.id == "annotated_text" -> buildAcademicProsePage(Jsoup.parseBodyFragment(spec.example).body().childNodes(), LinguisticRenderingSettings(), true, colors)
-                        else -> buildInteractiveRendererHtml(requireNotNull(InteractiveCodeRenderer.fromLanguage(spec.id)), spec.example, colors)
+                        else -> buildInteractiveRendererHtml(requireNotNull(InteractiveCodeRenderer.fromLanguage(spec.id)), source, colors)
                     }
                     val stem = spec.id + if (dark) "-dark" else "-light"
                     directory.resolve("$stem-inline.html").writeText(html)

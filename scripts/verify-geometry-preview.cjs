@@ -61,6 +61,7 @@ async function main() {
       try {
         await page.goto('https://rikkahub.local/');
         await page.waitForFunction(() => ['ready', 'error'].includes(window.__rikkaRenderStatus));
+        await page.evaluate(() => { document.body.dataset.fullscreen = 'true'; });
         const failed = name === 'invalid' || name === 'missing-library';
         assert.equal(await page.evaluate(() => window.__rikkaRenderStatus), failed ? 'error' : 'ready');
         if (failed) {

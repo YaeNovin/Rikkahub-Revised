@@ -24,9 +24,9 @@ internal fun buildTraceryRendererHtml(source: String, colors: ColorScheme, fontS
         :root{--fg:$foreground;--bg:${colors.surface.toCssHex()};--accent:${colors.primary.toCssHex()};--line:${colors.outline.toCssHex()}}
         *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;font-size:calc(16px * $scale);line-height:1.65}
         #renderer{padding:12px;overflow-wrap:anywhere}h2{margin:0 0 6px;font-size:1.1em}.tracery-caption,.tracery-meta{margin:4px 0;font-size:.85em}
-        .tracery-controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tracery-controls button{min-height:44px;min-width:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}.tracery-controls button:disabled{opacity:.55;cursor:default}
+        .tracery-controls{display:none;gap:6px;flex-wrap:wrap;margin:10px 0}body[data-tracery-fullscreen] .tracery-controls{display:flex}.tracery-controls button{min-height:44px;min-width:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}.tracery-controls button:disabled{opacity:.55;cursor:default}
         .tracery-status{white-space:pre-wrap;font-size:.9em}.tracery-output{margin:12px 0;padding:10px 12px;border-inline-start:3px solid var(--accent);white-space:pre-wrap;unicode-bidi:plaintext;user-select:text}
-        #render-error{padding:12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}.tracery-export .tracery-controls{display:none}
+        #render-error{padding:12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}.tracery-export .tracery-controls{display:none!important}
         </style><script src="$assets/render-controls.js"></script><script src="$assets/tracery-preview-v1.js"></script></head><body><main id="renderer"></main><pre id="render-error" hidden></pre>
         <script>window.__rikkaRenderStatus='loading';(async()=>{try{const data=JSON.parse($data);if(data.error)throw new Error(data.error);
         await rikkaRenderTracery(document.getElementById('renderer'),data);

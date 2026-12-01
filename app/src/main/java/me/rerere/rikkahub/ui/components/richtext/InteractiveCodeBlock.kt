@@ -162,12 +162,16 @@ internal fun buildInteractiveRendererHtml(
             #renderer svg { display: block; }
             ${if (renderer == InteractiveCodeRenderer.MUSICXML) "#renderer { background: #fff; color: #222; border-radius: 8px; }" else ""}
             #renderer { background:#fff; color:#111; }
-            .score-pager { position:sticky; top:0; display:flex; gap:8px; align-items:center; justify-content:center; background:${colorScheme.surface.toCssHex()}; color:$foreground; padding:4px; z-index:2; }
-            .score-pager button, .score-pager select { color:inherit; font:inherit; min-height:44px; border:1px solid currentColor; border-radius:8px; background:${colorScheme.surface.toCssHex()}; padding:4px 12px; }
+            .score-pager { position:sticky; top:0; display:none; gap:0; align-items:center; justify-content:center; background:${colorScheme.surface.toCssHex()}; color:$foreground; margin:0; padding:0; z-index:2; }
+            body[data-score-fullscreen] .score-pager { display:flex; }
+            .score-pager[hidden] { display:none!important; }
+            .score-pager button, .score-pager select { color:inherit; font:inherit; min-height:44px; }
+            .score-pager button { border:0; border-radius:0; background:transparent; }
+            .score-pager select { border:1px solid currentColor; border-radius:8px; background:${colorScheme.surface.toCssHex()}; padding:2px 6px; }
             .score-pager button:disabled { opacity:.4; }
             .score-page > svg { width:100%; height:auto; color:#111; background:#fff; margin-bottom:8px; }
             body[data-score-fullscreen] { padding-bottom:72px; }
-            @media print { .score-pager { display:none; } .score-page > svg { break-after:page; } }
+            @media print { .score-pager { display:none!important; } .score-page > svg { break-after:page; } }
         """.trimIndent()
         InteractiveCodeRenderer.RAILROAD -> """
             html, body { width: 100%; min-height: 100%; margin: 0; overflow: auto; }
@@ -190,6 +194,7 @@ internal fun buildInteractiveRendererHtml(
         InteractiveCodeRenderer.LEAFLET -> """
             html, body, #renderer { width: 100%; height: 100%; margin: 0; overflow: hidden; }
             #renderer.leaflet-container { display: block; padding: 0; }
+            body:not(.rikkahub-fullscreen-preview) .leaflet-control-zoom { display:none; }
             #renderer.rikka-offline-map {
                 background-color: ${colorScheme.secondaryContainer.toCssHex()};
                 --rikka-map-land: ${colorScheme.surfaceContainerHigh.toCssHex()};
@@ -282,6 +287,10 @@ private fun echartsRendererScript(): String = """
     const config = JSON.parse(source);
     if (config.rikkaRenderError) throw new Error(config.rikkaRenderError);
     const option = config.option || config;
+    if (!document.body.classList.contains('rikkahub-fullscreen-preview') && option.toolbox) {
+        const hide = function(toolbox) { return Object.assign({}, toolbox, {show:false}); };
+        option.toolbox = Array.isArray(option.toolbox) ? option.toolbox.map(hide) : hide(option.toolbox);
+    }
     // Tooltip formatters are untrusted labels, including per-series/data options.
     // Apply the restriction at every viewport, not only in compact mobile layout.
     const tooltipNodes = [option];

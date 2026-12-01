@@ -28,6 +28,11 @@ async function main(){
     const iconButtons=await page.locator('.rikka-icon-button').evaluateAll(nodes=>nodes.map(n=>({label:n.getAttribute('aria-label'),text:n.textContent,icon:n.querySelectorAll('svg').length,size:Math.min(n.getBoundingClientRect().width,n.getBoundingClientRect().height),visible:!!n.getClientRects().length})));
     assert(iconButtons.every(b=>b.label&&b.text===''&&b.icon===1),'Icon-only controls retain labels');
     assert(iconButtons.filter(b=>b.visible).every(b=>b.size>=44),'Minimum touch target');
+    for(const controls of await page.locator('#controls,.score-pager,.tracery-controls,.science-controls,.leaflet-control-zoom').all())assert.equal(await controls.isVisible(),full,file+' controls are fullscreen-only');
+    if(full&&await page.locator('.score-pager').count()){
+     assert((await page.locator('.score-pager').boundingBox()).height<=44.1,file+' compact pager');
+     const borders=await page.locator('.score-pager button').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).borderWidth));assert(borders.every(w=>w==='0px'),'Borderless score buttons');
+    }
     if(full&&cameraTypes.has(id)){
      const scene=page.locator('#renderer,#diagram-container,#rikkahub-pan-scene').first();await scene.waitFor();
      assert.equal(await scene.getAttribute('tabindex'),'0');await scene.focus();
@@ -39,6 +44,7 @@ async function main(){
      await page.evaluate(()=>window.rikkaZoomPan(1.5));assert((await scene.evaluate(n=>n.style.transform)).includes('scale(1.5)'));
      await page.evaluate(()=>window.rikkaResetPan());
     }
+    if(id==='echarts')assert.equal(await page.evaluate(()=>echarts.getInstanceByDom(document.getElementById('renderer')).getOption().toolbox[0].show),full,'ECharts toolbox is fullscreen-only');
     if(['echarts','vega','leaflet'].includes(id)){
      assert.equal(await page.locator('#renderer').getAttribute('data-rikka-interaction'),'native');
      assert.equal(await page.locator('#renderer').evaluate(n=>n.style.transform),'');
@@ -70,8 +76,8 @@ async function main(){
     }
     if(id==='tracery'){
      await page.evaluate(()=>window.rikkaPrepareExport('snapshot'));assert.equal(await page.locator('.tracery-controls').isVisible(),false);
-     await page.evaluate(()=>window.rikkaFinishExport('snapshot'));assert(await page.locator('.tracery-controls').isVisible());
-     await page.getByRole('button',{name:'再来一组',exact:true}).click();await page.waitForFunction(()=>document.getElementById('renderer').dataset.status==='ready'&&window.__rikkaRenderStatus==='ready');
+     await page.evaluate(()=>window.rikkaFinishExport('snapshot'));assert.equal(await page.locator('.tracery-controls').isVisible(),full);
+     if(full)await page.getByRole('button',{name:'再来一组',exact:true}).click();await page.waitForFunction(()=>document.getElementById('renderer').dataset.status==='ready'&&window.__rikkaRenderStatus==='ready');
     }
     if(full&&['scientific_chart','sky_map'].includes(id)){
      const view=page.locator('.science-viewport');await view.focus();const before=await view.evaluate(n=>n.__scienceTransform.scale);
@@ -84,7 +90,7 @@ async function main(){
       await page.evaluate(()=>document.querySelector('.science-info').close());
      }
     }
-    if(['pattern','sigil'].includes(id)){
+    if(full&&['pattern','sigil'].includes(id)){
      const initialZoom=await page.evaluate(()=>window.rikkaRenderDiagnostics().camera.zoom);
      await page.getByRole('button',{name:'放大',exact:true}).click();assert((await page.evaluate(()=>window.rikkaRenderDiagnostics().camera.zoom))>initialZoom);
      await page.getByRole('button',{name:'重置',exact:true}).click();assert.equal(await page.evaluate(()=>window.rikkaRenderDiagnostics().camera.zoom),initialZoom);

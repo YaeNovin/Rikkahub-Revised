@@ -22,6 +22,13 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/mu
       if(name.startsWith('invalid-')){assert.equal(status,'error');assert.ok(await page.locator('#render-error').isVisible());}
       else{
         assert.equal(status,'ready',name+': '+await page.locator('#render-error').textContent());
+        const fullscreen=await page.evaluate(()=>document.body.hasAttribute('data-score-fullscreen'));
+        assert.equal(await page.locator('.score-pager').isVisible(),fullscreen,name+' inline pager is hidden');
+        // Production score fullscreen preparation adds this marker without reloading the score.
+        if(!fullscreen)await page.evaluate(()=>document.body.setAttribute('data-score-fullscreen',''));
+        assert(await page.locator('.score-pager').isVisible());
+        assert((await page.locator('.score-pager').boundingBox()).height<=44.1,name+' compact pager');
+        assert((await page.locator('.score-pager button').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).borderWidth))).every(w=>w==='0px'));
         const initial=await page.evaluate(()=>window.rikkaScoreInfo());
         assert.ok(initial.pages>=1&&initial.pages<=64,name);
         if(!name.startsWith('mei-')||name.startsWith('mei-long'))assert.ok(initial.pages>1,name+' long score must paginate');
@@ -76,6 +83,7 @@ const root=path.resolve(__dirname,'..'),dir=path.join(root,'app/build/reports/mu
         assert.equal(await page.locator('.score-page').getAttribute('data-page'),before);
         await page.evaluate(()=>window.rikkaPrepareExport('message'));
         assert.equal(await page.locator('.score-page > svg').count(),info.pages,name+' message export includes last page');
+        assert.equal(await page.locator('.score-pager').isVisible(),false,'Message export hides paging controls');
         results.push({name,status,pages:info.pages,readyMs:Date.now()-start});
       }
       assert.deepEqual(errors,[],name);assert.deepEqual(remote,[],name);await page.close();

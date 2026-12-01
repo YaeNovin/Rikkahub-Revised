@@ -81,7 +81,8 @@ internal fun buildGeometryPreviewHtml(id: String, source: String, dark: Boolean 
         <style>
         html,body{margin:0;width:100%;height:100%;background:$background;color:$foreground;font:13px system-ui,sans-serif;overflow:hidden}
         body{display:flex;flex-direction:column;box-sizing:border-box}header{padding:8px;flex-shrink:0}
-        #controls{display:flex;align-items:center;gap:8px;padding:4px 8px;flex-shrink:0}
+        #controls{display:none;align-items:center;gap:8px;padding:4px 8px;flex-shrink:0}
+        body[data-fullscreen="true"] #controls{display:flex}
         #title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
         button{font:inherit;color:inherit;background:transparent;border:0;border-radius:0;padding:8px 12px;min-height:44px;min-width:44px}
         button:disabled{opacity:.5}button:focus-visible,#stage:focus-visible{outline:2px solid currentColor;outline-offset:-2px}

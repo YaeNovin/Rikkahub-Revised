@@ -110,6 +110,7 @@ async function main() {
       try {
         await page.goto('https://rikkahub.local/');
         await page.waitForFunction(() => ['ready', 'error', 'disposed'].includes(window.__rikkaRenderStatus));
+        await page.evaluate(() => { document.body.dataset.fullscreen = 'true'; });
         const failed = ['invalid', 'missing-library'].includes(name), early = name === 'early-disposal';
         assert.equal(await page.evaluate(() => window.__rikkaRenderStatus), early ? 'disposed' : failed ? 'error' : 'ready');
         if (early) {

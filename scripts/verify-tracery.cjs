@@ -22,6 +22,9 @@ async function main(){
   page.on('pageerror',error=>errors.push(error.message));page.on('worker',worker=>{opened.push(worker);worker.on('close',()=>closed.push(worker));});
   try{
    await page.goto('https://rikkahub.local/');
+   assert.equal(await page.locator('.tracery-controls').isVisible(),name==='fullscreen.html');
+   // Exercise buttons in the same fullscreen mode used by production preparation.
+   await page.evaluate(()=>document.body.setAttribute('data-tracery-fullscreen',''));
    if(fault==='stall-stop'||fault==='stall-hide'){
     await page.waitForFunction(()=>document.querySelector('.tracery-controls button:nth-child(3)')?.disabled===false);
     if(fault==='stall-stop'){await page.getByRole('button',{name:'停止',exact:true}).click();}
