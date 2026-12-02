@@ -6,6 +6,10 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.OkHttpClient
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.EventListener
@@ -14,10 +18,46 @@ import okhttp3.Request
 import okhttp3.Response
 import okio.Timeout
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.reflect.KClass
 
 class RequestTest {
+    @Test
+    fun `cancelling a blocked response read preserves coroutine cancellation`() = runBlocking {
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { server ->
+            val worker = kotlin.concurrent.thread(isDaemon = true) {
+                server.accept().use { socket ->
+                    socket.soTimeout = 3000
+                    val reader = socket.getInputStream().bufferedReader()
+                    while (reader.readLine()?.isNotEmpty() == true) { /* request headers */ }
+                    socket.getOutputStream().apply {
+                        write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\na".toByteArray())
+                        flush()
+                    }
+                    runCatching { socket.getInputStream().read() }
+                }
+            }
+            val call = OkHttpClient().newCall(Request.Builder().url("http://127.0.0.1:${server.localPort}/").build())
+            val result = withTimeoutOrNull(700) {
+                withContext(Dispatchers.IO) { call.awaitAndUse { it.body.source().readUtf8Line() } }
+            }
+            assertNull(result)
+            assertTrue(call.isCanceled())
+            worker.join(1500)
+            assertTrue(!worker.isAlive)
+        }
+    }
+
+    @Test
+    fun `active response consumption keeps its original io failure`() = runBlocking {
+        val expected = IOException("fixture read failure")
+        val failure = runCatching { ImmediateResponseCall().awaitAndUse<Unit> { throw expected } }.exceptionOrNull()
+        assertTrue(failure is IOException)
+        assertEquals(expected.message, failure?.message)
+    }
+
     @Test
     fun `cancelling await cancels the okhttp call`() = runBlocking {
         val call = PendingCall()

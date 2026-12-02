@@ -3,6 +3,8 @@ package me.rerere.common.http
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
@@ -46,6 +48,11 @@ suspend fun <T> Call.awaitAndUse(block: suspend (Response) -> T): T = coroutineS
         this@awaitAndUse.await().use { response ->
             block(response)
         }
+    } catch (e: IOException) {
+        // Closing a blocked response body on cancellation throws IOException on the
+        // reader thread. Preserve cancellation instead of reporting a network failure.
+        currentCoroutineContext().ensureActive()
+        throw e
     } finally {
         cancellationWatcher.cancel()
     }
