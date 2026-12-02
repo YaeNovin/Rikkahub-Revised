@@ -19,6 +19,10 @@ import me.rerere.rikkahub.ui.components.ui.AppearanceFormItem as FormItem
 import me.rerere.rikkahub.ui.components.ui.OutlinedNumberInput
 import me.rerere.rikkahub.ui.components.ui.SelectTextField
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.SpeechDelivery
+import me.rerere.tts.provider.speechToolCapabilities
+import me.rerere.tts.provider.userSummary
+import me.rerere.tts.provider.builtInSpeechVoices
 
 @Composable
 fun TTSProviderConfigure(
@@ -151,6 +155,8 @@ fun TTSProviderConfigure(
             )
         }
 
+        SpeechInfoText(setting.speechToolCapabilities().userSummary())
+
         // Provider-specific fields
         when (setting) {
             is TTSProviderSetting.OpenAI -> OpenAITTSConfiguration(setting, onValueChange)
@@ -209,7 +215,7 @@ private fun OpenAITTSConfiguration(
     TtsSpeechModelPicker(setting, onValueChange)
 
     // Voice
-    val voices = listOf("alloy", "echo", "fable", "onyx", "nova", "shimmer")
+    val voices = setting.builtInSpeechVoices()
 
     FormItem(
         label = { Text(stringResource(R.string.setting_tts_page_voice)) },
@@ -227,6 +233,10 @@ private fun OpenAITTSConfiguration(
             },
             modifier = Modifier.fillMaxWidth()
         )
+    }
+    SpeechInfoText("内置音色随型号调整；已创建的自定义音色可填写 voice_ 开头的 ID。")
+    SpeechChoice("音频格式", setting.responseFormat, listOf("mp3", "opus", "aac", "flac", "wav", "pcm")) {
+        onValueChange(setting.copy(responseFormat = it))
     }
 }
 
@@ -380,7 +390,8 @@ private fun QwenTTSConfiguration(
     TtsSpeechModelPicker(setting, onValueChange)
 
     // Voice
-    val voices = listOf(
+    val modernHttp = setting.speechToolCapabilities().delivery == SpeechDelivery.QWEN_INSTRUCTION
+    val voices = if (modernHttp) emptyList() else listOf(
         "Cherry", "Serene", "Ethan", "Chelsie",
         "Momo", "Vivian", "Moon", "Maia", "Kai",
         "Nofish", "Bella", "Jennifer", "Ryan",
@@ -407,6 +418,13 @@ private fun QwenTTSConfiguration(
         )
     }
 
+    if (modernHttp) {
+        SpeechInfoText("该型号需要对应工作空间的服务地址与音色 ID；请按供应商配置填写，旧型号的语言选项不适用。")
+        SpeechText("朗读语言提示", setting.languageHint, "可选，如 en、zh；方言须由当前音色支持，留空自动。") {
+            onValueChange(setting.copy(languageHint = it))
+        }
+        return
+    }
     // Language Type
     val languageTypes = listOf("Auto", "Chinese", "English", "Japanese", "Korean")
 
@@ -470,7 +488,9 @@ private fun GroqTTSConfiguration(
     TtsSpeechModelPicker(setting, onValueChange)
 
     // Voice
-    val voices = listOf("austin", "natalie", "kailin")
+    val english = setting.model.trim().substringAfterLast('/').equals("orpheus-v1-english", ignoreCase = true)
+    val voices = if (english) listOf("austin", "natalie", "kailin") else emptyList()
+    if (!english) SpeechInfoText("请填写当前型号支持的音色 ID；英语音色和表演标记不适用于阿语型号。")
 
     FormItem(
         label = { Text(stringResource(R.string.setting_tts_page_voice)) },
@@ -596,6 +616,11 @@ private fun XAITTSConfiguration(
             modifier = Modifier.fillMaxWidth()
         )
     }
+    SpeechChoice("音频格式", setting.format, listOf("mp3", "wav", "pcm")) { onValueChange(setting.copy(format = it)) }
+    SpeechChoice("采样率", setting.sampleRate.toString(), listOf("8000", "16000", "22050", "24000", "44100", "48000")) {
+        onValueChange(setting.copy(sampleRate = it.toInt()))
+    }
+    SpeechSwitch("文本归一化", setting.textNormalization, "改善数字、缩写与符号的读法。") { onValueChange(setting.copy(textNormalization = it)) }
 }
 
 @Composable
@@ -685,6 +710,19 @@ private fun ElevenLabsTTSConfiguration(
             label = "0.75",
         )
     }
+    val caps = setting.speechToolCapabilities()
+    if (caps.styleRange != null) {
+        SpeechSwitch("自定义风格强度", setting.style != null, "数值控制原音色的风格强度，可能增加合成等待。") {
+            onValueChange(setting.copy(style = if (it) 0f else null))
+        }
+        setting.style?.let { value -> SpeechFloat("风格强度", value, 0f..1f) { onValueChange(setting.copy(style = it)) } }
+    }
+    if (caps.speakerBoostSupported) {
+        SpeechChoice("音色增强", setting.speakerBoost?.toString() ?: "跟随服务", listOf("跟随服务", "true", "false"), "增强与原说话人的相似度，可能增加延迟。") {
+            onValueChange(setting.copy(speakerBoost = it.toBooleanStrictOrNull()))
+        }
+    }
+    if (caps.styleRange == null && !caps.speakerBoostSupported) SpeechInfoText("获取模型后，开放接口确认支持的风格强度与音色增强选项。")
 }
 
 @Composable
@@ -930,7 +968,7 @@ private fun StepTTSConfiguration(
     }
 
     // Sample Rate
-    val sampleRates = listOf(8000, 16000, 22050, 24000)
+    val sampleRates = listOf(8000, 16000, 22050, 24000, 48000)
 
     FormItem(
         label = { Text(stringResource(R.string.setting_tts_page_sample_rate)) },
@@ -949,17 +987,19 @@ private fun StepTTSConfiguration(
         )
     }
 
-    // Instruction (仅 stepaudio-2.5-tts 生效)
+    val speechCaps = setting.speechToolCapabilities()
+    if (speechCaps.recognized) SpeechChoice("文本归一化", setting.textNormalization, listOf("standard", "enhanced"),
+        "standard 适合实时对话；enhanced 更完整地处理数字、单位和符号。") { onValueChange(setting.copy(textNormalization = it)) }
+    if (speechCaps.delivery != SpeechDelivery.STEP_INSTRUCTION) return
     FormItem(
         label = { Text(stringResource(R.string.setting_tts_page_instruction)) },
-        description = { Text(stringResource(R.string.setting_tts_page_stepfun_instruction_description)) }
+        description = { Text("仅当前模型支持，最多 ${speechCaps.maxDeliveryChars} 个字符；作为独立指导发送，不会被朗读。") }
     ) {
         OutlinedTextField(
             colors = appearanceOutlinedTextFieldColors(),
             value = setting.instruction,
             onValueChange = { newInstruction ->
-                // 服务端上限 200 字符, 客户端做一层保护
-                if (newInstruction.length <= 200) {
+                if (newInstruction.length <= speechCaps.maxDeliveryChars) {
                     onValueChange(setting.copy(instruction = newInstruction))
                 }
             },

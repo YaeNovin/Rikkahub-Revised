@@ -46,7 +46,7 @@ internal fun SpeechSwitch(label: String, value: Boolean, description: String = "
 }
 
 @Composable
-private fun SpeechFloat(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
+internal fun SpeechFloat(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
     FormItem(label = { Text(label) }, description = { Text("范围 ${range.start}–${range.endInclusive}") }) {
         OutlinedNumberInput(colors = appearanceOutlinedTextFieldColors(), value = value, onValueChange = { if (it.isFinite() && it in range) onChange(it) },
             modifier = Modifier.fillMaxWidth(), label = label)
@@ -168,7 +168,11 @@ internal fun MiniMaxSpeechOptions(setting: TTSProviderSetting.MiniMax, onChange:
         SpeechChoice("码率", s.bitrate.toString(), listOf("32000", "64000", "128000", "256000")) { onChange(s.copy(bitrate = it.toInt())) }
         if (s.streaming) SpeechSwitch("固定码率", s.forceCbr) { onChange(s.copy(forceCbr = it)) }
     }
-    SpeechSwitch("数字文本规范化", s.textNormalization, "改善数字读法，可能略增加合成等待。") { onChange(s.copy(textNormalization = it)) }
+    SpeechChoice("文本归一化", s.textNormalizationMode.ifBlank { if (s.textNormalization) "basic" else "off" },
+        listOf("off", "basic") + if (s.supportsQualityNormalization()) listOf("quality") else emptyList(),
+        "off 保留原文；basic 使用标准规则；quality 改善复杂数字读法，会增加等待，仅 2.6/2.8 非流式可用。") {
+        onChange(s.copy(textNormalizationMode = it, textNormalization = false).normalized())
+    }
     SpeechSwitch("朗读 LaTeX 公式", s.latexRead, "仅支持中文，公式需要用双美元符号包裹；开启后语言自动设为中文。") { onChange(s.copy(latexRead = it).normalized()) }
     SpeechText("发音词典", s.pronunciationRules, "每行 原文/读法，例如 omg/oh my god。") { onChange(s.copy(pronunciationRules = it)) }
     if (c.supportsSubtitles) {

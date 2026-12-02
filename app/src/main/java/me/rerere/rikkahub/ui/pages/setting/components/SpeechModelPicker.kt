@@ -32,7 +32,12 @@ internal fun TtsSpeechModelPicker(setting: TTSProviderSetting, onChange: (TTSPro
         is TTSProviderSetting.FishAudio -> setting.model
         else -> return
     }
-    SpeechModelPicker(source, model) { value, selected ->
+    SpeechModelPicker(source, model, onFetched = { fetched ->
+        if (setting is TTSProviderSetting.ElevenLabs) {
+            val metadata = fetched.metadata.firstOrNull { it.matches(source, setting.model) }
+            if (metadata != setting.modelMetadata) onChange(setting.copy(modelMetadata = metadata))
+        }
+    }) { value, selected, metadata ->
         onChange(when (setting) {
             is TTSProviderSetting.OpenAI -> setting.copy(model = value)
             is TTSProviderSetting.Gemini -> setting.copy(model = value)
@@ -42,7 +47,9 @@ internal fun TtsSpeechModelPicker(setting: TTSProviderSetting, onChange: (TTSPro
             is TTSProviderSetting.MiniMax -> setting.copy(model = value).let {
                 if (selected || it.capabilities().recognized) it.normalized() else it
             }
-            is TTSProviderSetting.ElevenLabs -> setting.copy(model = value)
+            is TTSProviderSetting.ElevenLabs -> setting.copy(model = value, modelMetadata =
+                metadata?.takeIf { it.matches(source, value) }
+                    ?: setting.modelMetadata?.takeIf { it.matches(source, value) })
             is TTSProviderSetting.Groq -> setting.copy(model = value)
             is TTSProviderSetting.Step -> setting.copy(model = value)
             is TTSProviderSetting.Qwen -> setting.copy(model = value)
@@ -62,7 +69,7 @@ internal fun AsrSpeechModelPicker(setting: ASRProviderSetting, onChange: (ASRPro
         is ASRProviderSetting.Step -> setting.model
         else -> return
     }
-    SpeechModelPicker(source, model) { value, selected ->
+    SpeechModelPicker(source, model) { value, selected, _ ->
         onChange(when (setting) {
             is ASRProviderSetting.OpenAIRealtime -> setting.copy(model = value)
             is ASRProviderSetting.DashScope -> setting.copy(model = value)
@@ -79,11 +86,13 @@ internal fun AsrSpeechModelPicker(setting: ASRProviderSetting, onChange: (ASRPro
 private fun SpeechModelPicker(
     source: SpeechModelSource,
     model: String,
-    onChange: (String, Boolean) -> Unit,
+    onFetched: (SpeechCatalogResult) -> Unit = {},
+    onChange: (String, Boolean, SpeechModelMetadata?) -> Unit,
 ) {
     val catalog = remember { SpeechModelCatalog() }
     val scope = rememberCoroutineScope()
     val latestSource by rememberUpdatedState(source)
+    val latestOnFetched by rememberUpdatedState(onFetched)
     var result by remember(source) { mutableStateOf<SpeechCatalogResult?>(null) }
     var error by remember(source) { mutableStateOf<String?>(null) }
     var fetching by remember(source) { mutableStateOf(false) }
@@ -101,8 +110,8 @@ private fun SpeechModelPicker(
                 SelectTextField(
                     colors = appearanceOutlinedTextFieldColors(),
                     value = model, options = choices,
-                    onValueChange = { onChange(it, false) },
-                    onOptionSelected = { onChange(it.id, true) },
+                    onValueChange = { value -> onChange(value, false, result?.metadata?.firstOrNull { it.modelId == value.trim() }) },
+                    onOptionSelected = { selected -> onChange(selected.id, true, result?.metadata?.firstOrNull { it.modelId == selected.id }) },
                     optionToString = { if (it.name == it.id) it.id else "${it.name} (${it.id})" },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -117,7 +126,10 @@ private fun SpeechModelPicker(
                             job = scope.launch {
                                 try {
                                     val fetched = catalog.fetch(requested)
-                                    if (latestSource == requested && requestVersion == version) result = fetched
+                                    if (latestSource == requested && requestVersion == version) {
+                                        result = fetched
+                                        latestOnFetched(fetched)
+                                    }
                                 } catch (e: CancellationException) { throw e }
                                 catch (e: Exception) {
                                     // Provider bodies/URLs can echo credentials; show only controlled messages.

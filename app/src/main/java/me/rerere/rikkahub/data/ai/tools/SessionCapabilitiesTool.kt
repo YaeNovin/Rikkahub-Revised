@@ -26,6 +26,7 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
     searchCapabilities: JsonObject? = null,
     linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     meiRenderingEnabled: Boolean = true,
+    speechCapabilities: JsonObject? = null,
 ): List<Tool> {
     val registered = filterNot { it.name == SESSION_CAPABILITIES_TOOL_NAME }
     val names = registered.map(Tool::name) + SESSION_CAPABILITIES_TOOL_NAME
@@ -38,6 +39,7 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
         knowledgeBaseCapabilities = knowledgeBaseCapabilities,
         suggestionCapabilities = suggestionCapabilities,
         searchCapabilities = searchCapabilities,
+        speechCapabilities = speechCapabilities,
     )
 }
 
@@ -68,6 +70,7 @@ fun createSessionCapabilitiesTool(
     searchCapabilities: JsonObject? = null,
     linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     meiRenderingEnabled: Boolean = true,
+    speechCapabilities: JsonObject? = null,
 ): Tool = Tool(
     name = SESSION_CAPABILITIES_TOOL_NAME,
     description = "Inspect the active assistant session's non-sensitive feature flags, retrieval modes, chat suggestion configuration and available tool names. Use include_suggestion_details=true for suggestion fields, draft actions and local form rules. This query cannot create suggestion cards or change settings.",
@@ -99,6 +102,12 @@ fun createSessionCapabilitiesTool(
                     put("snapshot_scope", "current_request")
                     put("toolCallsAvailable", toolCallsAvailable)
                     searchCapabilities?.let { put("search", it) }
+                    put("speech", buildJsonObject {
+                        val enabled = toolCallsAvailable && "text_to_speech" in names &&
+                            (speechCapabilities?.get("enabled") as? JsonPrimitive)?.booleanOrNull == true
+                        if (enabled) speechCapabilities.forEach { (key, value) -> put(key, value) }
+                        put("enabled", enabled)
+                    })
                     suggestionCapabilities?.let { capabilities ->
                         val includeDetails = ((input as? JsonObject)?.get("include_suggestion_details") as? JsonPrimitive)?.booleanOrNull == true
                         put("chat_suggestions", capabilities(includeDetails))

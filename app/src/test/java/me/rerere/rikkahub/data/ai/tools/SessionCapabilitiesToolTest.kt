@@ -16,6 +16,21 @@ import org.junit.Test
 import kotlin.uuid.Uuid
 
 class SessionCapabilitiesToolTest {
+    @Test fun `speech discovery uses the same captured manifest as the speech tool`() = runBlocking {
+        val speech = me.rerere.tts.provider.TTSProviderSetting.MiMo(model = "mimo-v2.5-tts")
+        val contract = me.rerere.tts.provider.SpeechToolCapabilities("mimo", speech.model, true).manifest()
+        val tool = createSessionCapabilitiesTool(Assistant(), true, { listOf("text_to_speech") }, speechCapabilities = contract)
+        val result = Json.parseToJsonElement((tool.execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject
+        assertEquals(contract, result.getValue("speech"))
+    }
+    @Test fun `disabled speech cannot leak a stale model contract`() = runBlocking {
+        for (available in listOf(true, false)) {
+            val tool = createSessionCapabilitiesTool(Assistant(), available, { emptyList() },
+                speechCapabilities = buildJsonObject { put("enabled", true); put("model", "old-model") })
+            val result = Json.parseToJsonElement((tool.execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject.getValue("speech").jsonObject
+            assertEquals(buildJsonObject { put("enabled", false) }, result)
+        }
+    }
     @Test fun `disabled image capability omits all invocation rules even when autonomy is configured`() = runBlocking {
         val tool = createSessionCapabilitiesTool(Assistant(enableImageGenerationTool = true, autoApproveImageGeneration = true),
             true, { listOf("ask_user", "get_session_capabilities") })

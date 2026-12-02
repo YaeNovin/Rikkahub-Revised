@@ -32,6 +32,10 @@ import me.rerere.rikkahub.ui.components.ui.permission.PermissionInfo
 import me.rerere.rikkahub.ui.components.ui.permission.PermissionManager
 import me.rerere.rikkahub.ui.components.ui.permission.rememberPermissionState
 import me.rerere.rikkahub.ui.context.LocalToaster
+import me.rerere.rikkahub.ui.hooks.rememberUserSettingsState
+import me.rerere.rikkahub.data.datastore.getSelectedTTSProvider
+import me.rerere.tts.provider.speechToolCapabilities
+import me.rerere.tts.provider.userSummary
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.hasUsageStatsPermission
 import me.rerere.rikkahub.utils.openUsageAccessSettings
@@ -80,6 +84,7 @@ private fun AssistantLocalToolContent(
 ) {
     val context = LocalContext.current
     val toaster = LocalToaster.current
+    val userSettings by rememberUserSettingsState()
     val permissionRequiredText =
         stringResource(R.string.assistant_page_local_tools_screen_time_permission_required)
 
@@ -175,7 +180,8 @@ private fun AssistantLocalToolContent(
                     Text(stringResource(R.string.assistant_page_local_tools_tts_title))
                 },
                 supportingContent = {
-                    Text(stringResource(R.string.assistant_page_local_tools_tts_desc))
+                    Text(stringResource(R.string.assistant_page_local_tools_tts_desc) + "\n" +
+                        (userSettings.getSelectedTTSProvider()?.speechToolCapabilities()?.userSummary() ?: "请先在语音服务中选择供应商。"))
                 },
                 trailingContent = {
                     Switch(

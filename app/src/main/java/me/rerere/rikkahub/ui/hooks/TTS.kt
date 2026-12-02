@@ -21,6 +21,9 @@ import me.rerere.rikkahub.utils.stripMarkdown
 import me.rerere.tts.model.TTSResponse
 import me.rerere.tts.provider.TTSManager
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.speechToolCapabilities
+import me.rerere.tts.model.TTSRequest
+import kotlin.uuid.Uuid
 import me.rerere.tts.controller.TtsController
 import org.koin.compose.koinInject
 import org.koin.core.component.KoinComponent
@@ -95,6 +98,9 @@ interface CustomTtsState {
      */
     fun speak(text: String, flushCalled: Boolean = true)
 
+    /** Tool payload is already speech text, not Markdown; keep its typed options. */
+    fun speakRequest(request: TTSRequest, expectedProviderId: Uuid? = null, expectedModel: String? = null)
+
     /** Stops the current speech and clears the queue. */
     fun stop()
 
@@ -145,6 +151,17 @@ private class CustomTtsStateImpl(
     override fun speak(text: String, flushCalled: Boolean) {
         val processed = text.stripMarkdown()
         controller.speak(processed, flushCalled)
+    }
+
+    override fun speakRequest(request: TTSRequest, expectedProviderId: Uuid?, expectedModel: String?) {
+        val selected = settingsStore.settingsFlow.value.getSelectedTTSProvider()
+        if (selected == null || (expectedProviderId != null && selected.id != expectedProviderId) ||
+            (expectedModel != null && selected.speechToolCapabilities().model != expectedModel)) {
+            controller.reportError("语音配置已更改，请重新发起朗读。")
+            return
+        }
+        controller.setProvider(selected)
+        controller.speak(request)
     }
 
     override fun stop() {

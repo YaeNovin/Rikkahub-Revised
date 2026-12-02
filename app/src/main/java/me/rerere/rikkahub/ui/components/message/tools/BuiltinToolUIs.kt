@@ -336,9 +336,9 @@ object TextToSpeechToolUI : ToolUIRenderer {
 
     @Composable
     override fun title(context: ToolUIContext): String {
-        val preview = context.arguments.getStringContent("text")?.let { text ->
+        val preview = speechToolPreviewText(context.arguments).let { text ->
             if (text.length > 24) text.take(24) + "…" else text
-        } ?: ""
+        }
         return stringResource(R.string.tool_ui_speaking, preview)
     }
 
@@ -349,7 +349,7 @@ object TextToSpeechToolUI : ToolUIRenderer {
     override fun Summary(context: ToolUIContext) {
         val eventBus: AppEventBus = koinInject()
         val scope = rememberCoroutineScope()
-        val text = context.arguments.getStringContent("text") ?: ""
+        val text = speechToolPreviewText(context.arguments)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -364,7 +364,7 @@ object TextToSpeechToolUI : ToolUIRenderer {
                 modifier = Modifier.weight(1f),
             )
             FilledTonalIconButton(
-                onClick = { scope.launch { eventBus.emit(AppEvent.Speak(text)) } },
+                onClick = { speechToolReplayEvent(context.arguments, context.content)?.let { event -> scope.launch { eventBus.emit(event) } } },
                 modifier = Modifier.size(28.dp),
             ) {
                 Icon(

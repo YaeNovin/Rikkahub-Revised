@@ -1,0 +1,12 @@
+// An isolated package for synthetic speech/UI checks; no user QA/release settings are shared.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                def debug = android.buildTypes.getByName('debug')
+                debug.applicationIdSuffix = '.revised.speechqa'
+                debug.versionNameSuffix = '-speech-qa-debug'
+            }
+        }
+    }
+}

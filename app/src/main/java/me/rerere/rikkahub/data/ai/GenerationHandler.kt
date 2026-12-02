@@ -213,6 +213,12 @@ class GenerationHandler(
             val toolsInternal = if (toolCallsAvailable) {
                 registeredTools.withSessionCapabilitiesTool(
                     assistant = assistant,
+                    speechCapabilities = registeredTools.firstOrNull { it.name == "text_to_speech" }?.let { speech ->
+                        // Read the captured tool snapshot, not mutable provider settings.
+                        runCatching {
+                            kotlinx.serialization.json.Json.parseToJsonElement(speech.systemPrompt(model, messages)) as? kotlinx.serialization.json.JsonObject
+                        }.getOrNull()
+                    },
                     linguisticRendering = settings.displaySetting.linguisticRendering,
                     meiRenderingEnabled = settings.displaySetting.meiRenderingEnabled,
                     knowledgeBaseCapabilities = knowledgeBaseCapabilities,
@@ -724,8 +730,11 @@ class GenerationHandler(
                 }
                 // 工具prompt
                 tools.forEach { tool ->
-                    appendLine()
-                    append(tool.systemPrompt(model, messages))
+                    val guidance = tool.systemPrompt(model, messages)
+                    if (guidance.isNotBlank()) {
+                        appendLine()
+                        append(guidance)
+                    }
                 }
             }
             if (system.isNotBlank()) add(UIMessage.system(prompt = system))
