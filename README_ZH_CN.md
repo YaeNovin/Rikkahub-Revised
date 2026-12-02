@@ -48,6 +48,7 @@
 <details>
 <summary>📚 版本记录与上游基线</summary>
 
+- [2.4.8-revised.16 发行说明](docs/release-notes-2.4.8-revised.16.md)和[验证记录](docs/release-verification-2.4.8-revised.16.md)
 - [2.4.8-revised.15 发行说明](docs/release-notes-2.4.8-revised.15.md)和[验证记录](docs/release-verification-2.4.8-revised.15.md)
 - [2.4.8-revised.14 发行说明](docs/release-notes-2.4.8-revised.14.md)和[验证记录](docs/release-verification-2.4.8-revised.14.md)
 - [2.4.8-revised.13 发行说明](docs/release-notes-2.4.8-revised.13.md)和[验证记录](docs/release-verification-2.4.8-revised.13.md)

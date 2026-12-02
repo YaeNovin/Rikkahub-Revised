@@ -1,16 +1,45 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-11-28
+Notice date: 2026-12-02
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; the current published release is `2.4.8-revised.13`.
+`2.4.8-revised.1`; this source prepares `2.4.8-revised.16`.
+Published packages are listed on the repository's
+[release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-02 正式版 2.4.8-revised.16 / Release 2.4.8-revised.16
+
+版本码 192，沿用正式应用 ID 与签名。限定正文公式、注音和符号的识别边界，
+改善原生文字混排、滚动显示与原文回退；发行范围见
+[更新说明](release-notes-2.4.8-revised.16.md)和[验证记录](release-verification-2.4.8-revised.16.md)。
+
+Version code 192 retains the release application and signing identities.
+The changes bound inline notation to its intended text, improve native mixed
+typography and scrolling, and preserve literal fallback. Desktop and Three.js
+experiments remain excluded from the published source and packages.
+
+## 2026-12-01 正式版 2.4.8-revised.15 / Release 2.4.8-revised.15
+
+版本码 191。新增离线星图、科学图表和趣味文字卡片，改善全屏交互、长谱分页与图片导出。
+范围与验证见[更新说明](release-notes-2.4.8-revised.15.md)和[验证记录](release-verification-2.4.8-revised.15.md)。
+
+Version code 191 added offline sky maps, scientific charts and playful text cards,
+and improved fullscreen controls, long-score pagination and image exports.
+
+## 2026-11-29 正式版 2.4.8-revised.14 / Release 2.4.8-revised.14
+
+版本码 190。新增离线 Emoji 与可选字体，修复缺字、引用气泡、行内标记与代码围栏识别。
+范围与验证见[更新说明](release-notes-2.4.8-revised.14.md)和[验证记录](release-verification-2.4.8-revised.14.md)。
+
+Version code 190 added offline Emoji and optional typography, and fixed missing
+glyphs, reference bubbles, inline notation and code-fence classification.
 
 ## 2026-11-28 正式版 2.4.8-revised.13 / Release 2.4.8-revised.13
 

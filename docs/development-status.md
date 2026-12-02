@@ -1,6 +1,6 @@
 # 开发状态与文档范围
 
-更新：2026-12-01。本次准备 `2.4.8-revised.15`（版本码 191），见[发行说明](release-notes-2.4.8-revised.15.md)和[验证记录](release-verification-2.4.8-revised.15.md)。公开安装包的实际状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。
+更新：2026-12-02。本次准备 `2.4.8-revised.16`（版本码 192），见[发行说明](release-notes-2.4.8-revised.16.md)和[验证记录](release-verification-2.4.8-revised.16.md)。公开安装包的实际状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。
 
 ## 从哪里开始
 

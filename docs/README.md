@@ -1,6 +1,6 @@
 # 文档索引
 
-更新：2026-12-01。`2.4.8-revised.15` 的[发行说明](release-notes-2.4.8-revised.15.md)和[验证记录](release-verification-2.4.8-revised.15.md)对应本次发布准备；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
+更新：2026-12-02。`2.4.8-revised.16` 的[发行说明](release-notes-2.4.8-revised.16.md)和[验证记录](release-verification-2.4.8-revised.16.md)对应本次发布准备；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
 
 ## 使用与开发
 
@@ -36,6 +36,7 @@
 
 | 版本 | 资料 |
 | --- | --- |
+| .16 | [更新说明](release-notes-2.4.8-revised.16.md) · [验证](release-verification-2.4.8-revised.16.md) |
 | .15 | [更新说明](release-notes-2.4.8-revised.15.md) · [验证](release-verification-2.4.8-revised.15.md) |
 | .14 | [更新说明](release-notes-2.4.8-revised.14.md) · [验证](release-verification-2.4.8-revised.14.md) |
 | .13 | [更新说明](release-notes-2.4.8-revised.13.md) · [验证](release-verification-2.4.8-revised.13.md) |
