@@ -45,8 +45,7 @@ fun TTSProviderSetting.MiniMax.capabilities(): SpeechCapabilities {
         },
         formats = if (known) listOf("mp3", "pcm", "flac", "wav", "pcmu_raw", "pcmu_wav", "opus") else listOf("mp3"),
         sampleRates = if (known) listOf(8000, 16000, 22050, 24000, 32000, 44100) else emptyList(),
-        emotions = if (!known) emptyList() else listOf("happy", "sad", "angry", "fearful", "disgusted",
-            "surprised", "calm") + if (id.startsWith("speech-2.6-")) listOf("fluent", "whisper") else emptyList(),
+        emotions = SpeechExpressionCatalog.miniMaxProfile(model).emotionValues,
         supportsSubtitles = known,
         supportsVoiceEffects = known && (if (streaming) format == "mp3" else format in listOf("mp3", "wav", "flac")),
         lowLatencyStreaming = known,
@@ -88,6 +87,11 @@ fun TTSProviderSetting.MiniMax.normalized(): TTSProviderSetting.MiniMax {
         speed = speed.takeIf(Float::isFinite)?.coerceIn(0.5f, 2f) ?: 1f,
         volume = volume.takeIf(Float::isFinite)?.coerceIn(0.01f, 10f) ?: 1f, pitch = pitch.coerceIn(-12, 12),
         emotion = emotion.takeIf { it in caps.emotions }.orEmpty(),
+        textNormalizationMode = when (textNormalizationMode) {
+            "quality" -> if (supportsQualityNormalization()) "quality" else "basic"
+            "", "off", "basic" -> textNormalizationMode
+            else -> ""
+        },
         languageBoost = if (latexRead && caps.recognized) "Chinese" else languageBoost.takeIf { it in caps.languages } ?: "auto",
         format = safeFormat, sampleRate = if (safeFormat.startsWith("pcmu")) 8000 else sampleRate.takeIf { it in caps.sampleRates } ?: 32000,
         bitrate = bitrate.takeIf { it in listOf(32000, 64000, 128000, 256000) } ?: 128000,
@@ -105,7 +109,11 @@ fun TTSProviderSetting.MiMo.normalized(): TTSProviderSetting.MiMo {
     val caps = capabilities()
     return copy(
         model = model.trim(), baseUrl = baseUrl.trim().trimEnd('/'),
-        voice = if (caps.voiceInput == SpeechVoiceInput.BUILT_IN) voice.takeIf { it in caps.voices } ?: "mimo_default" else "",
+        voice = when {
+            caps.voiceInput == SpeechVoiceInput.BUILT_IN -> voice.takeIf { it in caps.voices } ?: "mimo_default"
+            !caps.recognized -> voice.trim()
+            else -> ""
+        },
         format = format.lowercase().let { if (it == "pcm") "pcm16" else it }.takeIf { it in caps.formats } ?: caps.formats.first(),
         styleInstruction = if (caps.supportsStyle) styleInstruction else "",
         voiceDesign = if (caps.voiceInput == SpeechVoiceInput.DESCRIPTION) voiceDesign else "",

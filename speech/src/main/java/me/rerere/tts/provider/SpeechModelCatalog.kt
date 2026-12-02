@@ -16,7 +16,10 @@ enum class SpeechModelService { OPENAI, GOOGLE, MIMO, MINIMAX, ELEVENLABS, GROQ,
 enum class SpeechModelUse { SYNTHESIS, TRANSCRIPTION, REALTIME_TRANSCRIPTION }
 
 data class SpeechCatalogModel(val id: String, val name: String = id)
-data class SpeechCatalogResult(val models: List<SpeechCatalogModel>, val excludedCount: Int)
+data class SpeechCatalogResult(
+    val models: List<SpeechCatalogModel>, val excludedCount: Int,
+    val metadata: List<SpeechModelMetadata> = emptyList(),
+)
 
 data class SpeechModelSource(
     val service: SpeechModelService,
@@ -42,17 +45,17 @@ fun TTSProviderSetting.speechModelSource(): SpeechModelSource? = when (this) {
     is TTSProviderSetting.OpenAI -> SpeechModelSource(SpeechModelService.OPENAI, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
         listOf("gpt-4o-mini-tts", "tts-1", "tts-1-hd"))
     is TTSProviderSetting.Gemini -> SpeechModelSource(SpeechModelService.GOOGLE, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
-        listOf("gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"))
+        listOf("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"))
     is TTSProviderSetting.MiMo -> SpeechModelSource(SpeechModelService.MIMO, SpeechModelUse.SYNTHESIS, baseUrl, apiKey, SpeechModels.miMoTts)
     is TTSProviderSetting.MiniMax -> SpeechModelSource(SpeechModelService.MINIMAX, SpeechModelUse.SYNTHESIS, baseUrl, apiKey, SpeechModels.miniMax)
     is TTSProviderSetting.ElevenLabs -> SpeechModelSource(SpeechModelService.ELEVENLABS, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
-        listOf("eleven_multilingual_v2", "eleven_v3", "eleven_flash_v2_5"))
+        listOf("eleven_v4", "eleven_v3", "eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5"))
     is TTSProviderSetting.Groq -> SpeechModelSource(SpeechModelService.GROQ, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
         listOf("canopylabs/orpheus-v1-english", "canopylabs/orpheus-arabic-saudi"))
     is TTSProviderSetting.Step -> SpeechModelSource(SpeechModelService.STEP, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
-        listOf("step-tts-mini", "step-tts-vivid", "stepaudio-2.5-tts", "step-tts-2"))
+        listOf("stepaudio-3-tts", "stepaudio-2.5-tts", "step-tts-mini", "step-tts-vivid", "step-tts-2"))
     is TTSProviderSetting.Qwen -> SpeechModelSource(SpeechModelService.QWEN, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
-        listOf("qwen3-tts-flash"))
+        listOf("qwen3-tts-flash", "qwen-audio-3.1-tts-flash", "qwen-audio-3.1-tts-plus", "qwen-audio-3.0-tts-flash", "qwen-audio-3.0-tts-plus"))
     is TTSProviderSetting.FishAudio -> SpeechModelSource(SpeechModelService.FISH, SpeechModelUse.SYNTHESIS, baseUrl, apiKey,
         listOf("s2.1-pro", "s2.1-pro-free", "s2-pro", "s1"))
     is TTSProviderSetting.SystemTTS, is TTSProviderSetting.XAI -> null // No engine model field in these APIs.
@@ -225,7 +228,7 @@ class SpeechModelCatalog(client: OkHttpClient = OkHttpClient()) {
             val token = page.cursor ?: if (page.hasMore) page.entries.lastOrNull()?.let {
                 speechModelId(it, source.service)
             } ?: error("供应商模型分页缺少游标。") else null
-            if (token == null) return@withContext filterSpeechModels(all, source)
+            if (token == null) return@withContext filterSpeechModels(all, source).copy(metadata = readSpeechModelMetadata(all, source))
             url = initial.newBuilder().addQueryParameter(if (page.cursor != null) "pageToken" else "after", token).build()
         }
         error("模型列表分页过多，请检查供应商接口。")

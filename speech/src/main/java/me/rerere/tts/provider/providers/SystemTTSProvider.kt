@@ -12,6 +12,8 @@ import me.rerere.tts.model.AudioChunk
 import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSProvider
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.buildSystemSpeechParameters
+import me.rerere.tts.provider.resolveSpeechRequest
 import java.io.File
 import java.util.Locale
 import java.util.UUID
@@ -26,6 +28,8 @@ class SystemTTSProvider : TTSProvider<TTSProviderSetting.SystemTTS> {
         providerSetting: TTSProviderSetting.SystemTTS,
         request: TTSRequest
     ): Flow<AudioChunk> = flow {
+        val speechRequest = providerSetting.resolveSpeechRequest(request).request
+        val parameters = buildSystemSpeechParameters(providerSetting, speechRequest)
         val audioData = suspendCancellableCoroutine<ByteArray> { continuation ->
             var tts: TextToSpeech? = null
             var pendingFile: File? = null
@@ -44,8 +48,8 @@ class SystemTTSProvider : TTSProvider<TTSProviderSetting.SystemTTS> {
                 }
 
                 // Set speech parameters
-                ttsInstance.setSpeechRate(providerSetting.speechRate)
-                ttsInstance.setPitch(providerSetting.pitch)
+                ttsInstance.setSpeechRate(parameters.speechRate)
+                ttsInstance.setPitch(parameters.pitchRatio)
 
                 // Create temporary file for audio output using temp directory like RikkaHubApp
                 val tempDir = context.appTempFolder
@@ -89,7 +93,7 @@ class SystemTTSProvider : TTSProvider<TTSProviderSetting.SystemTTS> {
                 })
 
                 val result = ttsInstance.synthesizeToFile(
-                    request.text,
+                    speechRequest.text,
                     null,
                     audioFile,
                     utteranceId
@@ -123,8 +127,8 @@ class SystemTTSProvider : TTSProvider<TTSProviderSetting.SystemTTS> {
                 isLast = true,
                 metadata = mapOf(
                     "provider" to "system",
-                    "speechRate" to providerSetting.speechRate.toString(),
-                    "pitch" to providerSetting.pitch.toString()
+                    "speechRate" to parameters.speechRate.toString(),
+                    "pitch" to parameters.pitchRatio.toString()
                 )
             )
         )

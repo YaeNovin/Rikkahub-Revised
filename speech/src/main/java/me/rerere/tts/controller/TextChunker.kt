@@ -29,7 +29,7 @@ class TextChunker(private val maxChunkLength: Int = 150) {
         return result
     }
     companion object {
-        private val controlTags = Regex("""\[[^\]\n]{1,128}\]|\([^\)\n]{1,128}\)|<#\d+(?:\.\d+)?#>|\$\$[\s\S]*?\$\$""")
+        private val controlTags = Regex("""\[[^\]\n]{1,256}\]|\([^\)\n]{1,256}\)|（[^）\n]{1,256}）|<#\d+(?:\.\d+)?#>|</?[A-Za-z][^<>\n]{0,128}>|\$\$[\s\S]*?\$\$""")
     }
 }
 
@@ -37,4 +37,5 @@ data class TtsChunk(
     val id: java.util.UUID = java.util.UUID.randomUUID(),
     val index: Int,
     val text: String,
+    val request: me.rerere.tts.model.TTSRequest = me.rerere.tts.model.TTSRequest(text),
 )

@@ -33,41 +33,22 @@ class TTSManager(private val context: Context) {
         providerSetting: TTSProviderSetting,
         request: TTSRequest
     ): Flow<AudioChunk> {
+        val resolved = providerSetting.resolveSpeechRequest(request).request
         return when (providerSetting) {
-            is TTSProviderSetting.OpenAI -> openAIProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.Gemini -> geminiProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.SystemTTS -> systemProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.MiniMax -> miniMaxProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.Qwen -> qwenProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.Groq -> groqProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.XAI -> xaiProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.MiMo -> miMoProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.ElevenLabs -> elevenLabsProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.FishAudio -> fishAudioProvider.generateSpeech(context, providerSetting, request)
-            is TTSProviderSetting.Step -> stepProvider.generateSpeech(context, providerSetting, request)
+            is TTSProviderSetting.OpenAI -> openAIProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.Gemini -> geminiProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.SystemTTS -> systemProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.MiniMax -> miniMaxProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.Qwen -> qwenProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.Groq -> groqProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.XAI -> xaiProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.MiMo -> miMoProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.ElevenLabs -> elevenLabsProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.FishAudio -> fishAudioProvider.generateSpeech(context, providerSetting, resolved)
+            is TTSProviderSetting.Step -> stepProvider.generateSpeech(context, providerSetting, resolved)
         }
     }
 
-    /**
-     * 返回该 provider 硬编码的语气标记引导提示词（默认空）。
-     * 供 text_to_speech 工具注入 system prompt 使用。
-     */
-    fun getPromptGuidance(providerSetting: TTSProviderSetting): String {
-        return when (providerSetting) {
-            is TTSProviderSetting.OpenAI -> openAIProvider.promptGuidance
-            is TTSProviderSetting.Gemini -> geminiProvider.promptGuidance
-            is TTSProviderSetting.SystemTTS -> systemProvider.promptGuidance
-            is TTSProviderSetting.MiniMax -> miniMaxProvider.promptGuidance
-            is TTSProviderSetting.Qwen -> qwenProvider.promptGuidance
-            is TTSProviderSetting.Groq -> groqProvider.promptGuidance
-            is TTSProviderSetting.XAI -> xaiProvider.promptGuidance
-            is TTSProviderSetting.MiMo -> if (!providerSetting.capabilities().recognized) ""
-                else if (providerSetting.capabilities().voiceInput == SpeechVoiceInput.BUILT_IN) miMoProvider.promptGuidance
-                else miMoProvider.promptGuidance.lineSequence().filterNot { it.contains("singing", ignoreCase = true) }.joinToString("\n") +
-                    "\nThe selected voice design/clone model does not support singing. Use spoken delivery only."
-            is TTSProviderSetting.ElevenLabs -> elevenLabsProvider.promptGuidance
-            is TTSProviderSetting.FishAudio -> fishAudioProvider.promptGuidance
-            is TTSProviderSetting.Step -> stepProvider.promptGuidance
-        }
-    }
+    /** JSON contract derived from the same model capabilities as the serializers. */
+    fun getPromptGuidance(providerSetting: TTSProviderSetting): String = providerSetting.speechToolGuidance()
 }

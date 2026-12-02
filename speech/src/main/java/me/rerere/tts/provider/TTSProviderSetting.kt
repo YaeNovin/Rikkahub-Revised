@@ -22,7 +22,8 @@ sealed class TTSProviderSetting {
         val apiKey: String = "",
         val baseUrl: String = "https://api.openai.com/v1",
         val model: String = "gpt-4o-mini-tts",
-        val voice: String = "alloy"
+        val voice: String = "alloy",
+        val responseFormat: String = "mp3",
     ) : TTSProviderSetting() {
         override fun copyProvider(
             id: Uuid,
@@ -96,6 +97,7 @@ sealed class TTSProviderSetting {
         val streaming: Boolean = true,
         val forceCbr: Boolean = false,
         val textNormalization: Boolean = false,
+        val textNormalizationMode: String = "",
         val latexRead: Boolean = false,
         val pronunciationRules: String = "",
         val subtitleEnabled: Boolean = false,
@@ -125,7 +127,8 @@ sealed class TTSProviderSetting {
         val baseUrl: String = "https://dashscope.aliyuncs.com/api/v1",
         val model: String = "qwen3-tts-flash",
         val voice: String = "Cherry",
-        val languageType: String = "Auto"
+        val languageType: String = "Auto",
+        val languageHint: String = "",
     ) : TTSProviderSetting() {
         override fun copyProvider(
             id: Uuid,
@@ -167,7 +170,10 @@ sealed class TTSProviderSetting {
         val apiKey: String = "",
         val baseUrl: String = "https://api.x.ai/v1",
         val voiceId: String = "eve",
-        val language: String = "auto"
+        val language: String = "auto",
+        val format: String = "mp3",
+        val sampleRate: Int = 24000,
+        val textNormalization: Boolean = false,
     ) : TTSProviderSetting() {
         override fun copyProvider(
             id: Uuid,
@@ -221,6 +227,9 @@ sealed class TTSProviderSetting {
         val voiceId: String = "JBFqnCBsd6RMkjVDRZzb",
         val stability: Float = 0.5f,
         val similarityBoost: Float = 0.75f,
+        val modelMetadata: SpeechModelMetadata? = null,
+        val style: Float? = null,
+        val speakerBoost: Boolean? = null,
     ) : TTSProviderSetting() {
         override fun copyProvider(
             id: Uuid,
@@ -241,7 +250,7 @@ sealed class TTSProviderSetting {
      * 二进制 (默认 mp3, 也可选 wav/pcm/opus/flac)。客户端把整段音频包成一个 AudioChunk
      * 发出, 由 TtsSynthesizer 统一收集后交给播放器。
      *
-     * 仅 stepaudio-2.5-tts 模型支持 [instruction] 字段 (全局语境, ≤200 字符), 其它模型
+     * stepaudio-2.5-tts / stepaudio-3-tts 支持 [instruction] (分别 ≤200 / ≤500 字符), 旧模型
      * (step-tts-mini / step-tts-vivid / step-tts-2) 会忽略该字段, 留空时不下发。
      *
      * 官方文档:
@@ -255,20 +264,21 @@ sealed class TTSProviderSetting {
         override var name: String = "Step TTS",
         val apiKey: String = "",
         val baseUrl: String = "https://api.stepfun.com",
-        // step-tts-mini | step-tts-vivid | stepaudio-2.5-tts | step-tts-2
+        // step-tts-mini | step-tts-vivid | stepaudio-2.5-tts | stepaudio-3-tts | step-tts-2
         val model: String = "step-tts-mini",
         // 完整 voice-id 列表见开发指南; 默认值与官方 SDK 一致
         val voice: String = "elegantgentle-female",
-        // mp3 | wav | pcm | opus | flac; 注意 StepFun API 使用 camelCase 字段名
+        // mp3 | wav | pcm | opus | flac; REST 请求使用 response_format
         val responseFormat: String = "mp3",
         // 0.5 - 2.0, 1.0 为正常语速
         val speed: Float = 1.0f,
         // 0.1 - 2.0, 1.0 为正常音量
         val volume: Float = 1.0f,
-        // 8000 | 16000 | 22050 | 24000
+        // 8000 | 16000 | 22050 | 24000 | 48000; REST 请求使用 sample_rate
         val sampleRate: Int = 24000,
-        // 仅 stepaudio-2.5-tts 生效; ≤200 字符, 留空时不下发
+        // 仅 stepaudio-2.5-tts / stepaudio-3-tts 生效; 留空时不下发
         val instruction: String = "",
+        val textNormalization: String = "standard",
     ) : TTSProviderSetting() {
         override fun copyProvider(
             id: Uuid,

@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import me.rerere.tts.model.AudioChunk
 import me.rerere.tts.model.AudioFormat
-import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.model.TTSResponse
 import me.rerere.tts.provider.TTSManager
 import me.rerere.tts.provider.TTSProviderSetting
@@ -18,14 +17,14 @@ class TtsSynthesizer(
     private val ttsManager: TTSManager
 ) {
     fun stream(setting: TTSProviderSetting, chunk: TtsChunk): Flow<AudioChunk> =
-        ttsManager.generateSpeech(setting, TTSRequest(text = chunk.text))
+        ttsManager.generateSpeech(setting, chunk.request)
 
     suspend fun synthesize(
         setting: TTSProviderSetting,
         chunk: TtsChunk
     ): TTSResponse = withContext(Dispatchers.IO) {
         collectToResponse(
-            ttsManager.generateSpeech(setting, TTSRequest(text = chunk.text))
+            ttsManager.generateSpeech(setting, chunk.request)
         )
     }
 

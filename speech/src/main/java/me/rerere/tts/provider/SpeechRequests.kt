@@ -15,10 +15,12 @@ fun buildMiniMaxSpeechRequest(raw: TTSProviderSetting.MiniMax, text: String): Js
             if (c.recognized) {
                 put("speed", s.speed); put("vol", s.volume); put("pitch", s.pitch)
                 if (s.emotion.isNotEmpty()) put("emotion", s.emotion)
-                put("text_normalization", s.textNormalization); put("latex_read", s.latexRead)
+                put("latex_read", s.latexRead)
             }
         }
         if (c.recognized) {
+            val normalization = s.textNormalizationMode.ifBlank { if (s.textNormalization) "basic" else "off" }
+            if (normalization != "off") put("text_normalization_mode", normalization)
             put("language_boost", s.languageBoost)
             putJsonObject("audio_setting") {
                 put("format", s.format); put("sample_rate", s.sampleRate); put("channel", s.channels)
@@ -47,7 +49,6 @@ fun buildMiniMaxSpeechRequest(raw: TTSProviderSetting.MiniMax, text: String): Js
 fun buildMiMoSpeechRequest(raw: TTSProviderSetting.MiMo, text: String, referenceAudio: String? = null): JsonObject {
     val s = raw.normalized()
     val c = s.capabilities()
-    require(c.recognized) { "未识别的 MiMo TTS 模型，请选择支持的语音模型。" }
     require(text.isNotBlank()) { "朗读文本不能为空。" }
     if (c.voiceInput == SpeechVoiceInput.DESCRIPTION) require(s.voiceDesign.isNotBlank()) { "请填写音色设计描述。" }
     if (c.voiceInput == SpeechVoiceInput.AUDIO_SAMPLE) {
@@ -66,7 +67,7 @@ fun buildMiMoSpeechRequest(raw: TTSProviderSetting.MiMo, text: String, reference
             when (c.voiceInput) {
                 SpeechVoiceInput.BUILT_IN -> put("voice", s.voice)
                 SpeechVoiceInput.AUDIO_SAMPLE -> put("voice", referenceAudio)
-                else -> Unit
+                else -> if (!c.recognized && raw.voice.isNotBlank()) put("voice", raw.voice)
             }
             if (c.supportsOptimizeText) put("optimize_text_preview", s.optimizeText)
         }

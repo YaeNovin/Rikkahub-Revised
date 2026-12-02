@@ -5,17 +5,18 @@ import me.rerere.common.http.awaitAndUse
 import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.serialization.json.Json
 import me.rerere.tts.model.AudioChunk
 import me.rerere.tts.model.AudioFormat
 import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSProvider
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.buildOpenAiSpeechRequest
+import me.rerere.tts.provider.binarySpeechFormat
+import me.rerere.tts.provider.speechEndpoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "OpenAITTSProvider"
@@ -30,17 +31,12 @@ class OpenAITTSProvider : TTSProvider<TTSProviderSetting.OpenAI> {
         providerSetting: TTSProviderSetting.OpenAI,
         request: TTSRequest
     ): Flow<AudioChunk> = flow {
-        val requestBody = JSONObject().apply {
-            put("model", providerSetting.model)
-            put("input", request.text)
-            put("voice", providerSetting.voice)
-            put("response_format", "mp3") // Default to MP3
-        }
+        val requestBody = buildOpenAiSpeechRequest(providerSetting, request)
 
         Log.i(TAG, "Speech request: model=${providerSetting.model}")
 
         val httpRequest = Request.Builder()
-            .url("${providerSetting.baseUrl}/audio/speech")
+            .url(speechEndpoint(providerSetting.baseUrl, "/audio/speech"))
             .addHeader("Authorization", "Bearer ${providerSetting.apiKey}")
             .addHeader("Content-Type", "application/json")
             .post(requestBody.toString().toRequestBody("application/json".toMediaType()))
@@ -57,7 +53,8 @@ class OpenAITTSProvider : TTSProvider<TTSProviderSetting.OpenAI> {
             emit(
                 AudioChunk(
                     data = audioData,
-                    format = AudioFormat.MP3,
+                    format = binarySpeechFormat(providerSetting.responseFormat),
+                    sampleRate = if (providerSetting.responseFormat == "pcm") 24000 else null,
                     isLast = true,
                     metadata = mapOf(
                         "provider" to "openai",

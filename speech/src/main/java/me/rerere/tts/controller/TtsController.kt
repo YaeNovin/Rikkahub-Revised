@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import me.rerere.tts.model.PlaybackState
 import me.rerere.tts.model.PlaybackStatus
 import me.rerere.tts.model.TTSResponse
+import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSManager
 import me.rerere.tts.provider.TTSProviderSetting
 import java.util.UUID
@@ -39,7 +40,6 @@ class TtsController(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // 组件
-    private val chunker = TextChunker(maxChunkLength = 160)
     private val synthesizer = TtsSynthesizer(ttsManager)
     private val audio = AudioPlayer(context)
 
@@ -53,7 +53,7 @@ class TtsController(
     private val queue: java.util.concurrent.ConcurrentLinkedQueue<TtsChunk> = java.util.concurrent.ConcurrentLinkedQueue()
     private val allChunks: MutableList<TtsChunk> = mutableListOf()
     private val cache = java.util.concurrent.ConcurrentHashMap<UUID, kotlinx.coroutines.Deferred<TTSResponse>>()
-    private var lastSpokenText: String? = null
+    private val lastSpokenRequests = mutableListOf<TTSRequest>()
 
     // 行为参数
     private val chunkDelayMs = 30L
@@ -96,7 +96,7 @@ class TtsController(
 
     /** 选择/取消选择 Provider */
     fun setProvider(provider: TTSProviderSetting?) {
-        if (currentProvider != provider) { stop(); lastSpokenText = null }
+        if (currentProvider != provider) { stop(); lastSpokenRequests.clear() }
         currentProvider = provider
         _isAvailable.update { provider != null }
         if (provider == null) stop()
@@ -107,17 +107,25 @@ class TtsController(
      * - flush=true: 清空当前进度并重新开始
      * - flush=false: 继续队列，追加朗读
      */
-    fun speak(text: String, flush: Boolean = true) {
-        if (text.isBlank()) return
+    fun speak(text: String, flush: Boolean = true) = speak(TTSRequest(text), flush)
+
+    fun reportError(message: String) { _error.value = message }
+
+    fun speak(request: TTSRequest, flush: Boolean = true) {
+        if (request.text.isBlank()) return
         val provider = currentProvider
         if (provider == null) {
             _error.update { "No TTS provider selected" }
             return
         }
 
-        val newChunks = chunker.split(text)
+        val newChunks = try { splitSpeechRequest(provider, request) } catch (e: IllegalArgumentException) {
+            _error.value = e.message ?: "无效的语音参数"
+            return
+        }
         if (newChunks.isEmpty()) return
-        lastSpokenText = if (flush) text else listOfNotNull(lastSpokenText, text).joinToString("\n")
+        if (flush) lastSpokenRequests.clear()
+        lastSpokenRequests.add(request)
 
         if (flush) {
             internalReset()
@@ -175,7 +183,7 @@ class TtsController(
     /** 恢复播放 */
     fun resume() {
         if (workerJob?.isActive != true) {
-            lastSpokenText?.let { speak(it) }
+            lastSpokenRequests.toList().forEachIndexed { index, request -> speak(request, flush = index == 0) }
             return
         }
         isPaused = false

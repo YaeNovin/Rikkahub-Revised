@@ -10,11 +10,13 @@ import me.rerere.tts.model.AudioFormat
 import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSProvider
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.buildXaiSpeechRequest
+import me.rerere.tts.provider.binarySpeechFormat
+import me.rerere.tts.provider.speechEndpoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "XAITTSProvider"
@@ -29,16 +31,12 @@ class XAITTSProvider : TTSProvider<TTSProviderSetting.XAI> {
         providerSetting: TTSProviderSetting.XAI,
         request: TTSRequest
     ): Flow<AudioChunk> = flow {
-        val requestBody = JSONObject().apply {
-            put("text", request.text)
-            put("voice_id", providerSetting.voiceId)
-            put("language", providerSetting.language)
-        }
+        val requestBody = buildXaiSpeechRequest(providerSetting, request)
 
         Log.i(TAG, "Speech request: voice=${providerSetting.voiceId}")
 
         val httpRequest = Request.Builder()
-            .url("${providerSetting.baseUrl}/tts")
+            .url(speechEndpoint(providerSetting.baseUrl, "/tts"))
             .addHeader("Authorization", "Bearer ${providerSetting.apiKey}")
             .addHeader("Content-Type", "application/json")
             .post(requestBody.toString().toRequestBody("application/json".toMediaType()))
@@ -58,7 +56,8 @@ class XAITTSProvider : TTSProvider<TTSProviderSetting.XAI> {
             emit(
                 AudioChunk(
                     data = audioData,
-                    format = AudioFormat.MP3,
+                    format = binarySpeechFormat(providerSetting.format),
+                    sampleRate = providerSetting.sampleRate,
                     isLast = true,
                     metadata = mapOf(
                         "provider" to "xai",

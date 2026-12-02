@@ -77,7 +77,7 @@ class MiniMaxTTSProvider(client: OkHttpClient = OkHttpClient()) : TTSProvider<TT
         val setting = providerSetting.normalized()
         val httpRequest = Request.Builder().url("${setting.baseUrl}/t2a_v2")
             .header("Authorization", "Bearer ${setting.apiKey}")
-            .post(buildMiniMaxSpeechRequest(setting, request.text).toString().toRequestBody("application/json".toMediaType()))
+            .post(buildMiniMaxSpeechRequest(setting, request).toString().toRequestBody("application/json".toMediaType()))
             .build()
         val decoder = MiniMaxSpeechDecoder(setting)
         if (setting.streaming) {

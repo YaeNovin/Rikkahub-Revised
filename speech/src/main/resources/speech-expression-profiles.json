@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "reviewed": "2026-12-02",
+  "profiles": {
+    "openai.instructions": {
+      "delivery_examples": ["Warm and conversational, with a gentle, reassuring tone."],
+      "builtin_voices": ["alloy", "ash", "ballad", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer", "verse", "marin", "cedar"],
+      "references": ["https://developers.openai.com/api/docs/guides/text-to-speech"]
+    },
+    "openai.legacy": {
+      "builtin_voices": ["alloy", "echo", "fable", "onyx", "nova", "shimmer"],
+      "references": ["https://developers.openai.com/api/docs/guides/text-to-speech"]
+    },
+    "google.prompt": {
+      "delivery_examples": ["Read with quiet curiosity, then sound relieved at the end."],
+      "references": ["https://aistudio.google.com/docs/speech-generation"]
+    },
+    "google.metadata": {
+      "delivery_examples": ["Cheerful and friendly, with clear articulation."],
+      "tag_examples": ["<laugh>", "<sigh>", "<short pause>"],
+      "references": ["https://aistudio.google.com/docs/speech-generation"]
+    },
+    "minimax.pause": {
+      "emotion_values": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"],
+      "tag_examples": ["<#0.3#>"],
+      "references": ["https://platform.minimax.io/docs/api-reference/speech-t2a-http"]
+    },
+    "minimax.2.6": {
+      "emotion_values": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "fluent", "whisper"],
+      "tag_examples": ["<#0.3#>"],
+      "references": ["https://platform.minimax.io/docs/api-reference/speech-t2a-http"]
+    },
+    "minimax.2.8": {
+      "emotion_values": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm"],
+      "tag_examples": ["(sighs)", "(laughs)", "<#0.3#>"],
+      "references": ["https://platform.minimax.io/docs/api-reference/speech-t2a-http"]
+    },
+    "mimo.expressive": {
+      "delivery_examples": ["温柔但坚定，开头略迟疑，最后放松下来。"],
+      "tag_examples": ["(温柔 磁性)", "[叹气]", "[轻笑]"],
+      "singing_examples": ["(唱歌)"],
+      "custom_tags": true,
+      "references": ["https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/speech-synthesis-v2.5"]
+    },
+    "step.instruction": {
+      "delivery_examples": ["声音轻柔，停顿自然，重要信息稍微放慢。"],
+      "tag_examples": ["(轻声)", "(放慢语速)"],
+      "references": ["https://platform.stepfun.com/docs/zh/api-reference/audio/create-audio"]
+    },
+    "qwen.instruction": {
+      "delivery_examples": ["用亲切自然的语气朗读，保持清晰的吐字。"],
+      "tag_examples": ["[excited]", "[serious]", "[laughing]"],
+      "references": ["https://www.alibabacloud.com/help/en/model-studio/qwen-audio-tts-http-api", "https://www.alibabacloud.com/help/en/model-studio/non-realtime-tts-user-guide"]
+    },
+    "eleven.audio_tags": {
+      "delivery_examples": ["Low, steady voice, restrained urgency"],
+      "tag_examples": ["[whispering]", "[curious]", "[laughs]"],
+      "custom_tags": true,
+      "references": ["https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices"]
+    },
+    "eleven.break": {
+      "tag_examples": ["<break time=\"0.3s\" />"],
+      "references": ["https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices"]
+    },
+    "fish.s2": {
+      "delivery_examples": ["whispers sweetly", "laughing nervously"],
+      "tag_examples": ["[whispers sweetly]", "[laughing nervously]"],
+      "custom_tags": true,
+      "references": ["https://docs.fish.audio/developer-guide/models-pricing/models-overview.md"]
+    },
+    "fish.s1": {
+      "tag_examples": ["(happy)", "(sad)", "(sighing)"],
+      "references": ["https://docs.fish.audio/developer-guide/models-pricing/models-overview.md"]
+    },
+    "groq.english": {
+      "delivery_examples": ["cheerful", "whispering"],
+      "tag_examples": ["[cheerful]", "[whispering]"],
+      "custom_tags": true,
+      "references": ["https://console.groq.com/docs/text-to-speech/orpheus"]
+    },
+    "xai.native": {
+      "tag_examples": ["[laugh]", "[sigh]", "[pause]", "<whisper>text</whisper>"],
+      "references": ["https://docs.x.ai/developers/model-capabilities/audio/text-to-speech"]
+    }
+  }
+}

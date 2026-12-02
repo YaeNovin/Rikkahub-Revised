@@ -10,11 +10,11 @@ import me.rerere.tts.model.AudioFormat
 import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSProvider
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.buildGroqSpeechRequest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "GroqTTSProvider"
@@ -29,12 +29,7 @@ class GroqTTSProvider : TTSProvider<TTSProviderSetting.Groq> {
         providerSetting: TTSProviderSetting.Groq,
         request: TTSRequest
     ): Flow<AudioChunk> = flow {
-        val requestBody = JSONObject().apply {
-            put("model", providerSetting.model)
-            put("input", request.text)
-            put("voice", providerSetting.voice)
-            put("response_format", "wav")
-        }
+        val requestBody = buildGroqSpeechRequest(providerSetting, request)
 
         Log.i(TAG, "Speech request: model=${providerSetting.model}")
 

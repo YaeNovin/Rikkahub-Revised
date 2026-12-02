@@ -5,13 +5,14 @@ import me.rerere.common.http.awaitAndUse
 import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import me.rerere.tts.model.AudioChunk
 import me.rerere.tts.model.AudioFormat
 import me.rerere.tts.model.TTSRequest
 import me.rerere.tts.provider.TTSProvider
 import me.rerere.tts.provider.TTSProviderSetting
+import me.rerere.tts.provider.buildStepSpeechRequest
+import me.rerere.tts.provider.binarySpeechFormat
+import me.rerere.tts.provider.speechEndpoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,9 +30,7 @@ private val JSON_MEDIA_TYPE = "application/json".toMediaType()
  * 走 [POST {baseUrl}/v1/audio/speech] 非流式接口, 一次性 POST 文本, 服务端返回完整音频
  * 二进制 (mp3/wav/pcm/opus/flac)。鉴权用标准 `Authorization: Bearer sk-xxx`。
  *
- * 字段命名遵循阶跃官方 Android SDK (TtsSpeechRequest) 的 camelCase 约定:
- * responseFormat / sampleRate / voiceLabel 等, 与 OpenAI 的 snake_case 不同, 切换 baseUrl
- * 到 OpenAI 兼容代理时需要注意。
+ * REST 请求使用官方 snake_case 字段；SDK 的 camelCase 属性名不能直接作为 HTTP 字段。
  *
  * 官方文档:
  * - 模型总览: https://platform.stepfun.com/docs/zh/guides/models/stepaudio-2.5-tts
@@ -48,25 +47,12 @@ class StepTTSProvider : TTSProvider<TTSProviderSetting.Step> {
         providerSetting: TTSProviderSetting.Step,
         request: TTSRequest
     ): Flow<AudioChunk> = flow {
-        // 只在 instruction 非空时下发; step-tts-mini / step-tts-vivid 不支持该字段,
-        // 但服务端会忽略未知字段 (responseFormat 也允许 ignoreUnknownKeys)
-        val requestBody = buildJsonObject {
-            put("model", providerSetting.model)
-            put("input", request.text)
-            put("voice", providerSetting.voice)
-            put("responseFormat", providerSetting.responseFormat)
-            put("speed", providerSetting.speed)
-            put("volume", providerSetting.volume)
-            put("sampleRate", providerSetting.sampleRate)
-            if (providerSetting.instruction.isNotBlank()) {
-                put("instruction", providerSetting.instruction)
-            }
-        }
+        val requestBody = buildStepSpeechRequest(providerSetting, request)
 
         Log.i(TAG, "generateSpeech: model=${providerSetting.model} voice=${providerSetting.voice} format=${providerSetting.responseFormat}")
 
         val httpRequest = Request.Builder()
-            .url("${providerSetting.baseUrl.trimEnd('/')}/v1/audio/speech")
+            .url(speechEndpoint(providerSetting.baseUrl, "/v1/audio/speech"))
             .addHeader("Authorization", "Bearer ${providerSetting.apiKey}")
             .addHeader("Content-Type", "application/json")
             .addHeader("Accept", "application/octet-stream")
@@ -90,15 +76,7 @@ class StepTTSProvider : TTSProvider<TTSProviderSetting.Step> {
             }
 
             // StepFun 端的 format 字符串与 AudioFormat 枚举对齐
-            val audioFormat = when (providerSetting.responseFormat.lowercase()) {
-                "mp3" -> AudioFormat.MP3
-                "wav" -> AudioFormat.WAV
-                "pcm" -> AudioFormat.PCM
-                "ogg" -> AudioFormat.OGG
-                "opus" -> AudioFormat.OPUS
-                "aac" -> AudioFormat.AAC
-                else -> AudioFormat.MP3
-            }
+            val audioFormat = binarySpeechFormat(providerSetting.responseFormat)
 
             emit(
                 AudioChunk(
