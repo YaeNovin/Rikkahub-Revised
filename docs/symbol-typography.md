@@ -7,8 +7,8 @@
 | Unicode Emoji 数据 | **18.0**（选择器标记 `18.0.0`） | 3972 个完整序列/独立组件，3963 个完整 Emoji 序列；由官方 `emoji-test.txt` 生成 |
 | AndroidX Emoji2 | **1.7.0** | 原生 Compose 的 EmojiCompat 识别、组合序列和离线字形加载 |
 | Noto Emoji 2D | **2.057** | 随包彩色 Emoji；发布标签 `v2026-09-24-unicode18_0`，使用带 EmojiCompat 元数据的字体 |
-| Noto Sans Math | **3.000** | 已有 Unicode 数学花体、Script、Fraktur、双线体等代码点的字形回退 |
-| Noto Sans Symbols 2 | **2.008** | 箭头、框线、部分装饰和补充符号回退 |
+| Noto Sans Math | **3.000** | Unicode 数学花体、Script、Fraktur、双线体，以及普通箭头、数学运算符和相关技术符号的字形回退 |
+| Noto Sans Symbols 2 | **2.008** | 装饰箭头、框线、盲文、部分装饰和补充符号回退 |
 | Caveat | **2.000** | 可选手写艺术字体，支持 400–700 字重；不覆盖的文字继续使用系统字体 |
 
 Google Fonts 文件固定于提交 `5026800714d07231937d92eb4cceabf06e05d74e`。实际字体的 name 表版本、来源 URL、SHA-256 和许可证记录在 `app/src/main/assets/html/renderers/fonts/symbol-fonts-manifest.json`。Unicode 数据和字体的更新状态可能不同，升级必须核对实际文件及序列支持，不能仅凭网页标题判断。
@@ -25,6 +25,7 @@ Google Fonts 文件固定于提交 `5026800714d07231937d92eb4cceabf06e05d74e`。
 ## 显示链路与边界
 
 - 原生正文通过 Span 字体回退显示符号；代码块和行内源码保持其自身字体。链接及引用注解的偏移不变。
+- 普通 Unicode 箭头和运算符只选择字体，不触发公式识别。2026-12-02 核对固定字体的 cmap 后，将 `→`、`←`、`⇒`、`⟶` 等从缺少对应字形的 Symbols 2 改到实际收录它们的 Math 字体；原生和离线预览使用相同范围。Emoji 可用的箭头保留表现选择符与用户的 Emoji 设置。字体文件和上述版本号没有变化。
 - EmojiCompat 使用随包字体在后台加载一次，替代系统可下载字体初始化器；本功能不向字体服务或 CDN 请求资源。Android 15 以上也显式启用这份固定 Emoji 字体，用户仍可在聊天中切换系统样式。
 - 系统优先模式在原生层按完整 Emoji 序列检查 `Paint.hasGlyph`，只对缺失序列补字体 Span，保留既有字形；结果缓存有上限。行内源码也保留缺字补齐，不改文字或注解。浏览器的系统/手写/等宽字体链末尾保留离线 Emoji 字体，不能将关闭样式开关等同于禁用所有缺字回退。
 - Emoji 选择器在后台读取数据和构建索引，按基础序列进行分组；搜索覆盖所有分类，保留肤色、性别、方向和 ZWJ 差异。暂未加入 CLDR 中文关键词，不把英文名称检索描述为中文语义搜索。
