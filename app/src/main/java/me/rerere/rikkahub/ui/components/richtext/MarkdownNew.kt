@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +98,10 @@ private val flavour by lazy {
 
 private val parser by lazy { MarkdownParser(flavour) }
 private val htmlParserLock = Any()
-private const val MARKDOWN_HTML_CACHE_ENTRIES = 24
+// Match the full-message AST cache. A retained AST must not lose its prepared
+// GFM/annotation document after just 24 short messages and flash a new placeholder.
+// The separate 1 MiB character budget below still bounds retained content.
+private const val MARKDOWN_HTML_CACHE_ENTRIES = 48
 private data class MarkdownHtmlCacheKey(val content: String, val renderMode: MarkdownRenderMode)
 
 internal data class HtmlRenderBlock(val html: String, val node: Node)
@@ -939,7 +944,8 @@ private fun HtmlProgress(element: Element) {
  */
 @Composable
 internal fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Unit, modifier: Modifier = Modifier) {
-    if (nodes.any { it is Element && hasAcademicProse(it) } && nodes.none { it.containsInlineImage() || it.containsGitHubCard() }) {
+    val academic = LocalNativeAcademicContext.current
+    if (academic == null && nodes.any { it is Element && hasAcademicProse(it) } && nodes.none { it.containsInlineImage() || it.containsGitHubCard() }) {
         AcademicProse(nodes, modifier, onClickCitation)
         return
     }
@@ -987,6 +993,7 @@ internal fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Uni
     val key = remember(nodes) { nodes.joinToString("") { if (it is Element) it.outerHtml() else it.toString() } }
     val (annotatedString, inlineContents) = remember(
         key,
+        academic,
         enableLatexRendering,
         colorScheme,
         density,
@@ -1005,6 +1012,7 @@ internal fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Uni
                 enableLatexRendering = enableLatexRendering,
                 onClickCitation = onClickCitation,
                 preserveSoftLineBreaks = preserveSoftLineBreaks,
+                academic = academic,
             )
         }
         text to contents
@@ -1104,6 +1112,7 @@ internal fun AnnotatedString.Builder.appendHtmlInlineNode(
     onClickCitation: (String) -> Unit,
     preserveSoftLineBreaks: Boolean,
     dropLeadingBreak: Boolean = false,
+    academic: NativeAcademicContext? = null,
 ) {
     when (node) {
         is TextNode -> append(textNodeContent(node, preserveSoftLineBreaks, dropLeadingBreak))
@@ -1116,6 +1125,7 @@ internal fun AnnotatedString.Builder.appendHtmlInlineNode(
             enableLatexRendering = enableLatexRendering,
             onClickCitation = onClickCitation,
             preserveSoftLineBreaks = preserveSoftLineBreaks,
+            academic = academic,
         )
     }
 }
@@ -1129,6 +1139,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineNodes(
     enableLatexRendering: Boolean,
     onClickCitation: (String) -> Unit,
     preserveSoftLineBreaks: Boolean,
+    academic: NativeAcademicContext? = null,
 ) {
     var previousWasBreak = false
     nodes.fastForEach { node ->
@@ -1142,6 +1153,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineNodes(
             onClickCitation = onClickCitation,
             preserveSoftLineBreaks = preserveSoftLineBreaks,
             dropLeadingBreak = previousWasBreak,
+            academic = academic,
         )
         previousWasBreak = node is Element && node.tagName().equals("br", ignoreCase = true)
     }
@@ -1156,6 +1168,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
     enableLatexRendering: Boolean,
     onClickCitation: (String) -> Unit,
     preserveSoftLineBreaks: Boolean,
+    academic: NativeAcademicContext? = null,
 ) {
     val cssStyle = element.attr("style").takeIf { it.isNotBlank() }?.let {
         parseInlineSpanStyle(
@@ -1175,6 +1188,7 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
             enableLatexRendering = enableLatexRendering,
             onClickCitation = onClickCitation,
             preserveSoftLineBreaks = preserveSoftLineBreaks,
+            academic = academic,
         )
     }
 
@@ -1192,6 +1206,10 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
     }
 
     when (element.tagName().lowercase()) {
+        "ruby" -> if (academic != null) academic.appendRuby(this, element, inlineContents, density, style) else recurseChildren(element)
+
+        "rt", "rp" -> Unit
+
         "b", "strong" -> appendElementChildren(SpanStyle(fontWeight = FontWeight.Bold))
 
         "i", "em" -> appendElementChildren(SpanStyle(fontStyle = FontStyle.Italic))
@@ -1268,9 +1286,12 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
         }
 
         "span" -> {
-            if (element.hasClass("user-del")) {
+            if (element.hasClass("ipa")) {
+                if (academic != null) academic.appendIpa(this, element, inlineContents, density, style)
+                else withStyle(SpanStyle(fontFamily = FontFamily.Serif)) { withChatLiteral { append(element.wholeText()) } }
+            } else if (element.hasClass("user-del")) {
                 appendElementChildren(SpanStyle(textDecoration = TextDecoration.LineThrough))
-            } else if (element.hasClass("math") && element.attr("inline") == "true") {
+            } else if (element.hasClass("prose-math") || element.hasClass("math") && element.attr("inline") == "true") {
                 val formula = element.text()
                 if (enableLatexRendering) {
                     val size = with(density) {
@@ -1279,23 +1300,25 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
                             ?.let { it.width().toSp() to it.height().toSp() }
                     }
                     if (size != null) {
+                        val maximumWidth = academic?.maximumWidth?.let { with(density) { it.toSp() } }
+                        val wide = maximumWidth != null && size.first > maximumWidth
                         appendInlineContent(formula, "[Latex]")
                         inlineContents.putIfAbsent(
                             formula,
                             InlineTextContent(
                                 placeholder = Placeholder(
-                                    width = size.first,
+                                    width = if (wide) requireNotNull(maximumWidth) else size.first,
                                     height = size.second,
                                     placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
                                 ),
                                 children = {
-                                    MathInline(latex = formula, modifier = Modifier, fontSize = style.fontSize)
+                                    MathInline(latex = formula, modifier = if (wide) Modifier.horizontalScroll(rememberScrollState()) else Modifier, fontSize = style.fontSize)
                                 },
                             ),
                         )
                     } else {
                         withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 0.95.em)) {
-                            withChatLiteral { append(latexReadableFallback(formula)) }
+                            withChatLiteral { append(academicMathSource(element) ?: formula) }
                         }
                     }
                 } else {

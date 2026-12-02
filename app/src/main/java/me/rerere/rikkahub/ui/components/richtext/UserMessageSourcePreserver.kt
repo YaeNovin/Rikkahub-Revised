@@ -16,14 +16,14 @@ internal fun preprocessMarkdownContent(
     renderMode: MarkdownRenderMode,
 ): String {
     val inlineProse = promoteAcademicInlineCode(content)
-    val rawSvgProtected = protectRawSvg(protectAcademicProse(protectProseLiteralHtml(inlineProse)))
+    val rawSvgProtected = normalizeTypographyBlocks(protectRawSvg(protectAcademicProse(protectProseLiteralHtml(inlineProse))))
     val sourceProtected = if (renderMode == MarkdownRenderMode.USER_MESSAGE) {
         preserveUserMessageSource(rawSvgProtected)
     } else {
         rawSvgProtected
     }
     val safeSource = if (renderMode == MarkdownRenderMode.USER_MESSAGE) sourceProtected else protectRawHtml(sourceProtected)
-    return decorateInlineIpa(normalizeMarkdownCitations(normalizeMarkdownProseLinks(protectMarkdownMath(normalizeMarkdownLatex(safeSource)))))
+    return decorateInlineIpa(normalizeMarkdownCitations(normalizeMarkdownProseLinks(prepareProseMath(safeSource))))
 }
 
 /**
@@ -37,12 +37,12 @@ internal fun preserveUserMessageSource(content: String): String {
 
 private val userSourceParser = ThreadLocal.withInitial { MarkdownParser(GFMFlavourDescriptor()) }
 
-private val SUPPORTED_HTML_TAGS = setOf(
+internal val SUPPORTED_HTML_TAGS = setOf(
     "a", "abbr", "article", "aside", "b", "bdi", "bdo", "blockquote", "br", "caption",
     "cite", "code", "col", "colgroup", "dd", "del", "details", "div", "dl", "dt", "em",
     "fieldset", "figcaption", "figure", "font", "footer", "h1", "h2", "h3", "h4", "h5",
     "h6", "header", "hr", "i", "img", "input", "kbd", "label", "legend", "li", "main",
-    "mark", "nav", "ol", "p", "pre", "progress", "q", "s", "section", "small", "span",
+    "mark", "nav", "ol", "p", "pre", "progress", "q", "s", "samp", "section", "small", "span",
     "strike", "strong", "sub", "summary", "sup", "svg", "table", "tbody", "td", "tfoot",
     "th", "thead", "time", "tr", "u", "ul", "var", "wbr",
 )

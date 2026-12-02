@@ -280,13 +280,28 @@
         // Recognize plain typography pairs without enabling author HTML.
         md.inline.ruler.before('html_inline', 'plain_typography', function(state, silent) {
             if (state.src[state.pos] !== '<') return false;
-            const match = /^<(sup|sub|kbd)>([^<>\\\x60\r\n]+)<\/\1>/i.exec(state.src.slice(state.pos, state.posMax));
+            const match = /^<(\/?)(sup|sub|kbd|u|mark)>/i.exec(state.src.slice(state.pos, state.posMax));
             if (!match) return false;
+            if (!state.rikkaTypographyOffsets) {
+                const offsets = new Set(), stack = [], pattern = /<(\/?)(sup|sub|kbd|u|mark)>/ig;
+                for (const token of state.src.matchAll(pattern)) {
+                    if (!token[1]) stack.push(token);
+                    else {
+                        const opening = stack[stack.length - 1];
+                        if (!opening || opening[2].toLowerCase() !== token[2].toLowerCase()) continue;
+                        stack.pop();
+                        if (token.index + token[0].length - opening.index <= 32768 &&
+                            !/\r?\n[ \t]*\r?\n/.test(state.src.slice(opening.index + opening[0].length, token.index))) {
+                            offsets.add(opening.index); offsets.add(token.index);
+                        }
+                    }
+                }
+                state.rikkaTypographyOffsets = offsets;
+            }
+            if (!state.rikkaTypographyOffsets.has(state.pos)) return false;
             if (!silent) {
-                const tag = match[1].toLowerCase();
-                state.push('typography_open', tag, 1);
-                state.push('text', '', 0).content = md.utils.unescapeAll(match[2]);
-                state.push('typography_close', tag, -1);
+                const tag = match[2].toLowerCase(), closing = !!match[1];
+                state.push(closing ? 'typography_close' : 'typography_open', tag, closing ? -1 : 1);
             }
             state.pos += match[0].length;
             return true;

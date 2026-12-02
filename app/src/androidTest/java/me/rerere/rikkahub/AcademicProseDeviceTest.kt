@@ -177,7 +177,8 @@ class AcademicProseDeviceTest {
         }
         capture("apparatus-expanded-dark")
         compose.runOnIdle { enabled = false }
-        ready("document.querySelectorAll('details').length===0 && document.getElementById('academic').textContent.includes('底本')")
+        compose.waitUntil(10000) { views().isEmpty() }
+        compose.onAllNodesWithText("底本", substring = true).onFirst().assertExists()
     }
 
     @Test fun inlineCodeWrappedNotationWorksForBothRolesAndThemes() {
@@ -213,7 +214,8 @@ class AcademicProseDeviceTest {
     }
 
     @Test fun linksWaitForAGestureAndIncompleteStreamingMarkupKeepsItsSource() {
-        compose.runOnIdle { source = "<ruby>漢<rt>かん</rt></ruby> [打开参考](https://example.test/reference)" }
+        // Keep coverage of the browser-only gesture security path; common Ruby links are native now.
+        compose.runOnIdle { source = "<ruby>漢<rt>かん</rt></ruby> [打开参考](https://example.test/reference) \\ce{H2O}" }
         val view = ready("document.querySelectorAll('a').length===1")
         assertNull(opened)
         js(view, "document.querySelector('a').click()")

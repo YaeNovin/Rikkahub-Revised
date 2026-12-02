@@ -45,8 +45,8 @@ class AcademicProseTest {
             assertEquals("\\ce{Fe^{3+}}", formulas[2].wholeText())
             assertTrue(formulas[3].hasClass("display-math"))
         }
-        assertEquals("price ${'$'}5 and ${'$'}10", protectMarkdownMath("price ${'$'}5 and ${'$'}10"))
-        assertEquals("incomplete ${'$'}x", protectMarkdownMath("incomplete ${'$'}x"))
+        assertEquals("price ${'$'}5 and ${'$'}10", buildMarkdownDocument("price ${'$'}5 and ${'$'}10").text())
+        assertEquals("incomplete ${'$'}x", buildMarkdownDocument("incomplete ${'$'}x").text())
         assertEquals("$$\\begin{align}x&=1\\end{align}$$", normalizeMarkdownLatex("$$\\begin{align}x&=1\\end{align}$$"))
     }
 

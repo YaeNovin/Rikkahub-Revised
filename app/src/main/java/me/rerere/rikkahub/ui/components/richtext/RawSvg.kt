@@ -71,7 +71,7 @@ internal fun protectRawSvg(content: String): String {
 private val xmlRootName = Regex("<([A-Za-z_][A-Za-z0-9_.:-]*)(?=[\\s/>])")
 private val htmlRoots = ("html head body div span p pre code script style title meta link img a br hr " +
     "table thead tbody tr td th ul ol li section article header footer main nav aside details summary " +
-    "h1 h2 h3 h4 h5 h6 blockquote strong b em i form input button video audio iframe canvas think").split(' ').toSet()
+    "h1 h2 h3 h4 h5 h6 blockquote strong b em i form input button video audio iframe canvas think").split(' ').toSet() + SUPPORTED_HTML_TAGS
 
 private fun xmlRootAt(text: String, start: Int): Pair<Int, String>? {
     if (text[start] != '<') return null

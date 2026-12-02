@@ -99,6 +99,13 @@ internal fun AcademicProse(nodes: List<Node>, modifier: Modifier = Modifier, onC
     val quoteColor = me.rerere.rikkahub.ui.theme.chatQuoteAccent(colors.primary,
         LocalTextSurfaceBackgrounds.current ?: listOf(colors.surface), textColor)
     val markup = nodes.joinToString("") { it.outerHtml() }
+    val native = remember(markup, display.linguisticRendering, display.enableLatexRendering) {
+        nativeAcademicMarkup(academicProseHtml(nodes, display.linguisticRendering, display.enableLatexRendering))
+    }
+    if (native != null) {
+        NativeAcademicProse(native, modifier, onClickCitation)
+        return
+    }
     val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor) {
         buildAcademicProsePage(nodes, display.linguisticRendering, display.enableLatexRendering, colors, textColor, cssFontSize, preserve,
             style.fontWeight?.weight ?: 400, decorations, quoteColor, display.chatFontFamily, display.useBundledEmoji)

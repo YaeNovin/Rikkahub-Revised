@@ -1,11 +1,12 @@
 @font-face{font-family:RikkaIPA;src:url('fonts/DoulosSIL-Regular.woff2') format('woff2');font-display:block}
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;color:var(--fg);font-family:system-ui,sans-serif}
-#academic{line-height:1.9;overflow-wrap:anywhere;padding:3px 2px;min-height:24px}
+#academic{line-height:1.5;overflow-wrap:anywhere;padding:3px 2px;min-height:24px}
 p,.prose-paragraph{margin:0 0 .5em}a,summary{color:var(--accent)}a{text-decoration:underline}code,kbd{font-family:monospace}
+mark{color:var(--fg);background:var(--panel);border-radius:.12em}
 :not(pre)>code,kbd{white-space:pre-wrap}
 .quote-accent{color:var(--quote,var(--accent));font-weight:600}.hex-swatch{display:inline-block;width:.85em;height:.85em;border:1px solid currentColor;margin-inline:.12em;vertical-align:-.08em}
 .ipa{font:1.08em RikkaIPA,serif;font-synthesis:none;unicode-bidi:isolate;white-space:pre-wrap}
-ruby{ruby-align:center;ruby-position:over;line-height:2.6}rt{font-size:.6em;line-height:1.1;color:var(--fg)}rp{display:none}
+ruby{ruby-align:center;ruby-position:over;line-height:inherit}rt{font-size:.55em;line-height:1.1;color:var(--fg)}rp{display:none}
 .ruby-under{ruby-position:under}.ruby-inter{ruby-position:inter-character;display:inline-flex;align-items:center;vertical-align:middle;line-height:1.2}
 .ruby-inter rt{display:block;writing-mode:vertical-rl;text-orientation:upright;line-height:1.1;margin-inline-start:.15em}ruby[lang|=zh-Bopo] rt{font-size:.65em}
 .vertical-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.6em 0;direction:rtl;overscroll-behavior-x:contain}

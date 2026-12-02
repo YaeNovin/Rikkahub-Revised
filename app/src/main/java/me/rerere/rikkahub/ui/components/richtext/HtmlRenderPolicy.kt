@@ -53,7 +53,7 @@ internal fun protectRawHtml(content: String): String {
             if (node.type == MarkdownTokenTypes.HTML_TAG && node.startOffset in typographyOffsets + academicOffsets) return
             val source = content.substring(node.startOffset, node.endOffset)
             if (node.type == MarkdownElementTypes.HTML_BLOCK &&
-                Regex("""<div $ACADEMIC_SOURCE="[A-Za-z0-9+/=]+"></div>\s*""").matches(source)) return
+                Regex("""<(span|div) $ACADEMIC_SOURCE="[A-Za-z0-9+/=]+"></\1>\s*""").matches(source)) return
             // SVG is a separate typed renderer; its WebView input is sanitized as well.
             if (svgPlaceholder.containsMatchIn(source) && '<' !in svgPlaceholder.replace(source, "")) return
             val replacement = if (node.type == MarkdownElementTypes.HTML_BLOCK) {

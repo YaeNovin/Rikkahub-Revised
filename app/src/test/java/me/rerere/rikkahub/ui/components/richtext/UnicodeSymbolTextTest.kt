@@ -35,6 +35,19 @@ class UnicodeSymbolTextTest {
         assertTrue(original.withSymbolFontFallback(fonts).spanStyles.isEmpty())
     }
 
+    @Test fun arrowsAndOperatorsUseThePinnedFontThatActuallyContainsThem() {
+        val source = AnnotatedString("前文 → ← ↔ ⇒ ⇔ ↦ ⟶ ⟷ ± × ÷ ≤ ≥ ≠ ∞ ∑ ∫ √ ∈ ∅ ➜ 后文")
+        val result = source.withSymbolFontFallback(fonts)
+        assertEquals(source.text, result.text)
+        for (cp in "→←⇒⇔↦⟶⟷≤≥≠∞∑∫√∈∅") assertEquals(cp.toString(), SymbolFontRole.MATH, symbolFontRole(cp.code))
+        assertNull(symbolFontRole('↔'.code)) // Keep emoji-capable arrows with their selectors.
+        assertEquals(SymbolFontRole.SYMBOLS, symbolFontRole('➜'.code))
+        val arrow = source.text.indexOf('→')
+        assertEquals(fonts.math, result.spanStyles.single { it.start == arrow }.item.fontFamily)
+        assertNull(symbolFontRole('中'.code))
+        assertNull(symbolFontRole(0x27A1)) // Emoji presentation stays under the Emoji setting.
+    }
+
     @Test fun cssUsesOrderedKnownFontNamesAndDoesNotConfuseSansWithSerif() {
         assertEquals(FontFamily.SansSerif, parseFontFamily("sans-serif"))
         assertEquals(FontFamily.SansSerif, parseFontFamily("'unknown', Arial, serif"))

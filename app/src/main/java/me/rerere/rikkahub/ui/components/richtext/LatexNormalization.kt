@@ -15,11 +15,12 @@ private val BARE_LATEX_LINE_REGEX = Regex(
     pattern = "(?m)^[ \\t]*(\\\\(?:displaystyle\\s+)?(?:d?frac|tfrac|sqrt|sum|prod|int|lim|begin\\{cases\\}|mathbf|mathbb|mathcal|operatorname)\\b[^\\r\\n]*)$",
 )
 private val INLINE_LATEX_LINE_BREAK_REGEX = Regex("[ \\t]*\\r?\\n[ \\t]*")
+private val INLINE_PARAGRAPH_BREAK_REGEX = Regex("""\r?\n[ \t]*\r?\n""")
 // Android uses ICU regex, which rejects quantifying a zero-width boundary (\b?).
 // TeX word commands end at a non-letter; punctuation commands need no boundary.
 private val LATEX_LAYOUT_COMMAND_REGEX = Regex("\\\\(?:(?:left|right|quad|qquad)(?![A-Za-z])|[,;!])")
 
-internal fun normalizeMarkdownLatex(content: String): String {
+internal fun normalizeMarkdownLatex(content: String, normalizeDelimiters: Boolean = true): String {
     if ('\\' !in content) return content
     val protectedRanges = buildList {
         addAll(proseLiteralRanges(content, protectMath = false))
@@ -42,56 +43,79 @@ internal fun normalizeMarkdownLatex(content: String): String {
     var cursor = 0
     protectedRanges.forEach { range ->
         if (cursor < range.first) {
-            result.append(normalizeLatexInMarkdownText(content.substring(cursor, range.first)))
+            result.append(normalizeLatexInMarkdownText(content.substring(cursor, range.first), normalizeDelimiters))
         }
         result.append(content, range.first, range.last + 1)
         cursor = range.last + 1
     }
     if (cursor < content.length) {
-        result.append(normalizeLatexInMarkdownText(content.substring(cursor)))
+        result.append(normalizeLatexInMarkdownText(content.substring(cursor), normalizeDelimiters))
     }
     return result.toString()
 }
 
 /** Preserve formulas before Markdown consumes TeX backslashes or tight delimiters. */
-internal fun protectMarkdownMath(content: String): String {
-    if ('$' !in content && !content.contains("\\ce{") && !content.contains("\\pu{")) return content
-    val ranges = proseLiteralRanges(content, protectMath = false)
+internal fun protectMarkdownMath(content: String, protectRejectedDollars: Boolean = true): String {
+    if ('$' !in content && listOf("\\(", "\\[", "\\ce{", "\\pu{").none(content::contains)) return content
+    val containers = mutableListOf<IntRange>()
+    val ranges = proseLiteralRanges(content, protectMath = false, inlineContainers = containers)
     val edits = mutableListOf<Triple<Int, Int, String>>()
+    fun inlineEnd(at: Int): Int = containers.asSequence().filter { at in it }.minOfOrNull { it.last + 1 } ?: content.length
     var index = 0
     var rangeIndex = 0
     while (index < content.length) {
         while (rangeIndex < ranges.size && ranges[rangeIndex].last < index) rangeIndex++
         val opaque = ranges.getOrNull(rangeIndex)
         if (opaque != null && index in opaque) { index = opaque.last + 1; continue }
-        if (content[index] == '$' && (index == 0 || content[index - 1] != '\\')) {
-            val block = content.startsWith("$$", index)
-            val marker = if (block) "$$" else "$"
-            val start = index + marker.length
+        if ((content.startsWith("\\(", index) || content.startsWith("\\[", index)) && !isMathEscaped(content, index)) {
+            val block = content[index + 1] == '['
+            val closing = if (block) "\\]" else "\\)"
+            val start = index + 2
+            var end = content.indexOf(closing, start)
+            while (end > start && isMathEscaped(content, end)) end = content.indexOf(closing, end + 2)
+            if (end - start in 1..8000 &&
+                (block || end + 2 <= inlineEnd(index)) &&
+                (block || !INLINE_PARAGRAPH_BREAK_REGEX.containsMatchIn(content.substring(start, end))) &&
+                ranges.none { it.first < end && it.last >= start }) {
+                edits += Triple(index, end + 2, mathSourceSpan(content.substring(start, end).trim(), !block, content.substring(index, end + 2)))
+                index = end + 2; continue
+            }
+        } else if (content[index] == '$' && !isMathEscaped(content, index)) {
+            val run = dollarRunLength(content, index)
+            val block = run == 2
+            val start = index + run
+            val limit = if (block) content.length else inlineEnd(index)
             var end = start
-            while (end < content.length && end - start <= 8000 && (block || content[end] != '\n')) {
-                if (content.startsWith(marker, end) && content.getOrNull(end - 1) != '\\') break
+            while (run <= 2 && end < limit && end - start <= 8000 && (block || content[end] !in "\r\n")) {
+                if (content[end] == '$' && !isMathEscaped(content, end)) break
                 end++
             }
-            if (end < content.length && end - start in 1..8000 && content.startsWith(marker, end) &&
-                (block || content.getOrNull(end + 1)?.isDigit() != true) &&
-                (block || !content.substring(start, end).all { it.isDigit() || it in " ,." })) {
+            val closingRun = dollarRunLength(content, end)
+            if (run <= 2 && end < limit && end - start in 1..8000 && closingRun == run &&
+                (block || !content[start].isWhitespace() && !content[end - 1].isWhitespace() &&
+                    content.getOrNull(end + 1)?.isDigit() != true && !currencyDollarContent(content.substring(start, end)))) {
                 val formula = content.substring(start, end)
                 if (ranges.none { it.first < end && it.last >= start }) {
-                    edits += Triple(index, end + marker.length, mathSourceSpan(formula, !block))
-                    index = end + marker.length; continue
+                    edits += Triple(index, end + run, mathSourceSpan(formula, !block, content.substring(index, end + run)))
+                    index = end + run; continue
                 }
             }
+            // Prevent a second, more permissive GFM/markdown-it pass from
+            // interpreting a rejected delimiter differently. Display stays literal.
+            if (protectRejectedDollars) edits += Triple(index, start, "\\$".repeat(run))
+            index = start; continue
         } else if ((content.startsWith("\\ce{", index) || content.startsWith("\\pu{", index)) &&
-            (index == 0 || content[index - 1] != '\\')) {
+            !isMathEscaped(content, index)) {
             var depth = 1
             var end = index + 4
             while (end < content.length && depth > 0 && end - index <= 8000) {
-                if (content[end] == '{') depth++ else if (content[end] == '}') depth--
+                if (!isMathEscaped(content, end)) {
+                    if (content[end] == '{') depth++ else if (content[end] == '}') depth--
+                }
                 end++
             }
-            if (depth == 0 && ranges.none { it.first < end && it.last >= index }) {
-                edits += Triple(index, end, mathSourceSpan(content.substring(index, end), true))
+            if (depth == 0 && end <= inlineEnd(index) && ranges.none { it.first < end && it.last >= index }) {
+                edits += Triple(index, end, mathSourceSpan(content.substring(index, end), true, content.substring(index, end)))
                 index = end; continue
             }
         }
@@ -100,22 +124,76 @@ internal fun protectMarkdownMath(content: String): String {
     return StringBuilder(content).apply { edits.asReversed().forEach { (start, end, value) -> replace(start, end, value) } }.toString()
 }
 
-private fun mathSourceSpan(formula: String, inline: Boolean): String =
-    academicSourceMarker("<span class=\"math\" inline=\"$inline\">${formula.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")}</span>", false)
+private fun dollarRunLength(source: String, index: Int): Int {
+    var end = index
+    while (source.getOrNull(end) == '$') end++
+    return end - index
+}
 
-private fun normalizeLatexInMarkdownText(text: String): String {
-    var normalized = BLOCK_LATEX_DELIMITER_REGEX.replace(text) { match ->
+private fun isMathEscaped(source: String, index: Int): Boolean {
+    var cursor = index - 1
+    while (cursor >= 0 && source[cursor] == '\\') cursor--
+    return (index - cursor - 1) % 2 == 1
+}
+
+private fun currencyDollarContent(formula: String): Boolean {
+    if (formula.all { it.isDigit() || it in " ,." }) return true
+    // Monetary prose is not an equation just because another dollar appears
+    // later. Numeric algebra (5x, 5+2, 5\\text{m}) remains supported.
+    return formula.firstOrNull()?.isDigit() == true &&
+        Regex("""^\d[\d.,]*[，。；：!?]|^\d[\d.,]*\s+\p{L}{2,}(?:\s|$)""").containsMatchIn(formula)
+}
+
+/** Protect explicit source before delimiter normalization so disabled rendering is lossless. */
+internal fun prepareProseMath(content: String, protectRejectedDollars: Boolean = true): String {
+    val explicit = protectMarkdownMath(content, protectRejectedDollars)
+    return protectMarkdownMath(normalizeMarkdownLatex(explicit, normalizeDelimiters = false), protectRejectedDollars)
+}
+
+private fun mathSourceSpan(formula: String, inline: Boolean, source: String): String {
+    val encoded = java.util.Base64.getEncoder().encodeToString(source.toByteArray(Charsets.UTF_8))
+    return academicSourceMarker("<span class=\"math\" inline=\"$inline\" data-math-source=\"$encoded\">${formula.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")}</span>", false)
+}
+
+/** A bounded macro with explicit arguments may render; its suffix always stays prose. */
+private fun bareLatexMacroEnd(source: String): Int? {
+    val command = Regex("""\\(?:dfrac|tfrac|frac|sqrt|mathbf|mathbb|mathcal|operatorname)\b""").find(source) ?: return null
+    if (command.range.first != 0) return null
+    var cursor = command.range.last + 1
+    val arguments = if (command.value in setOf("\\frac", "\\dfrac", "\\tfrac")) 2 else 1
+    repeat(arguments) {
+        while (source.getOrNull(cursor)?.isWhitespace() == true) cursor++
+        if (source.getOrNull(cursor) != '{') return null
+        var depth = 0
+        do {
+            if (source[cursor] == '{') depth++ else if (source[cursor] == '}') depth--
+            cursor++
+        } while (depth > 0 && cursor < source.length)
+        if (depth != 0) return null
+    }
+    return cursor
+}
+
+private fun normalizeLatexInMarkdownText(text: String, normalizeDelimiters: Boolean): String {
+    var normalized = if (!normalizeDelimiters) text else BLOCK_LATEX_DELIMITER_REGEX.replace(text) { match ->
         "$$${match.groupValues[1].trim()}$$"
     }
-    normalized = INLINE_LATEX_DELIMITER_REGEX.replace(normalized) { match ->
-        "$${match.groupValues[1].trim().replace(INLINE_LATEX_LINE_BREAK_REGEX, " ")}$"
+    if (normalizeDelimiters) normalized = INLINE_LATEX_DELIMITER_REGEX.replace(normalized) { match ->
+        if (INLINE_PARAGRAPH_BREAK_REGEX.containsMatchIn(match.groupValues[1])) match.value
+        else "$${match.groupValues[1].trim().replace(INLINE_LATEX_LINE_BREAK_REGEX, " ")}$"
     }
     val delimited = Regex("""(?s)\$\$.*?\$\$|\$[^\r\n$]+\$""").findAll(normalized).map { it.range }.toList()
     normalized = LATEX_DISPLAY_ENVIRONMENT_REGEX.replace(normalized) { match ->
         if (delimited.any { match.range.first in it }) match.value else "$$${match.value}$$"
     }
     return BARE_LATEX_LINE_REGEX.replace(normalized) { match ->
-        "$$${match.groupValues[1].trim()}$$"
+        val source = match.groupValues[1].trim()
+        val end = bareLatexMacroEnd(source)
+        when (end) {
+            null -> match.value
+            source.length -> "$$$source$$"
+            else -> "$${source.substring(0, end)}$" + source.substring(end)
+        }
     }
 }
 

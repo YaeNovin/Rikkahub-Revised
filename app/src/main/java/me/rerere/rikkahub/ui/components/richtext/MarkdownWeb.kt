@@ -31,9 +31,9 @@ internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, co
     chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
     bundledEmoji: Boolean = true): String {
     val inlineProse = promoteAcademicInlineCode(markdown)
-    val protected = protectAcademicProse(protectProseLiteralHtml(inlineProse))
+    val protected = normalizeTypographyBlocks(protectAcademicProse(protectProseLiteralHtml(inlineProse)))
     val source = if (renderMode == MarkdownRenderMode.USER_MESSAGE) preserveUserMessageSource(protected) else protected
-    val prepared = decorateInlineIpa(protectMarkdownMath(normalizeMarkdownLatex(source)))
+    val prepared = decorateInlineIpa(prepareProseMath(source))
     val prefix = "RIKKAACADEMIC" + java.util.UUID.randomUUID().toString().replace("-", "")
     val fragments = linkedMapOf<String, String>()
     val encoded = academicSourcePattern.replace(prepared) { match ->

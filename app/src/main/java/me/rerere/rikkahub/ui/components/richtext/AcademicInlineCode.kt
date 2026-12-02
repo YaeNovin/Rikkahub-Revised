@@ -51,7 +51,7 @@ internal fun promoteAcademicInlineCode(content: String): String {
         val source = content.substring(node.startOffset, node.endOffset)
         val code = markdownCodeSpanText(source)
         if (code.length > MAX_PROSE_FRAGMENT) return
-        val prepared = decorateInlineIpa(protectMarkdownMath(normalizeMarkdownLatex(protectAcademicProse(code))))
+        val prepared = decorateInlineIpa(prepareProseMath(protectAcademicProse(code), protectRejectedDollars = false))
         if (prepared == code) return
         val fragments = academicSourcePattern.findAll(prepared).toList()
         if (fragments.isEmpty()) return

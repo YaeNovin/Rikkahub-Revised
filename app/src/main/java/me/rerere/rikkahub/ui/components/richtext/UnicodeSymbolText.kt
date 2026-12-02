@@ -9,8 +9,10 @@ internal enum class SymbolFontRole { MATH, SYMBOLS }
 
 /** These ranges contain authored symbols, never a conversion of ordinary letters. */
 internal fun symbolFontRole(codePoint: Int): SymbolFontRole? = if (isEmojiLeadingCodePoint(codePoint)) null else when (codePoint) {
-    in 0x1D400..0x1D7FF, in 0x2100..0x214F -> SymbolFontRole.MATH
-    in 0x2190..0x21FF, in 0x2400..0x259F, in 0x27C0..0x2BFF,
+    // The pinned Symbols2 font does not contain common arrows (e.g. U+2192).
+    // Math contains them; selecting that font is glyph fallback, not formula parsing.
+    in 0x1D400..0x1D7FF, in 0x2100..0x23FF, in 0x27C0..0x27FF, in 0x2900..0x2AFF -> SymbolFontRole.MATH
+    in 0x2400..0x259F, in 0x2700..0x27BF, in 0x2800..0x28FF, in 0x2B00..0x2BFF,
     in 0x1F100..0x1F1AD, in 0x1F780..0x1F8FF, in 0x1FB00..0x1FBFF -> SymbolFontRole.SYMBOLS
     else -> null
 }

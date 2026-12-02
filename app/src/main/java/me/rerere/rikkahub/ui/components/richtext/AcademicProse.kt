@@ -20,6 +20,7 @@ internal val academicSourcePattern = Regex("""<(span|div) $ACADEMIC_SOURCE="[A-Z
 private val academicTags = Regex("""<(ruby|ipa|syntax-tree|vertical|app|choice|note|tcy|unclear|supplied|gap|lb|div)\b[^>]*>""", RegexOption.IGNORE_CASE)
 private val inlineIpa = Regex("""(?<![\w/:\\])/(?!/)([^/\r\n<>`]{1,128})/(?![\w/])""")
 private val ipaSymbols = Regex("[\u0250-\u02ff\u0300-\u036f\u1d00-\u1d7f]")
+private val ipaTranscription = Regex("""[\p{IsLatin}\p{M}\u0250-\u02ff\u1d00-\u1d7f\u1d80-\u1dbf\u0300-\u036fθχβεɡ .ˈˌːˑ‿͜͡ⁿˡʰʲʷˠˤ˞↑↓↗↘\-]+""")
 
 internal fun protectProseLiteralHtml(content: String): String {
     if (!content.contains("<code", true) && !content.contains("<samp", true)) return content
@@ -33,13 +34,17 @@ internal fun protectProseLiteralHtml(content: String): String {
 }
 
 /** Opaque Markdown regions, including destinations and HTML attributes, never become notation. */
-internal fun proseLiteralRanges(content: String, protectMath: Boolean = true): List<IntRange> {
+internal fun proseLiteralRanges(content: String, protectMath: Boolean = true, inlineContainers: MutableList<IntRange>? = null): List<IntRange> {
     val ranges = mutableListOf<IntRange>()
     val tree = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(content)
     val opaque = setOf(MarkdownElementTypes.CODE_FENCE, MarkdownElementTypes.CODE_BLOCK, MarkdownElementTypes.CODE_SPAN,
         MarkdownElementTypes.INLINE_LINK, MarkdownElementTypes.FULL_REFERENCE_LINK, MarkdownElementTypes.SHORT_REFERENCE_LINK,
         MarkdownElementTypes.LINK_DEFINITION, MarkdownElementTypes.IMAGE, MarkdownElementTypes.AUTOLINK)
     fun visit(node: org.intellij.markdown.ast.ASTNode) {
+        if (node.type == MarkdownElementTypes.PARAGRAPH || node.type == org.intellij.markdown.flavours.gfm.GFMTokenTypes.CELL ||
+            node.type.toString().startsWith("ATX_") || node.type.toString().startsWith("SETEXT_")) {
+            inlineContainers?.add(node.startOffset until node.endOffset)
+        }
         if (node.type in opaque || node.type == MarkdownTokenTypes.HTML_TAG ||
             (protectMath && node.type.toString() in setOf("INLINE_MATH", "BLOCK_MATH"))) {
             ranges += node.startOffset until node.endOffset
@@ -86,8 +91,11 @@ internal fun decorateInlineIpa(content: String): String {
     val ranges = proseLiteralRanges(content)
     return inlineIpa.replace(content) { match ->
         if (ranges.any { match.range.first in it } || !ipaSymbols.containsMatchIn(match.groupValues[1]) ||
-            match.groupValues[1].any { it in "=:{}[]" }) match.value
-        else academicSourceMarker("<ipa>${match.groupValues[1].escapeHtml()}</ipa>", false)
+            !ipaTranscription.matches(match.groupValues[1]) || match.groupValues[1].trim().split(Regex("\\s+")).size > 8) match.value
+        else {
+            val encoded = Base64.getEncoder().encodeToString(match.value.toByteArray(Charsets.UTF_8))
+            academicSourceMarker("<ipa data-ipa-source=\"$encoded\">${match.groupValues[1].escapeHtml()}</ipa>", false)
+        }
     }
 }
 
@@ -97,6 +105,12 @@ internal fun academicSource(element: Element): String? = element.attr(ACADEMIC_S
 
 internal fun hasAcademicProse(element: Element): Boolean = element.hasAttr(ACADEMIC_SOURCE) ||
     element.select("[$ACADEMIC_SOURCE], span.math").isNotEmpty()
+
+internal fun academicMathSource(element: Element): String? {
+    val encoded = element.attr("data-math-source").takeIf { it.length in 1..(MAX_PROSE_FRAGMENT * 4) } ?: return null
+    return runCatching { String(Base64.getDecoder().decode(encoded), Charsets.UTF_8) }.getOrNull()
+        ?.takeIf { it.isNotEmpty() && it.length <= MAX_PROSE_FRAGMENT }
+}
 
 internal data class AcademicNotePreview(val title: String, val markup: String)
 
@@ -153,7 +167,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
         val tag = node.normalName()
         val lang = node.attr("lang").takeIf { Regex("[A-Za-z0-9-]{1,48}").matches(it) }
         fun children(target: Element) { node.childNodes().forEach { append(it, target, depth + 1) } }
-        fun literal() { parent.appendText(node.outerHtml()) }
+        fun literal() { parent.appendElement("code").addClass("academic-source").text(node.outerHtml()) }
         fun noteDetails(): Element = parent.appendElement("details").addClass("apparatus").also { details ->
             val source = node.outerHtml()
             if (source.length <= MAX_PROSE_FRAGMENT) details.attr("data-rikka-note-source",
@@ -161,7 +175,12 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
         }
         when {
             tag == "ipa" || tag == "span" && node.hasClass("ipa") -> {
-                if (!settings.ipa) { parent.appendText("/" + node.text().trim().trim('/', '[', ']') + "/"); return }
+                if (!settings.ipa) {
+                    val source = runCatching { String(Base64.getDecoder().decode(node.attr("data-ipa-source")), Charsets.UTF_8) }
+                        .getOrNull()?.takeIf { it.isNotEmpty() && it.length <= MAX_PROSE_FRAGMENT }
+                    if (source == null) literal() else parent.appendElement("code").addClass("academic-source").text(source)
+                    return
+                }
                 parent.appendElement("span").addClass("ipa").attr("lang", lang ?: "und-fonipa")
                     .text("/" + node.text().trim().trim('/', '[', ']') + "/")
             }
@@ -221,10 +240,16 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
                 else parent.appendElement("div").addClass("syntax-tree").attr("data-spec", data.toString())
             }
             tag == "span" && node.hasClass("math") -> {
-                if (!math) { parent.appendText(node.wholeText()); return }
+                if (!math) {
+                    val source = academicMathSource(node) ?: node.wholeText()
+                    parent.appendElement("code").addClass("academic-source").text(source)
+                    return
+                }
                 parent.appendElement("span").addClass(if (node.attr("inline") == "true") "prose-math" else "prose-math display-math")
+                    .also { span -> academicMathSource(node)?.let { span.attr("data-math-source", node.attr("data-math-source")) } }
                     .text(node.wholeText().trim().removeSurrounding("$$").removeSurrounding("$"))
             }
+            tag == "span" && node.hasClass("user-del") -> children(parent.appendElement("s"))
             tag == "a" -> {
                 val citations = markdownCitations(node.text(), node.attr("href"))
                 if (citations.isNotEmpty()) {
@@ -244,7 +269,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             // HTML's <p> cannot contain <details>; a prose div preserves inline
             // apparatus instead of the browser silently splitting the sentence.
             tag == "p" -> children(parent.appendElement("div").addClass("prose-paragraph"))
-            tag in setOf("div", "span", "strong", "b", "em", "i", "s", "del", "sub", "sup", "br", "code", "kbd") -> children(parent.appendElement(tag))
+            tag in setOf("div", "span", "strong", "b", "em", "i", "s", "del", "sub", "sup", "br", "code", "samp", "kbd", "u", "mark") -> children(parent.appendElement(tag))
             tag in setOf("lem", "rdg", "sic", "corr", "orig", "reg", "abbr", "expan") -> children(parent)
             else -> literal()
         }

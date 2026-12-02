@@ -25,7 +25,7 @@ catch (error) {
     await page.goto('https://rikkahub.local/');
     await page.waitForFunction(()=>window.__rikkaRenderStatus==='ready');
     await page.addStyleTag({content:'html{background:var(--bg)!important}'});
-    const main=page.locator(name.includes('preview')?'#content':'#academic');
+    const main=page.locator(name.includes('preview')||name.startsWith('symbols-boundary')?'#content':'#academic');
     assert.deepEqual(errors,[],name);assert.deepEqual(remote,[],name);
     assert.equal(await main.locator('script,img').count(),0,name);
     assert.equal(await page.locator('.math-error').count(),0,name);
@@ -37,6 +37,14 @@ catch (error) {
     }
     if(name.includes('disabled'))assert.equal(await page.locator('ruby,.ipa').count(),0);
     if(name.startsWith('math'))assert.equal(await page.locator('.prose-math .katex').count(),4);
+    if(name.startsWith('symbols-boundary')){
+     assert.equal(await main.locator('.prose-math>.katex').count(),1,'Only the explicit arrow formula is typeset');
+     const text=await main.innerText();assert.ok(text.includes('价格 $5'));assert.ok(text.includes('预算 $10'));
+     assert.ok(!(await main.locator('.katex').innerText()).includes('价格'));
+     assert.ok(await main.locator('.symbol-math').evaluateAll(nodes=>nodes.some(n=>n.textContent==='→'&&getComputedStyle(n).fontFamily.includes('RikkaMath'))));
+     assert.equal(await main.locator('mark').count(),1);assert.equal(await main.locator('u').count(),1);
+     assert.ok((await main.locator('u').evaluate(n=>getComputedStyle(n).textDecorationLine)).includes('underline'));
+    }
     if(name.startsWith('tree'))assert.ok(await page.locator('.syntax-tree svg text').count()>=3);
     if(name.startsWith('preview')){
      assert.equal(await main.locator('ruby').count(),1);assert.equal(await main.locator('.prose-math>.katex').count(),3);

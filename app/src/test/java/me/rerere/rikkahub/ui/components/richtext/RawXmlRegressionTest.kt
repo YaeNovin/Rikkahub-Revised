@@ -28,4 +28,12 @@ class RawXmlRegressionTest {
         val source = "<?xml version=\"1.0\"?><!DOCTYPE svg [<!ENTITY x SYSTEM 'file:///secret'>]><svg>&x;</svg>"
         assertEquals(source, sources(source).single().source)
     }
+    @Test fun `known text tags at line start never become arbitrary XML`() {
+        for (tag in listOf("mark", "u", "sup", "sub", "kbd", "samp", "del", "s", "small", "abbr", "q", "cite", "var")) {
+            val source = "<$tag>方向 → 文字</$tag> 后文"
+            assertEquals(source, protectRawSvg(source))
+        }
+        val explicitXml = "<?xml version=\"1.0\"?><mark>literal</mark>"
+        assertEquals(listOf(RawSvgSource(explicitXml, true, "xml")), sources(explicitXml))
+    }
 }

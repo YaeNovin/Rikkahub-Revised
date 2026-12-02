@@ -3,8 +3,8 @@
  // Flat sorted trie avoids thousands of Map allocations in every academic WebView.
  const trie=window.rikkaEmojiTrie||new Int32Array([0,0]);
  const child=(node,cp)=>{let low=0,high=trie[node+1]-1;while(low<=high){const mid=(low+high)>>>1,key=trie[node+2+mid*2];if(key===cp)return trie[node+3+mid*2];if(key<cp)low=mid+1;else high=mid-1;}return -1;};
- const role=cp=>cp>=0x1d400&&cp<=0x1d7ff||cp>=0x2100&&cp<=0x214f?'symbol-math':
-  cp>=0x2190&&cp<=0x21ff||cp>=0x2400&&cp<=0x259f||cp>=0x27c0&&cp<=0x2bff||cp>=0x1f100&&cp<=0x1f1ad||cp>=0x1f780&&cp<=0x1f8ff||cp>=0x1fb00&&cp<=0x1fbff?'symbol-extra':null;
+ const role=cp=>cp>=0x1d400&&cp<=0x1d7ff||cp>=0x2100&&cp<=0x23ff||cp>=0x27c0&&cp<=0x27ff||cp>=0x2900&&cp<=0x2aff?'symbol-math':
+  cp>=0x2400&&cp<=0x259f||cp>=0x2700&&cp<=0x27bf||cp>=0x2800&&cp<=0x28ff||cp>=0x2b00&&cp<=0x2bff||cp>=0x1f100&&cp<=0x1f1ad||cp>=0x1f780&&cp<=0x1f8ff||cp>=0x1fb00&&cp<=0x1fbff?'symbol-extra':null;
  window.rikkaTypesetSymbols=(root,bundled=true)=>{
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('script,style,pre,code,kbd,samp,rt,.katex,.math,.prose-math,.mermaid,.ipa,svg,.symbol-emoji,.symbol-math,.symbol-extra')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
