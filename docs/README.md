@@ -9,7 +9,7 @@
 | 安装、构建与验证 | [构建指南](building.md)、[开发脚本](../scripts/README.md)、[项目结构](PROJECT_STRUCTURE.md)、[正式签名](RELEASE_SIGNING.md) |
 | 聊天与上下文 | [聊天入口](chat-entry-improvements.md)、[上下文与记忆](context-memory-upgrade.md)、[聊天建议](chat-suggestions-upgrade.md)、[记忆提取](memory-extraction-only.md)、[记忆身份与可读性](memory-identity-and-readability.md) |
 | 富文本与链接 | [渲染总览](rendering-components.md)、[原生表格](markdown-tables.md)、[引用与按需加载](citation-links-and-network-loading-20261128.md)、[链接与图片操作](chat-links-and-image-tools.md)、[图片导出](chat-image-export.md)、[HEX 与引号](chat-inline-hex-and-quote-highlights.md)、[GitHub 仓库卡片](github-repository-cards.md) |
-| 语言、文学与符号 | [语言学](linguistic-rendering.md)、[文学正文与校勘](academic-prose-rendering.md)、[Emoji 与字体](symbol-typography.md)、[趣味文字规则](tracery-rendering.md) |
+| 语言、文学与符号 | [语言学](linguistic-rendering.md)、[文学正文与校勘](academic-prose-rendering.md)、[Emoji 与字体](symbol-typography.md)、[趣味文字规则](tracery-rendering.md)、[聊天候选与离线文字生成](creative-text-in-chat.md)、[Lexiconlang 修正与接入](lexiconlang-integration.md) |
 | 音乐与科学 | [乐谱与 PDF](music-rendering.md)、[科学数据与天文图表](astronomy-rendering.md)、[离线星图](offline-sky-rendering.md)、[图像交互与验证](renderer-interaction-review-20261201.md) |
 | 图形与安全 | [WebView](webview-rendering.md)、[HTML 策略](rendering-tools-and-html-policy.md)、[数学与法阵](math-plot-and-sigil.md)、[纹样](procedural-patterns.md)、[特效预算](decorative-effects-and-performance.md)、[几何手势](geometry-background-and-gestures.md) |
 | 外观 | [文字配色](text-color-modes.md)、[液态玻璃](liquid-glass.md)、[背景与输入栏](background-composer-fixes.md)、[云母与聊天控件](mica-background-and-floating-chat-controls.md)、[代码原色](highlight-original-palette-and-comments.md) |
@@ -27,7 +27,7 @@
 - [模块总览](module-review-and-roadmap-20261115.md)：[AI](ai-module-review-and-roadmap-20261115.md)、[日志](logging-review-and-roadmap-20261115.md)、[Material3/Web](material3-web-review-and-roadmap-20261116.md)、[Common/Search](common-search-review-and-roadmap-20261116.md)、[Speech/Workspace](speech-workspace-review-and-roadmap-20261116.md)、[其他模块](remaining-modules-review-and-roadmap-20261116.md)。
 - [记忆与分支机制](memory-branch-review-20261120.md)、[记忆首轮优化](memory-optimization-20261120.md)、[聊天链路](chat-stack-review-20261118.md)、[历史消息与附件上下文](conversation-request-context-audit-20261129.md)。
 - [Markdown/GFM 覆盖](markdown-gfm-rendering-audit-20261120.md)、[上游同步](markdown-upstream-sync-review-20261119.md)、[渲染路线](rendering-roadmap-20261120.md)、[分学科路线](subject-rendering-roadmap-20261120.md)、[学科讨论](subject-rendering-discussion-20261129.md)。
-- [长期方向](long-term-evolution-review-20261122.md)、[服务与功能目录](long-term-feature-and-service-catalog-20261122.md)、[符号与代码预览讨论](symbol-typography.md)。
+- [长期方向](long-term-evolution-review-20261122.md)、[服务与功能目录](long-term-feature-and-service-catalog-20261122.md)、[符号与代码预览讨论](symbol-typography.md)、[命名语言与趣味文字本机验证](text-generators-evaluation-20261203.md)。
 - [开发基线实施](development-baseline-alignment-20261119.md)、[上游组件集成](upstream-component-migration.md)、[早期 Web 链路审阅](web-access-webui-review.md)。
 
 </details>

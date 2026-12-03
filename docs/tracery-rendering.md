@@ -1,5 +1,7 @@
 # Tracery：趣味文字卡片
 
+2026-12-03 补充：现有卡片路径保留。另有 [聊天内离线生成工具与原生 Markdown 折叠候选](creative-text-in-chat.md)，可将生成结果返回给模型，并联动 langgen 词汇；两条路径的状态与行为分开，不在渲染时重复执行工具。
+
 2026-11-30。新增 `tracery` 渲染入口，目录版本 **13 / 31 类**。它面向角色名、小故事、短诗和文字小游戏，用用户或模型提供的规则组合文字。使用 Kate Compton 的 Tracery 系列实际引擎：**tracery-grammar 2.8.4（v21 移植，零运行依赖）**。不额外安装 npm 上与它无关的 `tracery` 包。
 
 入口接入 Android 用户消息、模型回复的明确围栏和现有 `list_renderers` / `render_content`。别名为 `tracery-grammar`、`tracery_grammar`，兼容 `tracery-grammer`。不占用已有铁路图的 `grammar` 别名，也不从普通 JSON 或正文猜测玩法。整条消息网页预览及独立 Web UI 仍显示源码。

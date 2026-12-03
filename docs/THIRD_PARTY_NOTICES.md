@@ -1,12 +1,29 @@
 # Third-Party Notices
 
-This document covers third-party browser assets copied into
-`app/src/main/assets/html/`. These components are not relicensed as AGPL-3.0;
+This document covers third-party browser and text-generation assets copied into
+`app/src/main/assets/html/` and `app/src/main/assets/text-generators/`. These components are not relicensed as AGPL-3.0;
 their original license terms continue to apply. The referenced license files
 are also stored under `app/src/main/assets/html/licenses/` so they are included
 in Android application packages.
 
 ## Bundled Assets
+
+### Offline text-generation tools (2026-12-03)
+
+`@dropecho/langgen` **0.7.1** is bundled as its original ESM distribution under
+`text-generators/langgen-0.7.1/`, with Benjamin Van Treese's MIT notice and the
+fixed archive/file digests in its manifest. The app-owned seed/history adapter
+is separate from upstream code.
+
+Lexiconlang uses fixed MIT packages: `core` **0.2.0**, `language` **0.3.0**,
+`fantasy` **0.4.0**, `grammar` **0.2.0**, and `markov` **0.2.0**. The bundled
+distribution under `text-generators/lexicon-v1/` is explicitly maintained as
+**rikkahub-lexicon-1**, with fixes for sampling bounds, bounded whole-word
+phonotactics, shared vocabulary, and consistent NPC culture. It is not an
+unmodified upstream release. Every package's full MIT notice is retained;
+the manifest records both original and final SHA-256 values, and `changes.patch`
+records the algorithm changes. Sibling ESM import paths are resolved locally.
+See [integration and supported API scope](lexiconlang-integration.md).
 
 ### Tracery playful grammar generation (2026-11-30)
 
