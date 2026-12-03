@@ -38,7 +38,7 @@ The latest stable release provides a versioned ARM64 APK and `SHA256SUMS.txt`. O
 | Languages and literature | IPA, Ruby pronunciation guides, word/morpheme glosses, syntax trees, dependency arcs, vertical text and critical notes. |
 | Music | ABC, numbered notation, MusicXML and MEI; score attachments, long-score pagination, harmony labels and whole-score PDF export. |
 | Diagrams and data | Mermaid, SVG, Graphviz, charts, maps, sequence/waveform and molecule previews; dedicated fullscreen controls. |
-| Creative writing | Tracery cards turn rules into names, short stories or poems, with seeds for reproducing results. |
+| Creative writing | Generate names, fictional words and stories offline with langgen, Lexiconlang and Tracery; expand candidates in chat and tap to send a selection. |
 | Code and symbols | Highlighted code, differences, read-only terminal output, Unicode artistic letters and bundled Emoji/font fallbacks. |
 
 </details>
@@ -48,6 +48,7 @@ Features depend on the model, protocol and preview surface. Science renderers di
 <details>
 <summary>📚 Release history and upstream baseline</summary>
 
+- [2.4.8-revised.17 release notes](docs/release-notes-2.4.8-revised.17.md) and [verification record](docs/release-verification-2.4.8-revised.17.md)
 - [2.4.8-revised.16 release notes](docs/release-notes-2.4.8-revised.16.md) and [verification record](docs/release-verification-2.4.8-revised.16.md)
 - [2.4.8-revised.15 release notes](docs/release-notes-2.4.8-revised.15.md) and [verification record](docs/release-verification-2.4.8-revised.15.md)
 - [2.4.8-revised.14 release notes](docs/release-notes-2.4.8-revised.14.md) and [verification record](docs/release-verification-2.4.8-revised.14.md)

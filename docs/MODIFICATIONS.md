@@ -1,18 +1,31 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-02
+Notice date: 2026-12-04
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `2.4.8-revised.16`.
+`2.4.8-revised.1`; this source prepares `2.4.8-revised.17`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-04 正式版 2.4.8-revised.17 / Release 2.4.8-revised.17
+
+版本码 193，沿用正式应用 ID 与签名。更新语音识别与朗读工具、各语音模型参数、
+聊天内离线文字生成和可点击候选；AnySearch 迁移到内置 MCP，并保留可选密钥。
+发行范围见[更新说明](release-notes-2.4.8-revised.17.md)和[验证记录](release-verification-2.4.8-revised.17.md)。
+占星、八字与趣味测评仍是本地研究，不作为本版本已实现功能。Desktop、Three.js 实验继续排除。
+
+Version code 193 retains the release application and signing identities.
+This release updates speech recognition, model-aware read-aloud tools, offline
+text generation and selectable chat candidates, and migrates AnySearch to the
+built-in MCP connection with optional authentication. Astrology and calendar
+experiments remain local research and are not included as production features.
 
 ## 2026-12-02 正式版 2.4.8-revised.16 / Release 2.4.8-revised.16
 

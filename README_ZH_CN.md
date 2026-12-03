@@ -38,7 +38,7 @@
 | 语言与文学 | IPA 音标、Ruby 注音、逐词/词素释义、句法树、依存弧线、竖排与校勘注。 |
 | 音乐 | ABC、简谱、MusicXML、MEI，支持谱面附件、长谱分页、和声标注与整谱 PDF 导出。 |
 | 图形与数据 | Mermaid、SVG、Graphviz、图表、地图、时序/波形与分子结构预览，全屏提供对应操作。 |
-| 趣味写作 | Tracery 规则卡片可生成名字、故事或短诗，通过种子复现结果。 |
+| 趣味写作 | 使用 langgen、Lexiconlang 和 Tracery 离线生成名字、虚构词汇与故事，在聊天内展开候选并点击发送选择。 |
 | 代码与符号 | 代码高亮、差异显示、只读终端，以及 Unicode 花体、离线 Emoji 和字体缺字回退。 |
 
 </details>
@@ -48,6 +48,7 @@
 <details>
 <summary>📚 版本记录与上游基线</summary>
 
+- [2.4.8-revised.17 发行说明](docs/release-notes-2.4.8-revised.17.md)和[验证记录](docs/release-verification-2.4.8-revised.17.md)
 - [2.4.8-revised.16 发行说明](docs/release-notes-2.4.8-revised.16.md)和[验证记录](docs/release-verification-2.4.8-revised.16.md)
 - [2.4.8-revised.15 发行说明](docs/release-notes-2.4.8-revised.15.md)和[验证记录](docs/release-verification-2.4.8-revised.15.md)
 - [2.4.8-revised.14 发行说明](docs/release-notes-2.4.8-revised.14.md)和[验证记录](docs/release-verification-2.4.8-revised.14.md)

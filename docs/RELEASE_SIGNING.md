@@ -76,12 +76,12 @@ Before publishing an APK or AAB:
 - Repository: `https://github.com/YaeNovin/Rikkahub-Revised`
 - API: `https://api.github.com/repos/YaeNovin/Rikkahub-Revised/releases/latest`
 - First tag/version: `v2.4.8-revised.1` / `2.4.8-revised.1`
-- Release tag/version for this source: `2.4.8-revised.16` (version code 192)
-- Current APK asset: `app-arm64-v8a-release-2.4.8-revised.16.apk`
+- Release tag/version for this source: `2.4.8-revised.17` (version code 193)
+- Current APK asset: `app-arm64-v8a-release-2.4.8-revised.17.apk`
 - Current release scope: ARM64 APK; no x86_64/Universal APK or App Bundle is published for this version
 - Current checksum asset: `SHA256SUMS.txt`
-- Previous `.7`/`.8`/`.9`/`.10`/`.11`/`.12`/`.13`/`.14`/`.15` tags and assets remain unchanged on their original release pages
-- Current build validation and known limits: [2.4.8-revised.16 verification](release-verification-2.4.8-revised.16.md)
+- Previous `.7`/`.8`/`.9`/`.10`/`.11`/`.12`/`.13`/`.14`/`.15`/`.16` tags and assets remain unchanged on their original release pages
+- Current build validation and known limits: [2.4.8-revised.17 verification](release-verification-2.4.8-revised.17.md)
 - Historical tags may use the optional `v` prefix; the updater accepts both
   forms and compares the normalized version.
 
