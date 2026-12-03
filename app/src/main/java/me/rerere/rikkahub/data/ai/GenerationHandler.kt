@@ -77,6 +77,8 @@ import me.rerere.rikkahub.data.ai.tools.SEARCH_WEB_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.withSearchWebCitationMetadata
 import me.rerere.rikkahub.data.ai.tools.withSessionCapabilitiesTool
 import me.rerere.rikkahub.data.ai.tools.withRenderingTools
+import me.rerere.rikkahub.data.ai.tools.withTextGenerationTool
+import me.rerere.rikkahub.data.ai.tools.TextGenerationRuntime
 import me.rerere.rikkahub.data.ai.tools.CHAT_IMAGE_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.INSPECT_GENERATED_IMAGE_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.withChatImageTools
@@ -124,6 +126,8 @@ class GenerationHandler(
     private val requestStatisticsRecorder: RequestStatisticsRecorder,
     private val imageTools: ChatImageToolCoordinator,
 ) {
+    private val textGenerationRuntime = TextGenerationRuntime(context)
+
     fun generateText(
         settings: Settings,
         model: Model,
@@ -198,7 +202,8 @@ class GenerationHandler(
                     )
                 }
                 addAll(tools)
-            }.withRenderingTools(enabled = model.supportsFunctionCalling(), linguistic = settings.displaySetting.linguisticRendering, meiEnabled = settings.displaySetting.meiRenderingEnabled).withChatImageTools(
+            }.withRenderingTools(enabled = model.supportsFunctionCalling(), linguistic = settings.displaySetting.linguisticRendering, meiEnabled = settings.displaySetting.meiRenderingEnabled)
+                .withTextGenerationTool(enabled = model.supportsFunctionCalling(), generate = textGenerationRuntime::generate).withChatImageTools(
                 settings = settings,
                 assistant = assistant,
                 chatModel = model,

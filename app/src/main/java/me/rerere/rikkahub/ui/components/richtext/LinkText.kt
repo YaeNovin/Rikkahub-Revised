@@ -30,7 +30,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import me.rerere.rikkahub.ui.theme.chatQuoteSeed
 import me.rerere.rikkahub.ui.theme.currentTextPaletteSeed
 import me.rerere.rikkahub.ui.theme.withEmojiStyle
@@ -49,6 +51,15 @@ private fun TextLayoutResult.linkAt(position: Offset): LinkTarget? {
     fun targetAt(index: Int) = text.linkTargetAt(index)?.takeIf { getBoundingBox(index).contains(position) }
     return targetAt(offset) ?: targetAt(offset - 1)
 }
+
+/** Android's line-height span caches the first line's metrics, including in Minimum
+ * mode. Let each line measure its own inline objects instead of reusing that cap. */
+internal fun TextStyle.withInlineContentMetrics(hasInlineContent: Boolean): TextStyle =
+    if (!hasInlineContent) this else copy(lineHeight = TextUnit.Unspecified, lineHeightStyle = LineHeightStyle(
+        alignment = lineHeightStyle?.alignment ?: LineHeightStyle.Alignment.Proportional,
+        trim = LineHeightStyle.Trim.None,
+        mode = LineHeightStyle.Mode.Minimum,
+    ))
 
 /** Handle touches within a link's glyphs and leave surrounding prose to native text selection. */
 @Composable
@@ -90,13 +101,14 @@ fun LinkText(
     val decorated = rememberHexInlineContent(styled, plan.hexSwatches, inlineContent,
         style.copy(color = surface.foreground, fontWeight = fontWeight ?: style.fontWeight))
     val showActions by rememberUpdatedState(LocalLinkActionHandler.current)
+    val candidateScope by rememberUpdatedState(LocalCandidateLinkScope.current)
     val uriHandler by rememberUpdatedState(LocalUriHandler.current)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val hasLinks = remember(decorated.text) {
         val value = decorated.text
         value.getLinkAnnotations(0, value.length).isNotEmpty() || value.getStringAnnotations("URL", 0, value.length).isNotEmpty()
     }
-    val interceptLinks = hasLinks && showActions != null
+    val interceptLinks = hasLinks && (showActions != null || candidateScope)
     val gesture = if (interceptLinks) Modifier.pointerInput(decorated.text) {
         awaitEachGesture {
             val down = awaitFirstDown(pass = PointerEventPass.Initial)
@@ -116,7 +128,7 @@ fun LinkText(
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     event.changes.forEach { it.consume() }
                 } while (event.changes.any { it.pressed })
-                showActions?.invoke(target)
+                if (!(candidateScope && target.url.startsWith(CANDIDATE_URI))) showActions?.invoke(target)
             }
         }
     } else Modifier
@@ -127,7 +139,8 @@ fun LinkText(
         }
     }
     CompositionLocalProvider(LocalViewConfiguration provides if (interceptLinks) linkConfiguration else viewConfiguration) {
-        Text(decorated.text, modifier.then(gesture), color = surface.foreground, fontWeight = fontWeight, style = emojiStyle,
+        Text(decorated.text, modifier.then(gesture), color = surface.foreground, fontWeight = fontWeight,
+            style = emojiStyle.withInlineContentMetrics(inlineContent.isNotEmpty()),
             softWrap = softWrap, overflow = overflow, maxLines = maxLines, inlineContent = decorated.inlineContent,
             onTextLayout = { layout = it })
     }

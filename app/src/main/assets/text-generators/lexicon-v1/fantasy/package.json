@@ -1,0 +1,30 @@
+{
+  "name": "@lexiconlang/fantasy",
+  "version": "0.4.0",
+  "description": "Fantasy genre content pack for lexiconlang — races, names, places, factions",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@lexiconlang/core": "0.2.0",
+    "@lexiconlang/grammar": "0.2.0",
+    "@lexiconlang/language": "0.3.0",
+    "@lexiconlang/markov": "0.2.0"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  }
+}

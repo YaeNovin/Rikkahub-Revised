@@ -44,7 +44,7 @@ internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: Linguis
 internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true): List<Tool> = listOf(
     Tool(
         name = LIST_RENDERERS_TOOL_NAME,
-        description = "List Android chat renderers: Tracery playful text generation; offline scientific charts and 2D sky maps; paginated music, IPA, Ruby, gloss and syntax/dependency trees. Pass renderer for schema, aliases, limits and example. Scientific data require units/provenance/precision. Tracery is bounded local grammar expansion, not author JavaScript or model reasoning. HTML is manual static preview. Does not change settings.",
+        description = "List Android chat renderers: Tracery playful text previews; offline scientific charts and 2D sky maps; paginated music, IPA, Ruby, gloss and syntax/dependency trees. For generated words/stories that must enter context use generate_creative_text. Pass renderer for schema, aliases, limits and example. Scientific data require units/provenance/precision. Tracery is bounded local grammar expansion, not author JavaScript or model reasoning. HTML is manual static preview. Does not change settings.",
         parameters = { InputSchema.Obj(buildJsonObject {
             put("renderer", buildJsonObject { put("type", "string"); put("description", "Optional renderer id/alias; omit for compact catalog.") })
         }) },

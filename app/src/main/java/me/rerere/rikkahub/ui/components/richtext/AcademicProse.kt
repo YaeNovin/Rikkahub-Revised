@@ -34,13 +34,16 @@ internal fun protectProseLiteralHtml(content: String): String {
 }
 
 /** Opaque Markdown regions, including destinations and HTML attributes, never become notation. */
-internal fun proseLiteralRanges(content: String, protectMath: Boolean = true, inlineContainers: MutableList<IntRange>? = null): List<IntRange> {
+internal fun proseLiteralRanges(content: String, protectMath: Boolean = true, inlineContainers: MutableList<IntRange>? = null,
+    referenceSyntax: MutableList<IntRange>? = null): List<IntRange> {
     val ranges = mutableListOf<IntRange>()
     val tree = MarkdownParser(GFMFlavourDescriptor()).buildMarkdownTreeFromString(content)
     val opaque = setOf(MarkdownElementTypes.CODE_FENCE, MarkdownElementTypes.CODE_BLOCK, MarkdownElementTypes.CODE_SPAN,
         MarkdownElementTypes.INLINE_LINK, MarkdownElementTypes.FULL_REFERENCE_LINK, MarkdownElementTypes.SHORT_REFERENCE_LINK,
         MarkdownElementTypes.LINK_DEFINITION, MarkdownElementTypes.IMAGE, MarkdownElementTypes.AUTOLINK)
     fun visit(node: org.intellij.markdown.ast.ASTNode) {
+        if (node.type == MarkdownElementTypes.SHORT_REFERENCE_LINK || node.type == MarkdownElementTypes.FULL_REFERENCE_LINK)
+            referenceSyntax?.add(node.startOffset until node.endOffset)
         if (node.type == MarkdownElementTypes.PARAGRAPH || node.type == org.intellij.markdown.flavours.gfm.GFMTokenTypes.CELL ||
             node.type.toString().startsWith("ATX_") || node.type.toString().startsWith("SETEXT_")) {
             inlineContainers?.add(node.startOffset until node.endOffset)
@@ -257,7 +260,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
                         .appendElement("sup").text("[${citation.label}]") }
                     return
                 }
-                val href = webLinkUrl(node.attr("href"))
+                val href = node.attr("href").takeIf { candidateValue(it) != null } ?: webLinkUrl(node.attr("href"))
                 if (href == null) children(parent) else children(parent.appendElement("a").attr("href", href))
             }
             tag in setOf("lb", "gap", "supplied", "unclear", "tcy") && !settings.literary -> literal()

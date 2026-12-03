@@ -1,0 +1,249 @@
+--- a/language/dist/phonotactics.js
++++ b/language/dist/phonotactics.js
+@@ -1,100 +1,83 @@
+-import { constraintMatches } from "./glyphs.js";
+-/**
+- * Generate a single word conforming to a glyph system.
+- * Algorithm:
+- * 1. Pick word shape (syllable count)
+- * 2. For each syllable, pick syllable template
+- * 3. For each class slot, pick a glyph
+- * 4. Check constraints; redraw on violation
+- * 5. Join and capitalize
+- */
++// RikkaHub maintained patch for @lexiconlang/language 0.3.0 (MIT).
++// Keep glyph tokens until whole-word constraints pass, including syllable joins.
++import { constraintMatches } from './glyphs.js';
++
+ export function generateWord(glyphs, ctx) {
+-    // 1. Pick word shape
+-    const shapeCtx = ctx.child("shape");
+-    const shapeStr = pickWeighted(glyphs.wordShapes, shapeCtx);
+-    const syllableCount = parseWordShape(shapeStr, shapeCtx);
+-    // 2. Pick syllable templates and generate glyphs for each
+-    const syllables = [];
+-    for (let i = 0; i < syllableCount; i++) {
+-        const syllCtx = ctx.child(`syl:${i}`);
+-        const template = pickWeighted(glyphs.syllables, syllCtx);
+-        const classes = template.split(" ");
+-        const syllableGlyphs = generateSyllable(glyphs, classes, syllCtx);
+-        syllables.push(syllableGlyphs);
++    validate(glyphs);
++    for (let attempt = 0; attempt < 32; attempt++) {
++        const current = attempt === 0 ? ctx : ctx.child(`constraint-attempt:${attempt}`);
++        const shapeCtx = current.child('shape');
++        const shape = pickWeighted(glyphs.wordShapes, shapeCtx);
++        const [lo, hi = lo] = shape.split('-').map(Number);
++        const count = lo === hi ? lo : shapeCtx.rng.nextInt(lo, hi + 1);
++        const syllables = [], tokens = [], classes = [];
++        for (let i = 0; i < count; i++) {
++            const syllCtx = current.child(`syl:${i}`);
++            const slots = pickWeighted(glyphs.syllables, syllCtx).trim().split(/\s+/);
++            const syllable = slots.map((name, slot) => {
++                const pool = glyphs.classes[name];
++                const token = pool[syllCtx.child(`slot:${slot}`).rng.nextInt(0, pool.length)];
++                classes.push(name); tokens.push(token); return token;
++            });
++            syllables.push(syllable.join(''));
++        }
++        if (!violatesConstraints(glyphs.constraints ?? [], classes, tokens)) {
++            const word = syllables.join(glyphs.joiner ?? '');
++            return !glyphs.joiner && word.length ? word[0].toUpperCase() + word.slice(1) : word;
++        }
+     }
+-    // 5. Join
+-    const word = syllables.join(glyphs.joiner ?? "");
+-    // 6. Capitalize
+-    return capitalize(word, glyphs, ctx);
++    throw Object.assign(new Error('Phonotactic constraints could not be satisfied within 32 attempts'), {code: 'LEXICON_CONSTRAINT_EXHAUSTED'});
+ }
+-function parseWordShape(shape, ctx) {
+-    // "1" -> 1, "2" -> 2, "1-2" -> random in [1,2]
+-    if (shape.includes("-")) {
+-        const [lo, hi] = shape.split("-").map(Number);
+-        return ctx.rng.nextInt(lo, hi + 1);
+-    }
+-    return Number(shape);
+-}
+-function generateSyllable(glyphs, classes, ctx) {
+-    const glyphSlots = [];
+-    for (let slot = 0; slot < classes.length; slot++) {
+-        const className = classes[slot];
+-        let glyph = pickGlyph(glyphs.classes[className], ctx.child(`slot:${slot}`));
+-        // Constraint checking with retries
+-        let retries = 0;
+-        while (retries < 8 && violatesConstraints(glyphs, [...glyphSlots, glyph], classes, slot)) {
+-            glyph = pickGlyph(glyphs.classes[className], ctx.child(`slot:${slot}:retry:${retries}`));
+-            retries++;
+-        }
+-        glyphSlots.push(glyph);
+-    }
+-    return glyphSlots.join("");
+-}
+-function violatesConstraints(glyphs, glyphsSoFar, classes, currentSlot) {
+-    if (!glyphs.constraints || glyphsSoFar.length < 2)
+-        return false;
+-    // Check constraints that end at or after the current position
+-    for (const constraint of glyphs.constraints) {
+-        const patternLen = constraint.pattern.length;
+-        const startIdx = Math.max(0, currentSlot + 1 - patternLen);
+-        for (let i = startIdx; i <= currentSlot - patternLen + 1; i++) {
+-            const classSeq = classes.slice(i, i + patternLen);
+-            if (constraintMatches(constraint.pattern, classSeq)) {
+-                const glyphSeq = glyphsSoFar.slice(i, i + patternLen);
+-                if (glyphSeq.length === patternLen) {
+-                    if (constraint.rule === "forbid")
+-                        return true;
+-                    if (typeof constraint.rule === "object") {
+-                        const count = glyphSeq.filter((g) => g === glyphSeq[0]).length;
+-                        if (count > constraint.rule.maxOccurrences)
+-                            return true;
+-                    }
+-                }
++
++function violatesConstraints(constraints, classes, tokens) {
++    for (const constraint of constraints) {
++        const length = constraint.pattern.length;
++        for (let i = 0; i + length <= classes.length; i++) {
++            if (!constraintMatches(constraint.pattern, classes.slice(i, i + length))) continue;
++            if (constraint.rule === 'forbid') return true;
++            const counts = new Map();
++            for (const token of tokens.slice(i, i + length)) {
++                const count = (counts.get(token) ?? 0) + 1;
++                if (count > constraint.rule.maxOccurrences) return true;
++                counts.set(token, count);
+             }
+         }
+     }
+     return false;
+ }
+-function pickGlyph(glyphs, ctx) {
+-    const idx = ctx.rng.nextInt(0, glyphs.length);
+-    return glyphs[idx];
++
++function validate(glyphs) {
++    const fail = () => { throw new Error('Invalid or oversized glyph system'); };
++    if (!glyphs || !glyphs.classes || Object.keys(glyphs.classes).length > 32) fail();
++    for (const pool of Object.values(glyphs.classes)) {
++        if (!Array.isArray(pool) || !pool.length || pool.length > 64 || pool.some(x => typeof x !== 'string' || !x.length || x.length > 16)) fail();
++    }
++    for (const list of [glyphs.syllables, glyphs.wordShapes]) {
++        if (!Array.isArray(list) || !list.length || list.length > 64 || list.some(x => !Array.isArray(x) || x.length !== 2 || typeof x[0] !== 'string' || !Number.isFinite(x[1]) || x[1] <= 0) || !Number.isFinite(list.reduce((n,x)=>n+x[1],0))) fail();
++    }
++    for (const [template] of glyphs.syllables) {
++        const slots = template.trim().split(/\s+/);
++        if (slots.length > 8 || slots.some(name => !Object.prototype.hasOwnProperty.call(glyphs.classes, name))) fail();
++    }
++    for (const [shape] of glyphs.wordShapes) {
++        if (!/^[1-8](?:-[1-8])?$/.test(shape)) fail();
++        const [lo, hi = lo] = shape.split('-').map(Number);
++        if (lo > hi) fail();
++    }
++    if (glyphs.joiner !== undefined && (typeof glyphs.joiner !== 'string' || glyphs.joiner.length > 8)) fail();
++    if (glyphs.constraints !== undefined && (!Array.isArray(glyphs.constraints) || glyphs.constraints.length > 32)) fail();
++    for (const constraint of glyphs.constraints ?? []) {
++        if (!Array.isArray(constraint.pattern) || !constraint.pattern.length || constraint.pattern.length > 8 || constraint.pattern.some(name => name !== '*' && !Object.prototype.hasOwnProperty.call(glyphs.classes, name))) fail();
++        if (constraint.rule !== 'forbid' && (!constraint.rule || !Number.isInteger(constraint.rule.maxOccurrences) || constraint.rule.maxOccurrences < 1 || constraint.rule.maxOccurrences > 8)) fail();
++    }
+ }
++
+ function pickWeighted(items, ctx) {
+-    const totalWeight = items.reduce((sum, [, w]) => sum + w, 0);
+-    let roll = ctx.rng.nextInt(0, totalWeight);
++    const total = items.reduce((sum, [, weight]) => sum + weight, 0);
++    let roll = ctx.rng.next() * total;
+     for (const [item, weight] of items) {
+-        if (roll < weight)
+-            return item;
++        if (roll < weight) return item;
+         roll -= weight;
+     }
+     return items[items.length - 1][0];
+ }
+-function capitalize(word, glyphs, ctx) {
+-    if (!glyphs.joiner && word.length > 0) {
+-        // Default: capitalize first glyph (first character if it's a letter)
+-        const cap = word[0].toUpperCase();
+-        return cap + word.slice(1);
+-    }
+-    return word;
+-}
+-//# sourceMappingURL=phonotactics.js.map--- a/language/dist/templates.js
++++ b/language/dist/templates.js
+@@ -3,7 +3,7 @@
+  * Generate a name from a template for a given culture.
+  * Selects meanings by class/tag, composes them, and returns form + translation.
+  */
+-export function generateName(culture, nameKind, ctx) {
++export function generateName(culture, nameKind, ctx, options = {}) {
+     const templates = culture.templates[nameKind];
+     if (!templates || templates.length === 0) {
+         throw new Error(`No templates for ${nameKind} in culture ${culture.id}`);
+@@ -11,7 +11,8 @@
+     // Pick a template
+     const template = pickWeighted(templates, ctx.child("template"));
+     // Build lexicon
+-    const lexicon = buildLexicon(culture, ctx.child("lexicon"));
++    const lexicon = options.lexicon ?? buildLexicon(culture, ctx.child("lexicon"));
++    if (lexicon.cultureId !== culture.id) throw new Error("Lexicon culture mismatch");
+     // Render name from template
+     const rendered = renderTemplate(template, culture, lexicon, ctx.child("render"));
+     const translatedName = {
+@@ -51,12 +52,12 @@
+             if (candidates.length === 0) {
+                 throw new Error(`No meanings for class ${part.pick} tag ${part.tag} in ${culture.id}`);
+             }
+-            const meaning = candidates[partCtx.rng.nextInt(0, candidates.length - 1)];
++            const meaning = candidates[partCtx.rng.nextInt(0, candidates.length)];
+             const form = lexicon.formOf(meaning.id);
+             const morpheme = part.capitalize ? capitalize(form) : form;
+             forms.push(morpheme);
+             translations.push(meaning.label ?? meaning.id);
+-            parts.push({ form: morpheme, meaning: meaning.label ?? meaning.id });
++            parts.push({ form: morpheme, meaning: meaning.label ?? meaning.id, meaningId: meaning.id });
+         }
+     }
+     const form = forms.join(template.sep ?? "");
+@@ -70,7 +71,8 @@
+ }
+ function pickWeighted(items, ctx) {
+     const totalWeight = items.reduce((sum, [, w]) => sum + w, 0);
+-    let roll = ctx.rng.nextInt(0, totalWeight - 1);
++    if (!items.length || !Number.isFinite(totalWeight) || items.some(([,w]) => !Number.isFinite(w) || w <= 0)) throw new Error("Invalid template weights");
++    let roll = ctx.rng.next() * totalWeight;
+     for (const [item, weight] of items) {
+         if (roll < weight)
+             return item;
+--- a/fantasy/dist/index.js
++++ b/fantasy/dist/index.js
+@@ -1,7 +1,7 @@
+ import { compose, createContext, intRange, oneOf, pickOf, repeat, weightedList, } from "@lexiconlang/core";
+ import { grammar, t } from "@lexiconlang/grammar";
+ import { markov, train } from "@lexiconlang/markov";
+-import { generateName } from "@lexiconlang/language";
++import { generateName, buildLexicon } from "@lexiconlang/language";
+ import { corpora } from "./corpora.js";
+ import { adjectives, animals, armorPieces, dragonAdjectives, dragonColors, epithetActions, epithetTargets, factionTypes, occupations, personalityTraits, placePrefixes, placeSuffixes, questHookComplications, questHookOpenings, questHookSubjects, tavernNouns, titles, weapons, } from "./data.js";
+ import { dwarvish, elvish, orcish, halfling, draconic, plantoid, mycanoids, celestial, fey, tiefling, } from "./language/cultures.js";
+@@ -94,8 +94,10 @@
+     generate(ctx) {
+         const r = race.generate(ctx.child("race"));
+         const s = sex.generate(ctx.child("sex"));
+-        const givenTN = givenName.generate(ctx.child("given"));
+-        const surnameTN = surname.generate(ctx.child("surname"));
++        const culture = raceToCulture(r);
++        const lexicon = buildLexicon(culture, ctx.child("lexicon"));
++        const givenTN = generateName(culture, "given", ctx.child("given"), {lexicon});
++        const surnameTN = generateName(culture, "surname", ctx.child("surname"), {lexicon});
+         const full = {
+             form: `${givenTN.form} ${surnameTN.form}`,
+             translation: `${givenTN.translation} ${surnameTN.translation}`,
+@@ -114,7 +116,7 @@
+  */
+ const allCultures = [dwarvish, elvish, orcish, halfling, draconic];
+ function generatePlaceName(nameKind, ctx) {
+-    const culture = allCultures[ctx.rng.nextInt(0, allCultures.length - 1)];
++    const culture = allCultures[ctx.rng.nextInt(0, allCultures.length)];
+     // Fallback to "given" if the template doesn't exist
+     const templates = culture.templates[nameKind];
+     if (!templates || templates.length === 0) {

@@ -838,6 +838,15 @@ private fun ChatPageContent(
     ) {
         CompositionLocalProvider(
             LocalChatBackgroundForeground provides chatBackgroundForeground,
+            me.rerere.rikkahub.ui.components.richtext.LocalCandidateSender provides { selection ->
+                val accepted = vm.sendCandidate(selection)
+                if (accepted) {
+                    scope.launch { chatListState.requestScrollToItem(conversation.currentMessages.size + 5) }
+                } else {
+                    toaster.show("暂时无法发送候选，请先结束当前任务或编辑，并确认已选择模型", type = ToastType.Info)
+                }
+                accepted
+            },
             LocalMessageSuggestionAction provides { message, selection ->
                 vm.generateSuggestionFor(message, selection)
                 showSuggestionPanel = true

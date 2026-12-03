@@ -371,6 +371,17 @@ class ChatVM(
 
     fun isImageToolRunning() = chatService.isImageToolRunning(_conversationId)
 
+    private val candidateSendGate = me.rerere.rikkahub.ui.components.richtext.CandidateSendGate(android.os.SystemClock::elapsedRealtime)
+
+    internal fun sendCandidate(selection: me.rerere.rikkahub.ui.components.richtext.CandidateSelection): Boolean {
+        // Use the same durable send path, without taking or clearing the draft/attachments.
+        return candidateSendGate.send(selection,
+            available = _conversationLoadState.value == ConversationLoadState.Ready &&
+                settingsStore.settingsFlow.value.getCurrentChatModel() != null &&
+                !inputState.isEditing() && !isImageToolRunning() && !chatService.isConversationGenerating(_conversationId),
+        ) { text -> handleMessageSend(listOf(UIMessagePart.Text(text))) }
+    }
+
     fun generateChatImage(prompt: String, recordPrompt: Boolean = true): Job {
         if (isImageToolRunning()) return viewModelScope.launch {
             chatService.addError(IllegalStateException("请等待当前生图任务完成后再生成图片"), _conversationId)

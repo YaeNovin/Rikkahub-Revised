@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
@@ -48,10 +49,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -153,6 +153,11 @@ internal fun textNodeContent(
 internal fun preloadMarkdownDocument(content: String, renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): Document {
     cachedMarkdownDocument(content, renderMode)?.let { return it }
     val document = buildMarkdownDocument(content, renderMode)
+    if (renderMode == MarkdownRenderMode.STANDARD) {
+        document.select("div[$CANDIDATE_SOURCE]").forEach { element ->
+            candidateBlock(element)?.let { preloadNativeMarkdownFragment(prepareCandidateMarkdown(it.markdown)) }
+        }
+    }
     if (content.length <= 256 * 1024) synchronized(markdownHtmlCache) {
         markdownHtmlCache[MarkdownHtmlCacheKey(content, renderMode)] = htmlRenderSnapshot(document)
         var chars = markdownHtmlCache.keys.sumOf { it.content.length }
@@ -452,7 +457,10 @@ private fun HtmlBlockElement(
         "progress" -> HtmlProgress(element = element)
 
         "div" -> HtmlStyledElement(element = element) {
-            if (LocalMarkdownRenderMode.current == MarkdownRenderMode.USER_MESSAGE) {
+            val candidates = remember(element.outerHtml()) { candidateBlock(element) }
+            if (candidates != null && LocalMarkdownRenderMode.current == MarkdownRenderMode.STANDARD) {
+                CandidateDetails(candidates, onClickCitation)
+            } else if (LocalMarkdownRenderMode.current == MarkdownRenderMode.USER_MESSAGE) {
                 MarkdownBlock(
                     content = element.html(),
                     modifier = Modifier.fillMaxWidth(),
@@ -542,9 +550,8 @@ private fun HtmlParagraphContent(
     }
 
     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
-    val hasInlineMath = element.select("span.math").any { it.attr("inline") == "true" }
     val colorScheme = MaterialTheme.colorScheme
-    val textStyle = LocalTextStyle.current
+    val textStyle = LocalTextStyle.current.let { it.merge(color = it.color.takeUnless { color -> color == Color.Unspecified } ?: LocalContentColor.current) }
     val preserveSoftLineBreaks = LocalPreserveSoftLineBreaks.current
 
     val (annotatedString, inlineContents) = remember(
@@ -578,12 +585,7 @@ private fun HtmlParagraphContent(
         softWrap = true,
         overflow = TextOverflow.Visible,
         modifier = modifier.fillMaxWidth(),
-        style = textStyle.copy(
-            lineHeight = if (hasInlineMath && enableLatexRendering)
-                TextUnit.Unspecified
-            else
-                textStyle.lineHeight,
-        ),
+        style = textStyle,
     )
 }
 
@@ -986,7 +988,7 @@ internal fun HtmlInlineGroup(nodes: List<Node>, onClickCitation: (String) -> Uni
     }
     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
     val colorScheme = MaterialTheme.colorScheme
-    val textStyle = LocalTextStyle.current
+    val textStyle = LocalTextStyle.current.let { it.merge(color = it.color.takeUnless { color -> color == Color.Unspecified } ?: LocalContentColor.current) }
     val density = LocalDensity.current
     val preserveSoftLineBreaks = LocalPreserveSoftLineBreaks.current
 
@@ -1065,7 +1067,7 @@ private fun HtmlInlineAsComposable(node: Node, onClickCitation: (String) -> Unit
                 else -> {
                     // Render as an inline text segment
                     val colorScheme = MaterialTheme.colorScheme
-                    val textStyle = LocalTextStyle.current
+                    val textStyle = LocalTextStyle.current.let { it.merge(color = it.color.takeUnless { color -> color == Color.Unspecified } ?: LocalContentColor.current) }
                     val density = LocalDensity.current
                     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
                     val preserveSoftLineBreaks = LocalPreserveSoftLineBreaks.current
@@ -1294,28 +1296,13 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
             } else if (element.hasClass("prose-math") || element.hasClass("math") && element.attr("inline") == "true") {
                 val formula = element.text()
                 if (enableLatexRendering) {
-                    val size = with(density) {
-                        assumeLatexSize(latex = formula, fontSize = style.fontSize.toPx())
-                            ?.takeIf { it.width() > 0 && it.height() > 0 }
-                            ?.let { it.width().toSp() to it.height().toSp() }
-                    }
-                    if (size != null) {
-                        val maximumWidth = academic?.maximumWidth?.let { with(density) { it.toSp() } }
-                        val wide = maximumWidth != null && size.first > maximumWidth
-                        appendInlineContent(formula, "[Latex]")
-                        inlineContents.putIfAbsent(
-                            formula,
-                            InlineTextContent(
-                                placeholder = Placeholder(
-                                    width = if (wide) requireNotNull(maximumWidth) else size.first,
-                                    height = size.second,
-                                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
-                                ),
-                                children = {
-                                    MathInline(latex = formula, modifier = if (wide) Modifier.horizontalScroll(rememberScrollState()) else Modifier, fontSize = style.fontSize)
-                                },
-                            ),
-                        )
+                    val fontSizePx = with(density) { style.fontSize.toPx() }
+                    val drawable = getLatexDrawable(formula, fontSizePx, style.color.toArgb(), 0)
+                        ?.takeIf { it.bounds.width() > 0 && it.bounds.height() > 0 }
+                    if (drawable != null) {
+                        val key = "latex:${inlineContents.size}"
+                        appendInlineContent(key, "[Latex]")
+                        inlineContents[key] = mathInlineContent(drawable, density, fontSizePx, academic?.maximumWidth)
                     } else {
                         withStyle(SpanStyle(fontFamily = FontFamily.Monospace, fontSize = 0.95.em)) {
                             withChatLiteral { append(academicMathSource(element) ?: formula) }

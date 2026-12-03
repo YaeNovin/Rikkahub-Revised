@@ -1,0 +1,170 @@
+{
+  "package": "@dropecho/langgen",
+  "version": "0.7.1",
+  "format": "esm",
+  "license": "MIT",
+  "source": "https://registry.npmjs.org/@dropecho/langgen/-/langgen-0.7.1.tgz",
+  "integrity": "sha512-QOlRhsRu3ri/ybPTYDrt1ITMBJzbMO+XAEzSLxluZct9YKrKmPElTi2sYqCrQ2KjChLqlEfnNxFkkmn4Kj2YXg==",
+  "files": [
+    {
+      "path": "haxe/iterators/ArrayIterator.js",
+      "sha256": "2355d0f32138f2f89659f69ed867555eaa4a0eb4fac404ac0b8e2e4d4654e97f",
+      "bytes": 622
+    },
+    {
+      "path": "js/Boot.js",
+      "sha256": "57855804f52aef5f9323675879c0c6802796e2a8df972cd458dce642e09fbf11",
+      "bytes": 2336
+    },
+    {
+      "path": "haxe/io/Bytes.js",
+      "sha256": "fad2151c24e7e62b81e770d66feba573a0a146fff6783f71c610c9625c3bc984",
+      "bytes": 3842
+    },
+    {
+      "path": "haxe/Constraints.js",
+      "sha256": "eb1078c1f868fb15cc3fcc37f91e5a41e9fb49640fa1ad726ad8b09ab373e29b",
+      "bytes": 111
+    },
+    {
+      "path": "dropecho/langgen/Consts.js",
+      "sha256": "92243bab785de742a32051401d695b5e5ece7ab96e18932bee96e8cc1912341f",
+      "bytes": 7500
+    },
+    {
+      "path": "haxe/io/Encoding.js",
+      "sha256": "73c131c41fe502fbd3d35f21847dabe59cedb3ac9a68f41187c94a6f41992340",
+      "bytes": 622
+    },
+    {
+      "path": "EReg.js",
+      "sha256": "617502deda880b03cb657cde37b227abf09df2a8f65fb39a6347b5dd2d3d2530",
+      "bytes": 858
+    },
+    {
+      "path": "haxe/io/Error.js",
+      "sha256": "de2f0ee2086ed0c6d9114cebc35cdaa0d4c8723ce4cfd1c8b597d2eeab734820",
+      "bytes": 959
+    },
+    {
+      "path": "genes/util/EsMap.js",
+      "sha256": "0d112cdf613196a58fe7ffe36611da50ab8718c03e76c2775385a36be880e909",
+      "bytes": 1321
+    },
+    {
+      "path": "haxe/Exception.js",
+      "sha256": "ce95ec62950f783fc101acf6130224b78c09e5b6ccb26dea38e354517003095d",
+      "bytes": 1801
+    },
+    {
+      "path": "seedyrng/GeneratorInterface.js",
+      "sha256": "95e43d9cf2aecf25dd1c339da594cc1fd2417bbfa4e5439f04251c884900cdf0",
+      "bytes": 139
+    },
+    {
+      "path": "js/lib/HaxeIterator.js",
+      "sha256": "a60a81425f26bfd7945ecbf20bf3746c0f00803e2095596e08ee60463562ee32",
+      "bytes": 789
+    },
+    {
+      "path": "HxOverrides.js",
+      "sha256": "5383846f8028c8305b682523d9d8d6c7ed789884426f6781b7d40171ae812f0b",
+      "bytes": 749
+    },
+    {
+      "path": "index.js",
+      "sha256": "c057270061de8e4303c765e31fbb3060395f846e88abc2416bce5c5e6b913d9c",
+      "bytes": 215
+    },
+    {
+      "path": "haxe/Int32.js",
+      "sha256": "b57d42fb77de4b2587095bd5d535cb26fd723376eafedcda1c85e55ebf18b9c5",
+      "bytes": 475
+    },
+    {
+      "path": "haxe/Int64.js",
+      "sha256": "1dfaa082591a7448d0272abeee88947b7b2fd9a82b09783d6708c0aeaeec43e3",
+      "bytes": 335
+    },
+    {
+      "path": "haxe/ds/IntMap.js",
+      "sha256": "2059fc2d9d7e722cd4dc8407f903601d8732c2a1a8b0bedee6454c1d79ba8468",
+      "bytes": 706
+    },
+    {
+      "path": "dropecho/langgen/Language.js",
+      "sha256": "225a97ba3dc6ecd7db08c0487ad5c5f233be9d25b1bd8f364164f108881080b4",
+      "bytes": 5263
+    },
+    {
+      "path": "haxe/iterators/MapKeyValueIterator.js",
+      "sha256": "4a810ec5ec8a19de2ce5c76b68f0c8bfb41fa3acda816a7fc1f486b0eb2dd5b2",
+      "bytes": 673
+    },
+    {
+      "path": "haxe/ds/ObjectMap.js",
+      "sha256": "28cc30fb0fd85c11ac97e4a724443642d79f92ee935dd5b8173ce4ac3288f12f",
+      "bytes": 724
+    },
+    {
+      "path": "dropecho/langgen/Orthography.js",
+      "sha256": "247d6d0ef43188987bd26d49a4eba3b168156f6f9650b5ee7e5d3f7d69dabd38",
+      "bytes": 1225
+    },
+    {
+      "path": "seedyrng/Random.js",
+      "sha256": "e545830d5b8db04c0063195db0ec82ecaa9ad55770a347f46936aa60c76292fb",
+      "bytes": 4588
+    },
+    {
+      "path": "genes/Register.js",
+      "sha256": "58591fad9430f901ce4fe688d03169b1c99ad15177da4110ab9321456709641a",
+      "bytes": 2481
+    },
+    {
+      "path": "dropecho/langgen/Rewrite.js",
+      "sha256": "23500cc6ceae58692183d40cdcea21d2ba93f00885cbfc12a71b6ffa75616a4a",
+      "bytes": 1484
+    },
+    {
+      "path": "haxe/crypto/Sha1.js",
+      "sha256": "d2a8821a1c3bacbcb2e26444decc8d6f1a1ea883ac19000b42dfe725cd772052",
+      "bytes": 2719
+    },
+    {
+      "path": "Std.js",
+      "sha256": "a5662607f1a7c72e838d13216d61fc286cdf07f635894d06ec4696c20149159f",
+      "bytes": 1354
+    },
+    {
+      "path": "haxe/ds/StringMap.js",
+      "sha256": "2b5a94feafc4576072dcf23e98858cc934cfada7ef99e3609ede51f162428b5a",
+      "bytes": 724
+    },
+    {
+      "path": "StringTools.js",
+      "sha256": "a67776f88bafc271e69f16b1b924ddbdaf0cdb6872a2529799671d5505545cc5",
+      "bytes": 2084
+    },
+    {
+      "path": "UInt.js",
+      "sha256": "03ffc4c72e301b62d30b953ebf989f5aa1169dfa10a377997f984c5957673973",
+      "bytes": 339
+    },
+    {
+      "path": "haxe/ValueException.js",
+      "sha256": "34fdf18ca01e54fd444cefe7609c9faaa1b8147fbbd3ddaf9b0a0099fcdd5059",
+      "bytes": 797
+    },
+    {
+      "path": "seedyrng/Xorshift128Plus.js",
+      "sha256": "2f8070f45fd64b0a0d7d0f51474baf8a9edf48630b723c71a8261e7d3c84612f",
+      "bytes": 3206
+    },
+    {
+      "path": "LICENSE.md",
+      "sha256": "036da704261c740420b9a7cf923f83fb8b3a43ddbf072b7c2673f6f692a0d221",
+      "bytes": 1147
+    }
+  ]
+}

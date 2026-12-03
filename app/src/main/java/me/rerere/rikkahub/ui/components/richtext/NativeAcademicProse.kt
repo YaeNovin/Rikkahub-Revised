@@ -87,7 +87,11 @@ internal class NativeAcademicContext(val measurer: TextMeasurer, val maximumWidt
         val main = measurer.measure(base, baseStyle, overflow = TextOverflow.Visible, constraints = constraints)
         val annotation = measurer.measure(reading, readingStyle, overflow = TextOverflow.Visible, constraints = constraints)
         val width = maxOf(main.size.width, annotation.size.width, 1)
-        val height = main.size.height + annotation.size.height
+        // Reserve real annotation height plus breathing room; rt must not consume
+        // the preceding line's leading, even with a compact user line-height.
+        val topGap = with(density) { (font * .12f).toPx() }
+        val readingGap = with(density) { (font * .08f).toPx() }
+        val height = kotlin.math.ceil(main.size.height + annotation.size.height + topGap + readingGap).toInt()
         val key = "ruby-${contents.size}"
         builder.withChatLiteral { appendInlineContent(key, "$base ($reading)") }
         contents[key] = InlineTextContent(Placeholder(
@@ -95,8 +99,8 @@ internal class NativeAcademicContext(val measurer: TextMeasurer, val maximumWidt
         )) {
             val color = style.color.takeUnless { it == androidx.compose.ui.graphics.Color.Unspecified } ?: LocalContentColor.current
             Canvas(Modifier.fillMaxSize()) {
-                drawText(annotation, color = color, topLeft = Offset((size.width - annotation.size.width) / 2, 0f))
-                drawText(main, color = color, topLeft = Offset((size.width - main.size.width) / 2, annotation.size.height.toFloat()))
+                drawText(annotation, color = color, topLeft = Offset((size.width - annotation.size.width) / 2, topGap))
+                drawText(main, color = color, topLeft = Offset((size.width - main.size.width) / 2, topGap + annotation.size.height + readingGap))
             }
         }
     }

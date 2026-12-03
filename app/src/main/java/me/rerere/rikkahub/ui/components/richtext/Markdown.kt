@@ -71,8 +71,6 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,7 +83,6 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -346,6 +343,12 @@ internal suspend fun preloadMarkdownContents(
             exception.printStackTrace()
         }
     }
+}
+
+/** Small nested prose belongs to the fragment cache, away from chat history. */
+internal fun preloadNativeMarkdownFragment(content: String) {
+    val result = parseMarkdown(content, preloadTableCells = false)
+    if (result.hasHtml) preloadMarkdownDocument(content)
 }
 
 internal fun isMarkdownContentPreloaded(content: String): Boolean {
@@ -1096,9 +1099,6 @@ private fun Paragraph(
     }
 
     val colorScheme = MaterialTheme.colorScheme
-    val hasInlineMath = remember(node) {
-        node.findChildOfTypeRecursive(GFMElementTypes.INLINE_MATH) != null
-    }
     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
 
     val textStyle = LocalTextStyle.current
@@ -1137,9 +1137,7 @@ private fun Paragraph(
             inlineContent = inlineContents,
             softWrap = true,
             overflow = TextOverflow.Visible,
-            style = LocalTextStyle.current.copy(
-                lineHeight = if (hasInlineMath && enableLatexRendering) TextUnit.Unspecified else LocalTextStyle.current.lineHeight
-            )
+            style = LocalTextStyle.current,
         )
     }
 }
@@ -1465,25 +1463,12 @@ internal fun AnnotatedString.Builder.appendMarkdownNodeContent(
                 )
                 if (drawables.isEmpty()) {
                     // 拆分失败时回退为单体内联渲染
-                    val size = with(density) {
-                        assumeLatexSize(
-                            latex = formula, fontSize = fontSizePx
-                        )?.takeIf { it.width() > 0 && it.height() > 0 }
-                            ?.let { it.width().toSp() to it.height().toSp() }
-                    }
-                    if (size != null) {
-                        appendInlineContent(formula, "[Latex]")
-                        inlineContents.putIfAbsent(/* key = */ formula,/* value = */ InlineTextContent(
-                            placeholder = Placeholder(
-                                width = size.first,
-                                height = size.second,
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-                            ), children = {
-                                MathInline(
-                                    latex = formula, modifier = Modifier
-                                )
-                            })
-                        )
+                    val drawable = getLatexDrawable(formula, fontSizePx, latexColorArgb, 0)
+                        ?.takeIf { it.bounds.width() > 0 && it.bounds.height() > 0 }
+                    if (drawable != null) {
+                        val key = "latex:${inlineContents.size}"
+                        appendInlineContent(key, "[Latex]")
+                        inlineContents[key] = mathInlineContent(drawable, density, fontSizePx)
                     } else {
                         withChatLiteral { append(latexReadableFallback(formula)) }
                     }
@@ -1491,21 +1476,9 @@ internal fun AnnotatedString.Builder.appendMarkdownNodeContent(
                     drawables.forEachIndexed { index, drawable ->
                         // 段间插入零宽空格，提供换行点
                         if (index > 0) append('\u200B')
-                        val key = "latex:${formula.hashCode()}:$index"
+                        val key = "latex:${inlineContents.size}:$index"
                         appendInlineContent(key, "[Latex]")
-                        val (width, height) = with(density) {
-                            drawable.bounds.width().toSp() to drawable.bounds.height().toSp()
-                        }
-                        inlineContents.putIfAbsent(
-                            key, InlineTextContent(
-                                placeholder = Placeholder(
-                                    width = width,
-                                    height = height,
-                                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-                                ), children = {
-                                    LatexDrawable(drawable = drawable)
-                                })
-                        )
+                        inlineContents[key] = mathInlineContent(drawable, density, fontSizePx)
                     }
                 }
             } else {

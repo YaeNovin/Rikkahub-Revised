@@ -7,6 +7,10 @@ mark{color:var(--fg);background:var(--panel);border-radius:.12em}
 .quote-accent{color:var(--quote,var(--accent));font-weight:600}.hex-swatch{display:inline-block;width:.85em;height:.85em;border:1px solid currentColor;margin-inline:.12em;vertical-align:-.08em}
 .ipa{font:1.08em RikkaIPA,serif;font-synthesis:none;unicode-bidi:isolate;white-space:pre-wrap}
 ruby{ruby-align:center;ruby-position:over;line-height:inherit}rt{font-size:.55em;line-height:1.1;color:var(--fg)}rp{display:none}
+/* Ruby annotations normally overhang a line box. The measured wrapper owns that
+   height instead of borrowing the preceding/following line's leading. */
+.prose-ruby{display:inline-block;vertical-align:baseline;line-height:normal;padding-block-start:var(--ruby-before,.72em);padding-block-end:var(--ruby-after,.12em)}
+.prose-ruby>ruby{line-height:normal}
 .ruby-under{ruby-position:under}.ruby-inter{ruby-position:inter-character;display:inline-flex;align-items:center;vertical-align:middle;line-height:1.2}
 .ruby-inter rt{display:block;writing-mode:vertical-rl;text-orientation:upright;line-height:1.1;margin-inline-start:.15em}ruby[lang|=zh-Bopo] rt{font-size:.65em}
 .vertical-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:.6em 0;direction:rtl;overscroll-behavior-x:contain}
@@ -21,6 +25,7 @@ ruby{ruby-align:center;ruby-position:over;line-height:inherit}rt{font-size:.55em
 .reference-bubble-content{margin-top:8px;white-space:normal}
 .apparatus[open]>summary{display:block}.reading{padding-block:.2em}.prose-math{white-space:normal}.display-math{display:block;overflow-x:auto;padding:.4em 0}
 .katex{font-size:1.1em}.katex-display{margin:.3em 0}.math-error{font-family:monospace;white-space:pre-wrap}
+.prose-math:not(.display-math){display:inline-block;vertical-align:baseline;line-height:normal;padding-block-start:var(--math-before,.12em);padding-block-end:var(--math-after,.12em)}
 .syntax-tree{overflow-x:auto}.ling-graph{color:var(--fg);font-family:RikkaIPA,system-ui,sans-serif}.ling-graph text{fill:currentColor}
 .ling-graph .edge{stroke:currentColor;fill:none;stroke-width:1.5}details pre{white-space:pre-wrap}
 .vertical-export-panel{position:relative;overflow:hidden;direction:ltr;margin-bottom:1em}

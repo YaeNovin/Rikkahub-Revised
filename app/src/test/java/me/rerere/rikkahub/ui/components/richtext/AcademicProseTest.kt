@@ -9,6 +9,17 @@ import org.junit.Test
 import java.io.File
 
 class AcademicProseTest {
+    @Test fun chemicalArrowLabelsAreNotMistakenForMarkdownReferences() {
+        val formula = "\\ce{N2 + 3H2 <=>[\\Delta][Fe] 2NH3}"
+        for (mode in MarkdownRenderMode.entries) {
+            val doc = Jsoup.parseBodyFragment(rendered("之前 \\($formula\\) 之后", mode))
+            assertEquals(formula, doc.selectFirst(".prose-math")?.wholeText())
+            assertTrue(doc.text().startsWith("之前")); assertTrue(doc.text().endsWith("之后"))
+        }
+        val literal = "[$formula](https://example.test/reference)"
+        assertFalse(prepareProseMath(literal).contains(ACADEMIC_SOURCE))
+        assertFalse(prepareProseMath("`$formula`").contains(ACADEMIC_SOURCE))
+    }
     private fun rendered(source: String, mode: MarkdownRenderMode = MarkdownRenderMode.STANDARD,
         settings: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true): String =
         academicProseHtml(buildMarkdownDocument(source, mode).body().childNodes(), settings, math)

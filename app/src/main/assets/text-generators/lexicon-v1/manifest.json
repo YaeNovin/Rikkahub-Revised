@@ -1,0 +1,300 @@
+{
+  "adapter": "rikkahub-lexicon-1",
+  "upstream": "https://github.com/ianlintner/lexiconlang",
+  "packages": [
+    {
+      "package": "@lexiconlang/core",
+      "version": "0.2.0",
+      "integrity": "sha512-sw2aSUAhCzi6W4XxK6GF/Hvh73/cMR/YyACtKnxDlzf9P3jQliBPqonSu5RMbYapk4LHkW331U5hxZLdnN4ZLA==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "core/dist/combinators.js",
+          "bytes": 3789,
+          "upstreamSha256": "c34acef8d4b752e0fa89ba83b8876e1da773052c139649b52a7cbdd75567d906",
+          "sha256": "c34acef8d4b752e0fa89ba83b8876e1da773052c139649b52a7cbdd75567d906"
+        },
+        {
+          "path": "core/dist/context.js",
+          "bytes": 1676,
+          "upstreamSha256": "020140f0cd59f673093d0ad3d6b423e82400eca050aa001d311d8e848efc04df",
+          "sha256": "020140f0cd59f673093d0ad3d6b423e82400eca050aa001d311d8e848efc04df"
+        },
+        {
+          "path": "core/dist/generator.js",
+          "bytes": 306,
+          "upstreamSha256": "2ba13a0aba066aef3c7ab034fcd8ef6e280af1dcf1926afdcc7776ed32a4833b",
+          "sha256": "2ba13a0aba066aef3c7ab034fcd8ef6e280af1dcf1926afdcc7776ed32a4833b"
+        },
+        {
+          "path": "core/dist/hash.js",
+          "bytes": 1255,
+          "upstreamSha256": "af1b9c7da086741472817fbe89264ee97d2f44ed88128dca69a77113ab9b0663",
+          "sha256": "af1b9c7da086741472817fbe89264ee97d2f44ed88128dca69a77113ab9b0663"
+        },
+        {
+          "path": "core/dist/index.js",
+          "bytes": 516,
+          "upstreamSha256": "d5dfa35b2866c6071745ecbcdb727e8493da16b191d8a9de6573090b597b051e",
+          "sha256": "d5dfa35b2866c6071745ecbcdb727e8493da16b191d8a9de6573090b597b051e"
+        },
+        {
+          "path": "core/dist/registry.js",
+          "bytes": 713,
+          "upstreamSha256": "fa7ec6d256bb4b08fc3e9628a89efc280710580cbeb1d198fd57d735a1943d29",
+          "sha256": "fa7ec6d256bb4b08fc3e9628a89efc280710580cbeb1d198fd57d735a1943d29"
+        },
+        {
+          "path": "core/dist/rng.js",
+          "bytes": 2459,
+          "upstreamSha256": "5d40e3f9b2c753457412608ce695f089c768a97f2df9f0d38a2589e5e5e6c3f2",
+          "sha256": "5d40e3f9b2c753457412608ce695f089c768a97f2df9f0d38a2589e5e5e6c3f2"
+        },
+        {
+          "path": "core/dist/sample.js",
+          "bytes": 2261,
+          "upstreamSha256": "a13e76b3be51fb21ff38f489ce9d5198b2e97f5a278ba41b1e4514199a6467dc",
+          "sha256": "a13e76b3be51fb21ff38f489ce9d5198b2e97f5a278ba41b1e4514199a6467dc"
+        },
+        {
+          "path": "core/package.json",
+          "bytes": 496,
+          "upstreamSha256": "19068901543b6bd2785df338138c6e6e922bf7ec2f2df13f72b474d60c20cc90",
+          "sha256": "19068901543b6bd2785df338138c6e6e922bf7ec2f2df13f72b474d60c20cc90"
+        },
+        {
+          "path": "core/LICENSE",
+          "bytes": 1068,
+          "upstreamSha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252",
+          "sha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252"
+        }
+      ]
+    },
+    {
+      "package": "@lexiconlang/language",
+      "version": "0.3.0",
+      "integrity": "sha512-PG8FYsZVxeRnqTkoLDsT1PNvOuMqt3ybyTCiQMc4d325WT8dIZv+xeJ15zSXzuTXhqUvEHbe1CAOfAqDkXvIYg==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "language/dist/archetypes.js",
+          "bytes": 1709,
+          "upstreamSha256": "a202d41b1fddb7f804175d15198cdc60e6ac6de9bee8f0f2c0280e6b146264ce",
+          "sha256": "a202d41b1fddb7f804175d15198cdc60e6ac6de9bee8f0f2c0280e6b146264ce"
+        },
+        {
+          "path": "language/dist/glyphs.js",
+          "bytes": 401,
+          "upstreamSha256": "b7aa2a09e1aea04fe430f09f4ab102f71b059a4e6a5ba9ac9e781c6bd7e1e8ce",
+          "sha256": "b7aa2a09e1aea04fe430f09f4ab102f71b059a4e6a5ba9ac9e781c6bd7e1e8ce"
+        },
+        {
+          "path": "language/dist/index.js",
+          "bytes": 316,
+          "upstreamSha256": "e7a556198018c75e97d34bcdc8aae2c006a03bb62c68eb39a2b01f852d9a22b0",
+          "sha256": "e7a556198018c75e97d34bcdc8aae2c006a03bb62c68eb39a2b01f852d9a22b0"
+        },
+        {
+          "path": "language/dist/lexicon.js",
+          "bytes": 1858,
+          "upstreamSha256": "a9f7ce9c5ab70063013a643e34333e24f97661f9a5814e16f82d455baf8e271d",
+          "sha256": "a9f7ce9c5ab70063013a643e34333e24f97661f9a5814e16f82d455baf8e271d"
+        },
+        {
+          "path": "language/dist/meanings.js",
+          "bytes": 14057,
+          "upstreamSha256": "f806afba66085f7f937b9edce8fdc43ed669801e2ce9688c286d82a3238d817c",
+          "sha256": "f806afba66085f7f937b9edce8fdc43ed669801e2ce9688c286d82a3238d817c"
+        },
+        {
+          "path": "language/dist/phonotactics.js",
+          "bytes": 4528,
+          "upstreamSha256": "2f838a032ef3ba8360dd91a777663413e3e69e6b0e74d65bd3ea939efe8a06d6",
+          "sha256": "5b8c1d118c9b5562fc64072a8a5e492cdf042897b1394c8146342e77e21b88b6"
+        },
+        {
+          "path": "language/dist/templates.js",
+          "bytes": 3404,
+          "upstreamSha256": "38e59531687bce3c325bbb56d5492a188591d1e3e807ef405b966eeed90b0077",
+          "sha256": "126f1e0c574d58c784f5744149b60b21a1133b7a0c20a04bf1dcb75f67fa98a7"
+        },
+        {
+          "path": "language/dist/types.js",
+          "bytes": 44,
+          "upstreamSha256": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2",
+          "sha256": "01ae2a5b120382f9a648ced7ee8507493a134f216d100fc61600c6c9738235d2"
+        },
+        {
+          "path": "language/package.json",
+          "bytes": 583,
+          "upstreamSha256": "8c159563b8b2fcdcb2cb9b4aa87705d851f8f6dd0f3874536a9f7193fa741be1",
+          "sha256": "8c159563b8b2fcdcb2cb9b4aa87705d851f8f6dd0f3874536a9f7193fa741be1"
+        },
+        {
+          "path": "language/LICENSE",
+          "bytes": 1068,
+          "upstreamSha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252",
+          "sha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252"
+        }
+      ]
+    },
+    {
+      "package": "@lexiconlang/grammar",
+      "version": "0.2.0",
+      "integrity": "sha512-MK/cJwae9SDFj3J6CYHpI5I7ZkdvAMRSNnUbAyBXOmGWQWi+zz/rLRS7s5Bvb8xsms1yOKDFr/rTan7g/rtm/Q==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "grammar/dist/grammar.js",
+          "bytes": 5885,
+          "upstreamSha256": "ddb6e5d4b5f7661de64e47c4b920274be3b24efef1160ed1f831560d1ad8ec39",
+          "sha256": "16e2e8e376ddb0525f4eb2d641db628e58d5891c6e58a38bd9b2294aeeca0119"
+        },
+        {
+          "path": "grammar/dist/index.js",
+          "bytes": 196,
+          "upstreamSha256": "554cbcbc8c5f175a5a5269dbdad5e8835238ee81899ff208c676afc43f79469c",
+          "sha256": "554cbcbc8c5f175a5a5269dbdad5e8835238ee81899ff208c676afc43f79469c"
+        },
+        {
+          "path": "grammar/dist/modifiers.js",
+          "bytes": 1495,
+          "upstreamSha256": "cf9686924c0f0f608ae0ac9439fbd2dda33f4e73b8ceb68174f3ee572cf9c566",
+          "sha256": "cf9686924c0f0f608ae0ac9439fbd2dda33f4e73b8ceb68174f3ee572cf9c566"
+        },
+        {
+          "path": "grammar/dist/parser.js",
+          "bytes": 4584,
+          "upstreamSha256": "b2070d7416857a8fd68827dbfee8cf8cac0c4bb45310e6200d7beabc4dd69aff",
+          "sha256": "b2070d7416857a8fd68827dbfee8cf8cac0c4bb45310e6200d7beabc4dd69aff"
+        },
+        {
+          "path": "grammar/dist/template.js",
+          "bytes": 875,
+          "upstreamSha256": "ea9fa7cba9211b08196abfe3d6c0404f077e396604e231c63ebad2e267c398e2",
+          "sha256": "ea9fa7cba9211b08196abfe3d6c0404f077e396604e231c63ebad2e267c398e2"
+        },
+        {
+          "path": "grammar/package.json",
+          "bytes": 559,
+          "upstreamSha256": "8b4f1da6ba979dcd23687add6ff9f95a5660d785be3eb724d266df193ab0a9f0",
+          "sha256": "8b4f1da6ba979dcd23687add6ff9f95a5660d785be3eb724d266df193ab0a9f0"
+        },
+        {
+          "path": "grammar/LICENSE",
+          "bytes": 1068,
+          "upstreamSha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252",
+          "sha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252"
+        }
+      ]
+    },
+    {
+      "package": "@lexiconlang/markov",
+      "version": "0.2.0",
+      "integrity": "sha512-n6rBBxjHUxqmdRHWEBZfWX6DFJpf3JaDt5h4kFZgFn8VPwt0YjGK79ADmqCrQCz12VG3Nc1qHh/0OflW3/zCTA==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "markov/dist/index.js",
+          "bytes": 177,
+          "upstreamSha256": "489a99e0a5d1311429bf8f99d4e602da9bce5dc9c5b8fbccf07cc739d43ef02e",
+          "sha256": "489a99e0a5d1311429bf8f99d4e602da9bce5dc9c5b8fbccf07cc739d43ef02e"
+        },
+        {
+          "path": "markov/dist/model.js",
+          "bytes": 1149,
+          "upstreamSha256": "fa0adc4b6c653020b23a330b390f4db08013a0a03ca26ab641b1613f2ae185ff",
+          "sha256": "fa0adc4b6c653020b23a330b390f4db08013a0a03ca26ab641b1613f2ae185ff"
+        },
+        {
+          "path": "markov/dist/sampler.js",
+          "bytes": 3758,
+          "upstreamSha256": "78b9de8cf394efe722e6c91e72e852dedea6d423025eaca33455de7144f44c07",
+          "sha256": "78b9de8cf394efe722e6c91e72e852dedea6d423025eaca33455de7144f44c07"
+        },
+        {
+          "path": "markov/dist/trainer.js",
+          "bytes": 2644,
+          "upstreamSha256": "de1164caf75100059c82094d41a0ec56da74424a095b32263e39b06b338c59b7",
+          "sha256": "de1164caf75100059c82094d41a0ec56da74424a095b32263e39b06b338c59b7"
+        },
+        {
+          "path": "markov/package.json",
+          "bytes": 637,
+          "upstreamSha256": "7c76a33057a3772b97ee4eb6dc6b7c022be3ff0d72b42018b4479c5deed256b9",
+          "sha256": "7c76a33057a3772b97ee4eb6dc6b7c022be3ff0d72b42018b4479c5deed256b9"
+        },
+        {
+          "path": "markov/LICENSE",
+          "bytes": 1068,
+          "upstreamSha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252",
+          "sha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252"
+        }
+      ]
+    },
+    {
+      "package": "@lexiconlang/fantasy",
+      "version": "0.4.0",
+      "integrity": "sha512-+FJ6mGCQtSAG/rt4L1mi8XYYnnvR/uKHfWq5/sGj2AGtDBKgPJpZulN9D6Gse9rMA2aXGMqmjYWT19Nr26j1eQ==",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "fantasy/dist/corpora.js",
+          "bytes": 4265,
+          "upstreamSha256": "3aa7ebacdcd1c83b145b4357fd8e4910e9ff1b9efe4ceeea5a5847c3646dde51",
+          "sha256": "3aa7ebacdcd1c83b145b4357fd8e4910e9ff1b9efe4ceeea5a5847c3646dde51"
+        },
+        {
+          "path": "fantasy/dist/language/cultures.js",
+          "bytes": 14338,
+          "upstreamSha256": "35c333a90282ee7090329e0e1f7bc891a80a4dc07b21d2ae74a93b0c41f75a25",
+          "sha256": "eb60cfe44c0f2721b0612a00a70b442e87e6761624b8041cfd468a386c77394a"
+        },
+        {
+          "path": "fantasy/dist/data.js",
+          "bytes": 4452,
+          "upstreamSha256": "e7321cadfe3602e070f507f977a4a3ff229a5233607888437a8ca6e1bd4fba02",
+          "sha256": "e7321cadfe3602e070f507f977a4a3ff229a5233607888437a8ca6e1bd4fba02"
+        },
+        {
+          "path": "fantasy/dist/index.js",
+          "bytes": 16023,
+          "upstreamSha256": "7ac1dadbfab7343953fd8ceeceef6ac86922567bcd03d6db19422566bd41a4d8",
+          "sha256": "c18e3ddcca9da1d14d2ade87801eb43671e31b432e3c92a8eaea02e6d1d5b7bd"
+        },
+        {
+          "path": "fantasy/dist/language/index.js",
+          "bytes": 188,
+          "upstreamSha256": "518a11b3f6445a4236bb345234d467225b787b897f6e580e75616dcfe0c267e5",
+          "sha256": "518a11b3f6445a4236bb345234d467225b787b897f6e580e75616dcfe0c267e5"
+        },
+        {
+          "path": "fantasy/dist/language/meanings.js",
+          "bytes": 14502,
+          "upstreamSha256": "c1df076f05d4b0714737a2546bf01707cbb2ed5ea70584903c7c3b25dddec69c",
+          "sha256": "c1df076f05d4b0714737a2546bf01707cbb2ed5ea70584903c7c3b25dddec69c"
+        },
+        {
+          "path": "fantasy/package.json",
+          "bytes": 669,
+          "upstreamSha256": "49f2ae3ed460466a948ee4ecabc46ee7052d70d0444737c27d5b515701fdede3",
+          "sha256": "49f2ae3ed460466a948ee4ecabc46ee7052d70d0444737c27d5b515701fdede3"
+        },
+        {
+          "path": "fantasy/LICENSE",
+          "bytes": 1068,
+          "upstreamSha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252",
+          "sha256": "208681846f6fd85cb8497d234c28af06350cf24832b8468ed95fabd07c860252"
+        }
+      ]
+    }
+  ],
+  "patches": [
+    "exclusive-upper-bounds",
+    "whole-word-bounded-constraints",
+    "shared-explicit-lexicon",
+    "single-npc-culture",
+    "meaning-identifiers"
+  ],
+  "importResolution": "Only pinned sibling ESM paths; no Node or network resolver"
+}

@@ -29,6 +29,10 @@ app/src/release/generated/baselineProfiles/*.txt text eol=lf
 /app/src/main/assets/html/renderers/** -text
 /app/src/main/assets/html/licenses/** -text
 /third_party/** -text
+/app/src/main/assets/text-generators/** -text
+/app/src/main/assets/text-generators/** whitespace=cr-at-eol
+/app/src/main/assets/text-generators/langgen-0.7.1/** whitespace=-trailing-space,-blank-at-eof,cr-at-eol
+/app/src/main/assets/text-generators/lexicon-v1/changes.patch whitespace=-trailing-space,-blank-at-eof,cr-at-eol
 
 # Preserve upstream formatting in the bundled OFL and unmodified Verovio module.
 /app/src/main/assets/html/renderers/fonts/DoulosSIL-OFL.txt whitespace=cr-at-eol

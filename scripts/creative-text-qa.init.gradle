@@ -1,0 +1,12 @@
+// Isolated synthetic chat/JS runtime tests; never replace a user's QA/release.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                def debug = android.buildTypes.getByName('debug')
+                debug.applicationIdSuffix = '.revised.creativetextqa'
+                debug.versionNameSuffix = '-creative-text-debug'
+            }
+        }
+    }
+}

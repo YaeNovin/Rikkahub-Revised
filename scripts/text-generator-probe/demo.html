@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; worker-src 'self'; font-src 'self'; connect-src 'none'; img-src 'none'">
+<title>文字生成本机验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;font:17px/1.7 system-ui,sans-serif;color:#1f2530;background:#f7f6f2}main{max-width:760px;margin:auto}h1{font-size:26px;line-height:1.3}h2{font-size:20px;margin-bottom:10px}section{margin:24px 0;border-top:1px solid #a5adb8;padding-top:16px}p{margin:8px 0;overflow-wrap:anywhere}button,input,select{font:inherit}button{padding:8px 14px;min-height:44px;border:1px solid #8795a4;border-radius:10px;background:transparent;color:inherit}label{display:block;margin:8px 0}input,select{max-width:100%;padding:6px}small{color:#5d6877}.output p{white-space:pre-wrap}.status{min-height:1.7em}.meaning{font-size:.85em;color:#586775}pre,code{display:none}
+@media(prefers-color-scheme:dark){body{background:#151820;color:#eceef4}small,.meaning{color:#bcc7d8}}
+</style></head><body><main><h1>名字与趣味文字 · 本机验证</h1>
+<p>下方均为真实离线库生成的可选取文字。规则不以代码围栏显示。</p>
+<label>固定种子 <input id="seed" value="世界观.一号"></label>
+<label>生成器 <select id="engine"><option value="langgen">langgen · 命名语言</option><option value="lexicon">Lexiconlang · 词素释义</option><option value="tracery">Tracery · 中文短故事</option></select></label>
+<button id="generate">生成文字</button> <button id="replay">复现</button> <button id="cancel">停止</button>
+<p class="status" aria-live="polite" id="status">准备就绪</p><div id="results"></div>
+<small>独立验证页面，尚未注册到 Android 应用。生成结果可保存并重新显示。</small>
+</main><script type="module" src="/probe/demo.mjs"></script></body></html>

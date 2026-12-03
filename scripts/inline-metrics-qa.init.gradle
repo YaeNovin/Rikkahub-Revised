@@ -1,0 +1,12 @@
+// Synthetic line-layout tests have their own package and never replace user QA/release.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                def debug = android.buildTypes.getByName('debug')
+                debug.applicationIdSuffix = '.revised.inlinemetricsqa'
+                debug.versionNameSuffix = '-inline-metrics-debug'
+            }
+        }
+    }
+}

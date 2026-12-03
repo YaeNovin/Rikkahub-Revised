@@ -1,5 +1,37 @@
 # Build Scripts
 
+Production chat text generation assets and local adapter checks:
+
+```text
+python scripts/vendor_langgen.py
+python scripts/vendor_tracery.py
+python scripts/vendor_lexicon.py
+node scripts/verify-creative-text.mjs
+node scripts/verify-lexicon.mjs
+```
+
+These verify the bundled langgen 0.7.1 ESM and the existing Tracery 2.8.4 engine.
+Lexiconlang's fixed release packages are distributed with the explicitly
+versioned `rikkahub-lexicon-1` patch; `vendor_lexicon.py --stage` replays changes
+from the pinned local archives, and the default command verifies packaged hashes.
+Wireless device QA uses `qa_creative_text.py --serial IP:PORT --server-port PORT`;
+the isolated package and screen-timeout restoration are enforced by the script.
+They differ from the broader evaluation below: Android now registers the
+langgen/Tracery tool and native candidate format. See [chat integration](../docs/creative-text-in-chat.md).
+
+Local naming-library evaluation (fixed dependencies are staged only under `build/`):
+
+```text
+python scripts/prepare_text_generator_probe.py --fetch
+node scripts/verify-text-generators.mjs
+node scripts/verify-text-generators-browser.cjs
+```
+
+After the first download, preparation and tests run from local files. The probe
+uses Node, the existing Playwright installation, and local Edge. It does not
+register Android tools or modify the app's dependency manifests. See the
+[evaluation and reproduced upstream issues](../docs/text-generators-evaluation-20261203.md).
+
 Run the QA package build from the repository root:
 
 ```text

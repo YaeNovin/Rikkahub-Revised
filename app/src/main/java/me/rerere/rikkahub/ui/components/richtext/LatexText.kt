@@ -3,6 +3,12 @@ package me.rerere.rikkahub.ui.components.richtext
 import android.graphics.Rect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,7 +19,10 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Density
 import ru.noties.jlatexmath.JLatexMathDrawable
 import ru.noties.jlatexmath.JLatexMathSplitter
 
@@ -26,6 +35,24 @@ fun assumeLatexSize(latex: String, fontSize: Float): Rect? {
                 .build()
                 .bounds
         }.getOrNull()
+    }
+}
+
+/** Measure and paint the same drawable, including its limits and a small line gap. */
+internal fun mathInlineContent(
+    drawable: JLatexMathDrawable, density: Density, fontSizePx: Float, maximumWidth: Int? = null,
+): InlineTextContent {
+    val gapPx = kotlin.math.ceil(fontSizePx * .12f).coerceAtLeast(1f)
+    val width = drawable.bounds.width().coerceAtLeast(1)
+    val viewport = minOf(width, maximumWidth?.coerceAtLeast(1) ?: width)
+    return InlineTextContent(Placeholder(
+        with(density) { viewport.toSp() },
+        with(density) { (drawable.bounds.height() + 2 * gapPx).toSp() },
+        PlaceholderVerticalAlign.TextCenter,
+    )) {
+        Box(Modifier.fillMaxSize().padding(vertical = with(density) { gapPx.toDp() })) {
+            LatexDrawable(drawable, if (viewport < width) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+        }
     }
 }
 
@@ -43,12 +70,12 @@ fun LatexText(
     )
     val density = LocalDensity.current
 
-    val drawable = remember(latex, fontSize, style) {
+    val drawable = remember(latex, style, density) {
         runCatching {
             with(density) {
                 getLatexDrawable(
                     latex = latex,
-                    fontSize = fontSize.toPx(),
+                    fontSize = style.fontSize.toPx(),
                     color = style.color.toArgb(),
                     background = style.background.toArgb()
                 )

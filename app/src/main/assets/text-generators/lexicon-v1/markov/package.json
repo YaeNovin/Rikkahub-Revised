@@ -1,0 +1,31 @@
+{
+  "name": "@lexiconlang/markov",
+  "version": "0.2.0",
+  "description": "Markov-chain name and word generator with offline trainer",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./trainer": {
+      "types": "./dist/trainer.d.ts",
+      "import": "./dist/trainer.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@lexiconlang/core": "0.2.0"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit"
+  }
+}

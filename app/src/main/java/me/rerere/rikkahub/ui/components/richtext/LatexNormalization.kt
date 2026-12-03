@@ -58,7 +58,14 @@ internal fun normalizeMarkdownLatex(content: String, normalizeDelimiters: Boolea
 internal fun protectMarkdownMath(content: String, protectRejectedDollars: Boolean = true): String {
     if ('$' !in content && listOf("\\(", "\\[", "\\ce{", "\\pu{").none(content::contains)) return content
     val containers = mutableListOf<IntRange>()
-    val ranges = proseLiteralRanges(content, protectMath = false, inlineContainers = containers)
+    val references = mutableListOf<IntRange>()
+    val literalRanges = proseLiteralRanges(content, protectMath = false, inlineContainers = containers, referenceSyntax = references)
+    val chemistry = chemicalArgumentRanges(content)
+    // mhchem's [above][below] arrow labels resemble Markdown reference links.
+    // Only references wholly inside a complete chemical argument yield to math;
+    // links surrounding formulas, destinations, code and HTML stay protected.
+    val ranges = literalRanges.filterNot { range -> range in references &&
+        chemistry.any { range.first > it.first && range.last < it.last } }
     val edits = mutableListOf<Triple<Int, Int, String>>()
     fun inlineEnd(at: Int): Int = containers.asSequence().filter { at in it }.minOfOrNull { it.last + 1 } ?: content.length
     var index = 0
@@ -122,6 +129,22 @@ internal fun protectMarkdownMath(content: String, protectRejectedDollars: Boolea
         index++
     }
     return StringBuilder(content).apply { edits.asReversed().forEach { (start, end, value) -> replace(start, end, value) } }.toString()
+}
+
+private fun chemicalArgumentRanges(content: String): List<IntRange> = buildList {
+    Regex("""\\(?:ce|pu)\{""").findAll(content).forEach { command ->
+        if (isMathEscaped(content, command.range.first)) return@forEach
+        var depth = 1
+        var end = command.range.last + 1
+        while (end < content.length && depth > 0 && end - command.range.first <= 8000) {
+            if (!isMathEscaped(content, end)) {
+                if (content[end] == '{') depth++ else if (content[end] == '}') depth--
+            }
+            end++
+        }
+        if (depth == 0 && !INLINE_PARAGRAPH_BREAK_REGEX.containsMatchIn(content.substring(command.range.first, end)))
+            add(command.range.first until end)
+    }
 }
 
 private fun dollarRunLength(source: String, index: Int): Int {

@@ -1,0 +1,37 @@
+{
+  "name": "@dropecho/langgen",
+  "version": "0.7.1",
+  "description": "",
+  "author": "vantreeseba <vantreeseba@gmail.com>",
+  "repository": "github:dropecho/langgen",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist/js/**/*"
+  ],
+  "types": "dist/js/esm/index.d.ts",
+  "main": "./dist/js/cjs/index.cjs",
+  "exports": {
+    ".": {
+      "require": "./dist/js/cjs/index.cjs",
+      "import": "./dist/js/esm/index.js"
+    }
+  },
+  "scripts": {
+    "build": "haxe build.hxml && npm run docs:cp_js",
+    "docs:cp_js": "cp dist/js/cjs/index.cjs docs/langgen.js",
+    "test": "haxelib run munit t",
+    "test-debug": "haxelib run munit t -debug"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.2",
+    "@semantic-release/commit-analyzer": "^9.0.2",
+    "@semantic-release/exec": "^6.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^8.0.7",
+    "@semantic-release/npm": "^9.0.1",
+    "@semantic-release/release-notes-generator": "^10.0.3",
+    "semantic-release": "^19.0.5",
+    "semantic-release-haxelib": "^1.1.0"
+  }
+}

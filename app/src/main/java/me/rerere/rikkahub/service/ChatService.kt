@@ -913,6 +913,8 @@ class ChatService(
 
     fun isImageToolRunning(conversationId: Uuid) = imageTools.isRunning(conversationId)
 
+    fun isConversationGenerating(conversationId: Uuid): Boolean = sessions[conversationId]?.isGenerating == true
+
     fun sendMessage(conversationId: Uuid, content: List<UIMessagePart>, answer: Boolean = true, source: SettingsStore = settingsStore) {
         if (content.isEmptyInputMessage()) return
         if (imageTools.isRunning(conversationId)) {

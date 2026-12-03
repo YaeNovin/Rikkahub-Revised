@@ -192,6 +192,10 @@ fun ChatMessage(
         }
         CompositionLocalProvider(
             LocalContentColor provides textStyle.color,
+            me.rerere.rikkahub.ui.components.richtext.LocalCandidateSender provides
+                me.rerere.rikkahub.ui.components.richtext.LocalCandidateSender.current.takeIf {
+                    message.role == MessageRole.ASSISTANT && !loading
+                },
             me.rerere.rikkahub.ui.components.richtext.LocalRichTextStreaming provides loading,
         ) {
             ProvideTextStyle(textStyle) {
@@ -210,10 +214,9 @@ fun ChatMessage(
                 )
 
                 message.translation?.let { translation ->
-                    CollapsibleTranslationText(
-                        content = translation,
-                        onClickCitation = {}
-                    )
+                    CompositionLocalProvider(me.rerere.rikkahub.ui.components.richtext.LocalCandidateSender provides null) {
+                        CollapsibleTranslationText(content = translation, onClickCitation = {})
+                    }
                 }
             }
         }

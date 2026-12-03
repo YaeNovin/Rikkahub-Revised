@@ -79,6 +79,34 @@ window.rikkaTypesetAcademic=async function(root){'use strict';
    });
    for(const n of root.querySelectorAll('.syntax-tree')){const data=JSON.parse(n.dataset.spec);n.removeAttribute('data-spec');await window.rikkaRenderLinguistics(n,data);}
    if(document.fonts){let timer;try{await Promise.race([Promise.all([document.fonts.load('18px RikkaIPA'),document.fonts.ready]),new Promise(resolve=>timer=setTimeout(resolve,8000))]);}finally{clearTimeout(timer);}}
+   // Use actual font metrics after fonts settle. Keep vertical/inter-character
+   // Ruby on its existing writing-mode path; its overhang is horizontal.
+   const rubies=[...root.querySelectorAll('ruby')].filter(ruby=>!ruby.closest('.vertical-rl,.vertical-lr')&&!ruby.classList.contains('ruby-inter'));
+   rubies.forEach(ruby=>{
+    let box=ruby.parentElement;
+    if(!box.classList.contains('prose-ruby')){box=document.createElement('span');box.className='prose-ruby';ruby.replaceWith(box);box.append(ruby);}
+   });
+   const rubyMetrics=rubies.map(ruby=>{
+    const base=ruby.getBoundingClientRect(),readings=[...ruby.querySelectorAll('rt')].map(n=>n.getBoundingClientRect());
+    const gap=parseFloat(getComputedStyle(ruby).fontSize)*.12;
+    const before=Math.max(0,base.top-Math.min(base.top,...readings.map(r=>r.top)));
+    const after=Math.max(0,Math.max(base.bottom,...readings.map(r=>r.bottom))-base.bottom);
+    return {box:ruby.parentElement,before:before+gap,after:after+gap};
+   });
+   rubyMetrics.forEach(({box,before,after})=>{box.style.setProperty('--ruby-before',before+'px');box.style.setProperty('--ruby-after',after+'px');});
+   // KaTeX's struts can be shorter than mhchem labels or font glyph bounds.
+   // Measure the rendered content, reserving only its real overhang and a gap.
+   const maths=[...root.querySelectorAll('.prose-math:not(.display-math)')].filter(n=>!n.closest('.vertical-rl,.vertical-lr')&&n.querySelector('.katex-html'));
+   maths.forEach(box=>{box.style.setProperty('--math-before','0px');box.style.setProperty('--math-after','0px');});
+   const mathMetrics=maths.map(box=>{
+    const html=box.querySelector('.katex-html'),rect=box.getBoundingClientRect(),bounds=[...html.querySelectorAll('svg')].map(n=>n.getBoundingClientRect());
+    const walker=document.createTreeWalker(html,NodeFilter.SHOW_TEXT);let node;
+    while(node=walker.nextNode())if(node.textContent.trim()){const range=document.createRange();range.selectNodeContents(node);bounds.push(...range.getClientRects());}
+    const gap=Math.max(1,parseFloat(getComputedStyle(box).fontSize)*.12);
+    return {box,before:Math.max(0,rect.top-Math.min(rect.top,...bounds.map(r=>r.top)))+gap,
+     after:Math.max(0,Math.max(rect.bottom,...bounds.map(r=>r.bottom))-rect.bottom)+gap};
+   });
+   mathMetrics.forEach(({box,before,after})=>{box.style.setProperty('--math-before',before+'px');box.style.setProperty('--math-after',after+'px');});
    root.querySelectorAll('.vertical-scroll').forEach(n=>{n.scrollLeft=0;});
    finish();
    const report=()=>{if(window.RikkaProse)window.RikkaProse.resized(Math.ceil(root.getBoundingClientRect().height));};

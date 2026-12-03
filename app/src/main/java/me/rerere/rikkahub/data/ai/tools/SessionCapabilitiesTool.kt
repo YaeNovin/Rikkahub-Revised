@@ -172,6 +172,17 @@ fun createSessionCapabilitiesTool(
                             put("author_scripts_allowed", false)
                         }
                     })
+                    put("creative_text", buildJsonObject {
+                        val enabled = toolCallsAvailable && GENERATE_TEXT_TOOL_NAME in names
+                        put("enabled", enabled)
+                        if (enabled) {
+                            put("tool", GENERATE_TEXT_TOOL_NAME)
+                            put("offline", true)
+                            put("engines", buildJsonObject { put("langgen", "0.7.1"); put("tracery", "2.8.4"); put("lexicon", "language-0.3.0/fantasy-0.4.0+rikkahub-lexicon-1") })
+                            put("candidate_format", "details[data-rikka-candidates=1][data-purpose] + [label](#rk-candidate)")
+                            put("candidate_action", "tap_sends_user_message")
+                        }
+                    })
                     put("availableTools", buildJsonArray {
                         names.forEach(::add)
                     })
