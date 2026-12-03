@@ -356,7 +356,7 @@ class SettingsStore(
                 sponsorAlertDismissedAt = preferences[SPONSOR_ALERT_DISMISSED_AT] ?: 0,
             )
         }
-        .map { it.withCurrentMiniMaxEndpoints() }
+        .map { it.withCurrentMiniMaxEndpoints().withAnySearchMcp() }
         .map {
             var providers = it.providers.ifEmpty { DEFAULT_PROVIDERS }.toMutableList()
             DEFAULT_PROVIDERS.forEach { defaultProvider ->
@@ -469,7 +469,7 @@ class SettingsStore(
                     val initial = sharedServicesStore.settingsFlow.first { !it.init }
                     webDataStore.edit { if (it[key] == null) it[key] = JsonInstant.encodeToString(initial) }
                     initial
-                } else JsonInstant.decodeFromString<Settings>(preferences[key]!!).withCurrentMiniMaxEndpoints()
+                } else JsonInstant.decodeFromString<Settings>(preferences[key]!!).withCurrentMiniMaxEndpoints().withAnySearchMcp()
             },
             sharedServicesStore.settingsFlow,
         ) { web, native ->
@@ -496,7 +496,7 @@ class SettingsStore(
     }
 
     private suspend fun updateUnlocked(input: Settings): Unit = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val settings = input.withCurrentMiniMaxEndpoints()
+        val settings = input.withCurrentMiniMaxEndpoints().withAnySearchMcp()
         if(settings.init) {
             Log.w(TAG, "Cannot update dummy settings")
             return@withContext

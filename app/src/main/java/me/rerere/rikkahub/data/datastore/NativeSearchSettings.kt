@@ -8,11 +8,11 @@ import me.rerere.ai.provider.providers.google.resolvedFor
 
 fun Settings.isBuiltInSearchEnabled(model: Model?): Boolean {
     model ?: return false
-    return searchAvailability(getCurrentAssistant(), model, model.findProvider(providers)).native
+    return searchAvailability(getCurrentAssistant(), model, model.findProvider(providers), mcpServers).native
 }
 
 fun Settings.isExternalSearchEnabled(model: Model?): Boolean = model?.let {
-    searchAvailability(getCurrentAssistant(), it, it.findProvider(providers)).external
+    searchAvailability(getCurrentAssistant(), it, it.findProvider(providers), mcpServers).external
 } == true
 
 fun Settings.withChatSearchMode(builtIn: Boolean, external: Boolean): Settings {

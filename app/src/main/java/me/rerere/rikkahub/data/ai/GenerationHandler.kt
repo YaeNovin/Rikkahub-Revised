@@ -39,6 +39,7 @@ import me.rerere.ai.provider.Modality
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.supportsFunctionCalling
 import me.rerere.rikkahub.data.datastore.searchAvailability
+import me.rerere.rikkahub.data.ai.mcp.anySearchToolNames
 import me.rerere.rikkahub.data.datastore.effectiveGoogleSearchOptions
 import me.rerere.ai.provider.providers.google.supportsGoogleToolCombination
 import me.rerere.ai.provider.ModelAbility
@@ -211,7 +212,8 @@ class GenerationHandler(
                 constraintsFor = providerManager::imageGenerationConstraints,
                 inspect = { id -> imageTools.inspect(id, requireNotNull(conversationId)) },
             )
-            val availableSearch = searchAvailability(assistant, model, provider)
+            val availableSearch = searchAvailability(assistant, model, provider, settings.mcpServers)
+            val mcpSearchTools = settings.mcpServers.anySearchToolNames(assistant.mcpServers, registeredTools.map { it.name }.toSet())
             val nativeOnly = provider is me.rerere.ai.provider.ProviderSetting.Google &&
                 !model.supportsGoogleToolCombination() && !availableSearch.external && (availableSearch.native || availableSearch.urlContext)
             val toolCallsAvailable = model.supportsFunctionCalling() && !nativeOnly
@@ -227,9 +229,10 @@ class GenerationHandler(
                     linguisticRendering = settings.displaySetting.linguisticRendering,
                     meiRenderingEnabled = settings.displaySetting.meiRenderingEnabled,
                     knowledgeBaseCapabilities = knowledgeBaseCapabilities,
-                    searchCapabilities = searchAvailability(assistant, model, provider).let {
+                    searchCapabilities = searchAvailability(assistant, model, provider, settings.mcpServers).let {
                         kotlinx.serialization.json.buildJsonObject {
-                            put("external", it.external && registeredTools.any { tool -> tool.name == "search_web" })
+                            put("external", (it.external && registeredTools.any { tool -> tool.name == "search_web" }) || mcpSearchTools.isNotEmpty())
+                            put("mcp_tools", kotlinx.serialization.json.JsonArray(mcpSearchTools.map { name -> kotlinx.serialization.json.JsonPrimitive(name) }))
                             put("native", it.native)
                             put("url_context", it.urlContext)
                         }
@@ -711,9 +714,14 @@ class GenerationHandler(
                 append(". For enabled formats use list_renderers then render_content when available. Dedicated fenced blocks also work. Disabled formats must use readable plain text. These are display tools, not automatic linguistic analysis or audio synthesis.")
                 append(" Inline pronunciation needs no fences: use <ruby>base<rt>reading</rt></ruby> or <ipa>transcription</ipa> (shown /…/). Use \\(…\\) or dollar delimiters for math and \\ce{…} for chemical notation. Literary vertical/apparatus enabled=${settings.displaySetting.linguisticRendering.literary}; query annotated_text for its restricted tags and unfenced syntax-tree format. Preserve original archaic kana and symbols; do not invent readings.")
                 appendLine()
-                append(searchAvailability(assistant, model, provider).let {
+                append(searchAvailability(assistant, model, provider, settings.mcpServers).let {
                     it.copy(external = it.external && tools.any { tool -> tool.name == "search_web" }).prompt()
                 })
+                val mcpSearchTools = settings.mcpServers.anySearchToolNames(assistant.mcpServers, tools.map { it.name }.toSet())
+                if (mcpSearchTools.isNotEmpty()) {
+                    appendLine()
+                    append("Live web search is available through the declared AnySearch MCP tools: ${mcpSearchTools.joinToString()}. Use their discovered JSON schemas. Cite only actual results and report tool failures accurately.")
+                }
                 if (!rollingContextSummary.isNullOrBlank()) {
                     appendLine()
                     append(ROLLING_CONTEXT_SYSTEM_PROMPT)
@@ -803,7 +811,7 @@ class GenerationHandler(
             qwenOptions = assistant.qwenOptions,
             deepSeekOptions = assistant.deepSeekOptions,
             geminiOptions = if (provider is me.rerere.ai.provider.ProviderSetting.Google) assistant.geminiOptions.copy(
-                search = effectiveGoogleSearchOptions(assistant, model, provider)) else assistant.geminiOptions,
+                search = effectiveGoogleSearchOptions(assistant, model, provider, settings.mcpServers)) else assistant.geminiOptions,
             claudeOptions = assistant.claudeOptions,
             miniMaxOptions = assistant.miniMaxOptions,
             customHeaders = buildList {

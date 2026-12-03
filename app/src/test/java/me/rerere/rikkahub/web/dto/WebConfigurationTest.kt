@@ -12,6 +12,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WebConfigurationTest {
+    @Test fun `AnySearch is offered as an MCP template rather than a search provider`() {
+        val templates = configurationTemplates()
+        assertFalse(templates.getValue("searchServices").jsonArray.any { it.jsonObject["type"]?.jsonPrimitive?.content == "anysearch" })
+        assertTrue(templates.getValue("mcpServers").jsonArray.any {
+            it.jsonObject["url"]?.jsonPrimitive?.content == ANYSEARCH_MCP_URL &&
+                it.jsonObject["type"]?.jsonPrimitive?.content == "streamable_http"
+        })
+        val s = settings().copy(mcpServers = listOf(anySearchMcpServer(apiKey = "mcp-secret")))
+        assertFalse(configurationDocument(s, "mcp").toString().contains("mcp-secret"))
+    }
     @Test fun `model discovery resolves redacted draft credentials without persisting draft`() {
         val s = settings()
         val public = configurationDocument(s, "providers")["values"]!!.jsonObject["providers"]!!.jsonArray.single().jsonObject
@@ -128,8 +138,8 @@ class WebConfigurationTest {
     @Test fun `catalog includes all native provider and search kinds without credentials`() {
         val catalog = configurationTemplates()
         assertEquals(3, catalog.getValue("providers").jsonArray.size)
-        assertEquals(20, catalog.getValue("searchServices").jsonArray.size)
-        assertEquals(2, catalog.getValue("mcpServers").jsonArray.size)
+        assertEquals(19, catalog.getValue("searchServices").jsonArray.size)
+        assertEquals(3, catalog.getValue("mcpServers").jsonArray.size)
         assertEquals(listOf("CHAT", "EMBEDDING", "IMAGE"), catalog.getValue("models").jsonArray.map { it.jsonObject.getValue("type").jsonPrimitive.content })
     }
 }

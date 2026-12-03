@@ -444,6 +444,7 @@ internal class McpSessionRegistry(
     }
 
     private fun HttpRequestBuilder.appendResolvedHeaders(config: McpServerConfig) {
+        require(config.hasValidAnySearchApiKey()) { "AnySearch MCP 只接受单个 API 密钥；留空可免密使用" }
         headers.appendAll(StringValues.build {
             config.resolvedHeaders().forEach { (name, value) -> append(name, value) }
         })
@@ -486,6 +487,7 @@ private fun hasSameConnectionParameters(
 ): Boolean = left != null && right != null && left.connectionKey() == right.connectionKey()
 
 private fun McpServerConfig.resolvedHeaders(): List<Pair<String, String>> {
+    if (isAnySearchMcp()) return withAnySearchApiKey(anySearchApiKey()).commonOptions.headers
     val base = commonOptions.headers
     val token = commonOptions.oauth?.takeIf { it.enabled }?.accessToken
     val hasAuthorization = base.any { it.first.equals("Authorization", ignoreCase = true) }

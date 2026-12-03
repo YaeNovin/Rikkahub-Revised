@@ -222,7 +222,7 @@ private fun SearchServiceOptionsEditor(
             SerperOptions(options) { onUpdateOptions(it) }
         }
         is SearchServiceOptions.AnySearchOptions -> {
-            AnySearchOptions(options) { onUpdateOptions(it) }
+            Text("AnySearch 已迁移至设置 → MCP 服务；旧配置会自动转换。")
         }
         is SearchServiceOptions.DeepSeekOptions -> {
             DeepSeekOptions(options) { onUpdateOptions(it) }
@@ -636,80 +636,6 @@ internal fun DeepSeekOptions(
         Switch(
             checked = options.needContent,
             onCheckedChange = { onUpdateOptions(options.copy(needContent = it)) }
-        )
-    }
-}
-
-@Composable
-internal fun AnySearchOptions(
-    options: SearchServiceOptions.AnySearchOptions,
-    onUpdateOptions: (SearchServiceOptions.AnySearchOptions) -> Unit
-) {
-    FormItem(
-        label = {
-            Text(stringResource(R.string.search_detail_api_key))
-        },
-        description = {
-            Text(stringResource(R.string.search_detail_anysearch_api_key_desc))
-        }
-    ) {
-        OutlinedTextField(
-            value = options.apiKey,
-            onValueChange = {
-                onUpdateOptions(options.copy(apiKey = it))
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-
-    FormItem(
-        label = {
-            Text(stringResource(R.string.search_detail_anysearch_zone))
-        },
-        description = {
-            Text(stringResource(R.string.search_detail_anysearch_zone_desc))
-        }
-    ) {
-        val zoneOptions = listOf(
-            "" to R.string.search_detail_anysearch_zone_auto,
-            "cn" to R.string.search_detail_anysearch_zone_china,
-            "intl" to R.string.search_detail_anysearch_zone_international,
-        )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            zoneOptions.forEachIndexed { index, (zone, label) ->
-                SegmentedButton(
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = zoneOptions.size),
-                    onClick = {
-                        onUpdateOptions(options.copy(zone = zone))
-                    },
-                    selected = options.zone == zone
-                ) {
-                    Text(stringResource(label))
-                }
-            }
-        }
-    }
-
-    FormItem(
-        label = {
-            Text(stringResource(R.string.search_detail_language))
-        },
-        description = {
-            Text(stringResource(R.string.search_detail_anysearch_language_desc))
-        }
-    ) {
-        OutlinedTextField(
-            value = options.language,
-            onValueChange = {
-                onUpdateOptions(options.copy(language = it))
-            },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = {
-                Text("zh-CN")
-            }
         )
     }
 }

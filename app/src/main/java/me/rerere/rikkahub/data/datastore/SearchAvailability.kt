@@ -5,6 +5,8 @@ import me.rerere.ai.provider.providers.google.isGeminiModel
 import me.rerere.ai.provider.providers.google.resolvedFor
 import me.rerere.ai.provider.providers.google.supportsGoogleToolCombination
 import me.rerere.rikkahub.data.model.Assistant
+import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
+import me.rerere.rikkahub.data.ai.mcp.isAnySearchMcp
 
 internal data class SearchAvailability(val external: Boolean, val native: Boolean, val urlContext: Boolean) {
     val enabled: Boolean get() = external || native
@@ -17,12 +19,14 @@ internal data class SearchAvailability(val external: Boolean, val native: Boolea
     }
 }
 
-internal fun searchAvailability(assistant: Assistant, model: Model, provider: ProviderSetting?): SearchAvailability {
+internal fun searchAvailability(assistant: Assistant, model: Model, provider: ProviderSetting?, mcpServers: List<McpServerConfig> = emptyList()): SearchAvailability {
     val google = provider is ProviderSetting.Google && model.isGeminiModel()
     val options = assistant.geminiOptions.search.resolvedFor(model)
     val native = model.supportsNativeWebSearch(provider) &&
         (if (google) options.enabled == true else BuiltInTools.Search in model.tools)
-    val external = !native && (assistant.enableWebSearch || (!model.supportsNativeWebSearch(provider) && BuiltInTools.Search in model.tools))
+    // Never silently switch a migrated MCP search to the next REST provider.
+    val mcpSearchSelected = mcpServers.any { it.id in assistant.mcpServers && it.isAnySearchMcp() }
+    val external = !native && (assistant.enableWebSearch || (!mcpSearchSelected && !model.supportsNativeWebSearch(provider) && BuiltInTools.Search in model.tools))
     return SearchAvailability(
         external = external,
         native = native,
@@ -30,7 +34,7 @@ internal fun searchAvailability(assistant: Assistant, model: Model, provider: Pr
     )
 }
 
-internal fun effectiveGoogleSearchOptions(assistant: Assistant, model: Model, provider: ProviderSetting?): GeminiSearchOptions {
-    val availability = searchAvailability(assistant, model, provider)
+internal fun effectiveGoogleSearchOptions(assistant: Assistant, model: Model, provider: ProviderSetting?, mcpServers: List<McpServerConfig> = emptyList()): GeminiSearchOptions {
+    val availability = searchAvailability(assistant, model, provider, mcpServers)
     return assistant.geminiOptions.search.resolvedFor(model).copy(enabled = availability.native, urlContext = availability.urlContext)
 }

@@ -59,7 +59,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.GrokOptions -> GrokSearchService
                 is SearchServiceOptions.TinyfishOptions -> TinyfishSearchService
                 is SearchServiceOptions.SerperOptions -> SerperSearchService
-                is SearchServiceOptions.AnySearchOptions -> AnySearchService
+                is SearchServiceOptions.AnySearchOptions -> error("AnySearch 已迁移至内置 MCP 服务，请在 MCP 设置中配置")
                 is SearchServiceOptions.DeepSeekOptions -> DeepSeekSearchService
                 is SearchServiceOptions.VolcengineOptions -> VolcengineSearchService
                 is SearchServiceOptions.CustomJsOptions -> CustomJsSearchService
@@ -163,7 +163,6 @@ sealed class SearchServiceOptions {
             GrokOptions::class to "Grok",
             TinyfishOptions::class to "Tinyfish",
             SerperOptions::class to "Serper",
-            AnySearchOptions::class to "AnySearch",
             DeepSeekOptions::class to "DeepSeek",
             VolcengineOptions::class to "豆包 / 火山引擎",
             CustomOptions::class to "自定义搜索服务",
@@ -306,12 +305,16 @@ sealed class SearchServiceOptions {
 
     @Serializable
     @SerialName("anysearch")
+    // Legacy backup decoder only; converted to MCP by the app settings migration.
     data class AnySearchOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
         val zone: String = "",
         val language: String = "",
-    ) : SearchServiceOptions()
+    ) : SearchServiceOptions() {
+        override val displayName: String get() = "AnySearch (MCP)"
+        override fun toString(): String = "AnySearchOptions(id=$id, apiKey=***, zone=$zone, language=$language)"
+    }
 
     @Serializable
     @SerialName("deepseek")

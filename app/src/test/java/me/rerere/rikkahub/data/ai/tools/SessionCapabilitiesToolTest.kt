@@ -16,6 +16,12 @@ import org.junit.Test
 import kotlin.uuid.Uuid
 
 class SessionCapabilitiesToolTest {
+    @Test fun `MCP search is reported as live web search without the legacy search_web wrapper`() = runBlocking {
+        val tool = createSessionCapabilitiesTool(Assistant(), true, { listOf("mcp__AnySearch__search") },
+            searchCapabilities = buildJsonObject { put("external", true); put("native", false) })
+        val payload = Json.parseToJsonElement((tool.execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject
+        assertEquals("true", payload.getValue("features").jsonObject.getValue("webSearch").jsonPrimitive.content)
+    }
     @Test fun `speech discovery uses the same captured manifest as the speech tool`() = runBlocking {
         val speech = me.rerere.tts.provider.TTSProviderSetting.MiMo(model = "mimo-v2.5-tts")
         val contract = me.rerere.tts.provider.SpeechToolCapabilities("mimo", speech.model, true).manifest()

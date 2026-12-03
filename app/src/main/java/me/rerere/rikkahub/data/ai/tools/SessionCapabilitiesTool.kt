@@ -151,6 +151,7 @@ fun createSessionCapabilitiesTool(
                     put("features", buildJsonObject {
                         put("recentChatsReference", assistant.enableRecentChatsReference)
                         put("webSearch", "search_web" in names ||
+                            (searchCapabilities?.get("external") as? JsonPrimitive)?.booleanOrNull == true ||
                             (searchCapabilities?.get("native") as? JsonPrimitive)?.booleanOrNull == true)
                         put("workspaceBound", assistant.workspaceId != null)
                         put("skillsEnabled", assistant.enabledSkills.isNotEmpty())

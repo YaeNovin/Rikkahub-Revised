@@ -163,6 +163,9 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
             }
 
             item("common_options") {
+                TextButton(onClick = { nav.navigate(Screen.SettingMcp) }) {
+                    Text("AnySearch 已改为内置 MCP 服务，前往配置")
+                }
                 CommonOptions(
                     settings = settings,
                     onUpdate = { options ->

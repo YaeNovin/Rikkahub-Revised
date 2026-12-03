@@ -12,7 +12,10 @@ data class McpCommonOptions(
     val headers: List<Pair<String, String>> = emptyList(),
     val tools: List<McpTool> = emptyList(),
     val oauth: McpOAuthState? = null,
-)
+) {
+    override fun toString(): String = "McpCommonOptions(enable=$enable, name=$name, " +
+        "headers=${headers.map { it.first to "***" }}, tools=$tools, oauth=$oauth)"
+}
 
 /**
  * OAuth 2.1 授权状态，遵循 MCP 授权规范 (2025-11-25)。

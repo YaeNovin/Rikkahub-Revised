@@ -100,6 +100,12 @@ import me.rerere.rikkahub.data.ai.mcp.McpManager
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
 import me.rerere.rikkahub.data.ai.mcp.McpStatus
 import me.rerere.rikkahub.data.ai.mcp.McpTool
+import me.rerere.rikkahub.data.ai.mcp.anySearchMcpServer
+import me.rerere.rikkahub.data.ai.mcp.anySearchApiKey
+import me.rerere.rikkahub.data.ai.mcp.withAnySearchApiKey
+import me.rerere.rikkahub.data.ai.mcp.isAnySearchMcp
+import me.rerere.rikkahub.data.ai.mcp.nextAnySearchMcpName
+import me.rerere.rikkahub.data.ai.mcp.hasValidAnySearchApiKey
 import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.FormItem
@@ -200,6 +206,32 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                     bottom = innerPadding.calculateBottomPadding() + 16.dp,
                 )
             ) {
+                item("builtin_anysearch") {
+                    TextButton(onClick = {
+                        creationState.open(anySearchMcpServer(name = nextAnySearchMcpName(mcpConfigs)))
+                    }) {
+                        Text("添加 AnySearch（内置 MCP）")
+                    }
+                    Text(
+                        "可免密使用，也可填写 API 密钥。保存后请在助手或聊天的 MCP 工具中启用。",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (mcpConfigs.isEmpty()) {
+                    item("empty_mcp_servers") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(text = stringResource(R.string.setting_mcp_page_no_mcp_servers_found))
+                            Text(
+                                text = stringResource(R.string.setting_mcp_page_add_one_to_get_started),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
                 items(mcpConfigs, key = { it.id }) { mcpConfig ->
                     McpServerItem(
                         item = mcpConfig,
@@ -218,19 +250,6 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            if (mcpConfigs.isEmpty()) {
-                Column(
-                    modifier = Modifier.align(Alignment.Center),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(text = stringResource(R.string.setting_mcp_page_no_mcp_servers_found))
-                    Text(
-                        text = stringResource(R.string.setting_mcp_page_add_one_to_get_started),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
         }
     }
     McpServerConfigModal(creationState)
@@ -512,10 +531,11 @@ private fun McpServerConfigModal(state: EditState<McpServerConfig>) {
                 ) {
                     TextButton(
                         onClick = {
-                            if (config.commonOptions.name.isNotBlank() && isValidMcpName(config.commonOptions.name)) {
+                            if (config.commonOptions.name.isNotBlank() && isValidMcpName(config.commonOptions.name) && config.hasValidAnySearchApiKey()) {
                                 state.confirm()
                             }
-                        }
+                        },
+                        enabled = config.hasValidAnySearchApiKey(),
                     ) {
                         Text(stringResource(R.string.setting_mcp_page_save))
                     }
@@ -714,6 +734,29 @@ private fun McpCommonOptionsConfigure(
 
         HorizontalDivider()
 
+        if (config.isAnySearchMcp()) {
+            var visible by rememberSaveable(config.id.toString()) { mutableStateOf(false) }
+            val invalid = !config.hasValidAnySearchApiKey()
+            OutlinedTextField(
+                value = config.anySearchApiKey(),
+                onValueChange = { value ->
+                    update(config.withAnySearchApiKey(value))
+                },
+                label = { Text("AnySearch API 密钥（可选）") },
+                supportingText = { Text(if (invalid) "请输入单个密钥；多个密钥请添加独立 MCP 配置" else "留空使用免密额度。填写后通过 Bearer 认证。") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = invalid,
+                visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { visible = !visible }) {
+                        Icon(if (visible) HugeIcons.ViewOff else HugeIcons.View, "切换密钥可见性")
+                    }
+                },
+            )
+            HorizontalDivider()
+        }
+
         // 请求头配置
         FormItem(
             label = {
@@ -727,6 +770,7 @@ private fun McpCommonOptionsConfigure(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 config.commonOptions.headers.forEachIndexed { index, header ->
+                    if (config.isAnySearchMcp() && header.first.equals("Authorization", true)) return@forEachIndexed
                     var headerName by remember(header.first) { mutableStateOf(header.first) }
                     var headerValue by remember(header.second) { mutableStateOf(header.second) }
                     var headerValueVisible by rememberSaveable { mutableStateOf(false) }

@@ -6,6 +6,7 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ModelType
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
+import me.rerere.rikkahub.data.ai.mcp.anySearchMcpServer
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.utils.JsonInstant
@@ -246,7 +247,8 @@ fun applyConfiguration(current: Settings, group: String, request: ConfigurationU
 fun configurationTemplates(): JsonObject = buildJsonObject {
     fun template(type: String) = buildJsonObject { put("type", type) }
     put("providers", JsonArray(listOf("openai", "google", "claude").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<ProviderSetting>(template(it)))) }))
-    put("searchServices", JsonArray(listOf("bing_local", "rikkahub", "zhipu", "tavily", "exa", "searxng", "linkup", "brave", "metaso", "ollama", "perplexity", "firecrawl", "jina", "bocha", "grok", "tinyfish", "serper", "anysearch", "custom_http", "custom_js").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<SearchServiceOptions>(template(it)))) }))
-    put("mcpServers", JsonArray(listOf("sse", "streamable_http").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<McpServerConfig>(template(it)))) }))
+    put("searchServices", JsonArray(listOf("bing_local", "rikkahub", "zhipu", "tavily", "exa", "searxng", "linkup", "brave", "metaso", "ollama", "perplexity", "firecrawl", "jina", "bocha", "grok", "tinyfish", "serper", "custom_http", "custom_js").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<SearchServiceOptions>(template(it)))) }))
+    put("mcpServers", JsonArray(listOf("sse", "streamable_http").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<McpServerConfig>(template(it)))) } +
+        configurationPublic(codec.encodeToJsonElement<McpServerConfig>(anySearchMcpServer()))))
     put("models", JsonArray(listOf(Model(type = ModelType.CHAT), Model(type = ModelType.EMBEDDING), Model(type = ModelType.IMAGE)).map { configurationPublic(codec.encodeToJsonElement(it)) }))
 }
