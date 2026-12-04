@@ -1,0 +1,17 @@
+{
+  "retrieved": "2026-12-03",
+  "classical": {
+    "title": "滴天髓辑要（维基文库条目，题署刘基）",
+    "url": "https://zh.wikisource.org/zh-hans/滴天髓",
+    "quotes": ["甲，丙，戊，庚，壬，为阳", "乙，丁，己，辛，癸，为阴"],
+    "role": "传统术语出处线索；不是计算精度或现实预测能力的证据",
+    "revision": null
+  },
+  "houseSystems": {
+    "url": "https://www.astro.com/swisseph/swephprg.htm",
+    "manualRevision": "28-nov-2026",
+    "note": "Swiss Ephemeris 文档说明 Placidus / Koch 在极圈以外不可计算，返回 ERR 并提供 Porphyry 回退。该行为属于 Swiss，不能假定其他库自动遵循。"
+  },
+  "temporal": "https://tc39.es/proposal-temporal/docs/timezone.html",
+  "iana": "https://www.iana.org/time-zones/releases/2026f"
+}

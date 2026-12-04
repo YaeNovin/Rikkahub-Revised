@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'">
+<title>趣味计算 · 原版库验证</title>
+<link rel="stylesheet" href="node_modules/survey-core/survey-core.min.css">
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f8;--fg:#202631;--surface:white;--muted:#596477;--border:#d9dfe9;--accent:#546acb}
+@media(prefers-color-scheme:dark){:root{--bg:#12161f;--fg:#e6eaf2;--surface:#1b2230;--muted:#b2bdcf;--border:#354157;--accent:#a5b4ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:24px}header p,.note{color:var(--muted)}h1{font-size:1.65em;margin:0}h2{font-size:1.2em}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}button.control,select.control,input.control{font:inherit;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--fg);background:var(--surface)}
+nav button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}.tools label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin:16px 0;min-width:0}.raw{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;font:inherit;line-height:1.65}
+.chart-viewport{overflow:auto;max-width:100%;border:1px solid var(--border)}#astro-paper{width:max-content}.native-host{min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>.panel{margin:0}.hidden{display:none!important}details{margin-top:18px}summary{cursor:pointer}.version{font-size:.8em;color:var(--muted)}
+#daily-native{font-size:1.15em;line-height:1.8}#survey-host{font-size:initial}a{color:var(--accent)}.status{color:var(--muted);font-size:.9em}
+@media(max-width:680px){main{padding:14px}.panel{padding:14px}.two{grid-template-columns:1fr}.tools label{max-width:100%}.control{max-width:100%}}
+</style>
+</head>
+<body><main>
+<header><h1>趣味计算 · 原版库验证</h1><p>独立本机样例 · 合成输入 · 离线运行。星盘和问答使用原版绘制；其余区域展示计算库原始文字或 JSON。</p></header>
+<nav role="tablist" aria-label="测试类别">
+<button class="control" role="tab" aria-selected="true" data-tab="astro">占星与星盘</button>
+<button class="control" role="tab" aria-selected="false" data-tab="bazi">八字排盘</button>
+<button class="control" role="tab" aria-selected="false" data-tab="daily">每日趣味卡</button>
+<button class="control" role="tab" aria-selected="false" data-tab="quiz">趣味问答</button>
+</nav>
+<section id="astro" class="tab-content">
+<div class="panel"><h2>AstroChart 原生 SVG <span class="version">3.0.2 · MIT</span></h2>
+<p class="note">计算：CircularNatalHoroscopeJS 1.1.0。采用上游示例的合成时刻和地点，保留绘图库默认配色、符号和布局。</p>
+<div class="tools"><label>宫制<select class="control" id="house"></select></label><label>黄道<select class="control" id="zodiac"><option value="tropical">回归黄道</option><option value="sidereal">恒星黄道</option></select></label>
+<label>图形<select class="control" id="chart-mode"><option value="natal">本命盘（默认相位调用）</option><option value="explicit-aspects">本命盘（显式相位参数）</option><option value="aspect-diagnostic">已知角度的相位诊断图</option><option value="transit">叠加行运</option><option value="cluster">密集点位压力样本</option></select></label>
+<label><input id="native-size" type="checkbox">原始 800px 尺寸</label></div>
+<div id="astro-summary" class="status"></div><div class="chart-viewport"><div id="astro-paper"></div></div>
+<details><summary>计算库原始对象（节选对象，字段值未改写）</summary><pre class="raw" id="astro-raw"></pre></details></div>
+</section>
+<section id="bazi" class="tab-content hidden"><div class="panel"><h2>历法与四柱原始输出</h2>
+<div class="tools"><label>合成样本<select class="control" id="calendar-case"></select></label><label>子时规则<select class="control" id="sect"><option value="1">23 点起日柱算次日</option><option value="2">23 点后日柱仍算当日</option></select></label></div>
+<p class="note">两库均为计算库，没有自带排盘卡片；下面直接显示 toString / toFullString。数字日期按北京时间墙上时间解释。</p><p id="calendar-status" class="status"></p>
+<div class="two"><div class="panel"><h2>Tyme Kotlin <span class="version">1.5.2 · JVM</span></h2><pre class="raw" id="tyme-native"></pre><details><summary>原始记录</summary><pre class="raw" id="tyme-raw"></pre></details></div>
+<div class="panel"><h2>lunar-javascript <span class="version">1.7.8</span></h2><pre class="raw" id="lunar-native"></pre><details><summary>原始记录</summary><pre class="raw" id="lunar-raw"></pre></details></div></div>
+</div></section>
+<section id="daily" class="tab-content hidden"><div class="panel"><h2>Tracery 文字展开 <span class="version">2.8.4</span></h2>
+<p class="note">Tracery 原版负责文字规则展开；中文签文、日期种子和这个容器是测试样例，不是库自带运势或预测能力。</p>
+<div class="tools"><label>星座<select class="control" id="sign"></select></label><label>日期<input class="control" id="daily-date" type="date" value="2026-12-03"></label><label>种子<input class="control" id="daily-seed" value="0" size="6"></label><button class="control" id="generate">展开文字</button></div>
+<p id="daily-native"></p><details><summary>原始规则与纯文字结果</summary><pre class="raw" id="daily-raw"></pre></details>
+</div></section>
+<section id="quiz" class="tab-content hidden"><div class="panel"><h2>SurveyJS 原生表单 <span class="version">3.3.0 · MIT</span></h2>
+<p class="note">使用原版 JS UI、默认主题和内置表单逻辑。题目与得分公式为合成测试数据。</p><div id="survey-host" class="native-host"></div>
+<details><summary>原始回答与计算结果</summary><pre class="raw" id="survey-raw">尚未完成</pre></details>
+</div></section>
+<footer><p id="status" class="status">正在加载本地资源…</p></footer>
+</main>
+<script src="fixtures.cjs"></script>
+<script>window.module={exports:{}};</script><script src="node_modules/circular-natal-horoscope-js/dist/index.js"></script><script>window.CircularNatal=window.module.exports;delete window.module;</script>
+<script src="node_modules/@astrodraw/astrochart/dist/astrochart.js"></script>
+<script src="node_modules/lunar-javascript/lunar.js"></script>
+<script src="node_modules/survey-core/survey.core.min.js"></script><script src="node_modules/survey-js-ui/survey-js-ui.min.js"></script><script src="node_modules/survey-core/i18n/simplified-chinese.min.js"></script><script src="node_modules/survey-core/themes/default-dark.min.js"></script>
+<script>window.module={exports:{}};</script><script src="tracery/tracery-grammar-2.8.4.js"></script><script>window.tracery=window.module.exports;delete window.module;</script>
+<script src="demo.js"></script>
+</body></html>
