@@ -59,7 +59,7 @@ class CreativeTextDeviceTest {
     private val draft = ChatInputState()
 
     @Before fun launch() {
-        check(context.packageName.endsWith(".creativetextqa"))
+        check(context.packageName.endsWith(".creativetextqa") || context.packageName.endsWith(".assistanttoolsqa"))
         android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
             "am start -W -f 0x10008000 -n ${context.packageName}/androidx.activity.ComponentActivity"
         )).use { it.readBytes() }

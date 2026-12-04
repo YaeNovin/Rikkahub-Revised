@@ -16,6 +16,15 @@ versioned `rikkahub-lexicon-1` patch; `vendor_lexicon.py --stage` replays change
 from the pinned local archives, and the default command verifies packaged hashes.
 Wireless device QA uses `qa_creative_text.py --serial IP:PORT --server-port PORT`;
 the isolated package and screen-timeout restoration are enforced by the script.
+Assistant-tool settings and description QA supports an explicit USB serial or
+wireless IP:port with `qa_assistant_tools.py --serial SERIAL`. It uses a separate
+`.revised.assistanttoolsqa` package, synthetic assistants and messages. Pass
+`--install --apk PATH --test-apk PATH` to validate package IDs, versions and
+matching certificates before installation, then run without `--install` for the
+five instrumented checks. Evidence stays under ignored `build/`, and the original
+screen timeout is restored. Build this variant with
+`-I scripts/assistant-tools-qa.init.gradle`; `RIKKAHUB_QA_KEYSTORE` optionally
+selects an existing Debug keystore without changing production signing.
 They differ from the broader evaluation below: Android now registers the
 langgen/Tracery tool and native candidate format. See [chat integration](../docs/creative-text-in-chat.md).
 

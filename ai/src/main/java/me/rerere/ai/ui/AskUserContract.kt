@@ -21,7 +21,7 @@ object AskUserContract {
         A timed confirm starts when displayed; timeout means false, not permission. Do not use ask_user as a substitute for the execution tool's own approval.
         The entire request expires 30 minutes after creation; confirmation timers cannot extend that limit.
         Returns status=answered with typed answers and question_types; cancelled/expired/denied/invalid_request are not approval.
-        Use get_session_capabilities(include_ask_user_details=true) for limits, field rules and valid examples. Prefer 1-5 questions on phones.
+        Use get_other_capabilities(include_ask_user_details=true) for limits, field rules and valid examples. Prefer 1-5 questions on phones.
     """.trimIndent().replace("\n", " ")
 
     private fun field(type: String, description: String, block: JsonObjectBuilder.() -> Unit = {}) = buildJsonObject {

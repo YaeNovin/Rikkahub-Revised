@@ -45,7 +45,11 @@ class SessionCapabilitiesContextTest {
             settings, Assistant(enableImageGenerationTool = enabled), model, true,
             constraintsFor = { _, _ -> ImageGenerationConstraints(supportsGeneration = true, supportsEdit = false, supportsPartialImages = false) },
             inspect = { error("Capability refresh must not inspect or generate images") },
-        ).withSessionCapabilitiesTool(Assistant(enableImageGenerationTool = enabled))
+        ).let { registered ->
+            // Keep exercising legacy history refresh separately from the new declarations.
+            registered + createSessionCapabilitiesTool(Assistant(enableImageGenerationTool = enabled), true,
+                { registered.map { it.name } + SESSION_CAPABILITIES_TOOL_NAME })
+        }
 
     private fun List<Tool>.discovery() = single { it.name == SESSION_CAPABILITIES_TOOL_NAME }
     private fun UIMessagePart.Tool.payload() = Json.parseToJsonElement((output.single() as UIMessagePart.Text).text).jsonObject
@@ -157,10 +161,13 @@ class SessionCapabilitiesContextTest {
         val stale = manifest(false).discovery()
         val current = manifest(true).filterNot { it.name == SESSION_CAPABILITIES_TOOL_NAME }
             .plus(listOf(stale, stale)).withSessionCapabilitiesTool(Assistant(enableImageGenerationTool = true))
-        assertEquals(1, current.count { it.name == SESSION_CAPABILITIES_TOOL_NAME })
-        val result = history(current.discovery()).queryPart().payload()
+        assertEquals(0, current.count { it.name == SESSION_CAPABILITIES_TOOL_NAME })
+        assertEquals(4, current.count { it.name in CAPABILITY_QUERY_TOOL_NAMES })
+        val result = Json.parseToJsonElement((current.single { it.name == IMAGE_CAPABILITIES_TOOL_NAME }
+            .execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject
         assertTrue(result["image_generation"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
-        assertEquals(current.map { it.name }.sorted(), result["availableTools"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertEquals(categorizedToolNames(current.map { it.name }, CapabilityCategory.IMAGE, true),
+            result["availableTools"]!!.jsonArray.map { it.jsonPrimitive.content })
     }
 
     @Test fun `fresh conversations have no refresh prompt or execution and old claims get explicit freshness guidance`() = runBlocking {

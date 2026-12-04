@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import me.rerere.rikkahub.ui.components.ui.LargeFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -19,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -239,6 +241,36 @@ private fun AssistantLocalToolContent(
                         onCheckedChange = { toggleLocalTool(LocalToolOption.Calendar, it) }
                     )
                 }
+            )
+        }
+        Text("娱乐文字工具", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        CardGroup {
+            item(
+                headlineContent = { Text("langgen 名称与词语") },
+                supportingContent = { Text("离线生成名称、词语和短语，可复现同一批结果。") },
+                trailingContent = {
+                    Switch(modifier = Modifier.testTag("creative-tool-langgen"), checked = assistant.creativeTextTools.langgen, onCheckedChange = {
+                        onUpdate(assistant.copy(creativeTextTools = assistant.creativeTextTools.copy(langgen = it)))
+                    })
+                },
+            )
+            item(
+                headlineContent = { Text("Tracery 故事与短文") },
+                supportingContent = { Text("按文字规则生成故事、短诗和灵感，支持变量与候选组合。") },
+                trailingContent = {
+                    Switch(modifier = Modifier.testTag("creative-tool-tracery"), checked = assistant.creativeTextTools.tracery, onCheckedChange = {
+                        onUpdate(assistant.copy(creativeTextTools = assistant.creativeTextTools.copy(tracery = it)))
+                    })
+                },
+            )
+            item(
+                headlineContent = { Text("Lexiconlang 虚构语言与名字") },
+                supportingContent = { Text("为同一世界生成可复用的虚构词汇、人物和地点名称。") },
+                trailingContent = {
+                    Switch(modifier = Modifier.testTag("creative-tool-lexicon"), checked = assistant.creativeTextTools.lexicon, onCheckedChange = {
+                        onUpdate(assistant.copy(creativeTextTools = assistant.creativeTextTools.copy(lexicon = it)))
+                    })
+                },
             )
         }
     }

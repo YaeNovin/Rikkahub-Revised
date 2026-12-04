@@ -37,14 +37,14 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
     return RenderRequest(renderer, source, language)
 }
 
-internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true): List<Tool> =
+internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true): List<Tool> =
     filterNot { it.name in setOf(LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME) } +
-        if (enabled) createRenderingTools(linguistic, meiEnabled) else emptyList()
+        if (enabled) createRenderingTools(linguistic, meiEnabled, traceryEnabled) else emptyList()
 
-internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true): List<Tool> = listOf(
+internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true): List<Tool> = listOf(
     Tool(
         name = LIST_RENDERERS_TOOL_NAME,
-        description = "List Android chat renderers: Tracery playful text previews; offline scientific charts and 2D sky maps; paginated music, IPA, Ruby, gloss and syntax/dependency trees. For generated words/stories that must enter context use generate_creative_text. Pass renderer for schema, aliases, limits and example. Scientific data require units/provenance/precision. Tracery is bounded local grammar expansion, not author JavaScript or model reasoning. HTML is manual static preview. Does not change settings.",
+        description = "Look up Android renderer formats, aliases, limits and examples. Query get_image_capabilities, get_text_capabilities or get_entertainment_capabilities for current category availability. Pass renderer for format details; omit for a compact format catalog. Does not execute code or change settings.",
         parameters = { InputSchema.Obj(buildJsonObject {
             put("renderer", buildJsonObject { put("type", "string"); put("description", "Optional renderer id/alias; omit for compact catalog.") })
         }) },
@@ -54,7 +54,9 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                     runCatching { Json.parseToJsonElement(text.text).jsonObject["catalog_version"]?.jsonPrimitive?.intOrNull == RendererCatalog.version }.getOrDefault(false)
                 } }
             val refresh = if (stale) "The current renderer catalog version is ${RendererCatalog.version}. Older list_renderers results may omit supported renderers; query list_renderers again before claiming a renderer is unavailable. " else ""
-            refresh + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") + if ((linguisticRendererIds + "annotated_text").all(linguistic::enabled)) "" else "Current linguistic renderers: " + (linguisticRendererIds + "annotated_text").joinToString { "$it=${linguistic.enabled(it)}" } +
+            refresh + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
+                (if (traceryEnabled) "" else "Tracery tool generation is disabled for this assistant; do not invoke it. ") +
+                if ((linguisticRendererIds + "annotated_text").all(linguistic::enabled)) "" else "Current linguistic renderers: " + (linguisticRendererIds + "annotated_text").joinToString { "$it=${linguistic.enabled(it)}" } +
                 ". Use list_renderers for input schemas before render_content; false means disabled by the user, use readable plain text instead."
         },
         execute = { input ->
@@ -71,10 +73,12 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                 put("renderers", buildJsonArray {
                     (spec?.let(::listOf) ?: RendererCatalog.entries).forEach { renderer -> add(buildJsonObject {
                         put("id", renderer.id); put("name", renderer.title)
-                        put("enabled", linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled))
-                        put("format", renderer.format); put("automatic_preview", renderer.automatic && linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled))
-                        if (!linguistic.enabled(renderer.id) || renderer.id == "mei" && !meiEnabled) put("status", "disabled_by_user")
-                        if (spec != null) {
+                        put("description", "Display ${renderer.title} using ${renderer.format}.")
+                        val enabled = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) && (renderer.id != "tracery" || traceryEnabled)
+                        put("enabled", enabled)
+                        put("format", renderer.format); put("automatic_preview", renderer.automatic && enabled)
+                        if (!enabled) put("status", "disabled_by_user")
+                        if (spec != null && enabled) {
                             put("aliases", buildJsonArray { renderer.aliases.forEach(::add) })
                             put("max_source_chars", renderer.maxChars)
                             put("example", renderer.example); put("notes", renderer.notes)
@@ -94,6 +98,13 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
             put("language", buildJsonObject { put("type", "string"); put("description", "Syntax language for the code renderer only; default plaintext.") })
         }, required = listOf("renderer", "source")) },
         execute = { input ->
+            val rendererName = ((input as? JsonObject)?.get("renderer") as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if (!traceryEnabled && rendererName?.let(RendererCatalog::find)?.id == "tracery") {
+                return@Tool listOf(UIMessagePart.Text(buildJsonObject {
+                    put("status", "error"); put("code", "renderer_disabled")
+                    put("error", "Tracery tool generation is disabled for this assistant; use readable plain text.")
+                }.toString()))
+            }
             val request = runCatching { parseRenderRequest(input) }
             listOf(UIMessagePart.Text(buildJsonObject {
                 request.fold(onSuccess = { value ->

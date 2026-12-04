@@ -1,0 +1,16 @@
+// Synthetic settings and native tool checks; never replace the user's app.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                def debug = android.buildTypes.getByName('debug')
+                debug.applicationIdSuffix = '.revised.assistanttoolsqa'
+                debug.versionNameSuffix = '-assistant-tools-debug'
+                def keystore = System.getenv('RIKKAHUB_QA_KEYSTORE')
+                if (keystore != null) {
+                    debug.signingConfig.storeFile = new File(keystore)
+                }
+            }
+        }
+    }
+}

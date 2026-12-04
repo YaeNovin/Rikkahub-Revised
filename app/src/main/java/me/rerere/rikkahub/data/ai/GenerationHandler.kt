@@ -73,7 +73,7 @@ import me.rerere.rikkahub.data.ai.transformers.visualTransforms
 import me.rerere.rikkahub.data.ai.transformers.resolvePromptVariables
 import me.rerere.rikkahub.data.ai.tools.createKnowledgeBaseTools
 import me.rerere.rikkahub.data.ai.tools.KnowledgeBaseCapabilities
-import me.rerere.rikkahub.data.ai.tools.SESSION_CAPABILITIES_TOOL_NAME
+import me.rerere.rikkahub.data.ai.tools.CURRENT_CAPABILITY_TOOL_NAMES
 import me.rerere.rikkahub.data.ai.tools.SEARCH_WEB_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.withSearchWebCitationMetadata
 import me.rerere.rikkahub.data.ai.tools.withSessionCapabilitiesTool
@@ -203,8 +203,10 @@ class GenerationHandler(
                     )
                 }
                 addAll(tools)
-            }.withRenderingTools(enabled = model.supportsFunctionCalling(), linguistic = settings.displaySetting.linguisticRendering, meiEnabled = settings.displaySetting.meiRenderingEnabled)
-                .withTextGenerationTool(enabled = model.supportsFunctionCalling(), generate = textGenerationRuntime::generate).withChatImageTools(
+            }.withRenderingTools(enabled = model.supportsFunctionCalling(), linguistic = settings.displaySetting.linguisticRendering,
+                meiEnabled = settings.displaySetting.meiRenderingEnabled, traceryEnabled = assistant.creativeTextTools.tracery)
+                .withTextGenerationTool(enabled = model.supportsFunctionCalling(), enabledLibraries = assistant.creativeTextTools.enabledLibraries(),
+                    generate = textGenerationRuntime::generate).withChatImageTools(
                 settings = settings,
                 assistant = assistant,
                 chatModel = model,
@@ -507,7 +509,7 @@ class GenerationHandler(
                                     buildJsonObject {
                                         put("error", "Invalid ask_user request: ${requestError.message.orEmpty()}")
                                         put("status", "invalid_request")
-                                        put("help", "Use get_session_capabilities(include_ask_user_details=true) for supported fields and examples.")
+                                        put("help", "Use get_other_capabilities(include_ask_user_details=true) for supported fields and examples.")
                                     }.toString()
                                 )
                             )
@@ -690,7 +692,7 @@ class GenerationHandler(
         generationTrigger: LorebookGenerationTrigger = LorebookGenerationTrigger.NORMAL,
     ): List<UIMessageAnnotation.KnowledgeCitation> {
         val imageInspectionAvailable = tools.any { it.name == INSPECT_GENERATED_IMAGE_TOOL_NAME }
-        val capabilityTool = tools.singleOrNull { it.name == SESSION_CAPABILITIES_TOOL_NAME }
+        val capabilityTools = tools.filter { it.name in CURRENT_CAPABILITY_TOOL_NAMES }
         val internalMessages = buildList {
             val system = buildString {
                 val effectiveSystemPrompt =
@@ -785,7 +787,7 @@ class GenerationHandler(
         } else {
             internalMessages
         }
-        ).imageToolContextFor(model, imageInspectionAvailable).withCurrentSessionCapabilities(capabilityTool)
+        ).imageToolContextFor(model, imageInspectionAvailable).withCurrentCapabilityTools(capabilityTools)
         val requestCitations = initialProviderMessages.currentRequestKnowledgeCitations()
             .plus(
                 messages.lastOrNull()
@@ -1043,7 +1045,7 @@ class GenerationHandler(
 
                     streamRecoveryCount++
                     providerMessages = continuationMessages.imageToolContextFor(model, imageInspectionAvailable)
-                        .withCurrentSessionCapabilities(capabilityTool)
+                        .withCurrentCapabilityTools(capabilityTools)
                 }
             }
         } finally {

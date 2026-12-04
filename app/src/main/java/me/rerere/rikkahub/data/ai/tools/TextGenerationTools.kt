@@ -2,7 +2,6 @@ package me.rerere.rikkahub.data.ai.tools
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.*
-import me.rerere.ai.core.InputSchema
 import me.rerere.ai.core.Tool
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.render.compileTracerySpec
@@ -146,53 +145,48 @@ internal fun creativeTextMarkdown(purpose: String, texts: List<String>, candidat
     }
 }
 
-internal fun createTextGenerationTool(generate: suspend (TextGenerationRequest) -> JsonObject): Tool = Tool(
-    name = GENERATE_TEXT_TOOL_NAME,
-    description = "Generate offline fictional names/words/phrases with langgen 0.7.1, patched Lexiconlang language 0.3.0/fantasy 0.4.0 (rikkahub-lexicon-1), or Tracery 2.8.4. Not translation or factual etymology. Results enter context. langgen requires the same seed AND ordered history to continue; lexicon uses a shared world seed/culture with stable entity_ids, no history. Pass kind=word and meanings for consistent vocabulary; explicit glosses change labels only, not word forms. Can inject results into Tracery through literal_symbols. Returns native collapsible Markdown for the final answer.",
-    systemPrompt = { _, _ -> CANDIDATE_FORMAT_GUIDANCE },
-    parameters = { InputSchema.Obj(buildJsonObject {
-        fun field(name: String, type: String, description: String) { put(name, buildJsonObject { put("type", type); put("description", description) }) }
-        field("engine", "string", "langgen, lexicon or tracery")
-        field("seed", "string", "Required reproducible seed, 1..128 printable characters. Different for a new language/batch.")
-        field("purpose", "string", "Required short noun phrase describing what is being chosen, e.g. 小镇名称. 1..80 characters.")
-        field("culture", "string", "lexicon only: dwarvish, elvish (default), orcish, halfling, draconic. Full names use one culture for both given and surname.")
-        field("kind", "string", "lexicon only: given (default), surname, full, word, settlement, mountain, river, forest. Unsupported culture/name-kind combinations return an error, never silently use given names.")
-        put("entity_ids", buildJsonObject { put("type", "array"); put("items", buildJsonObject { put("type", "string") }); put("description", "lexicon only: count distinct stable entity identifiers, <=64 chars each. Defaults candidate:0 etc. Use new identifiers to get a new batch in the same world; same seed/culture/id repeats exactly.") })
-        put("meanings", buildJsonObject { put("type", "array"); put("items", buildJsonObject { put("type", "string") }); put("description", "lexicon kind=word only: count meaning ids, e.g. river, stone, moon. Unknown meaning ids return an error.") })
-        field("glosses", "object", "lexicon only: optional explicit meaning-id -> translated label overrides, <=32. The shipped release otherwise uses English labels; no automatic Chinese translation or dialect API.")
-        put("presentation", buildJsonObject { put("type", "string"); put("enum", buildJsonArray { add("candidates"); add("markdown") }); put("description", "candidates: literal clickable names/words, default for langgen. markdown: native Markdown/GFM text inside a fold, default for Tracery; preserves emphasis, lists, tables, math and Ruby. Does not make the entire story clickable.") })
-        put("count", buildJsonObject { put("type", "integer"); put("minimum", 1); put("maximum", 8); put("description", "Optional, default 3") })
-        put("mode", buildJsonObject { put("type", "string"); put("enum", buildJsonArray { add("word"); add("phrase") }); put("description", "langgen only, default word") })
-        put("keys", buildJsonObject { put("type", "array"); put("items", buildJsonObject { put("type", "string") }); put("description", "langgen meanings/identifiers, one per output; optional. Not translations. Keys of/the are reserved.") })
-        put("history", buildJsonObject { put("type", "array"); put("items", buildJsonObject {
-            put("type", "object"); put("properties", buildJsonObject {
-                put("mode", buildJsonObject { put("type", "string"); put("enum", buildJsonArray { add("word"); add("phrase") }) })
-                put("key", buildJsonObject { put("type", "string") })
-            }); put("required", buildJsonArray { add("mode"); add("key") }); put("additionalProperties", false)
-        }); put("description", "langgen only: copy operations from prior result, in order, <=128 total including new items") })
-        field("grammar", "object", "tracery only: JSON symbol -> string or nonempty string array; origin required unless start provided. Max 128 symbols, 64 choices/symbol, 512 rules, 4096 chars/rule, 32768 source chars. #symbol#, #[hero:#name#]story#, [name:value], [name:POP]; modifiers capitalize/capitalizeAll/a/s/ed. No JS or author functions. Total generated text <=8192 chars.")
-        field("start", "string", "tracery only, optional start symbol, default origin")
-        field("literal_symbols", "object", "tracery only: optional new symbol -> 1..8 literal strings (<=120 chars); safely inject earlier names without interpreting #, brackets or backslashes")
-    }, required = listOf("engine", "seed", "purpose")) },
-    execute = { input ->
-        val result = try {
-            val request = parseTextGenerationRequest(input)
-            val output = generate(request)
-            val items = output["items"] as? JsonArray ?: error("Generator returned no items")
-            val texts = items.map { it.jsonObject.getValue("text").jsonPrimitive.content }
-            require(texts.isNotEmpty() && texts.size <= 8 && texts.all { it.isNotBlank() && it.length <= 8192 } && texts.sumOf(String::length) <= 8192) { "Generated text exceeds output budget" }
-            buildJsonObject {
-                output.forEach { (k, v) -> put(k, v) }
-                put("status", "ok"); put("engine", request.engine); put("seed", request.seed); put("purpose", request.purpose)
-                put("presentation", request.presentation)
-                put("markdown", creativeTextMarkdown(request.purpose, texts, request.presentation == "candidates",
-                    items.map { (it as? JsonObject)?.get("meaning")?.jsonPrimitive?.content.orEmpty() }))
-            }.also { require(it.toString().length <= 28 * 1024) { "Generated result plus replay history exceeds the tool-message budget; use fewer/shorter items" } }
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { buildJsonObject { put("status", "error"); put("error", (error.message ?: "Text generation failed").take(300)) } }
-        listOf(UIMessagePart.Text(result.toString()))
-    },
-)
+internal fun createTextGenerationTool(
+    enabledLibraries: Set<String> = CREATIVE_TEXT_LIBRARY_IDS,
+    generate: suspend (TextGenerationRequest) -> JsonObject,
+): Tool {
+    val libraries = enabledLibraries.toSet()
+    require(libraries.isNotEmpty() && libraries.all { it in CREATIVE_TEXT_LIBRARY_IDS })
+    return Tool(
+        name = GENERATE_TEXT_TOOL_NAME,
+        description = CREATIVE_TEXT_TOOL_DESCRIPTION,
+        systemPrompt = { _, _ -> creativeTextToolManifest(libraries, includeParameters = false).toString() },
+        parameters = { creativeTextParameters(libraries) },
+        execute = { input ->
+            val result = try {
+                val selected = ((input as? JsonObject)?.get("engine") as? JsonPrimitive)?.takeIf { it.isString }?.content
+                if (selected in CREATIVE_TEXT_LIBRARY_IDS && selected !in libraries) {
+                    return@Tool listOf(UIMessagePart.Text(buildJsonObject {
+                        put("status", "error"); put("code", "library_disabled")
+                        put("error", "The selected library is disabled for this assistant; do not substitute another library.")
+                    }.toString()))
+                }
+                val request = parseTextGenerationRequest(input)
+                val output = generate(request)
+                val items = output["items"] as? JsonArray ?: error("Generator returned no items")
+                val texts = items.map { it.jsonObject.getValue("text").jsonPrimitive.content }
+                require(texts.isNotEmpty() && texts.size <= 8 && texts.all { it.isNotBlank() && it.length <= 8192 } && texts.sumOf(String::length) <= 8192) { "Generated text exceeds output budget" }
+                buildJsonObject {
+                    output.forEach { (k, v) -> put(k, v) }
+                    put("status", "ok"); put("engine", request.engine); put("seed", request.seed); put("purpose", request.purpose)
+                    put("presentation", request.presentation)
+                    put("markdown", creativeTextMarkdown(request.purpose, texts, request.presentation == "candidates",
+                        items.map { (it as? JsonObject)?.get("meaning")?.jsonPrimitive?.content.orEmpty() }))
+                }.also { require(it.toString().length <= 28 * 1024) { "Generated result plus replay history exceeds the tool-message budget; use fewer/shorter items" } }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { buildJsonObject { put("status", "error"); put("error", (error.message ?: "Text generation failed").take(300)) } }
+            listOf(UIMessagePart.Text(result.toString()))
+        },
+    )
+}
 
-internal fun List<Tool>.withTextGenerationTool(enabled: Boolean, generate: suspend (TextGenerationRequest) -> JsonObject): List<Tool> =
-    filterNot { it.name == GENERATE_TEXT_TOOL_NAME } + if (enabled) listOf(createTextGenerationTool(generate)) else emptyList()
+internal fun List<Tool>.withTextGenerationTool(
+    enabled: Boolean,
+    enabledLibraries: Set<String> = CREATIVE_TEXT_LIBRARY_IDS,
+    generate: suspend (TextGenerationRequest) -> JsonObject,
+): List<Tool> = filterNot { it.name == GENERATE_TEXT_TOOL_NAME } +
+    if (enabled && enabledLibraries.isNotEmpty()) listOf(createTextGenerationTool(enabledLibraries, generate)) else emptyList()

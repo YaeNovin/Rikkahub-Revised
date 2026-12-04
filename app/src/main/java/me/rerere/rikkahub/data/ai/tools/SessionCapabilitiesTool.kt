@@ -28,9 +28,11 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
     meiRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
 ): List<Tool> {
-    val registered = filterNot { it.name == SESSION_CAPABILITIES_TOOL_NAME }
-    val names = registered.map(Tool::name) + SESSION_CAPABILITIES_TOOL_NAME
-    return registered + createSessionCapabilitiesTool(
+    val registered = filterNot { it.name in RESERVED_CAPABILITY_TOOL_NAMES }.map { tool ->
+        if (tool.description.isNotBlank()) tool else tool.copy(description = missingToolDescription(tool.name))
+    }
+    val names = registered.map(Tool::name) + CAPABILITY_QUERY_TOOL_NAMES
+    val snapshot: (CapabilityCategory) -> Tool = { category -> createSessionCapabilitiesTool(
         assistant = assistant,
         linguisticRendering = linguisticRendering,
         meiRenderingEnabled = meiRenderingEnabled,
@@ -40,7 +42,9 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
         suggestionCapabilities = suggestionCapabilities,
         searchCapabilities = searchCapabilities,
         speechCapabilities = speechCapabilities,
-    )
+        category = category,
+    ) }
+    return registered + createCategorizedCapabilitiesTools(snapshot, assistant, linguisticRendering, meiRenderingEnabled, registered.associateBy(Tool::name))
 }
 
 data class KnowledgeBaseCapabilities(
@@ -61,7 +65,7 @@ data class KnowledgeBaseCapabilities(
  * Reports non-sensitive feature flags for the active assistant session. This
  * lets a model make decisions from actual configuration instead of guessing.
  */
-fun createSessionCapabilitiesTool(
+internal fun createSessionCapabilitiesTool(
     assistant: Assistant,
     toolCallsAvailable: Boolean,
     availableToolNames: () -> List<String>,
@@ -71,6 +75,7 @@ fun createSessionCapabilitiesTool(
     linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     meiRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
+    category: CapabilityCategory? = null,
 ): Tool = Tool(
     name = SESSION_CAPABILITIES_TOOL_NAME,
     description = "Inspect the active assistant session's non-sensitive feature flags, retrieval modes, chat suggestion configuration and available tool names. Use include_suggestion_details=true for suggestion fields, draft actions and local form rules. This query cannot create suggestion cards or change settings.",
@@ -101,23 +106,23 @@ fun createSessionCapabilitiesTool(
                 buildJsonObject {
                     put("snapshot_scope", "current_request")
                     put("toolCallsAvailable", toolCallsAvailable)
-                    searchCapabilities?.let { put("search", it) }
-                    put("speech", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.OTHER) searchCapabilities?.let { put("search", it) }
+                    if (category == null || category == CapabilityCategory.OTHER) put("speech", buildJsonObject {
                         val enabled = toolCallsAvailable && "text_to_speech" in names &&
                             (speechCapabilities?.get("enabled") as? JsonPrimitive)?.booleanOrNull == true
                         if (enabled) speechCapabilities.forEach { (key, value) -> put(key, value) }
                         put("enabled", enabled)
                     })
-                    suggestionCapabilities?.let { capabilities ->
+                    if (category == null || category == CapabilityCategory.OTHER) suggestionCapabilities?.let { capabilities ->
                         val includeDetails = ((input as? JsonObject)?.get("include_suggestion_details") as? JsonPrimitive)?.booleanOrNull == true
                         put("chat_suggestions", capabilities(includeDetails))
                     }
-                    put("ask_user", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.OTHER) put("ask_user", buildJsonObject {
                         val enabled = toolCallsAvailable && "ask_user" in names
                         put("enabled", enabled)
                         if (enabled) AskUserContract.capabilities(details).forEach { (key, value) -> put(key, value) }
                     })
-                    put("image_generation", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.IMAGE) put("image_generation", buildJsonObject {
                         val enabled = CHAT_IMAGE_TOOL_NAME in names
                         put("enabled", enabled)
                         if (!enabled) {
@@ -133,13 +138,13 @@ fun createSessionCapabilitiesTool(
                             put("parameters_selected_by_user", true)
                         }
                     })
-                    put("memory", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.OTHER) put("memory", buildJsonObject {
                         put("enabled", assistant.enableMemory || assistant.enableMemoryRag)
                         put("mode", memoryMode)
                         put("episodicEnabled", assistant.enableMemory && assistant.enableEpisodicMemory)
                         put("usesGlobalMemory", assistant.enableMemory && assistant.useGlobalMemory)
                     })
-                    put("knowledgeBase", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.OTHER) put("knowledgeBase", buildJsonObject {
                         put("enabled", knowledgeEnabled)
                         put("boundCount", knowledgeBaseCapabilities.boundCount)
                         put("enabledCount", knowledgeBaseCapabilities.enabledCount)
@@ -148,7 +153,7 @@ fun createSessionCapabilitiesTool(
                         put("sourceCardsEnabled", knowledgeEnabled)
                         put("sourceTextAppended", false)
                     })
-                    put("features", buildJsonObject {
+                    if (category == null || category == CapabilityCategory.OTHER) put("features", buildJsonObject {
                         put("recentChatsReference", assistant.enableRecentChatsReference)
                         put("webSearch", "search_web" in names ||
                             (searchCapabilities?.get("external") as? JsonPrimitive)?.booleanOrNull == true ||
@@ -156,7 +161,7 @@ fun createSessionCapabilitiesTool(
                         put("workspaceBound", assistant.workspaceId != null)
                         put("skillsEnabled", assistant.enabledSkills.isNotEmpty())
                     })
-                    put("rendering", buildJsonObject {
+                    if (category != CapabilityCategory.OTHER) put("rendering", buildJsonObject {
                         val enabled = LIST_RENDERERS_TOOL_NAME in names && RENDER_CONTENT_TOOL_NAME in names
                         put("enabled", enabled)
                         if (enabled) {
@@ -173,13 +178,14 @@ fun createSessionCapabilitiesTool(
                             put("author_scripts_allowed", false)
                         }
                     })
-                    put("creative_text", buildJsonObject {
-                        val enabled = toolCallsAvailable && GENERATE_TEXT_TOOL_NAME in names
+                    if (category == null) put("creative_text", buildJsonObject {
+                        val libraries = assistant.creativeTextTools.enabledLibraries()
+                        val enabled = toolCallsAvailable && GENERATE_TEXT_TOOL_NAME in names && libraries.isNotEmpty()
                         put("enabled", enabled)
                         if (enabled) {
                             put("tool", GENERATE_TEXT_TOOL_NAME)
                             put("offline", true)
-                            put("engines", buildJsonObject { put("langgen", "0.7.1"); put("tracery", "2.8.4"); put("lexicon", "language-0.3.0/fantasy-0.4.0+rikkahub-lexicon-1") })
+                            put("contract", creativeTextToolManifest(libraries, includeParameters = false))
                             put("candidate_format", "details[data-rikka-candidates=1][data-purpose] + [label](#rk-candidate)")
                             put("candidate_action", "tap_sends_user_message")
                         }

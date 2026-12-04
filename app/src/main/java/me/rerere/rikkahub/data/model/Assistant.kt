@@ -59,6 +59,7 @@ data class Assistant(
     val customBodies: List<CustomBody> = emptyList(),
     val mcpServers: Set<Uuid> = emptySet(),
     val localTools: List<LocalToolOption> = listOf(LocalToolOption.TimeInfo),
+    val creativeTextTools: CreativeTextToolSettings = CreativeTextToolSettings(),
     val enableWebSearch: Boolean = false, // 网络搜索开关(每个助手独立)
     val enableImageGenerationTool: Boolean = false,
     /** Explicit user opt-in; the model can invoke, but cannot choose request parameters. */
