@@ -26,7 +26,7 @@
 
 ## 离线生成工具
 
-支持工具调用的会话自动注册 `generate_creative_text`；`get_session_capabilities` 报告可用引擎和候选行为。声明和系统提示包含格式约定，不要求模型猜测隐藏语法。调用返回 `items`、版本、种子、续接记录和可直接复用的 `markdown`。
+助手设置 → 本地工具中的 langgen、Tracery、Lexiconlang 可分别开关；旧助手保持原有可用行为。支持工具调用且至少一个库启用时注册 `generate_creative_text`；`get_entertainment_capabilities` 按库报告 JSON 参数与候选行为，详见[分类能力查询](assistant-tool-discovery.md)。声明和系统提示包含格式约定，不要求模型猜测隐藏语法。调用返回 `items`、版本、种子、续接记录和可直接复用的 `markdown`。
 
 | 引擎 | 固定版本 | 作用 |
 | --- | --- | --- |
@@ -73,6 +73,7 @@ node scripts/verify-creative-text.mjs
 - 32 个 langgen 与 4 个 Tracery 随包文件摘要。
 - Android `assembleDebug` 编译通过，生成 arm64、x86_64 和 universal 包。
 - 3 组无线真机回归：实际 QuickJS 的三个生成引擎、原生候选触摸、单次发送与持久化、草稿保留、深浅色/大字号和不应发送的情形。锁屏时间已恢复，详见 [Lexiconlang 验证](lexiconlang-integration.md)。
+- 2026-12-04 在独立 Debug 包补做 USB 验证：三个助手开关、分类能力查询及描述、历史刷新，连同以上候选与原生生成回归共 5 项全部通过；关联 JVM 回归 85 项通过，详见[本轮验证](assistant-tool-discovery.md#描述补齐与-usb-真机复核2026-12-04)。
 
 本机复用了已有隔离源码构建目录和归档工具链；保留、排除了此前未完成的三项实验配置（Debug Manifest、版本目录、Gradle settings），本轮应用源码与测试文件均核对一致。真机验证使用独立包与合成数据；消息保存测试不启动真实供应商回答。
 

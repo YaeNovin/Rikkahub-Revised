@@ -102,8 +102,9 @@ flowchart TD
 
 随后，`GenerationHandler` 加入已启用的知识库工具。前台聊天模型不再挂载记忆提取
 工具；提取改为回答完成后，根据当前对话的有效记忆设置独立调度。
-如果模型支持工具调用，还会加入 `get_session_capabilities`，让模型了解当前请求中
-实际可用的工具和检索模式。
+如果模型支持工具调用，还会加入图像、文字、娱乐、其他四类能力查询：
+`get_image_capabilities`、`get_text_capabilities`、`get_entertainment_capabilities`、`get_other_capabilities`。
+它们只列出对应类别的实际工具与能力；娱乐库按助手的独立开关注册。
 
 如果模型不支持工具调用，请求不会发送任何工具定义。系统上下文会改为加入一段简短的
 能力说明，避免模型声称执行了实际上不可用的工具。

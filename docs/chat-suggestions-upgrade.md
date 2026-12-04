@@ -1,8 +1,8 @@
 # 聊天建议 / Chat suggestions
 
-聊天建议现在使用统一的本地契约，生成模型可以通过 `get_session_capabilities` 查询当前会话实际可用的显示方式、数量与长度限制、分类、动作和参数表单规则。查询工具默认返回精简信息；传入 `include_suggestion_details: true` 才会展开响应 JSON 结构和示例。
+聊天建议现在使用统一的本地契约，生成模型可以通过 `get_other_capabilities` 查询当前会话实际可用的显示方式、数量与长度限制、分类、动作和参数表单规则。查询工具默认返回精简信息；传入 `include_suggestion_details: true` 才会展开响应 JSON 结构和示例。
 
-Chat suggestions use one local contract. A model can call `get_session_capabilities` to inspect the active display mode, limits, categories, actions, and draft-form rules. The tool returns a compact result by default; pass `include_suggestion_details: true` to receive the response schema and example.
+Chat suggestions use one local contract. A model can call `get_other_capabilities` to inspect the active display mode, limits, categories, actions, and draft-form rules. The tool returns a compact result by default; pass `include_suggestion_details: true` to receive the response schema and example.
 
 「更多 → 聊天建议」面板使用一个纵向滚动容器，标题、操作、建议卡片及运行摘要随面板整体滚动，取消内层 320dp 列表限制。聊天页底部的紧凑建议栏仍横向滚动，并服从外观设置中的高度限制。
 

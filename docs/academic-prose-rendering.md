@@ -48,7 +48,7 @@
 
 ## 设置、模型与运行边界
 
-「设置 → 常规」中的 IPA、Ruby、句法树开关同时控制正文与既有围栏。新增「文学竖排 / 校勘注」开关；关闭后显示原文标签和文字。模型的当前请求提示、`list_renderers` 和 `get_session_capabilities` 会获知开关；`annotated_text` / `literature` / `critical_apparatus` 工具入口可提交相同片段，关闭时返回 `renderer_disabled`。
+「设置 → 常规」中的 IPA、Ruby、句法树开关同时控制正文与既有围栏。新增「文学竖排 / 校勘注」开关；关闭后显示原文标签和文字。模型的当前请求提示、`list_renderers` 和 `get_text_capabilities` 会获知开关；`annotated_text` / `literature` / `critical_apparatus` 工具入口可提交相同片段，关闭时返回 `renderer_disabled`。
 
 普通上方 Ruby 注音、IPA 与常规公式使用 Compose 原生文字和行内占位；Ruby 只为实际基字及注音预留高度，不再把所在段落整体交给 WebView，也不占用图形加载预算。注音按当前字体测量，正文继续使用原生的换行、链接、选择、引号和 HEX 配色。独立公式与前后正文分开排版。关闭设置后，Ruby / IPA / 公式原式以字面源码显示，不再解释成 HTML 或公式。
 

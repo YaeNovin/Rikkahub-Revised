@@ -117,9 +117,11 @@ uses the same planner with a forced target and optional user instructions.
 `GenerationHandler` adds enabled knowledge-base tools. Memory extraction tools
 are no longer mounted on the foreground chat model: extraction runs separately
 after a completed answer, subject to the conversation's effective memory policy.
-For a model with tool-calling support, it also adds
-`get_session_capabilities`, which reports the tools and retrieval modes
-available in the current request.
+For a model with tool-calling support, it adds four category queries:
+`get_image_capabilities`, `get_text_capabilities`,
+`get_entertainment_capabilities`, and `get_other_capabilities`.
+Each reports its own current tools and capabilities. Creative libraries follow
+the assistant's individual switches.
 
 When the model does not support tool calls, no tool definitions are sent. A
 small capability block is added to the system context instead, so the model

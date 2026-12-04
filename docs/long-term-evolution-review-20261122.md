@@ -2,6 +2,8 @@
 
 审阅日期为 2026-11-22（北京时间）。开发检出为 `codex/p0-align-revised10-20261119`，HEAD `81ba708b1`，包含当时的未提交改动与本地桌面原型。外部调研覆盖聊天产品、知识检索、数据互通、桌面移植、KMP、设备推理与开放规范。AnySearch 完成 20 次检索，Tavily 完成 12 次检索，并回读关键项目仓库、官方文档和规范。邻近项目按选定入口审阅源码、设计与已有验证记录。
 
+维护注（2026-12-04）：下述 REST 方案保留历史审阅口径；AnySearch 现已迁移为[内置 MCP 适配](../app/src/main/java/me/rerere/rikkahub/data/ai/mcp/AnySearchMcp.kt)，不再维护原 `AnySearchService.kt`。旧源码入口见 Git 历史。
+
 ## 优先判断
 
 1. **先稳定一次生成的身份与结果。** 把消息版本、模型请求尝试、工具结果、引用和产物关联起来。流式中断、Web 重连、分支比较、记忆来源以及桌面复用都依赖这条链路。
@@ -47,7 +49,7 @@
 | 候选 | 建议做法与验收 |
 | --- | --- |
 | 证据库与研究会话 | 将搜索结果、网页摘录、本地 PDF/文档片段和手动笔记纳入同一来源列表。保存 URL/文档身份、版本或内容哈希、获取时间、原文摘录及页码/段落锚点。点击结论定位原文，文档变动后标记版本已失效或锚点待重新确认。 [NotebookLM 聊天与引用](https://support.google.com/notebooklm/answer/16179559?hl=en) · [Zotero PDF 批注](https://www.zotero.org/support/pdf_reader) · [W3C Web Annotation](https://www.w3.org/TR/annotation-model/) |
-| Tavily + AnySearch 研究模式 | 默认沿用当前选择，深度研究可显式开启双源。各家保留排名、时效、提取状态和请求 ID，统一 URL 去重和来源预算。先在多样化题集测两源并用对来源多样性、引用有效率、延迟及使用量的影响。Tavily Extract 应记录每个 URL 的成功或失败。AnySearch REST 文档现已公开，先为当前 `data.results` 解码和公开结果字段建立版本化夹具，并隔离可能携带敏感信息的错误体，再决定迁移策略。 [Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search) · [Tavily Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract) · [AnySearch REST](https://www.anysearch.com/docs/api-endpoints/v1-search) · [本地 AnySearch 适配](../search/src/main/java/me/rerere/search/AnySearchService.kt#L145) |
+| Tavily + AnySearch 研究模式 | 默认沿用当前选择，深度研究可显式开启双源。各家保留排名、时效、提取状态和请求 ID，统一 URL 去重和来源预算。先在多样化题集测两源并用对来源多样性、引用有效率、延迟及使用量的影响。Tavily Extract 应记录每个 URL 的成功或失败。AnySearch REST 文档现已公开，先为当前 `data.results` 解码和公开结果字段建立版本化夹具，并隔离可能携带敏感信息的错误体，再决定迁移策略。 [Tavily Search](https://docs.tavily.com/documentation/api-reference/endpoint/search) · [Tavily Extract](https://docs.tavily.com/documentation/api-reference/endpoint/extract) · [AnySearch REST](https://www.anysearch.com/docs/api-endpoints/v1-search) · [现行 AnySearch MCP 适配](../app/src/main/java/me/rerere/rikkahub/data/ai/mcp/AnySearchMcp.kt) |
 | 知识库检索控制台 | 让用户按会话选择库、文件夹、标签和日期，展示“命中了哪里”“为何注入”。基于现有词法/向量流程对比混合排序、重排与投喂全文。以人工标注问题测试召回、定位和失败原因，量化额外耗时。向量身份绑定模型配置和内容版本，允许按库重建。 [Open WebUI Knowledge](https://docs.openwebui.com/features/workspace/knowledge) · [本地知识库实现](../app/src/main/java/me/rerere/rikkahub/data/repository/KnowledgeBaseRepository.kt#L132) |
 | 可治理记忆与角色设定 | 以来源、作用域、状态和有效期组织事实记忆、分支情景记忆与手动固定内容。提供矛盾并列、主动确认、回滚与删除解释。世界书在命中时展示规则、注入位置和优先级，方便复现角色或叙事分支。验收关注跨分支误注入和旧任务回填。 [记忆分支审阅](memory-branch-review-20261120.md) · [世界书指南](worldbook-guide.md) |
 | 文档和研究包 | 文档处理先输出页/节/表格位置和明确的局部失败，再做按需 OCR 或重排。研究包能保留报告、证据、产物源文件和 Markdown 引用索引，用于跨设备或编辑器回访。连接外部资料时记录来源权限及索引更新时间。 [文档专项](remaining-modules-review-and-roadmap-20261116.md#2-document) · [AnythingLLM](https://anythingllm.com/) |

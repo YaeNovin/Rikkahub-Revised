@@ -15,7 +15,7 @@
 | 外观 | [文字配色](text-color-modes.md)、[液态玻璃](liquid-glass.md)、[背景与输入栏](background-composer-fixes.md)、[云母与聊天控件](mica-background-and-floating-chat-controls.md)、[代码原色](highlight-original-palette-and-comments.md) |
 | 模型与搜索 | [模型名称识别](model-name-and-dark-text.md)、[模型协议](model-protocol-adaptation-20261118.md)、[官方供应商参数](official-provider-audit-20261118.md)、[自定义搜索](custom-search-service.md)、[Gemini 工具与豆包密钥](gemini-assistant-tools-and-doubao-keys.md) |
 | 图片、媒体与语音 | [图片参数](lingke-image26-shared-parameters.md)、[图片接口与决策模型](image-api-decision-model-and-prompt-fixes.md)、[视频配置](video-provider-setup.md)、[Gemini Responses 音视频](gemini-responses-media.md)、[语音服务](speech-services.md) |
-| 工具与世界书 | [交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
+| 工具与世界书 | [分类能力查询与娱乐开关](assistant-tool-discovery.md)、[交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
 | 日志 | [日志设计](logging-reliability.md)、[日志重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md) |
 | Web 界面 | [连接、独立设置、供应商与图片生成](webui.md)、[剩余同步范围](webui-remaining-sync-audit-2026-10-06.md) |
 

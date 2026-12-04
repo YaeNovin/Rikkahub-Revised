@@ -5,7 +5,7 @@
 ## 模型如何发现交互能力
 
 - `ask_user` 的工具说明与 JSON Schema 直接列出问题类型、展示形式、适用字段与限制。
-- `get_session_capabilities` 报告当前会话是否启用该工具。传入 `include_ask_user_details=true` 可获取完整参数和示例；默认只返回简要能力。
+- `get_other_capabilities` 报告当前会话是否启用该工具。传入 `include_ask_user_details=true` 可获取完整参数和示例；默认只返回简要能力。
 - 支持 `text`、`single`、`multi`、`slider`、`rating`、`confirm`、`date`、`time`。日期/时间使用 Android 选择器，返回设备本地的 `YYYY-MM-DD` / `HH:mm`，不隐含时区转换。
 - 文本建议、单选和多选支持 `presentation=auto/chips/list/cards`。自动模式根据图片、徽标、选项数量及长度决定布局；超过 8 项出现搜索框。富选项的返回值始终是 `value`，不会变为展示名称。
 

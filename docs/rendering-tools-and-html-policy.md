@@ -15,7 +15,7 @@
 ## 模型接口
 
 沿用现有 `Tool`、输入 schema、执行结果与消息工具 UI，不新建供应商协议。
-具有工具调用能力的模型会收到两个短声明，并能在 `get_session_capabilities` 的 `availableTools` 与 `rendering` 中发现它们。
+具有工具调用能力的模型会收到两个渲染声明，并可通过 `get_image_capabilities`、`get_text_capabilities`、`get_entertainment_capabilities` 查询对应类别的 `availableTools` 与 `rendering`。
 不支持工具调用的模型不注册这些接口，仍可输出已有 Markdown/图形代码块。
 
 | 接口 | 参数 | 结果 |
@@ -26,7 +26,7 @@
 调用示例：
 
 ```text
-get_session_capabilities({})
+get_image_capabilities({})
 list_renderers({})
 list_renderers({"renderer":"mermaid"})
 render_content({"renderer":"mermaid","source":"flowchart LR; A[请求] --> B[响应]"})

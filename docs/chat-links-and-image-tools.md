@@ -21,7 +21,7 @@
 - 对外接口保持 `generate_image`（不额外声明 `generate_images` 别名，保留历史调用兼容性）。与其他客户端工具共用 `Tool`、`InputSchema.Obj`、工具列表和批准/执行/结果回传流程，唯一模型入参为 `prompt`，长度为 1–12000 字符；参数仍由用户控制。
 - 仅在有当前对话、助手启用该工具、聊天模型支持工具调用、选中的聊天生图模型及供应商已启用且能力规则支持生图时，才注入生图工具声明。只配置独立生图页面的模型不会替代聊天的模型选择。
 - `inspect_generated_image` 还要求聊天模型具有图像输入能力；未启用生图时也不注入此查看接口，不再对所有视觉模型默认开放。
-- 未启用时，`get_session_capabilities` 仅返回 `image_generation: {"enabled": false, "status": "disabled"}`（未启用），`availableTools` 不列出生图/查看接口，省略调用规则和参数权限等细节。启用时返回 `tool: "generate_image"` 及相应规则。
+- 未启用时，`get_image_capabilities` 仅返回 `image_generation: {"enabled": false, "status": "disabled"}`（未启用），`availableTools` 不列出生图/查看接口，省略调用规则和参数权限等细节。启用时返回 `tool: "generate_image"` 及相应规则。
 - 不为未启用的生图自动添加 `ask_user`；用户单独开启的通用 `ask_user` 保留，描述、Schema 和能力示例均不附加生图选项。模型自己生成的自由文本问题不属于静态接口声明，不能仅靠隐藏声明保证模型永不提及生图。
 - 按需查看提示也依据本次实际工具列表生成。此规则控制新请求中的接口声明，不删除历史生图消息、附件或已确认任务的恢复记录。
 

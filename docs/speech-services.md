@@ -37,7 +37,7 @@
 
 入口为“助手设置 → 本地工具 → 文字转语音”；供应商与型号仍在“设置 → 语音服务”选择。两个页面均展示实际语音型号及其支持的可选参数。说明文字沿用所在表面的文字颜色。
 
-`text_to_speech` 的工具定义、注入 system prompt 的 JSON，以及实际请求序列化均使用同一份型号能力。契约版本为 2，`parameters` 与其他工具一样使用完整 JSON Schema：`type=object`、`properties`、`required`，并标记 `snapshot_scope=current_request`。每次生成绑定当前设置快照，避免旧的惰性工具长期保留另一型号的说明。`get_session_capabilities` 中的 `speech` 也来自该快照；工具不可调用、未选供应商或协议不匹配时不会报告为已启用。
+`text_to_speech` 的工具定义、注入 system prompt 的 JSON，以及实际请求序列化均使用同一份型号能力。契约版本为 2，`parameters` 与其他工具一样使用完整 JSON Schema：`type=object`、`properties`、`required`，并标记 `snapshot_scope=current_request`。每次生成绑定当前设置快照，避免旧的惰性工具长期保留另一型号的说明。`get_other_capabilities` 中的 `speech` 也来自该快照；工具不可调用、未选供应商或协议不匹配时不会报告为已启用。
 
 | 应用工具参数 | 含义及发送规则 |
 | --- | --- |
