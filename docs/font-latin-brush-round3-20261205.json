@@ -1,0 +1,4111 @@
+{
+  "date": "2026-12-05",
+  "profile": "latin-brush-round3",
+  "scope": "Local brush-font candidate audit only; no application integration, installation, device test or upload.",
+  "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+  "tools": {
+    "fonttools": "4.61.1",
+    "uharfbuzz": "0.57.0",
+    "harfbuzz": "15.0.0",
+    "unicode_database": "16.0.0"
+  },
+  "browser": "153.0.8010.12",
+  "file_count": 3,
+  "total_bytes": 737536,
+  "shaping_case_count": 301,
+  "single_glyph_probe_count": 1391,
+  "passed_contract_checks": 56,
+  "browser_scenarios": 24,
+  "browser_errors": 0,
+  "browser_external_requests": 0,
+  "browser_layouts": [
+    {
+      "family": "Caveat Brush",
+      "width": 320,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "0-320-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 112.575927734375,
+            "inkTop": 11,
+            "inkBottom": 49,
+            "inkLeft": 0,
+            "inkRight": 113.05593872070312
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 320,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "0-320-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 146.34873962402344,
+            "inkTop": 16,
+            "inkBottom": 64,
+            "inkLeft": 0,
+            "inkRight": 146.57275390625
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "0-320-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 112.575927734375,
+            "inkTop": 11,
+            "inkBottom": 49,
+            "inkLeft": 0,
+            "inkRight": 113.05593872070312
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "0-320-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 146.34873962402344,
+            "inkTop": 16,
+            "inkBottom": 64,
+            "inkLeft": 0,
+            "inkRight": 146.57275390625
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 440,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "0-440-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 112.575927734375,
+            "inkTop": 11,
+            "inkBottom": 49,
+            "inkLeft": 0,
+            "inkRight": 113.05593872070312
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 30.390625,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 440,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "0-440-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 146.34873962402344,
+            "inkTop": 16,
+            "inkBottom": 64,
+            "inkLeft": 0,
+            "inkRight": 146.57275390625
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "0-440-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 112.575927734375,
+            "inkTop": 11,
+            "inkBottom": 49,
+            "inkLeft": 0,
+            "inkRight": 113.05593872070312
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 30.390625,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Caveat Brush",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "0-440-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 146.34873962402344,
+            "inkTop": 16,
+            "inkBottom": 64,
+            "inkLeft": 0,
+            "inkRight": 146.57275390625
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 320,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "1-320-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 143.796875,
+            "inkTop": 9,
+            "inkBottom": 50,
+            "inkLeft": -3,
+            "inkRight": 144.796875
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 91.171875,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 320,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "1-320-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 186.93585205078125,
+            "inkTop": 12,
+            "inkBottom": 66,
+            "inkLeft": -4,
+            "inkRight": 188.23585510253906
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 158,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "1-320-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 143.796875,
+            "inkTop": 9,
+            "inkBottom": 50,
+            "inkLeft": -3,
+            "inkRight": 144.796875
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 91.171875,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "1-320-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 186.93585205078125,
+            "inkTop": 12,
+            "inkBottom": 66,
+            "inkLeft": -4,
+            "inkRight": 188.23585510253906
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 158,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 440,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "1-440-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 143.796875,
+            "inkTop": 9,
+            "inkBottom": 50,
+            "inkLeft": -3,
+            "inkRight": 144.796875
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 440,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "1-440-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 186.93585205078125,
+            "inkTop": 12,
+            "inkBottom": 66,
+            "inkLeft": -4,
+            "inkRight": 188.23585510253906
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "1-440-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 143.796875,
+            "inkTop": 9,
+            "inkBottom": 50,
+            "inkLeft": -3,
+            "inkRight": 144.796875
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Courgette",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "1-440-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 186.93585205078125,
+            "inkTop": 12,
+            "inkBottom": 66,
+            "inkLeft": -4,
+            "inkRight": 188.23585510253906
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 320,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "2-320-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 140.67193603515625,
+            "inkTop": 11,
+            "inkBottom": 47,
+            "inkLeft": -1,
+            "inkRight": 141.27194213867188
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 126.84794616699219,
+            "inkTop": 5.399993896484375,
+            "inkBottom": 53,
+            "inkLeft": 1,
+            "inkRight": 127.39994812011719
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 91.171875,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 320,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "2-320-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 182.87353515625,
+            "inkTop": 14,
+            "inkBottom": 62,
+            "inkLeft": -1,
+            "inkRight": 183.35354614257812
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 164.90234375,
+            "inkTop": 6.579193115234375,
+            "inkBottom": 70,
+            "inkLeft": 1,
+            "inkRight": 164.91995239257812
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 158,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "2-320-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 140.67193603515625,
+            "inkTop": 11,
+            "inkBottom": 47,
+            "inkLeft": -1,
+            "inkRight": 141.27194213867188
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 126.84794616699219,
+            "inkTop": 5.399993896484375,
+            "inkBottom": 53,
+            "inkLeft": 1,
+            "inkRight": 127.39994812011719
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 91.171875,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 320,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "2-320-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 182.87353515625,
+            "inkTop": 14,
+            "inkBottom": 62,
+            "inkLeft": -1,
+            "inkRight": 183.35354614257812
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 164.90234375,
+            "inkTop": 6.579193115234375,
+            "inkBottom": 70,
+            "inkLeft": 1,
+            "inkRight": 164.91995239257812
+          }
+        ],
+        "documentWidth": 320,
+        "viewport": 320,
+        "prose": [
+          {
+            "height": 158,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 440,
+      "theme": "light",
+      "scale": 1,
+      "screenshot": "2-440-light-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 140.67193603515625,
+            "inkTop": 11,
+            "inkBottom": 47,
+            "inkLeft": -1,
+            "inkRight": 141.27194213867188
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 126.84794616699219,
+            "inkTop": 5.399993896484375,
+            "inkBottom": 53,
+            "inkLeft": 1,
+            "inkRight": 127.39994812011719
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 30.390625,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 440,
+      "theme": "light",
+      "scale": 1.3,
+      "screenshot": "2-440-light-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 182.87353515625,
+            "inkTop": 14,
+            "inkBottom": 62,
+            "inkLeft": -1,
+            "inkRight": 183.35354614257812
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 164.90234375,
+            "inkTop": 6.579193115234375,
+            "inkBottom": 70,
+            "inkLeft": 1,
+            "inkRight": 164.91995239257812
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1,
+      "screenshot": "2-440-dark-100.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 140.67193603515625,
+            "inkTop": 11,
+            "inkBottom": 47,
+            "inkLeft": -1,
+            "inkRight": 141.27194213867188
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "32px",
+            "lineHeight": "60.8px",
+            "height": 60.796875,
+            "advance": 126.84794616699219,
+            "inkTop": 5.399993896484375,
+            "inkBottom": 53,
+            "inkLeft": 1,
+            "inkRight": 127.39994812011719
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 60.78125,
+            "lineHeight": "30.4px"
+          },
+          {
+            "height": 30.390625,
+            "lineHeight": "30.4px"
+          }
+        ]
+      }
+    },
+    {
+      "family": "Sriracha",
+      "width": 440,
+      "theme": "dark",
+      "scale": 1.3,
+      "screenshot": "2-440-dark-130.png",
+      "layout": {
+        "probes": [
+          {
+            "text": "Ágj Épq Ýj",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 182.87353515625,
+            "inkTop": 14,
+            "inkBottom": 62,
+            "inkLeft": -1,
+            "inkRight": 183.35354614257812
+          },
+          {
+            "text": "กิ่ กุ้ น้ำ ญู",
+            "weight": "400",
+            "synthesis": "none",
+            "fontSize": "41.6px",
+            "lineHeight": "79.04px",
+            "height": 79.015625,
+            "advance": 164.90234375,
+            "inkTop": 6.579193115234375,
+            "inkBottom": 70,
+            "inkLeft": 1,
+            "inkRight": 164.91995239257812
+          }
+        ],
+        "documentWidth": 440,
+        "viewport": 440,
+        "prose": [
+          {
+            "height": 118.5,
+            "lineHeight": "39.52px"
+          },
+          {
+            "height": 79,
+            "lineHeight": "39.52px"
+          }
+        ]
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Caveat Brush",
+      "file": "CaveatBrush-Regular.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush/CaveatBrush-Regular.ttf",
+      "retrieved_from": "https://cdn.jsdelivr.net/gh/google/fonts@3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush/CaveatBrush-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 295568,
+      "blob_sha1": "fa60b5653e7607d77a16896a41bac5dba0573b12",
+      "sha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282",
+      "binary_versions": [
+        "Version 1.096; ttfautohint (v1.3)"
+      ],
+      "postscript_names": [
+        "CaveatBrush-Regular"
+      ],
+      "weight": 400,
+      "glyphs": 642,
+      "unicode_mappings": 641,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "supplementary_mappings": 145,
+      "features": [
+        "dnom",
+        "frac",
+        "kern",
+        "liga",
+        "numr",
+        "ordn",
+        "sinf",
+        "sups"
+      ],
+      "legacy_kern_pairs": 0,
+      "tables": [
+        "DSIG",
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "GlyphOrder",
+        "OS/2",
+        "cmap",
+        "cvt ",
+        "fpgm",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post",
+        "prep"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 960,
+        "hhea_descent": -300,
+        "typo_ascent": 960,
+        "typo_descent": -300,
+        "typo_line_gap": 0
+      },
+      "license_sha256": "21b54eb0d7513524798a00dfbaf99a02c003a0012a728cc5f0e02d24c50482fb",
+      "metadata_sha256": "82196d71ac0a4e73e84a41c56cddbbc02938fee505e9687930d69715f4c4543c",
+      "reference_repertoires": {
+        "ASCII printable": {
+          "total": 95,
+          "covered": 95,
+          "missing": []
+        },
+        "CP1252 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1250 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1254 codec reference": {
+          "total": 215,
+          "covered": 215,
+          "missing": []
+        },
+        "CP1257 codec reference": {
+          "total": 210,
+          "covered": 210,
+          "missing": []
+        },
+        "CP1251 codec reference": {
+          "total": 221,
+          "covered": 127,
+          "missing": [
+            "U+0401 Ё",
+            "U+0402 Ђ",
+            "U+0403 Ѓ",
+            "U+0404 Є",
+            "U+0405 Ѕ",
+            "U+0406 І",
+            "U+0407 Ї",
+            "U+0408 Ј",
+            "U+0409 Љ",
+            "U+040A Њ",
+            "U+040B Ћ",
+            "U+040C Ќ",
+            "U+040E Ў",
+            "U+040F Џ",
+            "U+0410 А",
+            "U+0411 Б",
+            "U+0412 В",
+            "U+0413 Г",
+            "U+0414 Д",
+            "U+0415 Е",
+            "U+0416 Ж",
+            "U+0417 З",
+            "U+0418 И",
+            "U+0419 Й",
+            "U+041A К",
+            "U+041B Л",
+            "U+041C М",
+            "U+041D Н",
+            "U+041E О",
+            "U+041F П",
+            "U+0420 Р",
+            "U+0421 С",
+            "U+0422 Т",
+            "U+0423 У",
+            "U+0424 Ф",
+            "U+0425 Х",
+            "U+0426 Ц",
+            "U+0427 Ч",
+            "U+0428 Ш",
+            "U+0429 Щ",
+            "U+042A Ъ",
+            "U+042B Ы",
+            "U+042C Ь",
+            "U+042D Э",
+            "U+042E Ю",
+            "U+042F Я",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0436 ж",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё",
+            "U+0452 ђ",
+            "U+0453 ѓ",
+            "U+0454 є",
+            "U+0455 ѕ",
+            "U+0456 і",
+            "U+0457 ї",
+            "U+0458 ј",
+            "U+0459 љ",
+            "U+045A њ",
+            "U+045B ћ",
+            "U+045C ќ",
+            "U+045E ў",
+            "U+045F џ",
+            "U+0490 Ґ",
+            "U+0491 ґ"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "total": 90,
+          "covered": 14,
+          "missing": [
+            "U+1EA0 Ạ",
+            "U+1EA1 ạ",
+            "U+1EA2 Ả",
+            "U+1EA3 ả",
+            "U+1EA4 Ấ",
+            "U+1EA5 ấ",
+            "U+1EA6 Ầ",
+            "U+1EA7 ầ",
+            "U+1EA8 Ẩ",
+            "U+1EA9 ẩ",
+            "U+1EAA Ẫ",
+            "U+1EAB ẫ",
+            "U+1EAC Ậ",
+            "U+1EAD ậ",
+            "U+1EAE Ắ",
+            "U+1EAF ắ",
+            "U+1EB0 Ằ",
+            "U+1EB1 ằ",
+            "U+1EB2 Ẳ",
+            "U+1EB3 ẳ",
+            "U+1EB4 Ẵ",
+            "U+1EB5 ẵ",
+            "U+1EB6 Ặ",
+            "U+1EB7 ặ",
+            "U+1EBA Ẻ",
+            "U+1EBB ẻ",
+            "U+1EBE Ế",
+            "U+1EBF ế",
+            "U+1EC0 Ề",
+            "U+1EC1 ề",
+            "U+1EC2 Ể",
+            "U+1EC3 ể",
+            "U+1EC4 Ễ",
+            "U+1EC5 ễ",
+            "U+1EC6 Ệ",
+            "U+1EC7 ệ",
+            "U+1EC8 Ỉ",
+            "U+1EC9 ỉ",
+            "U+1ECE Ỏ",
+            "U+1ECF ỏ",
+            "U+1ED0 Ố",
+            "U+1ED1 ố",
+            "U+1ED2 Ồ",
+            "U+1ED3 ồ",
+            "U+1ED4 Ổ",
+            "U+1ED5 ổ",
+            "U+1ED6 Ỗ",
+            "U+1ED7 ỗ",
+            "U+1ED8 Ộ",
+            "U+1ED9 ộ",
+            "U+1EDA Ớ",
+            "U+1EDB ớ",
+            "U+1EDC Ờ",
+            "U+1EDD ờ",
+            "U+1EDE Ở",
+            "U+1EDF ở",
+            "U+1EE0 Ỡ",
+            "U+1EE1 ỡ",
+            "U+1EE2 Ợ",
+            "U+1EE3 ợ",
+            "U+1EE6 Ủ",
+            "U+1EE7 ủ",
+            "U+1EE8 Ứ",
+            "U+1EE9 ứ",
+            "U+1EEA Ừ",
+            "U+1EEB ừ",
+            "U+1EEC Ử",
+            "U+1EED ử",
+            "U+1EEE Ữ",
+            "U+1EEF ữ",
+            "U+1EF0 Ự",
+            "U+1EF1 ự",
+            "U+1EF4 Ỵ",
+            "U+1EF5 ỵ",
+            "U+1EF6 Ỷ",
+            "U+1EF7 ỷ"
+          ]
+        },
+        "Thai assigned Unicode block": {
+          "total": 87,
+          "covered": 0,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E02 ข",
+            "U+0E03 ฃ",
+            "U+0E04 ค",
+            "U+0E05 ฅ",
+            "U+0E06 ฆ",
+            "U+0E07 ง",
+            "U+0E08 จ",
+            "U+0E09 ฉ",
+            "U+0E0A ช",
+            "U+0E0B ซ",
+            "U+0E0C ฌ",
+            "U+0E0D ญ",
+            "U+0E0E ฎ",
+            "U+0E0F ฏ",
+            "U+0E10 ฐ",
+            "U+0E11 ฑ",
+            "U+0E12 ฒ",
+            "U+0E13 ณ",
+            "U+0E14 ด",
+            "U+0E15 ต",
+            "U+0E16 ถ",
+            "U+0E17 ท",
+            "U+0E18 ธ",
+            "U+0E19 น",
+            "U+0E1A บ",
+            "U+0E1B ป",
+            "U+0E1C ผ",
+            "U+0E1D ฝ",
+            "U+0E1E พ",
+            "U+0E1F ฟ",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E24 ฤ",
+            "U+0E25 ล",
+            "U+0E26 ฦ",
+            "U+0E27 ว",
+            "U+0E28 ศ",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2B ห",
+            "U+0E2C ฬ",
+            "U+0E2D อ",
+            "U+0E2E ฮ",
+            "U+0E2F ฯ",
+            "U+0E30 ะ",
+            "U+0E31 ั",
+            "U+0E32 า",
+            "U+0E33 ำ",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E3A ฺ",
+            "U+0E3F ฿",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E42 โ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E45 ๅ",
+            "U+0E46 ๆ",
+            "U+0E47 ็",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋",
+            "U+0E4C ์",
+            "U+0E4D ํ",
+            "U+0E4E ๎",
+            "U+0E4F ๏",
+            "U+0E50 ๐",
+            "U+0E51 ๑",
+            "U+0E52 ๒",
+            "U+0E53 ๓",
+            "U+0E54 ๔",
+            "U+0E55 ๕",
+            "U+0E56 ๖",
+            "U+0E57 ๗",
+            "U+0E58 ๘",
+            "U+0E59 ๙",
+            "U+0E5A ๚",
+            "U+0E5B ๛"
+          ]
+        },
+        "Greek monotonic letters": {
+          "total": 69,
+          "covered": 4,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0391 Α",
+            "U+0392 Β",
+            "U+0393 Γ",
+            "U+0395 Ε",
+            "U+0396 Ζ",
+            "U+0397 Η",
+            "U+0398 Θ",
+            "U+0399 Ι",
+            "U+039A Κ",
+            "U+039B Λ",
+            "U+039C Μ",
+            "U+039D Ν",
+            "U+039E Ξ",
+            "U+039F Ο",
+            "U+03A0 Π",
+            "U+03A1 Ρ",
+            "U+03A3 Σ",
+            "U+03A4 Τ",
+            "U+03A5 Υ",
+            "U+03A6 Φ",
+            "U+03A7 Χ",
+            "U+03A8 Ψ",
+            "U+03AA Ϊ",
+            "U+03AB Ϋ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03AE ή",
+            "U+03AF ί",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B2 β",
+            "U+03B3 γ",
+            "U+03B4 δ",
+            "U+03B5 ε",
+            "U+03B6 ζ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BD ν",
+            "U+03BE ξ",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C3 σ",
+            "U+03C4 τ",
+            "U+03C5 υ",
+            "U+03C6 φ",
+            "U+03C7 χ",
+            "U+03C8 ψ",
+            "U+03C9 ω",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό",
+            "U+03CD ύ",
+            "U+03CE ώ"
+          ]
+        }
+      },
+      "samples": {
+        "English core": {
+          "text": "Brush lettering: A little handwritten note. HELLO! 0123456789.",
+          "covered": 33,
+          "total": 33,
+          "missing": []
+        },
+        "Western Latin": {
+          "text": "The quick brown fox jumps over the lazy dog. Café naïve Ångström Straße Æsir œuvre.",
+          "covered": 37,
+          "total": 37,
+          "missing": []
+        },
+        "Central European": {
+          "text": "Zażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy. Ąą Łł Őő Űű.",
+          "covered": 46,
+          "total": 46,
+          "missing": []
+        },
+        "Turkish": {
+          "text": "İstanbul, Iğdır, ıslak çiçek. İı Iı Ğğ Şş Çç Öö Üü.",
+          "covered": 27,
+          "total": 27,
+          "missing": []
+        },
+        "Romanian and Baltic": {
+          "text": "Șș Țț Ăă Ââ Îî · Āā Ēē Ģģ Ķķ Ļļ Ņņ Ūū Žž.",
+          "covered": 28,
+          "total": 28,
+          "missing": []
+        },
+        "Vietnamese": {
+          "text": "Tiếng Việt: Trường, tiếng, ắ ề ữ ộ. Chữ viết có dấu.",
+          "covered": 17,
+          "total": 26,
+          "missing": [
+            "U+01B0 ư",
+            "U+1EA5 ấ",
+            "U+1EAF ắ",
+            "U+1EBF ế",
+            "U+1EC1 ề",
+            "U+1EC7 ệ",
+            "U+1ED9 ộ",
+            "U+1EDD ờ",
+            "U+1EEF ữ"
+          ]
+        },
+        "Classical Latin": {
+          "text": "Lingua Latīna: ā ē ī ō ū ȳ · ă ĕ ĭ ŏ ŭ · Rōma aeterna.",
+          "covered": 24,
+          "total": 25,
+          "missing": [
+            "U+0233 ȳ"
+          ]
+        },
+        "African Latin and IPA": {
+          "text": "Ɛɛ Ɔɔ Ŋŋ Ɲɲ Ɓɓ Ɗɗ Ƴƴ · /t͡ʃ/ /ɹ/ /ə/ · a̤ a̰ ḁ.",
+          "covered": 8,
+          "total": 26,
+          "missing": [
+            "U+0181 Ɓ",
+            "U+0186 Ɔ",
+            "U+018A Ɗ",
+            "U+0190 Ɛ",
+            "U+019D Ɲ",
+            "U+01B3 Ƴ",
+            "U+01B4 ƴ",
+            "U+0253 ɓ",
+            "U+0254 ɔ",
+            "U+0257 ɗ",
+            "U+025B ɛ",
+            "U+0272 ɲ",
+            "U+0279 ɹ",
+            "U+0283 ʃ",
+            "U+0324 ̤",
+            "U+0325 ̥",
+            "U+0330 ̰",
+            "U+0361 ͡"
+          ]
+        },
+        "Cyrillic": {
+          "text": "Съешь ещё этих мягких французских булок, да выпей чаю. Ёё Йй.",
+          "covered": 2,
+          "total": 37,
+          "missing": [
+            "U+0401 Ё",
+            "U+0419 Й",
+            "U+0421 С",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё"
+          ]
+        },
+        "Greek": {
+          "text": "Ελληνικά: Καλημέρα κόσμε. Ά Έ Ή Ί Ό Ύ Ώ ϊ ΐ ϋ ΰ.",
+          "covered": 3,
+          "total": 28,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0395 Ε",
+            "U+039A Κ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B5 ε",
+            "U+03B7 η",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BD ν",
+            "U+03C1 ρ",
+            "U+03C3 σ",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό"
+          ]
+        },
+        "Polytonic Greek": {
+          "text": "ἄνθρωπος · Ἀθήνη · ᾠδή · ῥυθμός · ἀρχή.",
+          "covered": 4,
+          "total": 21,
+          "missing": [
+            "U+03AE ή",
+            "U+03B4 δ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03BD ν",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C5 υ",
+            "U+03C7 χ",
+            "U+03C9 ω",
+            "U+03CC ό",
+            "U+1F00 ἀ",
+            "U+1F04 ἄ",
+            "U+1F08 Ἀ",
+            "U+1FA0 ᾠ",
+            "U+1FE5 ῥ"
+          ]
+        },
+        "Historic Latin": {
+          "text": "ſ ꝛ ꝑ þ ð ƿ ȝ · ligatures fi fl ffi",
+          "covered": 13,
+          "total": 18,
+          "missing": [
+            "U+017F ſ",
+            "U+01BF ƿ",
+            "U+021D ȝ",
+            "U+A751 ꝑ",
+            "U+A75B ꝛ"
+          ]
+        },
+        "Punctuation and symbols": {
+          "text": "“Quotes” ‘apostrophe’ — – … ′ ″ € £ $ µ → ⇒ ∫ ∑ x² H₂O",
+          "covered": 28,
+          "total": 32,
+          "missing": [
+            "U+2032 ′",
+            "U+2033 ″",
+            "U+2192 →",
+            "U+21D2 ⇒"
+          ]
+        },
+        "Unicode fallback": {
+          "text": "中文 日本語 हिन्दी 𠮷 𝓐 🫫 👩🏽‍💻",
+          "covered": 0,
+          "total": 17,
+          "missing": [
+            "U+0926 द",
+            "U+0928 न",
+            "U+0939 ह",
+            "U+093F ि",
+            "U+0940 ी",
+            "U+094D ्",
+            "U+4E2D 中",
+            "U+6587 文",
+            "U+65E5 日",
+            "U+672C 本",
+            "U+8A9E 語",
+            "U+1D4D0 𝓐",
+            "U+1F3FD 🏽",
+            "U+1F469 👩",
+            "U+1F4BB 💻",
+            "U+1FAEB 🫫",
+            "U+20BB7 𠮷"
+          ]
+        },
+        "Signature": {
+          "text": "Ava Elizabeth Johnson — William Fitzgerald",
+          "covered": 22,
+          "total": 22,
+          "missing": []
+        },
+        "Ascenders and descenders": {
+          "text": "Agnes Jeffrey Sydney · fj fy gy Qj Ty Wg · Ágj Épq Ýj",
+          "covered": 21,
+          "total": 21,
+          "missing": []
+        },
+        "Connections and ligatures": {
+          "text": "office afflict difficult flourish ffi ffl fi fl ff fj tt st Th ll",
+          "covered": 15,
+          "total": 15,
+          "missing": []
+        },
+        "Numbers": {
+          "text": "0123456789 · 1/2 3/4 1st 2nd 3rd · 2026",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Repeated letters": {
+          "text": "aaaa bbbb eeee llll oooo · balloon coffee little tomorrow · AA EE OO",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Thai prose": {
+          "text": "ภาษาไทย: สวัสดีครับ เรียนภาษาไทยด้วยลายมือ",
+          "covered": 1,
+          "total": 22,
+          "missing": [
+            "U+0E04 ค",
+            "U+0E14 ด",
+            "U+0E17 ท",
+            "U+0E19 น",
+            "U+0E1A บ",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E25 ล",
+            "U+0E27 ว",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2D อ",
+            "U+0E31 ั",
+            "U+0E32 า",
+            "U+0E35 ี",
+            "U+0E37 ื",
+            "U+0E40 เ",
+            "U+0E44 ไ",
+            "U+0E49 ้"
+          ]
+        },
+        "Thai vowels": {
+          "text": "กิ กี กึ กื กุ กู กั กํ ก่ ก้ ก๊ ก๋ เก แก โก ใก ไก",
+          "covered": 0,
+          "total": 18,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E31 ั",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E42 โ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋",
+            "U+0E4D ํ"
+          ]
+        },
+        "Thai stacked marks": {
+          "text": "กิ่ กี้ กึ๊ กื๋ กุ่ กู้ ปี่ ปิ่ ฝี่ ฟิ้",
+          "covered": 0,
+          "total": 14,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E1B ป",
+            "U+0E1D ฝ",
+            "U+0E1F ฟ",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋"
+          ]
+        },
+        "Thai descenders": {
+          "text": "ญู ฐู ฎุ ฏุ ฐิ ปู่ ญุ ฤๅ ฦๅ",
+          "covered": 0,
+          "total": 12,
+          "missing": [
+            "U+0E0D ญ",
+            "U+0E0E ฎ",
+            "U+0E0F ฏ",
+            "U+0E10 ฐ",
+            "U+0E1B ป",
+            "U+0E24 ฤ",
+            "U+0E26 ฦ",
+            "U+0E34 ิ",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E45 ๅ",
+            "U+0E48 ่"
+          ]
+        },
+        "Thai sara am": {
+          "text": "กำ ก่ำ น้ำ ช้ำ น้ำใจ",
+          "covered": 0,
+          "total": 8,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E08 จ",
+            "U+0E0A ช",
+            "U+0E19 น",
+            "U+0E33 ำ",
+            "U+0E43 ใ",
+            "U+0E48 ่",
+            "U+0E49 ้"
+          ]
+        },
+        "Thai numbers and punctuation": {
+          "text": "๐๑๒๓๔๕๖๗๘๙ ฿ ๆ ฯ ๏ ๚ ๛",
+          "covered": 0,
+          "total": 16,
+          "missing": [
+            "U+0E2F ฯ",
+            "U+0E3F ฿",
+            "U+0E46 ๆ",
+            "U+0E4F ๏",
+            "U+0E50 ๐",
+            "U+0E51 ๑",
+            "U+0E52 ๒",
+            "U+0E53 ๓",
+            "U+0E54 ๔",
+            "U+0E55 ๕",
+            "U+0E56 ๖",
+            "U+0E57 ๗",
+            "U+0E58 ๘",
+            "U+0E59 ๙",
+            "U+0E5A ๚",
+            "U+0E5B ๛"
+          ]
+        },
+        "Thai and Latin mixed": {
+          "text": "ภาษาไทย Café 2026: กิ่ กุ้ น้ำ · Tiếng Việt",
+          "covered": 15,
+          "total": 30,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E17 ท",
+            "U+0E19 น",
+            "U+0E20 ภ",
+            "U+0E22 ย",
+            "U+0E29 ษ",
+            "U+0E32 า",
+            "U+0E33 ำ",
+            "U+0E34 ิ",
+            "U+0E38 ุ",
+            "U+0E44 ไ",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+1EBF ế",
+            "U+1EC7 ệ"
+          ]
+        },
+        "Thai wrapping": {
+          "text": "ภาษาไทยเป็นภาษาที่สวยงามการเขียนด้วยลายมือช่วยให้ข้อความดูเป็นธรรมชาติและอ่านได้ง่าย",
+          "covered": 0,
+          "total": 34,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E02 ข",
+            "U+0E04 ค",
+            "U+0E07 ง",
+            "U+0E0A ช",
+            "U+0E14 ด",
+            "U+0E15 ต",
+            "U+0E17 ท",
+            "U+0E18 ธ",
+            "U+0E19 น",
+            "U+0E1B ป",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E25 ล",
+            "U+0E27 ว",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2B ห",
+            "U+0E2D อ",
+            "U+0E30 ะ",
+            "U+0E32 า",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E37 ื",
+            "U+0E39 ู",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E47 ็",
+            "U+0E48 ่",
+            "U+0E49 ้"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing_glyphs": 0
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing_glyphs": 0
+        },
+        "Vietnamese NFC": {
+          "text": "ớ",
+          "scalars": [
+            "U+1EDB"
+          ],
+          "missing_glyphs": 1
+        },
+        "Vietnamese NFD": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+031B",
+            "U+0301"
+          ],
+          "missing_glyphs": 1
+        },
+        "Vietnamese alternate order": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+0301",
+            "U+031B"
+          ],
+          "missing_glyphs": 1
+        },
+        "Stacked marks": {
+          "text": "ā̤",
+          "scalars": [
+            "U+0061",
+            "U+0324",
+            "U+0304"
+          ],
+          "missing_glyphs": 1
+        },
+        "Turkish dotted I": {
+          "text": "İ İ ı",
+          "scalars": [
+            "U+0130",
+            "U+0020",
+            "U+0049",
+            "U+0307",
+            "U+0020",
+            "U+0131"
+          ],
+          "missing_glyphs": 0
+        },
+        "Joiners": {
+          "text": "fi f‍i f‌i",
+          "scalars": [
+            "U+0066",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200D",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200C",
+            "U+0069"
+          ],
+          "missing_glyphs": 0
+        },
+        "Supplied text preservation": {
+          "text": "é 𠮷 𝓐 👩🏽‍💻",
+          "scalars": [
+            "U+0065",
+            "U+0301",
+            "U+0020",
+            "U+20BB7",
+            "U+0020",
+            "U+1D4D0",
+            "U+0020",
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing_glyphs": 5
+        },
+        "Thai sara am encoded": {
+          "text": "น้ำ",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E33"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai sara am expanded": {
+          "text": "น้ํา",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E4D",
+            "U+0E32"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai tone order probe": {
+          "text": "นํ้า",
+          "scalars": [
+            "U+0E19",
+            "U+0E4D",
+            "U+0E49",
+            "U+0E32"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai tone on upper vowel": {
+          "text": "กิ่",
+          "scalars": [
+            "U+0E01",
+            "U+0E34",
+            "U+0E48"
+          ],
+          "missing_glyphs": 3
+        },
+        "Thai tone on lower vowel": {
+          "text": "กุ้",
+          "scalars": [
+            "U+0E01",
+            "U+0E38",
+            "U+0E49"
+          ],
+          "missing_glyphs": 3
+        }
+      },
+      "feature_changes_in_test_corpus": {
+        "frac": [
+          "Numbers"
+        ],
+        "kern": [
+          "Kerning",
+          "Numbers"
+        ],
+        "liga": [
+          "Latin connections",
+          "Repeated forms",
+          "Kerning",
+          "Numbers"
+        ],
+        "ordn": [],
+        "sinf": [
+          "Numbers"
+        ],
+        "sups": [
+          "Numbers"
+        ]
+      },
+      "isolated_dlig_changes": null,
+      "shape_missing_glyphs": {
+        "English core": 0,
+        "Western Latin": 0,
+        "Central European": 0,
+        "Turkish": 0,
+        "Romanian and Baltic": 0,
+        "Vietnamese": 12,
+        "Classical Latin": 1,
+        "African Latin and IPA": 18,
+        "Cyrillic": 48,
+        "Greek": 30,
+        "Polytonic Greek": 24,
+        "Historic Latin": 5,
+        "Punctuation and symbols": 4,
+        "Unicode fallback": 17,
+        "Signature": 0,
+        "Ascenders and descenders": 0,
+        "Connections and ligatures": 0,
+        "Numbers": 0,
+        "Repeated letters": 0,
+        "Thai prose": 39,
+        "Thai vowels": 34,
+        "Thai stacked marks": 30,
+        "Thai descenders": 19,
+        "Thai sara am": 21,
+        "Thai numbers and punctuation": 16,
+        "Thai and Latin mixed": 19,
+        "Thai wrapping": 84,
+        "Latin NFC": 0,
+        "Latin NFD": 0,
+        "Vietnamese NFC": 1,
+        "Vietnamese NFD": 1,
+        "Vietnamese alternate order": 1,
+        "Stacked marks": 1,
+        "Turkish dotted I": 0,
+        "Joiners": 0,
+        "Supplied text preservation": 5,
+        "Thai sara am encoded": 4,
+        "Thai sara am expanded": 4,
+        "Thai tone order probe": 4,
+        "Thai tone on upper vowel": 3,
+        "Thai tone on lower vowel": 3,
+        "Vietnamese full NFC": 76,
+        "Vietnamese full NFD": 80
+      },
+      "overhang_extremes": {
+        "left_overhang_em": {
+          "text": "ȉ",
+          "em": 0.096
+        },
+        "right_overhang_em": {
+          "text": "[",
+          "em": 0.086
+        }
+      },
+      "max_supported_case_ink_height_em": 1.129,
+      "single_glyph_probes": 406,
+      "core_checks": [
+        "ASCII printable 95/95",
+        "English core shapes without missing glyphs",
+        "Western Latin shapes without missing glyphs",
+        "Signature shapes without missing glyphs",
+        "Latin NFC/NFD equivalent",
+        "Scalar inputs preserved",
+        "Finite ink and advance measurements",
+        "Only static native weight 400",
+        "CP1252 codec reference complete",
+        "CP1250 codec reference complete",
+        "CP1254 codec reference complete",
+        "CP1257 codec reference complete"
+      ],
+      "native_browser_labels": [
+        "English core",
+        "Western Latin",
+        "Latin NFC",
+        "Latin NFD"
+      ]
+    },
+    {
+      "family": "Courgette",
+      "file": "Courgette-Regular.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/Courgette-Regular.ttf",
+      "retrieved_from": "https://cdn.jsdelivr.net/gh/google/fonts@3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/Courgette-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 122072,
+      "blob_sha1": "433766b8c8c3d53cb9619c11df48521dfe509fdf",
+      "sha256": "099739d22e66ee2b80656bba63847f9ed419ad7e3969ba2c1d3c437c0d08f3e3",
+      "binary_versions": [
+        "Version 1.002"
+      ],
+      "postscript_names": [
+        "Courgette-Regular"
+      ],
+      "weight": 400,
+      "glyphs": 419,
+      "unicode_mappings": 406,
+      "cmap_formats": [
+        4,
+        6
+      ],
+      "supplementary_mappings": 0,
+      "features": [],
+      "legacy_kern_pairs": 0,
+      "tables": [
+        "FFTM",
+        "GDEF",
+        "GlyphOrder",
+        "OS/2",
+        "cmap",
+        "cvt ",
+        "fpgm",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post",
+        "prep"
+      ],
+      "metrics": {
+        "units_per_em": 2048,
+        "hhea_ascent": 2000,
+        "hhea_descent": -560,
+        "typo_ascent": 2000,
+        "typo_descent": -560,
+        "typo_line_gap": 0
+      },
+      "license_sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "metadata_sha256": "4b5d836e3b6e2cfe83b2187809f8d440e2f74fa62251486178f25133309549f0",
+      "reference_repertoires": {
+        "ASCII printable": {
+          "total": 95,
+          "covered": 95,
+          "missing": []
+        },
+        "CP1252 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1250 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1254 codec reference": {
+          "total": 215,
+          "covered": 215,
+          "missing": []
+        },
+        "CP1257 codec reference": {
+          "total": 210,
+          "covered": 210,
+          "missing": []
+        },
+        "CP1251 codec reference": {
+          "total": 221,
+          "covered": 126,
+          "missing": [
+            "U+0401 Ё",
+            "U+0402 Ђ",
+            "U+0403 Ѓ",
+            "U+0404 Є",
+            "U+0405 Ѕ",
+            "U+0406 І",
+            "U+0407 Ї",
+            "U+0408 Ј",
+            "U+0409 Љ",
+            "U+040A Њ",
+            "U+040B Ћ",
+            "U+040C Ќ",
+            "U+040E Ў",
+            "U+040F Џ",
+            "U+0410 А",
+            "U+0411 Б",
+            "U+0412 В",
+            "U+0413 Г",
+            "U+0414 Д",
+            "U+0415 Е",
+            "U+0416 Ж",
+            "U+0417 З",
+            "U+0418 И",
+            "U+0419 Й",
+            "U+041A К",
+            "U+041B Л",
+            "U+041C М",
+            "U+041D Н",
+            "U+041E О",
+            "U+041F П",
+            "U+0420 Р",
+            "U+0421 С",
+            "U+0422 Т",
+            "U+0423 У",
+            "U+0424 Ф",
+            "U+0425 Х",
+            "U+0426 Ц",
+            "U+0427 Ч",
+            "U+0428 Ш",
+            "U+0429 Щ",
+            "U+042A Ъ",
+            "U+042B Ы",
+            "U+042C Ь",
+            "U+042D Э",
+            "U+042E Ю",
+            "U+042F Я",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0436 ж",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё",
+            "U+0452 ђ",
+            "U+0453 ѓ",
+            "U+0454 є",
+            "U+0455 ѕ",
+            "U+0456 і",
+            "U+0457 ї",
+            "U+0458 ј",
+            "U+0459 љ",
+            "U+045A њ",
+            "U+045B ћ",
+            "U+045C ќ",
+            "U+045E ў",
+            "U+045F џ",
+            "U+0490 Ґ",
+            "U+0491 ґ",
+            "U+2116 №"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "total": 90,
+          "covered": 2,
+          "missing": [
+            "U+1EA0 Ạ",
+            "U+1EA1 ạ",
+            "U+1EA2 Ả",
+            "U+1EA3 ả",
+            "U+1EA4 Ấ",
+            "U+1EA5 ấ",
+            "U+1EA6 Ầ",
+            "U+1EA7 ầ",
+            "U+1EA8 Ẩ",
+            "U+1EA9 ẩ",
+            "U+1EAA Ẫ",
+            "U+1EAB ẫ",
+            "U+1EAC Ậ",
+            "U+1EAD ậ",
+            "U+1EAE Ắ",
+            "U+1EAF ắ",
+            "U+1EB0 Ằ",
+            "U+1EB1 ằ",
+            "U+1EB2 Ẳ",
+            "U+1EB3 ẳ",
+            "U+1EB4 Ẵ",
+            "U+1EB5 ẵ",
+            "U+1EB6 Ặ",
+            "U+1EB7 ặ",
+            "U+1EB8 Ẹ",
+            "U+1EB9 ẹ",
+            "U+1EBA Ẻ",
+            "U+1EBB ẻ",
+            "U+1EBC Ẽ",
+            "U+1EBD ẽ",
+            "U+1EBE Ế",
+            "U+1EBF ế",
+            "U+1EC0 Ề",
+            "U+1EC1 ề",
+            "U+1EC2 Ể",
+            "U+1EC3 ể",
+            "U+1EC4 Ễ",
+            "U+1EC5 ễ",
+            "U+1EC6 Ệ",
+            "U+1EC7 ệ",
+            "U+1EC8 Ỉ",
+            "U+1EC9 ỉ",
+            "U+1ECA Ị",
+            "U+1ECB ị",
+            "U+1ECC Ọ",
+            "U+1ECD ọ",
+            "U+1ECE Ỏ",
+            "U+1ECF ỏ",
+            "U+1ED0 Ố",
+            "U+1ED1 ố",
+            "U+1ED2 Ồ",
+            "U+1ED3 ồ",
+            "U+1ED4 Ổ",
+            "U+1ED5 ổ",
+            "U+1ED6 Ỗ",
+            "U+1ED7 ỗ",
+            "U+1ED8 Ộ",
+            "U+1ED9 ộ",
+            "U+1EDA Ớ",
+            "U+1EDB ớ",
+            "U+1EDC Ờ",
+            "U+1EDD ờ",
+            "U+1EDE Ở",
+            "U+1EDF ở",
+            "U+1EE0 Ỡ",
+            "U+1EE1 ỡ",
+            "U+1EE2 Ợ",
+            "U+1EE3 ợ",
+            "U+1EE4 Ụ",
+            "U+1EE5 ụ",
+            "U+1EE6 Ủ",
+            "U+1EE7 ủ",
+            "U+1EE8 Ứ",
+            "U+1EE9 ứ",
+            "U+1EEA Ừ",
+            "U+1EEB ừ",
+            "U+1EEC Ử",
+            "U+1EED ử",
+            "U+1EEE Ữ",
+            "U+1EEF ữ",
+            "U+1EF0 Ự",
+            "U+1EF1 ự",
+            "U+1EF4 Ỵ",
+            "U+1EF5 ỵ",
+            "U+1EF6 Ỷ",
+            "U+1EF7 ỷ",
+            "U+1EF8 Ỹ",
+            "U+1EF9 ỹ"
+          ]
+        },
+        "Thai assigned Unicode block": {
+          "total": 87,
+          "covered": 0,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E02 ข",
+            "U+0E03 ฃ",
+            "U+0E04 ค",
+            "U+0E05 ฅ",
+            "U+0E06 ฆ",
+            "U+0E07 ง",
+            "U+0E08 จ",
+            "U+0E09 ฉ",
+            "U+0E0A ช",
+            "U+0E0B ซ",
+            "U+0E0C ฌ",
+            "U+0E0D ญ",
+            "U+0E0E ฎ",
+            "U+0E0F ฏ",
+            "U+0E10 ฐ",
+            "U+0E11 ฑ",
+            "U+0E12 ฒ",
+            "U+0E13 ณ",
+            "U+0E14 ด",
+            "U+0E15 ต",
+            "U+0E16 ถ",
+            "U+0E17 ท",
+            "U+0E18 ธ",
+            "U+0E19 น",
+            "U+0E1A บ",
+            "U+0E1B ป",
+            "U+0E1C ผ",
+            "U+0E1D ฝ",
+            "U+0E1E พ",
+            "U+0E1F ฟ",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E24 ฤ",
+            "U+0E25 ล",
+            "U+0E26 ฦ",
+            "U+0E27 ว",
+            "U+0E28 ศ",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2B ห",
+            "U+0E2C ฬ",
+            "U+0E2D อ",
+            "U+0E2E ฮ",
+            "U+0E2F ฯ",
+            "U+0E30 ะ",
+            "U+0E31 ั",
+            "U+0E32 า",
+            "U+0E33 ำ",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E3A ฺ",
+            "U+0E3F ฿",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E42 โ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E45 ๅ",
+            "U+0E46 ๆ",
+            "U+0E47 ็",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋",
+            "U+0E4C ์",
+            "U+0E4D ํ",
+            "U+0E4E ๎",
+            "U+0E4F ๏",
+            "U+0E50 ๐",
+            "U+0E51 ๑",
+            "U+0E52 ๒",
+            "U+0E53 ๓",
+            "U+0E54 ๔",
+            "U+0E55 ๕",
+            "U+0E56 ๖",
+            "U+0E57 ๗",
+            "U+0E58 ๘",
+            "U+0E59 ๙",
+            "U+0E5A ๚",
+            "U+0E5B ๛"
+          ]
+        },
+        "Greek monotonic letters": {
+          "total": 69,
+          "covered": 1,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0391 Α",
+            "U+0392 Β",
+            "U+0393 Γ",
+            "U+0394 Δ",
+            "U+0395 Ε",
+            "U+0396 Ζ",
+            "U+0397 Η",
+            "U+0398 Θ",
+            "U+0399 Ι",
+            "U+039A Κ",
+            "U+039B Λ",
+            "U+039C Μ",
+            "U+039D Ν",
+            "U+039E Ξ",
+            "U+039F Ο",
+            "U+03A0 Π",
+            "U+03A1 Ρ",
+            "U+03A3 Σ",
+            "U+03A4 Τ",
+            "U+03A5 Υ",
+            "U+03A6 Φ",
+            "U+03A7 Χ",
+            "U+03A8 Ψ",
+            "U+03A9 Ω",
+            "U+03AA Ϊ",
+            "U+03AB Ϋ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03AE ή",
+            "U+03AF ί",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B2 β",
+            "U+03B3 γ",
+            "U+03B4 δ",
+            "U+03B5 ε",
+            "U+03B6 ζ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BC μ",
+            "U+03BD ν",
+            "U+03BE ξ",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C3 σ",
+            "U+03C4 τ",
+            "U+03C5 υ",
+            "U+03C6 φ",
+            "U+03C7 χ",
+            "U+03C8 ψ",
+            "U+03C9 ω",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό",
+            "U+03CD ύ",
+            "U+03CE ώ"
+          ]
+        }
+      },
+      "samples": {
+        "English core": {
+          "text": "Brush lettering: A little handwritten note. HELLO! 0123456789.",
+          "covered": 33,
+          "total": 33,
+          "missing": []
+        },
+        "Western Latin": {
+          "text": "The quick brown fox jumps over the lazy dog. Café naïve Ångström Straße Æsir œuvre.",
+          "covered": 37,
+          "total": 37,
+          "missing": []
+        },
+        "Central European": {
+          "text": "Zażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy. Ąą Łł Őő Űű.",
+          "covered": 46,
+          "total": 46,
+          "missing": []
+        },
+        "Turkish": {
+          "text": "İstanbul, Iğdır, ıslak çiçek. İı Iı Ğğ Şş Çç Öö Üü.",
+          "covered": 27,
+          "total": 27,
+          "missing": []
+        },
+        "Romanian and Baltic": {
+          "text": "Șș Țț Ăă Ââ Îî · Āā Ēē Ģģ Ķķ Ļļ Ņņ Ūū Žž.",
+          "covered": 26,
+          "total": 28,
+          "missing": [
+            "U+021A Ț",
+            "U+021B ț"
+          ]
+        },
+        "Vietnamese": {
+          "text": "Tiếng Việt: Trường, tiếng, ắ ề ữ ộ. Chữ viết có dấu.",
+          "covered": 17,
+          "total": 26,
+          "missing": [
+            "U+01B0 ư",
+            "U+1EA5 ấ",
+            "U+1EAF ắ",
+            "U+1EBF ế",
+            "U+1EC1 ề",
+            "U+1EC7 ệ",
+            "U+1ED9 ộ",
+            "U+1EDD ờ",
+            "U+1EEF ữ"
+          ]
+        },
+        "Classical Latin": {
+          "text": "Lingua Latīna: ā ē ī ō ū ȳ · ă ĕ ĭ ŏ ŭ · Rōma aeterna.",
+          "covered": 24,
+          "total": 25,
+          "missing": [
+            "U+0233 ȳ"
+          ]
+        },
+        "African Latin and IPA": {
+          "text": "Ɛɛ Ɔɔ Ŋŋ Ɲɲ Ɓɓ Ɗɗ Ƴƴ · /t͡ʃ/ /ɹ/ /ə/ · a̤ a̰ ḁ.",
+          "covered": 7,
+          "total": 26,
+          "missing": [
+            "U+0181 Ɓ",
+            "U+0186 Ɔ",
+            "U+018A Ɗ",
+            "U+0190 Ɛ",
+            "U+019D Ɲ",
+            "U+01B3 Ƴ",
+            "U+01B4 ƴ",
+            "U+0253 ɓ",
+            "U+0254 ɔ",
+            "U+0257 ɗ",
+            "U+0259 ə",
+            "U+025B ɛ",
+            "U+0272 ɲ",
+            "U+0279 ɹ",
+            "U+0283 ʃ",
+            "U+0324 ̤",
+            "U+0325 ̥",
+            "U+0330 ̰",
+            "U+0361 ͡"
+          ]
+        },
+        "Cyrillic": {
+          "text": "Съешь ещё этих мягких французских булок, да выпей чаю. Ёё Йй.",
+          "covered": 2,
+          "total": 37,
+          "missing": [
+            "U+0401 Ё",
+            "U+0419 Й",
+            "U+0421 С",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё"
+          ]
+        },
+        "Greek": {
+          "text": "Ελληνικά: Καλημέρα κόσμε. Ά Έ Ή Ί Ό Ύ Ώ ϊ ΐ ϋ ΰ.",
+          "covered": 2,
+          "total": 28,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0395 Ε",
+            "U+039A Κ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B5 ε",
+            "U+03B7 η",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BC μ",
+            "U+03BD ν",
+            "U+03C1 ρ",
+            "U+03C3 σ",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό"
+          ]
+        },
+        "Polytonic Greek": {
+          "text": "ἄνθρωπος · Ἀθήνη · ᾠδή · ῥυθμός · ἀρχή.",
+          "covered": 3,
+          "total": 21,
+          "missing": [
+            "U+03AE ή",
+            "U+03B4 δ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03BC μ",
+            "U+03BD ν",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C5 υ",
+            "U+03C7 χ",
+            "U+03C9 ω",
+            "U+03CC ό",
+            "U+1F00 ἀ",
+            "U+1F04 ἄ",
+            "U+1F08 Ἀ",
+            "U+1FA0 ᾠ",
+            "U+1FE5 ῥ"
+          ]
+        },
+        "Historic Latin": {
+          "text": "ſ ꝛ ꝑ þ ð ƿ ȝ · ligatures fi fl ffi",
+          "covered": 13,
+          "total": 18,
+          "missing": [
+            "U+017F ſ",
+            "U+01BF ƿ",
+            "U+021D ȝ",
+            "U+A751 ꝑ",
+            "U+A75B ꝛ"
+          ]
+        },
+        "Punctuation and symbols": {
+          "text": "“Quotes” ‘apostrophe’ — – … ′ ″ € £ $ µ → ⇒ ∫ ∑ x² H₂O",
+          "covered": 27,
+          "total": 32,
+          "missing": [
+            "U+2032 ′",
+            "U+2033 ″",
+            "U+2082 ₂",
+            "U+2192 →",
+            "U+21D2 ⇒"
+          ]
+        },
+        "Unicode fallback": {
+          "text": "中文 日本語 हिन्दी 𠮷 𝓐 🫫 👩🏽‍💻",
+          "covered": 0,
+          "total": 17,
+          "missing": [
+            "U+0926 द",
+            "U+0928 न",
+            "U+0939 ह",
+            "U+093F ि",
+            "U+0940 ी",
+            "U+094D ्",
+            "U+4E2D 中",
+            "U+6587 文",
+            "U+65E5 日",
+            "U+672C 本",
+            "U+8A9E 語",
+            "U+1D4D0 𝓐",
+            "U+1F3FD 🏽",
+            "U+1F469 👩",
+            "U+1F4BB 💻",
+            "U+1FAEB 🫫",
+            "U+20BB7 𠮷"
+          ]
+        },
+        "Signature": {
+          "text": "Ava Elizabeth Johnson — William Fitzgerald",
+          "covered": 22,
+          "total": 22,
+          "missing": []
+        },
+        "Ascenders and descenders": {
+          "text": "Agnes Jeffrey Sydney · fj fy gy Qj Ty Wg · Ágj Épq Ýj",
+          "covered": 21,
+          "total": 21,
+          "missing": []
+        },
+        "Connections and ligatures": {
+          "text": "office afflict difficult flourish ffi ffl fi fl ff fj tt st Th ll",
+          "covered": 15,
+          "total": 15,
+          "missing": []
+        },
+        "Numbers": {
+          "text": "0123456789 · 1/2 3/4 1st 2nd 3rd · 2026",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Repeated letters": {
+          "text": "aaaa bbbb eeee llll oooo · balloon coffee little tomorrow · AA EE OO",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Thai prose": {
+          "text": "ภาษาไทย: สวัสดีครับ เรียนภาษาไทยด้วยลายมือ",
+          "covered": 1,
+          "total": 22,
+          "missing": [
+            "U+0E04 ค",
+            "U+0E14 ด",
+            "U+0E17 ท",
+            "U+0E19 น",
+            "U+0E1A บ",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E25 ล",
+            "U+0E27 ว",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2D อ",
+            "U+0E31 ั",
+            "U+0E32 า",
+            "U+0E35 ี",
+            "U+0E37 ื",
+            "U+0E40 เ",
+            "U+0E44 ไ",
+            "U+0E49 ้"
+          ]
+        },
+        "Thai vowels": {
+          "text": "กิ กี กึ กื กุ กู กั กํ ก่ ก้ ก๊ ก๋ เก แก โก ใก ไก",
+          "covered": 0,
+          "total": 18,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E31 ั",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E42 โ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋",
+            "U+0E4D ํ"
+          ]
+        },
+        "Thai stacked marks": {
+          "text": "กิ่ กี้ กึ๊ กื๋ กุ่ กู้ ปี่ ปิ่ ฝี่ ฟิ้",
+          "covered": 0,
+          "total": 14,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E1B ป",
+            "U+0E1D ฝ",
+            "U+0E1F ฟ",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E36 ึ",
+            "U+0E37 ื",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+0E4A ๊",
+            "U+0E4B ๋"
+          ]
+        },
+        "Thai descenders": {
+          "text": "ญู ฐู ฎุ ฏุ ฐิ ปู่ ญุ ฤๅ ฦๅ",
+          "covered": 0,
+          "total": 12,
+          "missing": [
+            "U+0E0D ญ",
+            "U+0E0E ฎ",
+            "U+0E0F ฏ",
+            "U+0E10 ฐ",
+            "U+0E1B ป",
+            "U+0E24 ฤ",
+            "U+0E26 ฦ",
+            "U+0E34 ิ",
+            "U+0E38 ุ",
+            "U+0E39 ู",
+            "U+0E45 ๅ",
+            "U+0E48 ่"
+          ]
+        },
+        "Thai sara am": {
+          "text": "กำ ก่ำ น้ำ ช้ำ น้ำใจ",
+          "covered": 0,
+          "total": 8,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E08 จ",
+            "U+0E0A ช",
+            "U+0E19 น",
+            "U+0E33 ำ",
+            "U+0E43 ใ",
+            "U+0E48 ่",
+            "U+0E49 ้"
+          ]
+        },
+        "Thai numbers and punctuation": {
+          "text": "๐๑๒๓๔๕๖๗๘๙ ฿ ๆ ฯ ๏ ๚ ๛",
+          "covered": 0,
+          "total": 16,
+          "missing": [
+            "U+0E2F ฯ",
+            "U+0E3F ฿",
+            "U+0E46 ๆ",
+            "U+0E4F ๏",
+            "U+0E50 ๐",
+            "U+0E51 ๑",
+            "U+0E52 ๒",
+            "U+0E53 ๓",
+            "U+0E54 ๔",
+            "U+0E55 ๕",
+            "U+0E56 ๖",
+            "U+0E57 ๗",
+            "U+0E58 ๘",
+            "U+0E59 ๙",
+            "U+0E5A ๚",
+            "U+0E5B ๛"
+          ]
+        },
+        "Thai and Latin mixed": {
+          "text": "ภาษาไทย Café 2026: กิ่ กุ้ น้ำ · Tiếng Việt",
+          "covered": 15,
+          "total": 30,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E17 ท",
+            "U+0E19 น",
+            "U+0E20 ภ",
+            "U+0E22 ย",
+            "U+0E29 ษ",
+            "U+0E32 า",
+            "U+0E33 ำ",
+            "U+0E34 ิ",
+            "U+0E38 ุ",
+            "U+0E44 ไ",
+            "U+0E48 ่",
+            "U+0E49 ้",
+            "U+1EBF ế",
+            "U+1EC7 ệ"
+          ]
+        },
+        "Thai wrapping": {
+          "text": "ภาษาไทยเป็นภาษาที่สวยงามการเขียนด้วยลายมือช่วยให้ข้อความดูเป็นธรรมชาติและอ่านได้ง่าย",
+          "covered": 0,
+          "total": 34,
+          "missing": [
+            "U+0E01 ก",
+            "U+0E02 ข",
+            "U+0E04 ค",
+            "U+0E07 ง",
+            "U+0E0A ช",
+            "U+0E14 ด",
+            "U+0E15 ต",
+            "U+0E17 ท",
+            "U+0E18 ธ",
+            "U+0E19 น",
+            "U+0E1B ป",
+            "U+0E20 ภ",
+            "U+0E21 ม",
+            "U+0E22 ย",
+            "U+0E23 ร",
+            "U+0E25 ล",
+            "U+0E27 ว",
+            "U+0E29 ษ",
+            "U+0E2A ส",
+            "U+0E2B ห",
+            "U+0E2D อ",
+            "U+0E30 ะ",
+            "U+0E32 า",
+            "U+0E34 ิ",
+            "U+0E35 ี",
+            "U+0E37 ื",
+            "U+0E39 ู",
+            "U+0E40 เ",
+            "U+0E41 แ",
+            "U+0E43 ใ",
+            "U+0E44 ไ",
+            "U+0E47 ็",
+            "U+0E48 ่",
+            "U+0E49 ้"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing_glyphs": 0
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing_glyphs": 0
+        },
+        "Vietnamese NFC": {
+          "text": "ớ",
+          "scalars": [
+            "U+1EDB"
+          ],
+          "missing_glyphs": 1
+        },
+        "Vietnamese NFD": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+031B",
+            "U+0301"
+          ],
+          "missing_glyphs": 1
+        },
+        "Vietnamese alternate order": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+0301",
+            "U+031B"
+          ],
+          "missing_glyphs": 1
+        },
+        "Stacked marks": {
+          "text": "ā̤",
+          "scalars": [
+            "U+0061",
+            "U+0324",
+            "U+0304"
+          ],
+          "missing_glyphs": 1
+        },
+        "Turkish dotted I": {
+          "text": "İ İ ı",
+          "scalars": [
+            "U+0130",
+            "U+0020",
+            "U+0049",
+            "U+0307",
+            "U+0020",
+            "U+0131"
+          ],
+          "missing_glyphs": 0
+        },
+        "Joiners": {
+          "text": "fi f‍i f‌i",
+          "scalars": [
+            "U+0066",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200D",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200C",
+            "U+0069"
+          ],
+          "missing_glyphs": 0
+        },
+        "Supplied text preservation": {
+          "text": "é 𠮷 𝓐 👩🏽‍💻",
+          "scalars": [
+            "U+0065",
+            "U+0301",
+            "U+0020",
+            "U+20BB7",
+            "U+0020",
+            "U+1D4D0",
+            "U+0020",
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing_glyphs": 5
+        },
+        "Thai sara am encoded": {
+          "text": "น้ำ",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E33"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai sara am expanded": {
+          "text": "น้ํา",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E4D",
+            "U+0E32"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai tone order probe": {
+          "text": "นํ้า",
+          "scalars": [
+            "U+0E19",
+            "U+0E4D",
+            "U+0E49",
+            "U+0E32"
+          ],
+          "missing_glyphs": 4
+        },
+        "Thai tone on upper vowel": {
+          "text": "กิ่",
+          "scalars": [
+            "U+0E01",
+            "U+0E34",
+            "U+0E48"
+          ],
+          "missing_glyphs": 3
+        },
+        "Thai tone on lower vowel": {
+          "text": "กุ้",
+          "scalars": [
+            "U+0E01",
+            "U+0E38",
+            "U+0E49"
+          ],
+          "missing_glyphs": 3
+        }
+      },
+      "feature_changes_in_test_corpus": {},
+      "isolated_dlig_changes": null,
+      "shape_missing_glyphs": {
+        "English core": 0,
+        "Western Latin": 0,
+        "Central European": 0,
+        "Turkish": 0,
+        "Romanian and Baltic": 2,
+        "Vietnamese": 12,
+        "Classical Latin": 1,
+        "African Latin and IPA": 19,
+        "Cyrillic": 48,
+        "Greek": 32,
+        "Polytonic Greek": 25,
+        "Historic Latin": 5,
+        "Punctuation and symbols": 5,
+        "Unicode fallback": 17,
+        "Signature": 0,
+        "Ascenders and descenders": 0,
+        "Connections and ligatures": 0,
+        "Numbers": 0,
+        "Repeated letters": 0,
+        "Thai prose": 39,
+        "Thai vowels": 34,
+        "Thai stacked marks": 30,
+        "Thai descenders": 19,
+        "Thai sara am": 21,
+        "Thai numbers and punctuation": 16,
+        "Thai and Latin mixed": 19,
+        "Thai wrapping": 84,
+        "Latin NFC": 0,
+        "Latin NFD": 0,
+        "Vietnamese NFC": 1,
+        "Vietnamese NFD": 1,
+        "Vietnamese alternate order": 1,
+        "Stacked marks": 1,
+        "Turkish dotted I": 0,
+        "Joiners": 0,
+        "Supplied text preservation": 5,
+        "Thai sara am encoded": 4,
+        "Thai sara am expanded": 4,
+        "Thai tone order probe": 4,
+        "Thai tone on upper vowel": 3,
+        "Thai tone on lower vowel": 3,
+        "Vietnamese full NFC": 88,
+        "Vietnamese full NFD": 96
+      },
+      "overhang_extremes": {
+        "left_overhang_em": {
+          "text": "ƒ",
+          "em": 0.18896484375
+        },
+        "right_overhang_em": {
+          "text": "ď",
+          "em": 0.2607421875
+        }
+      },
+      "max_supported_case_ink_height_em": 1.25244140625,
+      "single_glyph_probes": 344,
+      "core_checks": [
+        "ASCII printable 95/95",
+        "English core shapes without missing glyphs",
+        "Western Latin shapes without missing glyphs",
+        "Signature shapes without missing glyphs",
+        "Latin NFC/NFD equivalent",
+        "Scalar inputs preserved",
+        "Finite ink and advance measurements",
+        "Only static native weight 400",
+        "CP1252 codec reference complete",
+        "CP1250 codec reference complete",
+        "CP1254 codec reference complete",
+        "CP1257 codec reference complete"
+      ],
+      "native_browser_labels": [
+        "English core",
+        "Western Latin",
+        "Latin NFC",
+        "Latin NFD"
+      ]
+    },
+    {
+      "family": "Sriracha",
+      "file": "Sriracha-Regular.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha/Sriracha-Regular.ttf",
+      "retrieved_from": "https://cdn.jsdelivr.net/gh/google/fonts@3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha/Sriracha-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 319896,
+      "blob_sha1": "ada2b01c981b0de76b7d621ce93f0df32de708d9",
+      "sha256": "c3128c30cb21e8724b792586c87059d1b5eceae10d9957ba2ab26c80bbed3669",
+      "binary_versions": [
+        "Version 1.002g"
+      ],
+      "postscript_names": [
+        "Sriracha-Regular"
+      ],
+      "weight": 400,
+      "glyphs": 965,
+      "unicode_mappings": 772,
+      "cmap_formats": [
+        4,
+        6
+      ],
+      "supplementary_mappings": 0,
+      "features": [
+        "aalt",
+        "ccmp",
+        "dlig",
+        "dnom",
+        "frac",
+        "kern",
+        "liga",
+        "locl",
+        "mark",
+        "mkmk",
+        "numr",
+        "ordn",
+        "sinf",
+        "subs",
+        "sups"
+      ],
+      "legacy_kern_pairs": 0,
+      "tables": [
+        "DSIG",
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "GlyphOrder",
+        "OS/2",
+        "cmap",
+        "cvt ",
+        "fpgm",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post",
+        "prep"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1220,
+        "hhea_descent": -550,
+        "typo_ascent": 750,
+        "typo_descent": -250,
+        "typo_line_gap": 200
+      },
+      "license_sha256": "1f00d1f970b4ea469b6936e599b599bb217edaab792e586658ef2e71cf438685",
+      "metadata_sha256": "9b2d4fe3e5f67f5508999f5b942c658a5d4cb41df47ddbdbe1f80ee0b8978f0c",
+      "reference_repertoires": {
+        "ASCII printable": {
+          "total": 95,
+          "covered": 95,
+          "missing": []
+        },
+        "CP1252 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1250 codec reference": {
+          "total": 217,
+          "covered": 217,
+          "missing": []
+        },
+        "CP1254 codec reference": {
+          "total": 215,
+          "covered": 215,
+          "missing": []
+        },
+        "CP1257 codec reference": {
+          "total": 210,
+          "covered": 210,
+          "missing": []
+        },
+        "CP1251 codec reference": {
+          "total": 221,
+          "covered": 127,
+          "missing": [
+            "U+0401 Ё",
+            "U+0402 Ђ",
+            "U+0403 Ѓ",
+            "U+0404 Є",
+            "U+0405 Ѕ",
+            "U+0406 І",
+            "U+0407 Ї",
+            "U+0408 Ј",
+            "U+0409 Љ",
+            "U+040A Њ",
+            "U+040B Ћ",
+            "U+040C Ќ",
+            "U+040E Ў",
+            "U+040F Џ",
+            "U+0410 А",
+            "U+0411 Б",
+            "U+0412 В",
+            "U+0413 Г",
+            "U+0414 Д",
+            "U+0415 Е",
+            "U+0416 Ж",
+            "U+0417 З",
+            "U+0418 И",
+            "U+0419 Й",
+            "U+041A К",
+            "U+041B Л",
+            "U+041C М",
+            "U+041D Н",
+            "U+041E О",
+            "U+041F П",
+            "U+0420 Р",
+            "U+0421 С",
+            "U+0422 Т",
+            "U+0423 У",
+            "U+0424 Ф",
+            "U+0425 Х",
+            "U+0426 Ц",
+            "U+0427 Ч",
+            "U+0428 Ш",
+            "U+0429 Щ",
+            "U+042A Ъ",
+            "U+042B Ы",
+            "U+042C Ь",
+            "U+042D Э",
+            "U+042E Ю",
+            "U+042F Я",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0436 ж",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё",
+            "U+0452 ђ",
+            "U+0453 ѓ",
+            "U+0454 є",
+            "U+0455 ѕ",
+            "U+0456 і",
+            "U+0457 ї",
+            "U+0458 ј",
+            "U+0459 љ",
+            "U+045A њ",
+            "U+045B ћ",
+            "U+045C ќ",
+            "U+045E ў",
+            "U+045F џ",
+            "U+0490 Ґ",
+            "U+0491 ґ"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "total": 90,
+          "covered": 90,
+          "missing": []
+        },
+        "Thai assigned Unicode block": {
+          "total": 87,
+          "covered": 87,
+          "missing": []
+        },
+        "Greek monotonic letters": {
+          "total": 69,
+          "covered": 4,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0391 Α",
+            "U+0392 Β",
+            "U+0393 Γ",
+            "U+0395 Ε",
+            "U+0396 Ζ",
+            "U+0397 Η",
+            "U+0398 Θ",
+            "U+0399 Ι",
+            "U+039A Κ",
+            "U+039B Λ",
+            "U+039C Μ",
+            "U+039D Ν",
+            "U+039E Ξ",
+            "U+039F Ο",
+            "U+03A0 Π",
+            "U+03A1 Ρ",
+            "U+03A3 Σ",
+            "U+03A4 Τ",
+            "U+03A5 Υ",
+            "U+03A6 Φ",
+            "U+03A7 Χ",
+            "U+03A8 Ψ",
+            "U+03AA Ϊ",
+            "U+03AB Ϋ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03AE ή",
+            "U+03AF ί",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B2 β",
+            "U+03B3 γ",
+            "U+03B4 δ",
+            "U+03B5 ε",
+            "U+03B6 ζ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BD ν",
+            "U+03BE ξ",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C3 σ",
+            "U+03C4 τ",
+            "U+03C5 υ",
+            "U+03C6 φ",
+            "U+03C7 χ",
+            "U+03C8 ψ",
+            "U+03C9 ω",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό",
+            "U+03CD ύ",
+            "U+03CE ώ"
+          ]
+        }
+      },
+      "samples": {
+        "English core": {
+          "text": "Brush lettering: A little handwritten note. HELLO! 0123456789.",
+          "covered": 33,
+          "total": 33,
+          "missing": []
+        },
+        "Western Latin": {
+          "text": "The quick brown fox jumps over the lazy dog. Café naïve Ångström Straße Æsir œuvre.",
+          "covered": 37,
+          "total": 37,
+          "missing": []
+        },
+        "Central European": {
+          "text": "Zażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy. Ąą Łł Őő Űű.",
+          "covered": 46,
+          "total": 46,
+          "missing": []
+        },
+        "Turkish": {
+          "text": "İstanbul, Iğdır, ıslak çiçek. İı Iı Ğğ Şş Çç Öö Üü.",
+          "covered": 27,
+          "total": 27,
+          "missing": []
+        },
+        "Romanian and Baltic": {
+          "text": "Șș Țț Ăă Ââ Îî · Āā Ēē Ģģ Ķķ Ļļ Ņņ Ūū Žž.",
+          "covered": 28,
+          "total": 28,
+          "missing": []
+        },
+        "Vietnamese": {
+          "text": "Tiếng Việt: Trường, tiếng, ắ ề ữ ộ. Chữ viết có dấu.",
+          "covered": 26,
+          "total": 26,
+          "missing": []
+        },
+        "Classical Latin": {
+          "text": "Lingua Latīna: ā ē ī ō ū ȳ · ă ĕ ĭ ŏ ŭ · Rōma aeterna.",
+          "covered": 24,
+          "total": 25,
+          "missing": [
+            "U+0233 ȳ"
+          ]
+        },
+        "African Latin and IPA": {
+          "text": "Ɛɛ Ɔɔ Ŋŋ Ɲɲ Ɓɓ Ɗɗ Ƴƴ · /t͡ʃ/ /ɹ/ /ə/ · a̤ a̰ ḁ.",
+          "covered": 9,
+          "total": 26,
+          "missing": [
+            "U+0181 Ɓ",
+            "U+0186 Ɔ",
+            "U+018A Ɗ",
+            "U+0190 Ɛ",
+            "U+019D Ɲ",
+            "U+01B3 Ƴ",
+            "U+01B4 ƴ",
+            "U+0253 ɓ",
+            "U+0254 ɔ",
+            "U+0257 ɗ",
+            "U+025B ɛ",
+            "U+0272 ɲ",
+            "U+0279 ɹ",
+            "U+0283 ʃ",
+            "U+0325 ̥",
+            "U+0330 ̰",
+            "U+0361 ͡"
+          ]
+        },
+        "Cyrillic": {
+          "text": "Съешь ещё этих мягких французских булок, да выпей чаю. Ёё Йй.",
+          "covered": 2,
+          "total": 37,
+          "missing": [
+            "U+0401 Ё",
+            "U+0419 Й",
+            "U+0421 С",
+            "U+0430 а",
+            "U+0431 б",
+            "U+0432 в",
+            "U+0433 г",
+            "U+0434 д",
+            "U+0435 е",
+            "U+0437 з",
+            "U+0438 и",
+            "U+0439 й",
+            "U+043A к",
+            "U+043B л",
+            "U+043C м",
+            "U+043D н",
+            "U+043E о",
+            "U+043F п",
+            "U+0440 р",
+            "U+0441 с",
+            "U+0442 т",
+            "U+0443 у",
+            "U+0444 ф",
+            "U+0445 х",
+            "U+0446 ц",
+            "U+0447 ч",
+            "U+0448 ш",
+            "U+0449 щ",
+            "U+044A ъ",
+            "U+044B ы",
+            "U+044C ь",
+            "U+044D э",
+            "U+044E ю",
+            "U+044F я",
+            "U+0451 ё"
+          ]
+        },
+        "Greek": {
+          "text": "Ελληνικά: Καλημέρα κόσμε. Ά Έ Ή Ί Ό Ύ Ώ ϊ ΐ ϋ ΰ.",
+          "covered": 3,
+          "total": 28,
+          "missing": [
+            "U+0386 Ά",
+            "U+0388 Έ",
+            "U+0389 Ή",
+            "U+038A Ί",
+            "U+038C Ό",
+            "U+038E Ύ",
+            "U+038F Ώ",
+            "U+0390 ΐ",
+            "U+0395 Ε",
+            "U+039A Κ",
+            "U+03AC ά",
+            "U+03AD έ",
+            "U+03B0 ΰ",
+            "U+03B1 α",
+            "U+03B5 ε",
+            "U+03B7 η",
+            "U+03B9 ι",
+            "U+03BA κ",
+            "U+03BB λ",
+            "U+03BD ν",
+            "U+03C1 ρ",
+            "U+03C3 σ",
+            "U+03CA ϊ",
+            "U+03CB ϋ",
+            "U+03CC ό"
+          ]
+        },
+        "Polytonic Greek": {
+          "text": "ἄνθρωπος · Ἀθήνη · ᾠδή · ῥυθμός · ἀρχή.",
+          "covered": 4,
+          "total": 21,
+          "missing": [
+            "U+03AE ή",
+            "U+03B4 δ",
+            "U+03B7 η",
+            "U+03B8 θ",
+            "U+03BD ν",
+            "U+03BF ο",
+            "U+03C1 ρ",
+            "U+03C2 ς",
+            "U+03C5 υ",
+            "U+03C7 χ",
+            "U+03C9 ω",
+            "U+03CC ό",
+            "U+1F00 ἀ",
+            "U+1F04 ἄ",
+            "U+1F08 Ἀ",
+            "U+1FA0 ᾠ",
+            "U+1FE5 ῥ"
+          ]
+        },
+        "Historic Latin": {
+          "text": "ſ ꝛ ꝑ þ ð ƿ ȝ · ligatures fi fl ffi",
+          "covered": 13,
+          "total": 18,
+          "missing": [
+            "U+017F ſ",
+            "U+01BF ƿ",
+            "U+021D ȝ",
+            "U+A751 ꝑ",
+            "U+A75B ꝛ"
+          ]
+        },
+        "Punctuation and symbols": {
+          "text": "“Quotes” ‘apostrophe’ — – … ′ ″ € £ $ µ → ⇒ ∫ ∑ x² H₂O",
+          "covered": 31,
+          "total": 32,
+          "missing": [
+            "U+21D2 ⇒"
+          ]
+        },
+        "Unicode fallback": {
+          "text": "中文 日本語 हिन्दी 𠮷 𝓐 🫫 👩🏽‍💻",
+          "covered": 0,
+          "total": 17,
+          "missing": [
+            "U+0926 द",
+            "U+0928 न",
+            "U+0939 ह",
+            "U+093F ि",
+            "U+0940 ी",
+            "U+094D ्",
+            "U+4E2D 中",
+            "U+6587 文",
+            "U+65E5 日",
+            "U+672C 本",
+            "U+8A9E 語",
+            "U+1D4D0 𝓐",
+            "U+1F3FD 🏽",
+            "U+1F469 👩",
+            "U+1F4BB 💻",
+            "U+1FAEB 🫫",
+            "U+20BB7 𠮷"
+          ]
+        },
+        "Signature": {
+          "text": "Ava Elizabeth Johnson — William Fitzgerald",
+          "covered": 22,
+          "total": 22,
+          "missing": []
+        },
+        "Ascenders and descenders": {
+          "text": "Agnes Jeffrey Sydney · fj fy gy Qj Ty Wg · Ágj Épq Ýj",
+          "covered": 21,
+          "total": 21,
+          "missing": []
+        },
+        "Connections and ligatures": {
+          "text": "office afflict difficult flourish ffi ffl fi fl ff fj tt st Th ll",
+          "covered": 15,
+          "total": 15,
+          "missing": []
+        },
+        "Numbers": {
+          "text": "0123456789 · 1/2 3/4 1st 2nd 3rd · 2026",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Repeated letters": {
+          "text": "aaaa bbbb eeee llll oooo · balloon coffee little tomorrow · AA EE OO",
+          "covered": 17,
+          "total": 17,
+          "missing": []
+        },
+        "Thai prose": {
+          "text": "ภาษาไทย: สวัสดีครับ เรียนภาษาไทยด้วยลายมือ",
+          "covered": 22,
+          "total": 22,
+          "missing": []
+        },
+        "Thai vowels": {
+          "text": "กิ กี กึ กื กุ กู กั กํ ก่ ก้ ก๊ ก๋ เก แก โก ใก ไก",
+          "covered": 18,
+          "total": 18,
+          "missing": []
+        },
+        "Thai stacked marks": {
+          "text": "กิ่ กี้ กึ๊ กื๋ กุ่ กู้ ปี่ ปิ่ ฝี่ ฟิ้",
+          "covered": 14,
+          "total": 14,
+          "missing": []
+        },
+        "Thai descenders": {
+          "text": "ญู ฐู ฎุ ฏุ ฐิ ปู่ ญุ ฤๅ ฦๅ",
+          "covered": 12,
+          "total": 12,
+          "missing": []
+        },
+        "Thai sara am": {
+          "text": "กำ ก่ำ น้ำ ช้ำ น้ำใจ",
+          "covered": 8,
+          "total": 8,
+          "missing": []
+        },
+        "Thai numbers and punctuation": {
+          "text": "๐๑๒๓๔๕๖๗๘๙ ฿ ๆ ฯ ๏ ๚ ๛",
+          "covered": 16,
+          "total": 16,
+          "missing": []
+        },
+        "Thai and Latin mixed": {
+          "text": "ภาษาไทย Café 2026: กิ่ กุ้ น้ำ · Tiếng Việt",
+          "covered": 30,
+          "total": 30,
+          "missing": []
+        },
+        "Thai wrapping": {
+          "text": "ภาษาไทยเป็นภาษาที่สวยงามการเขียนด้วยลายมือช่วยให้ข้อความดูเป็นธรรมชาติและอ่านได้ง่าย",
+          "covered": 34,
+          "total": 34,
+          "missing": []
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing_glyphs": 0
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing_glyphs": 0
+        },
+        "Vietnamese NFC": {
+          "text": "ớ",
+          "scalars": [
+            "U+1EDB"
+          ],
+          "missing_glyphs": 0
+        },
+        "Vietnamese NFD": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+031B",
+            "U+0301"
+          ],
+          "missing_glyphs": 0
+        },
+        "Vietnamese alternate order": {
+          "text": "ớ",
+          "scalars": [
+            "U+006F",
+            "U+0301",
+            "U+031B"
+          ],
+          "missing_glyphs": 0
+        },
+        "Stacked marks": {
+          "text": "ā̤",
+          "scalars": [
+            "U+0061",
+            "U+0324",
+            "U+0304"
+          ],
+          "missing_glyphs": 0
+        },
+        "Turkish dotted I": {
+          "text": "İ İ ı",
+          "scalars": [
+            "U+0130",
+            "U+0020",
+            "U+0049",
+            "U+0307",
+            "U+0020",
+            "U+0131"
+          ],
+          "missing_glyphs": 0
+        },
+        "Joiners": {
+          "text": "fi f‍i f‌i",
+          "scalars": [
+            "U+0066",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200D",
+            "U+0069",
+            "U+0020",
+            "U+0066",
+            "U+200C",
+            "U+0069"
+          ],
+          "missing_glyphs": 0
+        },
+        "Supplied text preservation": {
+          "text": "é 𠮷 𝓐 👩🏽‍💻",
+          "scalars": [
+            "U+0065",
+            "U+0301",
+            "U+0020",
+            "U+20BB7",
+            "U+0020",
+            "U+1D4D0",
+            "U+0020",
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing_glyphs": 5
+        },
+        "Thai sara am encoded": {
+          "text": "น้ำ",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E33"
+          ],
+          "missing_glyphs": 0
+        },
+        "Thai sara am expanded": {
+          "text": "น้ํา",
+          "scalars": [
+            "U+0E19",
+            "U+0E49",
+            "U+0E4D",
+            "U+0E32"
+          ],
+          "missing_glyphs": 0
+        },
+        "Thai tone order probe": {
+          "text": "นํ้า",
+          "scalars": [
+            "U+0E19",
+            "U+0E4D",
+            "U+0E49",
+            "U+0E32"
+          ],
+          "missing_glyphs": 0
+        },
+        "Thai tone on upper vowel": {
+          "text": "กิ่",
+          "scalars": [
+            "U+0E01",
+            "U+0E34",
+            "U+0E48"
+          ],
+          "missing_glyphs": 0
+        },
+        "Thai tone on lower vowel": {
+          "text": "กุ้",
+          "scalars": [
+            "U+0E01",
+            "U+0E38",
+            "U+0E49"
+          ],
+          "missing_glyphs": 0
+        }
+      },
+      "feature_changes_in_test_corpus": {
+        "dlig": [],
+        "frac": [
+          "Numbers"
+        ],
+        "kern": [
+          "Kerning"
+        ],
+        "liga": [
+          "Latin connections",
+          "Repeated forms",
+          "Kerning",
+          "Numbers"
+        ],
+        "locl": [],
+        "mark": [],
+        "mkmk": [
+          "Thai marks"
+        ],
+        "ordn": [],
+        "sinf": [
+          "Numbers"
+        ],
+        "subs": [
+          "Numbers"
+        ],
+        "sups": [
+          "Numbers"
+        ]
+      },
+      "isolated_dlig_changes": true,
+      "shape_missing_glyphs": {
+        "English core": 0,
+        "Western Latin": 0,
+        "Central European": 0,
+        "Turkish": 0,
+        "Romanian and Baltic": 0,
+        "Vietnamese": 0,
+        "Classical Latin": 0,
+        "African Latin and IPA": 17,
+        "Cyrillic": 48,
+        "Greek": 29,
+        "Polytonic Greek": 24,
+        "Historic Latin": 5,
+        "Punctuation and symbols": 1,
+        "Unicode fallback": 17,
+        "Signature": 0,
+        "Ascenders and descenders": 0,
+        "Connections and ligatures": 0,
+        "Numbers": 0,
+        "Repeated letters": 0,
+        "Thai prose": 0,
+        "Thai vowels": 0,
+        "Thai stacked marks": 0,
+        "Thai descenders": 0,
+        "Thai sara am": 0,
+        "Thai numbers and punctuation": 0,
+        "Thai and Latin mixed": 0,
+        "Thai wrapping": 0,
+        "Latin NFC": 0,
+        "Latin NFD": 0,
+        "Vietnamese NFC": 0,
+        "Vietnamese NFD": 0,
+        "Vietnamese alternate order": 0,
+        "Stacked marks": 0,
+        "Turkish dotted I": 0,
+        "Joiners": 0,
+        "Supplied text preservation": 5,
+        "Thai sara am encoded": 0,
+        "Thai sara am expanded": 0,
+        "Thai tone order probe": 0,
+        "Thai tone on upper vowel": 0,
+        "Thai tone on lower vowel": 0,
+        "Vietnamese full NFC": 0,
+        "Vietnamese full NFD": 0
+      },
+      "overhang_extremes": {
+        "left_overhang_em": {
+          "text": "ู",
+          "em": 0.518
+        },
+        "right_overhang_em": {
+          "text": "̈",
+          "em": 0.44
+        }
+      },
+      "max_supported_case_ink_height_em": 1.627,
+      "single_glyph_probes": 641,
+      "core_checks": [
+        "ASCII printable 95/95",
+        "English core shapes without missing glyphs",
+        "Western Latin shapes without missing glyphs",
+        "Signature shapes without missing glyphs",
+        "Latin NFC/NFD equivalent",
+        "Scalar inputs preserved",
+        "Finite ink and advance measurements",
+        "Only static native weight 400",
+        "CP1252 codec reference complete",
+        "CP1250 codec reference complete",
+        "CP1254 codec reference complete",
+        "CP1257 codec reference complete",
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9 complete",
+        "Thai assigned Unicode block complete",
+        "Thai stacked marks shapes without missing glyphs",
+        "Thai and Latin mixed shapes without missing glyphs",
+        "Thai wrapping shapes without missing glyphs",
+        "Thai tone order probe shapes without missing glyphs",
+        "Thai sara am encoded shapes without missing glyphs",
+        "Thai vowels shapes without missing glyphs",
+        "Thai numbers and punctuation shapes without missing glyphs",
+        "Thai descenders shapes without missing glyphs",
+        "Thai sara am shapes without missing glyphs",
+        "Thai prose shapes without missing glyphs",
+        "Thai tone on upper vowel shapes without missing glyphs",
+        "Thai tone on lower vowel shapes without missing glyphs",
+        "Thai sara am expanded shapes without missing glyphs",
+        "Vietnamese NFC equivalent to Vietnamese NFD",
+        "Vietnamese NFC equivalent to Vietnamese alternate order",
+        "Vietnamese full NFC equivalent to Vietnamese full NFD",
+        "Thai mkmk affects stacked-mark sample",
+        "Discretionary ligatures work with liga off"
+      ],
+      "native_browser_labels": [
+        "English core",
+        "Western Latin",
+        "Latin NFC",
+        "Latin NFD",
+        "Vietnamese",
+        "Vietnamese NFD",
+        "Thai prose",
+        "Thai stacked marks",
+        "Thai sara am encoded"
+      ]
+    }
+  ],
+  "local_artifacts": {
+    "root": "build/latin-brush-round3-20261205",
+    "coverage": "report/coverage.json",
+    "font_sources": "test-manifest.json",
+    "browser": "report/browser-results.json",
+    "screenshots": "report/gallery.html",
+    "comparison": "report/comparison.png"
+  },
+  "sources": [
+    "https://fonts.google.com/specimen/Sriracha",
+    "https://fonts.google.com/specimen/Caveat+Brush",
+    "https://github.com/google/fonts/blob/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/DESCRIPTION.en_us.html"
+  ]
+}

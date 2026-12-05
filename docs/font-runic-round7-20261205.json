@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-05",
+  "round": 7,
+  "scope": "local-font-audit-only",
+  "app_integrated": false,
+  "system_fonts_installed": false,
+  "android_device_verified": false,
+  "artifact_root": "build/historical-font-rounds6-7-20261205/round7",
+  "tools": {
+    "fonttools": "4.61.1",
+    "uharfbuzz": "0.57.0",
+    "harfbuzz": "15.0.0",
+    "ucd": "18.0.0",
+    "python_ucd": "16.0.0",
+    "browser": "153.0.8010.12"
+  },
+  "ucd_hashes": {
+    "UnicodeData.txt": "0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950",
+    "Blocks.txt": "a58f8d322f3c5e254f9f97b1cbf76a454a7e02de6ac35619a5e4f27aaabfd553",
+    "ReadMe.txt": "b0ea442f29dee90584aacd3665a6e1ce87ffc917a4d31f34e1916d2d6f7f9205"
+  },
+  "core_assertions_passed": 160,
+  "shaping_cases_recorded_including_negative_probes": 774,
+  "browser_scenarios_passed": 16,
+  "matrix": {
+    "width_px": [
+      320,
+      440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "font_scale": [
+      1,
+      1.3
+    ]
+  },
+  "external_requests": 0,
+  "javascript_errors": 0,
+  "evidence_sha256": {
+    "coverage.json": "9877716a33492874242bae1d24ec5b9253de95d8846ca62ee499bb2bb426fe1e",
+    "browser-results.json": "0964c5b648dea560a07dca3ac9a726aad39d2ff0de742d99a41ee2ca9d9c7981",
+    "comparison.png": "81a5f324d5a62bb3d23527e83c8a90f0e48fe9af921818e68cca63c2e957bfd7"
+  },
+  "limitations": [
+    "Local HarfBuzz and Chromium only; Android native, WebView, device and export paths were not tested.",
+    "Negative probes and system fallback are recorded separately from direct cmap support.",
+    "No UVS mapping is present; unofficial variation support from separate BabelStone fonts is not assumed.",
+    "Glyph coverage does not establish historical authenticity or a translation.",
+    "Latin transliteration, CJK, emoji and other scripts require separate fallback fonts."
+  ],
+  "fonts": [
+    {
+      "family": "Noto Sans Runic",
+      "file": "NotoSansRunic-Regular.ttf",
+      "source": "https://github.com/google/fonts/blob/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosansrunic/NotoSansRunic-Regular.ttf",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "bytes": 55800,
+      "blob_sha1": "57b2db815c219b0e217d592183618e2a133e0dbc",
+      "sha256": "615b6c1166a8c51816dc1536784acbf486547e3bed03dbfdd70910e10066793b",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 2.002; ttfautohint (v1.8.4.7-5d5b)"
+      ],
+      "postscript_names": [
+        "NotoSansRunic-Regular"
+      ],
+      "glyphs": 431,
+      "unicode_mappings": 426,
+      "supplementary_mappings": 0,
+      "cmap_formats": [
+        4
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "ccmp",
+        "kern",
+        "locl",
+        "mark",
+        "mkmk",
+        "ordn"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1069,
+        "hhea_descent": -293,
+        "typo_ascent": 1069,
+        "typo_descent": -293,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Runic assigned": {
+          "total": 89,
+          "covered": 89,
+          "missing_count": 0,
+          "missing_codepoints": [],
+          "missing_list_truncated": false
+        }
+      },
+      "selected_sample_coverage": {
+        "Latin reference": {
+          "total": 15,
+          "covered": 13,
+          "missing_count": 2,
+          "missing_codepoints": [
+            "U+01EB",
+            "U+0280"
+          ],
+          "missing_list_truncated": false
+        }
+      },
+      "mirrored_rtlm_substitutions": [],
+      "declared_zwj_ligatures_supported": 0
+    },
+    {
+      "family": "BabelStone Runic",
+      "file": "BabelStoneRunic.ttf",
+      "source": "https://www.babelstone.co.uk/Fonts/Runic.html",
+      "download_url": "https://www.babelstone.co.uk/Fonts/Download/BabelStoneRunic.ttf",
+      "bytes": 57444,
+      "sha256": "ea2e72bb807388212c8abecb2f806aff5ea6a278b5a337d506b18b3134533561",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 7.004 November 9, 2023"
+      ],
+      "postscript_names": [
+        "BabelStoneRunic"
+      ],
+      "glyphs": 339,
+      "unicode_mappings": 198,
+      "supplementary_mappings": 0,
+      "cmap_formats": [
+        4
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "liga",
+        "rtlm"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 2048,
+        "hhea_ascent": 2200,
+        "hhea_descent": -400,
+        "typo_ascent": 1634,
+        "typo_descent": -410,
+        "typo_line_gap": 205
+      },
+      "axes": [],
+      "coverage": {
+        "Runic assigned": {
+          "total": 89,
+          "covered": 89,
+          "missing_count": 0,
+          "missing_codepoints": [],
+          "missing_list_truncated": false
+        }
+      },
+      "selected_sample_coverage": {
+        "Latin reference": {
+          "total": 15,
+          "covered": 6,
+          "missing_count": 9,
+          "missing_codepoints": [
+            "U+00B7",
+            "U+00E6",
+            "U+00E9",
+            "U+00F0",
+            "U+00FE",
+            "U+014B",
+            "U+0153",
+            "U+01EB",
+            "U+0280"
+          ],
+          "missing_list_truncated": false
+        }
+      },
+      "mirrored_rtlm_substitutions": [
+        "U+16A0",
+        "U+16A1",
+        "U+16A2",
+        "U+16A3",
+        "U+16A4",
+        "U+16A5",
+        "U+16A6",
+        "U+16A7",
+        "U+16A8",
+        "U+16A9",
+        "U+16AA",
+        "U+16AB",
+        "U+16AC",
+        "U+16AD",
+        "U+16AE",
+        "U+16AF",
+        "U+16B0",
+        "U+16B1",
+        "U+16B2",
+        "U+16B3",
+        "U+16B4",
+        "U+16B5",
+        "U+16B6",
+        "U+16B7",
+        "U+16B8",
+        "U+16B9",
+        "U+16BA",
+        "U+16BB",
+        "U+16BC",
+        "U+16BD",
+        "U+16BE",
+        "U+16BF",
+        "U+16C0",
+        "U+16C1",
+        "U+16C2",
+        "U+16C3",
+        "U+16C4",
+        "U+16C5",
+        "U+16C6",
+        "U+16C7",
+        "U+16C8",
+        "U+16C9",
+        "U+16CA",
+        "U+16CB",
+        "U+16CC",
+        "U+16CD",
+        "U+16CE",
+        "U+16CF",
+        "U+16D0",
+        "U+16D1",
+        "U+16D2",
+        "U+16D3",
+        "U+16D4",
+        "U+16D5",
+        "U+16D6",
+        "U+16D7",
+        "U+16D8",
+        "U+16D9",
+        "U+16DA",
+        "U+16DB",
+        "U+16DC",
+        "U+16DD",
+        "U+16DE",
+        "U+16DF",
+        "U+16E0",
+        "U+16E1",
+        "U+16E2",
+        "U+16E3",
+        "U+16E4",
+        "U+16E5",
+        "U+16E6",
+        "U+16E7",
+        "U+16E8",
+        "U+16E9",
+        "U+16EA",
+        "U+16EB",
+        "U+16EC",
+        "U+16ED",
+        "U+16EE",
+        "U+16EF",
+        "U+16F0",
+        "U+16F1",
+        "U+16F2",
+        "U+16F3",
+        "U+16F4",
+        "U+16F5",
+        "U+16F6",
+        "U+16F7",
+        "U+16F8"
+      ],
+      "declared_zwj_ligatures_supported": 26
+    }
+  ],
+  "declared_binds": [
+    {
+      "text": "ᚠ‍ᚠ",
+      "glyph": "uni16A0.16A0"
+    },
+    {
+      "text": "ᚨ‍ᛉ",
+      "glyph": "uni16A8.16C9"
+    },
+    {
+      "text": "ᚩ‍ᚢ",
+      "glyph": "uni16A9.16A2"
+    },
+    {
+      "text": "ᚩ‍ᚱ",
+      "glyph": "uni16A9.16B1"
+    },
+    {
+      "text": "ᚩ‍ᛡ",
+      "glyph": "uni16A9.16E1"
+    },
+    {
+      "text": "ᚪ‍ᚱ",
+      "glyph": "uni16AA.16B1"
+    },
+    {
+      "text": "ᚪ‍ᛡ",
+      "glyph": "uni16AA.16E1"
+    },
+    {
+      "text": "ᚮ‍ᚱ",
+      "glyph": "uni16AE.16B1"
+    },
+    {
+      "text": "ᚱ‍ᚱ",
+      "glyph": "uni16B1.16B1"
+    },
+    {
+      "text": "ᚷ‍ᚨ",
+      "glyph": "uni16B7.16A8"
+    },
+    {
+      "text": "ᚺ‍ᚨ",
+      "glyph": "uni16BA.16A8"
+    },
+    {
+      "text": "ᚺ‍ᛖ",
+      "glyph": "uni16BA.16D6"
+    },
+    {
+      "text": "ᚻ‍ᚪ",
+      "glyph": "uni16BB.16AA"
+    },
+    {
+      "text": "ᚻ‍ᚹ",
+      "glyph": "uni16BB.16B9"
+    },
+    {
+      "text": "ᛁ‍ᛜ",
+      "glyph": "uni16C1.16DC"
+    },
+    {
+      "text": "ᛆ‍ᚦ",
+      "glyph": "uni16C6.16A6"
+    },
+    {
+      "text": "ᛋ‍ᛋ",
+      "glyph": "uni16CB.16CB"
+    },
+    {
+      "text": "ᛖ‍ᚱ",
+      "glyph": "uni16D6.16B1"
+    },
+    {
+      "text": "ᛖ‍ᛗ",
+      "glyph": "uni16D6.16D7"
+    },
+    {
+      "text": "ᛖ‍ᛡ",
+      "glyph": "uni16D6.16E1"
+    },
+    {
+      "text": "ᛗ‍ᚪ",
+      "glyph": "uni16D7.16AA"
+    },
+    {
+      "text": "ᛗ‍ᚫ",
+      "glyph": "uni16D7.16AB"
+    },
+    {
+      "text": "ᛗ‍ᛖ",
+      "glyph": "uni16D7.16D6"
+    },
+    {
+      "text": "ᛗ‍ᛗ",
+      "glyph": "uni16D7.16D7"
+    },
+    {
+      "text": "ᛞ‍ᚫ",
+      "glyph": "uni16DE.16AB"
+    },
+    {
+      "text": "ᛞ‍ᛞ",
+      "glyph": "uni16DE.16DE"
+    }
+  ],
+  "verified": [
+    "Both fonts cover and shape all 89 assigned UCD18 Runic characters.",
+    "All 26 ZWJ binds tested with plain, ZWNJ and liga-disabled controls in HarfBuzz and Chromium.",
+    "Unknown bind remains two visible letters.",
+    "dir=rtl preserves strong-LTR rune order; explicit bdo override reverses visual order.",
+    "BabelStone rtlm changes actual pixels; Noto has no rtlm substitution.",
+    "Source, selection and ZWJ preserved; representative ink probes do not clip."
+  ],
+  "cdp_note": "Unjoined ZWJ/ZWNJ sequences count three CDP glyphs including one invisible control; two visible letters.",
+  "upstream_page_discrepancies": [
+    "U+202D is LRO, not RLO; U+202E is RLO.",
+    "F-F codepoint column says 16A0/16A9; displayed sample and GSUB use 16A0/16A0.",
+    "S-S codepoint column says 16CB/16BC; displayed sample and GSUB use 16CB/16CB.",
+    "Page lists 23 bind rows; fixed binary defines 26."
+  ],
+  "integrity_note": "BabelStone official HTTPS bytes and source snapshot are locally hashed; no independent upstream digest was published.",
+  "recommendation": "Noto for standard text; BabelStone when declared bind runes or explicit mirrored RTL layouts are required."
+}

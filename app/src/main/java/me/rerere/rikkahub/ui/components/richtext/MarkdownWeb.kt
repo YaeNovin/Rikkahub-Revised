@@ -43,6 +43,9 @@ internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, co
     }
     val payload = buildJsonObject { fragments.forEach { (token, html) -> put(token, html) } }.toString().toJavaScriptStringLiteral()
     return htmlTemplate
+        .replace("{{LOCAL_FONT_ALIASES_JSON}}", buildJsonObject {
+            me.rerere.rikkahub.data.render.LocalFontStyles.aliases.forEach { (alias, id) -> put(alias, id) }
+        }.toString().toJavaScriptStringLiteral())
         .replace("{{CHAT_FONT_FAMILY}}", chatFont.toProseCssFont())
         .replace("{{BUNDLED_EMOJI}}", bundledEmoji.toString())
         .replace("{{USER_MESSAGE_MODE}}", (renderMode == MarkdownRenderMode.USER_MESSAGE).toString())

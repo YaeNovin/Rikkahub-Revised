@@ -1,0 +1,402 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "scope": "Selected Japanese P1 preparation; both candidate fonts remain PLANNED and test-APK-only",
+  "production_available_font_ids": [
+    "caveat"
+  ],
+  "planned_japanese_font_ids": [
+    "klee-one",
+    "hina-mincho"
+  ],
+  "selected": [
+    {
+      "id": "klee-one",
+      "file": "KleeOne-Regular.ttf",
+      "bytes": 8724204,
+      "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a",
+      "versions": [
+        "Version 1.100"
+      ],
+      "weight": 400,
+      "license_sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38",
+      "direct_probe_missing": [
+        "U+3031",
+        "U+3032",
+        "U+29E3D"
+      ],
+      "direct_combining_dakuten": false,
+      "reference_repertoires": {
+        "JIS X 0208 via iso2022_jp codec": {
+          "total": 6879,
+          "covered": 6879,
+          "missing": []
+        },
+        "CP932 non-private-use codec repertoire": {
+          "total": 7326,
+          "covered": 7316,
+          "missing": [
+            "U+2225",
+            "U+5307",
+            "U+5BEC",
+            "U+661E",
+            "U+7462",
+            "U+7D5C",
+            "U+9755",
+            "U+F929",
+            "U+FA15",
+            "U+FA24"
+          ]
+        }
+      },
+      "app_state": "planned_not_packaged",
+      "explicit_uvs_count": 0,
+      "canonical_kana_pairs_audited": 58
+    },
+    {
+      "id": "hina-mincho",
+      "file": "HinaMincho-Regular.ttf",
+      "bytes": 6451924,
+      "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0",
+      "versions": [
+        "Version 1.100"
+      ],
+      "weight": 400,
+      "license_sha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba",
+      "direct_probe_missing": [
+        "U+2016",
+        "U+3000",
+        "U+30FE",
+        "U+3031",
+        "U+3032",
+        "U+3033",
+        "U+3034",
+        "U+3035",
+        "U+20BB7",
+        "U+29E3D"
+      ],
+      "direct_combining_dakuten": true,
+      "reference_repertoires": {
+        "JIS X 0208 via iso2022_jp codec": {
+          "total": 6879,
+          "covered": 6876,
+          "missing": [
+            "U+2016",
+            "U+3000",
+            "U+30FE"
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "total": 7326,
+          "covered": 7322,
+          "missing": [
+            "U+2211",
+            "U+3000",
+            "U+30FE",
+            "U+FFE4"
+          ]
+        }
+      },
+      "app_state": "planned_not_packaged",
+      "explicit_uvs_count": 0,
+      "canonical_kana_pairs_audited": 58
+    }
+  ],
+  "audit": {
+    "path": "build/japanese-font-p1-20261205/audit.json",
+    "bytes": 50624,
+    "sha256": "6787f00284c7f442e00112625b8c3789be195810704395ce8805beef8abc447a"
+  },
+  "implementation": [
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/JapaneseKanaText.kt",
+      "bytes": 4622,
+      "sha256": "e776dac5c0157c4b95f5c4c0cd01d6aa6b25df1f20143e6bf969278f96e6c04b"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/LocalFontText.kt",
+      "bytes": 5209,
+      "sha256": "19c6af0305ee6180e30c867dd74d583dbc9ba81c6e1a8a7c59734809f4e2cb67"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/LocalFontInk.kt",
+      "bytes": 4150,
+      "sha256": "de4511a7f8cd06957a159c292b4ccbf26d3321361646ae46f5bdfbdca3c398e0"
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/local-fonts-manifest.json",
+      "bytes": 5803,
+      "sha256": "e12c5a5fb67f67695cf8319bb601c772b1078cad1e41644a84f72ed34d015eb7"
+    }
+  ],
+  "build": {
+    "status": "passed",
+    "offline": true,
+    "workers": 1,
+    "heap_mib": 2048,
+    "test_heap_mib": 384,
+    "log": "build/reports/qa-build/20261205-142712/attempt-1.log",
+    "apks": [
+      {
+        "path": "app/build/outputs/apk/debug/app-arm64-v8a-debug.apk",
+        "bytes": 108247591,
+        "sha256": "f11ad538ecc84a841fc83c53c57f9c2a654c2a5a3e9d9d212e1d9378982b1bb3"
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "bytes": 25771392,
+        "sha256": "c5cc5eb6236113cf968239b1ffefebbe9abb6365bdf2132c7a51e9d8a72caac9"
+      }
+    ]
+  },
+  "jvm": {
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "result_directory": "app/build/test-results/testDebugUnitTest",
+    "suites": [
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.CategorizedCapabilitiesToolsTest",
+        "tests": 10
+      },
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.RenderingToolsTest",
+        "tests": 10
+      },
+      {
+        "class": "me.rerere.rikkahub.data.render.LocalFontRegistryTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicClusterBoundaryTest",
+        "tests": 1
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicInlineCodeTest",
+        "tests": 12
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicProseTest",
+        "tests": 15
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineContentMetricsTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineProseBoundaryTest",
+        "tests": 8
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.JapaneseFontPlanTest",
+        "tests": 6
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontFoundationPageTest",
+        "tests": 1
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontStylesTest",
+        "tests": 11
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownIntegrationTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownTableTest",
+        "tests": 8
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.SymbolTypographyPageTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.UnicodeSymbolTextTest",
+        "tests": 5
+      },
+      {
+        "class": "me.rerere.rikkahub.utils.TextClustersTest",
+        "tests": 2
+      }
+    ]
+  },
+  "browser": {
+    "passed": 48,
+    "external_requests": 0,
+    "javascript_errors": 0,
+    "reports": [
+      {
+        "passed": 32,
+        "path": "app/build/reports/japanese-fonts/browser-results.json",
+        "bytes": 32275,
+        "sha256": "f002d5b0ce82c5b514e719fa3bc55eb511451e523c83b0c7652870e52a286543"
+      },
+      {
+        "passed": 16,
+        "path": "app/build/reports/font-foundation/browser-results.json",
+        "bytes": 18891,
+        "sha256": "af11fd99d6b47a289910fc630ccf6e42b85a96439c8ade7ea1ac86025a524be1"
+      }
+    ]
+  },
+  "device": {
+    "model": "vivo V2301A",
+    "android": "16",
+    "sdk": 36,
+    "webview": "150.0.7871.181",
+    "package": "me.rerere.rikkahub.revised.fontfoundationqa",
+    "variant": "isolated Debug",
+    "transport": "USB",
+    "tests_passed": 2,
+    "native_scenes": 8,
+    "web_scenes": 8,
+    "screenshots": 16,
+    "instrumentation": {
+      "path": "build/japanese-font-p1-20261205/device/instrumentation.txt",
+      "bytes": 1586,
+      "sha256": "7e19034d4c99decacfa4fabd7b1093bcf702bc65a858d03a42a6307ca4ab2a49"
+    },
+    "native": [
+      {
+        "id": "klee-one",
+        "test_asset_initial_ms": 98.068021,
+        "system_has_glyph_probes_not_source_cmap": {
+          "‖": true,
+          "ヾ": true,
+          "〱": true,
+          "〲": true,
+          "〳": true,
+          "〴": true,
+          "〵": true,
+          "𠮷": true,
+          "𩸽": true
+        },
+        "repetition_ink_height_at_32px": 62,
+        "raw_source_preserved": true
+      },
+      {
+        "id": "hina-mincho",
+        "test_asset_initial_ms": 24.520521,
+        "system_has_glyph_probes_not_source_cmap": {
+          "‖": true,
+          "ヾ": true,
+          "〱": true,
+          "〲": true,
+          "〳": true,
+          "〴": true,
+          "〵": true,
+          "𠮷": true,
+          "𩸽": true
+        },
+        "repetition_ink_height_at_32px": 62,
+        "raw_source_preserved": true
+      }
+    ],
+    "web": {
+      "scenes": [
+        {
+          "id": "klee-one",
+          "dark": false,
+          "font_percent": 100,
+          "ready": true
+        },
+        {
+          "id": "klee-one",
+          "dark": false,
+          "font_percent": 130,
+          "ready": true
+        },
+        {
+          "id": "klee-one",
+          "dark": true,
+          "font_percent": 100,
+          "ready": true
+        },
+        {
+          "id": "klee-one",
+          "dark": true,
+          "font_percent": 130,
+          "ready": true
+        },
+        {
+          "id": "hina-mincho",
+          "dark": false,
+          "font_percent": 100,
+          "ready": true
+        },
+        {
+          "id": "hina-mincho",
+          "dark": false,
+          "font_percent": 130,
+          "ready": true
+        },
+        {
+          "id": "hina-mincho",
+          "dark": true,
+          "font_percent": 100,
+          "ready": true
+        },
+        {
+          "id": "hina-mincho",
+          "dark": true,
+          "font_percent": 130,
+          "ready": true
+        }
+      ],
+      "blocked_requests": []
+    },
+    "native_kana_repair": "Klee uses original NFD alternate text and canonical single-glyph canvas; 2 placeholders per native fixture, Hina 0",
+    "crash_detected": false,
+    "screen_timeout_restored": "600000",
+    "stay_awake_restored": "0"
+  },
+  "resources": {
+    "main_font_bytes_added": 0,
+    "baseline_ttf_woff2_entries_unchanged": true,
+    "test_assets": [
+      {
+        "file": "assets/font-probe/HinaMincho-Regular.OFL.txt",
+        "bytes": 4393,
+        "compressed_bytes": 2042,
+        "sha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba"
+      },
+      {
+        "file": "assets/font-probe/HinaMincho-Regular.ttf",
+        "bytes": 6451924,
+        "compressed_bytes": 3122677,
+        "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0"
+      },
+      {
+        "file": "assets/font-probe/KleeOne-Regular.OFL.txt",
+        "bytes": 4479,
+        "compressed_bytes": 2090,
+        "sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38"
+      },
+      {
+        "file": "assets/font-probe/KleeOne-Regular.ttf",
+        "bytes": 8724204,
+        "compressed_bytes": 5164778,
+        "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a"
+      },
+      {
+        "file": "assets/font-probe/font-probe.css",
+        "bytes": 530,
+        "compressed_bytes": 215,
+        "sha256": "e5b7e3b8db6816ca7d65768d044de8acff16bfbe9c22ab09b77951d7c295917b"
+      }
+    ],
+    "source_ttf_bytes": 15176128,
+    "compressed_test_ttf_bytes": 8287455
+  },
+  "limitations": [
+    "F-103 selected Klee/Hina scope only; unselected Japanese candidates remain pending.",
+    "F-104/F-105 Hentaigana and full F-106 IVS fallback remain open; no base-glyph or hasGlyph shortcut.",
+    "Device probes use synthetic text, staged originals and a test-only font/router setup; not production availability.",
+    "Original alternate text and link offsets are retained; the new native path draws only verified canonical kana glyphs.",
+    "No clipboard automation, full PDF/export matrix, lifecycle/performance stress or multi-device claim.",
+    "No post-instrumentation process memory used for a memory or leak conclusion.",
+    "No GitHub push, Release publication or production/QA overwrite."
+  ]
+}

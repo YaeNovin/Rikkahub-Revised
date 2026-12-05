@@ -1,0 +1,1370 @@
+{
+  "date": "2026-12-05",
+  "round": 6,
+  "scope": "local-font-audit-only",
+  "app_integrated": false,
+  "system_fonts_installed": false,
+  "android_device_verified": false,
+  "artifact_root": "build/historical-font-rounds6-7-20261205/round6",
+  "tools": {
+    "fonttools": "4.61.1",
+    "uharfbuzz": "0.57.0",
+    "harfbuzz": "15.0.0",
+    "ucd": "18.0.0",
+    "python_ucd": "16.0.0",
+    "browser": "153.0.8010.12"
+  },
+  "ucd_hashes": {
+    "UnicodeData.txt": "0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950",
+    "Blocks.txt": "a58f8d322f3c5e254f9f97b1cbf76a454a7e02de6ac35619a5e4f27aaabfd553",
+    "ReadMe.txt": "b0ea442f29dee90584aacd3665a6e1ce87ffc917a4d31f34e1916d2d6f7f9205"
+  },
+  "core_assertions_passed": 31,
+  "shaping_cases_recorded_including_negative_probes": 149,
+  "browser_scenarios_passed": 256,
+  "matrix": {
+    "width_px": [
+      320,
+      440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "font_scale": [
+      1,
+      1.3
+    ]
+  },
+  "external_requests": 0,
+  "javascript_errors": 0,
+  "evidence_sha256": {
+    "coverage.json": "8e528894a43f43799da05ec12700a541f5b67f2a8ffe7b60fcd780fa3f9be946",
+    "browser-results.json": "83fa5ca4c89cabc51ff6595290b4e606bf69738e0b15e3f4880fad66a65a3718",
+    "comparison.png": "4391bbc86b8fc6fcab2ae38a98827f13214868b17462167390f9c09562d86630"
+  },
+  "limitations": [
+    "Local HarfBuzz and Chromium only; Android native, WebView, device and export paths were not tested.",
+    "Negative probes and system fallback are recorded separately from direct cmap support.",
+    "No UVS mappings in the nine tested files; base-glyph visibility does not prove an IVS variant.",
+    "Historical kana and repetition-mark gaps remain; consult the exact UCD18 coverage table.",
+    "Hentaigana intermediate weights 500/600/700 have not been compared with the matching partners."
+  ],
+  "font": {
+    "family": "Noto Serif Hentaigana",
+    "file": "NotoSerifHentaigana[wght].ttf",
+    "source": "https://github.com/google/fonts/blob/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserifhentaigana/NotoSerifHentaigana%5Bwght%5D.ttf",
+    "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+    "bytes": 454624,
+    "blob_sha1": "2daa77de5dca8c32bd81365189def33d91af6d70",
+    "sha256": "94d31f3669977a8464d7f4c6597a2c0bacab636e70548e1a3184ffc7e0a5abf1",
+    "license": "SIL OFL 1.1",
+    "binary_versions": [
+      "Version 1.000"
+    ],
+    "postscript_names": [
+      "NotoSerifHentaigana-ExtraLight"
+    ],
+    "glyphs": 799,
+    "unicode_mappings": 621,
+    "supplementary_mappings": 290,
+    "cmap_formats": [
+      4,
+      12
+    ],
+    "uvs_mappings": 0,
+    "features": [
+      "aalt",
+      "ccmp",
+      "kern",
+      "locl",
+      "mark",
+      "mkmk",
+      "ordn"
+    ],
+    "weight": 200,
+    "metrics": {
+      "units_per_em": 1000,
+      "hhea_ascent": 1151,
+      "hhea_descent": -286,
+      "typo_ascent": 1151,
+      "typo_descent": -286,
+      "typo_line_gap": 0
+    },
+    "axes": [
+      {
+        "tag": "wght",
+        "min": 200.0,
+        "default": 200.0,
+        "max": 900.0
+      }
+    ],
+    "coverage": {
+      "Hentaigana U+1B001..U+1B11E": {
+        "total": 286,
+        "covered": 286,
+        "missing_count": 0,
+        "missing_codepoints": [],
+        "missing_list_truncated": false
+      },
+      "Kana Supplement assigned": {
+        "total": 256,
+        "covered": 256,
+        "missing_count": 0,
+        "missing_codepoints": [],
+        "missing_list_truncated": false
+      },
+      "Kana Extended-A assigned": {
+        "total": 41,
+        "covered": 34,
+        "missing_count": 7,
+        "missing_codepoints": [
+          "U+1B11F",
+          "U+1B123",
+          "U+1B124",
+          "U+1B125",
+          "U+1B126",
+          "U+1B127",
+          "U+1B128"
+        ],
+        "missing_list_truncated": false
+      },
+      "Small Kana Extension assigned": {
+        "total": 10,
+        "covered": 0,
+        "missing_count": 10,
+        "missing_codepoints": [
+          "U+1B132",
+          "U+1B150",
+          "U+1B151",
+          "U+1B152",
+          "U+1B155",
+          "U+1B164",
+          "U+1B165",
+          "U+1B166",
+          "U+1B167",
+          "U+1B168"
+        ],
+        "missing_list_truncated": false
+      },
+      "Kana Extended-B assigned": {
+        "total": 13,
+        "covered": 0,
+        "missing_count": 13,
+        "missing_codepoints": [
+          "U+1AFF0",
+          "U+1AFF1",
+          "U+1AFF2",
+          "U+1AFF3",
+          "U+1AFF5",
+          "U+1AFF6",
+          "U+1AFF7",
+          "U+1AFF8",
+          "U+1AFF9",
+          "U+1AFFA",
+          "U+1AFFB",
+          "U+1AFFD",
+          "U+1AFFE"
+        ],
+        "missing_list_truncated": false
+      }
+    },
+    "selected_sample_coverage": {
+      "Old kana": {
+        "total": 14,
+        "covered": 0,
+        "missing_count": 14,
+        "missing_codepoints": [
+          "U+3005",
+          "U+3031",
+          "U+3032",
+          "U+3033",
+          "U+3034",
+          "U+3035",
+          "U+3090",
+          "U+3091",
+          "U+309D",
+          "U+309E",
+          "U+30F0",
+          "U+30F1",
+          "U+30FD",
+          "U+30FE"
+        ],
+        "missing_list_truncated": false
+      },
+      "IVS and supplementary": {
+        "total": 3,
+        "covered": 0,
+        "missing_count": 3,
+        "missing_codepoints": [
+          "U+845B",
+          "U+8FBB",
+          "U+20BB7"
+        ],
+        "missing_list_truncated": false
+      }
+    }
+  },
+  "partners": [
+    {
+      "family": "Klee One",
+      "file": "KleeOne-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-Regular.ttf",
+      "bytes": 8724204,
+      "blob_sha1": "106bd3dbcfb24f7c971b761d63223b37104d4b6f",
+      "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.100"
+      ],
+      "postscript_names": [
+        "KleeOne-Regular"
+      ],
+      "glyphs": 15450,
+      "unicode_mappings": 10178,
+      "supplementary_mappings": 198,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "aalt",
+        "afrc",
+        "ccmp",
+        "cjct",
+        "dlig",
+        "dnom",
+        "expt",
+        "frac",
+        "fwid",
+        "halt",
+        "hkna",
+        "hojo",
+        "hwid",
+        "ital",
+        "jp04",
+        "jp78",
+        "jp83",
+        "kern",
+        "liga",
+        "nalt",
+        "nlck",
+        "numr",
+        "ordn",
+        "palt",
+        "pwid",
+        "qwid",
+        "ruby",
+        "sinf",
+        "subs",
+        "sups",
+        "trad",
+        "twid",
+        "vert",
+        "vhal",
+        "vkna",
+        "vkrn",
+        "vpal",
+        "vrt2",
+        "zero"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 12,
+          "missing_count": 2,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 3,
+          "missing_count": 0,
+          "missing_codepoints": [],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Klee One",
+      "file": "KleeOne-SemiBold.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-SemiBold.ttf",
+      "bytes": 8905128,
+      "blob_sha1": "aa30525e375c811d763675277cb3ae3ed56ddcbc",
+      "sha256": "b031ec426c23ca1143ef1f7d58bee7a79efe119ed654152f121c922202b303fd",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.100"
+      ],
+      "postscript_names": [
+        "KleeOne-SemiBold"
+      ],
+      "glyphs": 15450,
+      "unicode_mappings": 10178,
+      "supplementary_mappings": 198,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "aalt",
+        "afrc",
+        "ccmp",
+        "cjct",
+        "dlig",
+        "dnom",
+        "expt",
+        "frac",
+        "fwid",
+        "halt",
+        "hkna",
+        "hojo",
+        "hwid",
+        "ital",
+        "jp04",
+        "jp78",
+        "jp83",
+        "kern",
+        "liga",
+        "nalt",
+        "nlck",
+        "numr",
+        "ordn",
+        "palt",
+        "pwid",
+        "qwid",
+        "ruby",
+        "sinf",
+        "subs",
+        "sups",
+        "trad",
+        "twid",
+        "vert",
+        "vhal",
+        "vkna",
+        "vkrn",
+        "vpal",
+        "vrt2",
+        "zero"
+      ],
+      "weight": 600,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 12,
+          "missing_count": 2,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 3,
+          "missing_count": 0,
+          "missing_codepoints": [],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Shippori Antique",
+      "file": "ShipporiAntique-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique/ShipporiAntique-Regular.ttf",
+      "bytes": 7404988,
+      "blob_sha1": "1c2489a2cf1e359e54f6e657842f4be27902c8e5",
+      "sha256": "b88fd5138c77c1359406051786d45c88ab34e2040c6dfa385f00a4e17edaab52",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 2.001"
+      ],
+      "postscript_names": [
+        "ShipporiAntique-Regular"
+      ],
+      "glyphs": 16210,
+      "unicode_mappings": 15367,
+      "supplementary_mappings": 422,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "aalt",
+        "ccmp",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp78",
+        "jp83",
+        "mark",
+        "mkmk",
+        "ordn",
+        "palt",
+        "salt",
+        "ss01",
+        "ss02",
+        "ss03",
+        "sups",
+        "vert",
+        "vkna",
+        "vpal",
+        "vrt2"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 12,
+          "missing_count": 2,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 3,
+          "missing_count": 0,
+          "missing_codepoints": [],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Hina Mincho",
+      "file": "HinaMincho-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/HinaMincho-Regular.ttf",
+      "bytes": 6451924,
+      "blob_sha1": "839226e23ab32fd5ca2206f32901e0e53d6d2bb6",
+      "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.100"
+      ],
+      "postscript_names": [
+        "HinaMincho-Regular"
+      ],
+      "glyphs": 8302,
+      "unicode_mappings": 7967,
+      "supplementary_mappings": 1,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "aalt",
+        "case",
+        "ccmp",
+        "frac",
+        "fwid",
+        "hwid",
+        "kern",
+        "liga",
+        "lnum",
+        "locl",
+        "mark",
+        "mkmk",
+        "onum",
+        "ordn",
+        "pnum",
+        "sups",
+        "tnum",
+        "vert",
+        "vkna",
+        "vrt2",
+        "zero"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 8,
+          "missing_count": 6,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032",
+            "U+3033",
+            "U+3034",
+            "U+3035",
+            "U+30FE"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 2,
+          "missing_count": 1,
+          "missing_codepoints": [
+            "U+20BB7"
+          ],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Kaisei Opti",
+      "file": "KaiseiOpti-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+      "bytes": 4503024,
+      "blob_sha1": "4a7909699caa24721cde669da4b2ece07b8e24df",
+      "sha256": "990cfb1fb00f311c8975c2c5f4778b2fe5462fd5eabf0884828a323dad3f18c0",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Regular"
+      ],
+      "glyphs": 9368,
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 9,
+          "missing_count": 5,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032",
+            "U+3033",
+            "U+3034",
+            "U+3035"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 2,
+          "missing_count": 1,
+          "missing_codepoints": [
+            "U+20BB7"
+          ],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Kaisei Opti",
+      "file": "KaiseiOpti-Medium.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
+      "bytes": 4297952,
+      "blob_sha1": "5285fea312dbd8c59692a8155232c97028956089",
+      "sha256": "5fb67055d4d3e60625b6ee10c93fa87e348b7d99f2bfd2632bdf4e43c96d54da",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Medium"
+      ],
+      "glyphs": 9368,
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "weight": 500,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 9,
+          "missing_count": 5,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032",
+            "U+3033",
+            "U+3034",
+            "U+3035"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 2,
+          "missing_count": 1,
+          "missing_codepoints": [
+            "U+20BB7"
+          ],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Kaisei Opti",
+      "file": "KaiseiOpti-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Bold.ttf",
+      "bytes": 4287516,
+      "blob_sha1": "bec8854c56b618180fc07414f5ccac4aedf818f4",
+      "sha256": "48e0a6e35903eeaea2b9559ac62cbe83dac701b2c9355c7cff8927722c965acc",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Bold"
+      ],
+      "glyphs": 9368,
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "weight": 700,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 9,
+          "missing_count": 5,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032",
+            "U+3033",
+            "U+3034",
+            "U+3035"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 2,
+          "missing_count": 1,
+          "missing_codepoints": [
+            "U+20BB7"
+          ],
+          "missing_list_truncated": false
+        }
+      }
+    },
+    {
+      "family": "Zen Kurenaido",
+      "file": "ZenKurenaido-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
+      "bytes": 4303112,
+      "blob_sha1": "306f69461d53039c2595f75891dd8a60be2dd65e",
+      "sha256": "58b8d930d9fc10c8a5810c085bae378dacb98d0779073ee6d53d919f19ee6a4f",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.001"
+      ],
+      "postscript_names": [
+        "ZenKurenaido-Regular"
+      ],
+      "glyphs": 7867,
+      "unicode_mappings": 7815,
+      "supplementary_mappings": 0,
+      "cmap_formats": [
+        4
+      ],
+      "uvs_mappings": 0,
+      "features": [
+        "aalt",
+        "ccmp",
+        "frac",
+        "fwid",
+        "hwid",
+        "kern",
+        "mark",
+        "mkmk",
+        "ordn",
+        "sups",
+        "vert",
+        "vkna",
+        "vrt2"
+      ],
+      "weight": 400,
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "axes": [],
+      "coverage": {
+        "Hentaigana U+1B001..U+1B11E": {
+          "total": 286,
+          "covered": 0,
+          "missing_count": 286,
+          "missing_codepoints": [
+            "U+1B001",
+            "U+1B002",
+            "U+1B003",
+            "U+1B004",
+            "U+1B005",
+            "U+1B006",
+            "U+1B007",
+            "U+1B008",
+            "U+1B009",
+            "U+1B00A",
+            "U+1B00B",
+            "U+1B00C",
+            "U+1B00D",
+            "U+1B00E",
+            "U+1B00F",
+            "U+1B010",
+            "U+1B011",
+            "U+1B012",
+            "U+1B013",
+            "U+1B014",
+            "U+1B015",
+            "U+1B016",
+            "U+1B017",
+            "U+1B018",
+            "U+1B019",
+            "U+1B01A",
+            "U+1B01B",
+            "U+1B01C",
+            "U+1B01D",
+            "U+1B01E",
+            "U+1B01F",
+            "U+1B020"
+          ],
+          "missing_list_truncated": true
+        }
+      },
+      "selected_sample_coverage": {
+        "Old kana": {
+          "total": 14,
+          "covered": 9,
+          "missing_count": 5,
+          "missing_codepoints": [
+            "U+3031",
+            "U+3032",
+            "U+3033",
+            "U+3034",
+            "U+3035"
+          ],
+          "missing_list_truncated": false
+        },
+        "IVS and supplementary": {
+          "total": 3,
+          "covered": 2,
+          "missing_count": 1,
+          "missing_codepoints": [
+            "U+20BB7"
+          ],
+          "missing_list_truncated": false
+        }
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "id": 0,
+      "partner_index": 0,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 1,
+      "partner_index": 0,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 2,
+      "partner_index": 0,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 3,
+      "partner_index": 0,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 4,
+      "partner_index": 1,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 5,
+      "partner_index": 1,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 6,
+      "partner_index": 1,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 7,
+      "partner_index": 1,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 8,
+      "partner_index": 2,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 9,
+      "partner_index": 2,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 10,
+      "partner_index": 2,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 11,
+      "partner_index": 2,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 12,
+      "partner_index": 3,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 13,
+      "partner_index": 3,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 14,
+      "partner_index": 3,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 15,
+      "partner_index": 3,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 16,
+      "partner_index": 4,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 17,
+      "partner_index": 4,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 18,
+      "partner_index": 4,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 19,
+      "partner_index": 4,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 20,
+      "partner_index": 5,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 21,
+      "partner_index": 5,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 22,
+      "partner_index": 5,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 23,
+      "partner_index": 5,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 24,
+      "partner_index": 6,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 25,
+      "partner_index": 6,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 26,
+      "partner_index": 6,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 27,
+      "partner_index": 6,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    },
+    {
+      "id": 28,
+      "partner_index": 7,
+      "henta_weight": 200,
+      "strategy": "restricted"
+    },
+    {
+      "id": 29,
+      "partner_index": 7,
+      "henta_weight": 400,
+      "strategy": "restricted"
+    },
+    {
+      "id": 30,
+      "partner_index": 7,
+      "henta_weight": 400,
+      "strategy": "natural"
+    },
+    {
+      "id": 31,
+      "partner_index": 7,
+      "henta_weight": 900,
+      "strategy": "restricted"
+    }
+  ],
+  "verified": [
+    "All 286 Hentaigana use the original font; modern Japanese uses the selected partner.",
+    "Hentaigana dakuten and handakuten shape at weights 200, 400 and 900.",
+    "Original source, selections, IVS and decomposed dakuten are preserved.",
+    "Ruby, vertical-rl, tcy and scrolling verified in test fixtures.",
+    "Representative ink probes do not clip; no document horizontal overflow."
+  ],
+  "recommendation": "Use a dedicated Hentaigana fallback; start with weight 400 and a regular Japanese body font."
+}

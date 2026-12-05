@@ -1,0 +1,1371 @@
+{
+  "date": "2026-12-05",
+  "scope": "aggregation_of_existing_local_audits",
+  "new_font_tests_executed": false,
+  "fonts_integrated_this_turn": false,
+  "candidate_family_count": 27,
+  "unique_candidate_file_count": 48,
+  "total_candidate_original_bytes": 161187830,
+  "browser_scenarios_previously_recorded": 520,
+  "shaping_cases_previously_recorded_including_negative_probes": 6381,
+  "candidate_raw_file_hashes_rechecked_this_turn": 48,
+  "existing_bundled_raw_file_hashes_rechecked_this_turn": 4,
+  "notes": [
+    "Original file bytes are not APK size or runtime memory.",
+    "Browser passes do not mean complete language coverage or Android verification.",
+    "Reused round6 partner fonts are deduplicated by SHA-256.",
+    "Version fields are the original binary name strings, not claims of latest upstream releases."
+  ],
+  "existing_bundled_baseline": [
+    {
+      "asset": "app/src/main/assets/html/renderers/fonts/NotoColorEmoji-emojicompat.ttf",
+      "source_file": "NotoColorEmoji-emojicompat.ttf",
+      "version": [
+        "Version 2.057;GOOG;noto-emoji:20260911:fc4ca365e7c20e78278ae702aa20434bfe704c8f"
+      ],
+      "bytes": 10924240,
+      "sha256": "c7e2931d6bd9e0a78e3f7e50d6a9dad2217f4bb4b83b4ef2c0d34aeb88bbecf0",
+      "model_font_id": null
+    },
+    {
+      "asset": "app/src/main/assets/html/renderers/fonts/NotoSansMath-Regular.ttf",
+      "source_file": "NotoSansMath-Regular.ttf",
+      "version": [
+        "Version 3.000; ttfautohint (v1.8.4.7-5d5b)"
+      ],
+      "bytes": 1015396,
+      "sha256": "3f495fe933c06786e4d5f6d86b8ee70b6753a68ee3b9d87528726de0f6e2c47d",
+      "model_font_id": null
+    },
+    {
+      "asset": "app/src/main/assets/html/renderers/fonts/Caveat.ttf",
+      "source_file": "Caveat[wght].ttf",
+      "version": [
+        "Version 2.000"
+      ],
+      "bytes": 403648,
+      "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988",
+      "model_font_id": "caveat"
+    },
+    {
+      "asset": "app/src/main/assets/html/renderers/fonts/NotoSansSymbols2-Regular.ttf",
+      "source_file": "NotoSansSymbols2-Regular.ttf",
+      "version": [
+        "Version 2.008; ttfautohint (v1.8.4.7-5d5b)"
+      ],
+      "bytes": 1233128,
+      "sha256": "7d5fb73b7ca67a6798101741f5d280a3d016a56a197afcd4199dbb57b4b82a21",
+      "model_font_id": null
+    }
+  ],
+  "batches": [
+    {
+      "id": "cn-ja-initial",
+      "report": "docs/font-candidate-testing-20261204.md",
+      "data": "docs/font-candidate-testing-20261204.json",
+      "data_sha256": "9561268448a4faf16e3544e69411b4ad35d403e534b9199d439dab95b4519bdb",
+      "primary_file_count": 7,
+      "reused_partner_files": 0,
+      "primary_bytes": 87816062,
+      "browser_scenarios_recorded": 14,
+      "shaping_cases_recorded_including_negative_probes": 0,
+      "core_assertions_recorded": null,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "tc-ja-extra",
+      "report": "docs/font-tc-japanese-testing-20261204.md",
+      "data": "docs/font-tc-japanese-testing-20261204.json",
+      "data_sha256": "c21756b9da4c72aedae3464bfb231972fcb477a200b5879d08120734ba9ec84e",
+      "primary_file_count": 7,
+      "reused_partner_files": 0,
+      "primary_bytes": 63523932,
+      "browser_scenarios_recorded": 14,
+      "shaping_cases_recorded_including_negative_probes": 0,
+      "core_assertions_recorded": null,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round1",
+      "report": "docs/font-latin-handwriting-round1-20261204.md",
+      "data": "docs/font-latin-handwriting-round1-20261204.json",
+      "data_sha256": "2949769ca321e24b31d3e5808d1b696ef19658f1061bc1dfcc083becb7987687",
+      "primary_file_count": 5,
+      "reused_partner_files": 0,
+      "primary_bytes": 1681972,
+      "browser_scenarios_recorded": 20,
+      "shaping_cases_recorded_including_negative_probes": 176,
+      "core_assertions_recorded": 81,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round2",
+      "report": "docs/font-latin-signatures-round2-20261205.md",
+      "data": "docs/font-latin-signatures-round2-20261205.json",
+      "data_sha256": "9bdf999fdcb09e52d1a70a6b7f00f921655ac7e51cbfe362e18c45a8a018f324",
+      "primary_file_count": 3,
+      "reused_partner_files": 0,
+      "primary_bytes": 707468,
+      "browser_scenarios_recorded": 24,
+      "shaping_cases_recorded_including_negative_probes": 732,
+      "core_assertions_recorded": 104,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round3",
+      "report": "docs/font-latin-brush-round3-20261205.md",
+      "data": "docs/font-latin-brush-round3-20261205.json",
+      "data_sha256": "f8dbb68215b2b7c650c527fa51884f9e47074face8dbc5fce3e34cfe93097652",
+      "primary_file_count": 3,
+      "reused_partner_files": 0,
+      "primary_bytes": 737536,
+      "browser_scenarios_recorded": 24,
+      "shaping_cases_recorded_including_negative_probes": 301,
+      "core_assertions_recorded": 56,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round4",
+      "report": "docs/font-latin-calligraphy-round4-20261205.md",
+      "data": "docs/font-latin-calligraphy-round4-20261205.json",
+      "data_sha256": "d4fe4672c9266ee39fb1d650376930c7b1f2567041ac262202e13dff5d711a42",
+      "primary_file_count": 2,
+      "reused_partner_files": 0,
+      "primary_bytes": 401056,
+      "browser_scenarios_recorded": 16,
+      "shaping_cases_recorded_including_negative_probes": 300,
+      "core_assertions_recorded": 56,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round5",
+      "report": "docs/font-latin-gothic-reference-round5-20261205.md",
+      "data": "docs/font-latin-gothic-reference-round5-20261205.json",
+      "data_sha256": "7ede94376c5ff48945f97ea59260a5c394a29c18febf32574ca1190cc245049b",
+      "primary_file_count": 18,
+      "reused_partner_files": 0,
+      "primary_bytes": 5751936,
+      "browser_scenarios_recorded": 136,
+      "shaping_cases_recorded_including_negative_probes": 3949,
+      "core_assertions_recorded": 561,
+      "unicode_basis": "16.0.0 Python database / explicitly defined codec and sample sets"
+    },
+    {
+      "id": "round6",
+      "report": "docs/font-hentaigana-mixing-round6-20261205.md",
+      "data": "docs/font-hentaigana-mixing-round6-20261205.json",
+      "data_sha256": "69268f44da04bc8d1f2ea8491ec5061f1ee2b14115a211869b41a86effa9d37e",
+      "primary_file_count": 1,
+      "reused_partner_files": 8,
+      "primary_bytes": 454624,
+      "browser_scenarios_recorded": 256,
+      "shaping_cases_recorded_including_negative_probes": 149,
+      "core_assertions_recorded": 31,
+      "unicode_basis": "18.0.0 UCD (Python DB 16.0.0 also recorded)"
+    },
+    {
+      "id": "round7",
+      "report": "docs/font-runic-round7-20261205.md",
+      "data": "docs/font-runic-round7-20261205.json",
+      "data_sha256": "3bfa3846c6ead64627974dbc9292294716e9de2ea542a8235aae43b7dc581f10",
+      "primary_file_count": 2,
+      "reused_partner_files": 0,
+      "primary_bytes": 113244,
+      "browser_scenarios_recorded": 16,
+      "shaping_cases_recorded_including_negative_probes": 774,
+      "core_assertions_recorded": 160,
+      "unicode_basis": "18.0.0 UCD (Python DB 16.0.0 also recorded)"
+    }
+  ],
+  "families": [
+    {
+      "family": "Alegreya Sans",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 14,
+      "total_original_bytes": 3749252,
+      "files": [
+        {
+          "file": "AlegreyaSans-Thin.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 254864,
+          "sha256": "10a9d38eac06bf5d46930529b254a1bcf235c2ced7ca8fa48437fb7ddf45b674",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Thin.ttf",
+          "blob_sha1": "a341ecf6ed667bb14a2e93a8c9d0bf7d8920c88f",
+          "weight": 250,
+          "metadata_weight": 100,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Thin.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-ThinItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 264544,
+          "sha256": "becc50470e3c6b29842da369485cf47523269bb2458820dc8ce7817fa4754041",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ThinItalic.ttf",
+          "blob_sha1": "2a1e902020839c70ed99ad4b3df2a38baf31f820",
+          "weight": 250,
+          "metadata_weight": 100,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-ThinItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Light.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 261552,
+          "sha256": "4c60a844c618502e95117426127746378bf5ac3776e04b7ab65ed3d5dc3ae081",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Light.ttf",
+          "blob_sha1": "a3f533f794737892d9208eeb2831dc1f91b3062d",
+          "weight": 300,
+          "metadata_weight": 300,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Light.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-LightItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 266452,
+          "sha256": "4b52d6e2d85f4e6310bc50d45a6acea83077ec8cd87f63b74e853314bcaab128",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-LightItalic.ttf",
+          "blob_sha1": "03ab36c3c169035e704cc3bf8b7cb8d703ccc070",
+          "weight": 300,
+          "metadata_weight": 300,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-LightItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Regular.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 263804,
+          "sha256": "8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Regular.ttf",
+          "blob_sha1": "2c9b0c50cd08e872a68d3b11587a40d59efc4fb9",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Italic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 271096,
+          "sha256": "f49f6f2bdd84df850b25b0f8185d8a051e1d1eb2dd08e2f91b8c7b86d9a9e1a6",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Italic.ttf",
+          "blob_sha1": "085cf9425ac0353ab08be4e09cf0b6452bc89278",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Italic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Medium.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 264612,
+          "sha256": "4b89fe7804fd1485ec2757795a53ffdb66e1206dd56f844c2d72b3c944815b43",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Medium.ttf",
+          "blob_sha1": "25efd0dee46c4b5f125d970171c58cdc613635e9",
+          "weight": 500,
+          "metadata_weight": 500,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Medium.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-MediumItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 272856,
+          "sha256": "0c79da462ae637d7f95f428c935cac7a9c22cb99655c5cd37b87080861dd73ec",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-MediumItalic.ttf",
+          "blob_sha1": "af7ccea84dc57537efbc0e33a91875572ca8c3a9",
+          "weight": 500,
+          "metadata_weight": 500,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-MediumItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Bold.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 266856,
+          "sha256": "a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Bold.ttf",
+          "blob_sha1": "5eb6c87008e255bb58a0488fed4641420d97ba1d",
+          "weight": 700,
+          "metadata_weight": 700,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Bold.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-BoldItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 274552,
+          "sha256": "6a5550f0e4c3021e7e2e83ac4814e8c649a0fe20385489ce7609f00802097b4d",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-BoldItalic.ttf",
+          "blob_sha1": "dbe093f508b2c91e3f30f9dab688fc95de4eaa21",
+          "weight": 700,
+          "metadata_weight": 700,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-BoldItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-ExtraBold.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 267996,
+          "sha256": "3861f08a77d5c1b3b311055913443b07337a4b7abaff21a8cdb51fc0ae980b9e",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ExtraBold.ttf",
+          "blob_sha1": "423310a9a9b5146c348375419b59f0e9d008c70c",
+          "weight": 800,
+          "metadata_weight": 800,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-ExtraBold.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-ExtraBoldItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 276772,
+          "sha256": "3ed9e028241a8c111982006fa5e9c2ccb1f7d4683789d219cb30e8010746c37e",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ExtraBoldItalic.ttf",
+          "blob_sha1": "24b25f356e2affb6833093806870b4a987288635",
+          "weight": 800,
+          "metadata_weight": 800,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-ExtraBoldItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-Black.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 267756,
+          "sha256": "95f06dd3f6e4529f176b371e89be1d5894c3ed0606c31b1d76b092a1308c1fc0",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Black.ttf",
+          "blob_sha1": "176a7b184bbf523f7ffaad93522dfc66d8050590",
+          "weight": 900,
+          "metadata_weight": 900,
+          "style": "normal",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-Black.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "AlegreyaSans-BlackItalic.ttf",
+          "binary_versions": [
+            "Version 2.004; ttfautohint (v1.6)"
+          ],
+          "bytes": 275540,
+          "sha256": "b95a8679d329ec79b5eec84e0de00f3d88ff79c4a1deaebdad77cf4ccb851282",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-BlackItalic.ttf",
+          "blob_sha1": "4ec28a4039534e2b5ead803d60a212a7b61809e9",
+          "weight": 900,
+          "metadata_weight": 900,
+          "style": "italic",
+          "axes": [],
+          "family": "Alegreya Sans",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/AlegreyaSans-BlackItalic.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Alex Brush",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 116244,
+      "files": [
+        {
+          "file": "AlexBrush-Regular.ttf",
+          "binary_versions": [
+            "Version 1.111; ttfautohint (v1.8.4.7-5d5b)"
+          ],
+          "bytes": 116244,
+          "sha256": "df702038d8e27797230c77959c139eeea38cac0caf53e19ea5b513d3b0d3362d",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alexbrush/AlexBrush-Regular.ttf",
+          "blob_sha1": "8b36aaac645aa1691f0efbf128799d1de86cd943",
+          "axes": [],
+          "family": "Alex Brush",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-signatures-round2-20261205/fonts/AlexBrush-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-signatures-round2-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "BabelStone Runic",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 57444,
+      "files": [
+        {
+          "file": "BabelStoneRunic.ttf",
+          "binary_versions": [
+            "Version 7.004 November 9, 2023"
+          ],
+          "bytes": 57444,
+          "sha256": "ea2e72bb807388212c8abecb2f806aff5ea6a278b5a337d506b18b3134533561",
+          "source": "https://www.babelstone.co.uk/Fonts/Runic.html",
+          "download_url": "https://www.babelstone.co.uk/Fonts/Download/BabelStoneRunic.ttf",
+          "weight": 400,
+          "axes": [],
+          "family": "BabelStone Runic",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/historical-font-rounds6-7-20261205/fonts/BabelStoneRunic.ttf",
+          "source_reports": [
+            "docs/font-runic-round7-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Beau Rivage",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 238824,
+      "files": [
+        {
+          "file": "BeauRivage-Regular.ttf",
+          "binary_versions": [
+            "Version 1.010; ttfautohint (v1.8.3)"
+          ],
+          "bytes": 238824,
+          "sha256": "6a407ad2418a5e29ceb447de49fb11e614615de4943292e3862347fa010e7bba",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/beaurivage/BeauRivage-Regular.ttf",
+          "blob_sha1": "908ae8e3b93c84ffafd1d82f2a842cc8ae7cf166",
+          "weight": 400,
+          "family": "Beau Rivage",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-calligraphy-round4-20261205/fonts/BeauRivage-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-calligraphy-round4-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Caveat Brush",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 295568,
+      "files": [
+        {
+          "file": "CaveatBrush-Regular.ttf",
+          "binary_versions": [
+            "Version 1.096; ttfautohint (v1.3)"
+          ],
+          "bytes": 295568,
+          "sha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush/CaveatBrush-Regular.ttf",
+          "blob_sha1": "fa60b5653e7607d77a16896a41bac5dba0573b12",
+          "weight": 400,
+          "family": "Caveat Brush",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-brush-round3-20261205/fonts/CaveatBrush-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-brush-round3-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Courgette",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 122072,
+      "files": [
+        {
+          "file": "Courgette-Regular.ttf",
+          "binary_versions": [
+            "Version 1.002"
+          ],
+          "bytes": 122072,
+          "sha256": "099739d22e66ee2b80656bba63847f9ed419ad7e3969ba2c1d3c437c0d08f3e3",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/Courgette-Regular.ttf",
+          "blob_sha1": "433766b8c8c3d53cb9619c11df48521dfe509fdf",
+          "weight": 400,
+          "family": "Courgette",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-brush-round3-20261205/fonts/Courgette-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-brush-round3-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Dancing Script",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 133636,
+      "files": [
+        {
+          "file": "DancingScript[wght].ttf",
+          "binary_versions": [
+            "Version 2.001"
+          ],
+          "bytes": 133636,
+          "sha256": "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dancingscript/DancingScript%5Bwght%5D.ttf",
+          "blob_sha1": "9f521e7fb357ec9ea9820ebd36a9d7b1f72f2935",
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 400.0,
+              "default": 400.0,
+              "max": 700.0
+            }
+          ],
+          "family": "Dancing Script",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-signatures-round2-20261205/fonts/DancingScript[wght].ttf",
+          "source_reports": [
+            "docs/font-latin-signatures-round2-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Great Vibes",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 457588,
+      "files": [
+        {
+          "file": "GreatVibes-Regular.ttf",
+          "binary_versions": [
+            "Version 1.103; ttfautohint (v1.8.4.7-5d5b)"
+          ],
+          "bytes": 457588,
+          "sha256": "8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/greatvibes/GreatVibes-Regular.ttf",
+          "blob_sha1": "a1327ff3b862246f1f253639040edcc473e5f3a9",
+          "axes": [],
+          "family": "Great Vibes",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-signatures-round2-20261205/fonts/GreatVibes-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-signatures-round2-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Hina Mincho",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 6451924,
+      "files": [
+        {
+          "file": "HinaMincho-Regular.ttf",
+          "binary_versions": [
+            "Version 1.100"
+          ],
+          "bytes": 6451924,
+          "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/HinaMincho-Regular.ttf",
+          "weight": 400,
+          "family": "Hina Mincho",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/HinaMincho-Regular.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Kaisei Opti",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 3,
+      "total_original_bytes": 13088492,
+      "files": [
+        {
+          "file": "KaiseiOpti-Regular.ttf",
+          "binary_versions": [
+            "Version 5.003"
+          ],
+          "bytes": 4503024,
+          "sha256": "990cfb1fb00f311c8975c2c5f4778b2fe5462fd5eabf0884828a323dad3f18c0",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+          "weight": 400,
+          "family": "Kaisei Opti",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/KaiseiOpti-Regular.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        },
+        {
+          "file": "KaiseiOpti-Medium.ttf",
+          "binary_versions": [
+            "Version 5.003"
+          ],
+          "bytes": 4297952,
+          "sha256": "5fb67055d4d3e60625b6ee10c93fa87e348b7d99f2bfd2632bdf4e43c96d54da",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
+          "weight": 500,
+          "family": "Kaisei Opti",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/KaiseiOpti-Medium.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        },
+        {
+          "file": "KaiseiOpti-Bold.ttf",
+          "binary_versions": [
+            "Version 5.003"
+          ],
+          "bytes": 4287516,
+          "sha256": "48e0a6e35903eeaea2b9559ac62cbe83dac701b2c9355c7cff8927722c965acc",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Bold.ttf",
+          "weight": 700,
+          "family": "Kaisei Opti",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/KaiseiOpti-Bold.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Kalam",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 3,
+      "total_original_bytes": 1325768,
+      "files": [
+        {
+          "file": "Kalam-Light.ttf",
+          "binary_versions": [
+            "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+          ],
+          "bytes": 437512,
+          "sha256": "2b8f2c0208d397a1823688783da3317d6af18ea007a9a1b56ddb17e27820507e",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Light.ttf",
+          "blob_sha1": "cc5fd24ae151bda2cdb8b47477435e5b4a0762fd",
+          "weight": 300,
+          "family": "Kalam",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-handwriting-round1-20261204/fonts/Kalam-Light.ttf",
+          "source_reports": [
+            "docs/font-latin-handwriting-round1-20261204.json"
+          ]
+        },
+        {
+          "file": "Kalam-Regular.ttf",
+          "binary_versions": [
+            "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+          ],
+          "bytes": 427360,
+          "sha256": "57cecb63d4608019371954274ae1d8c397764debd5b19d4a33c1efa4dc923c0b",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Regular.ttf",
+          "blob_sha1": "0c956a29348e69bff24a1ae8952fd0b42569311c",
+          "weight": 400,
+          "family": "Kalam",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-handwriting-round1-20261204/fonts/Kalam-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-handwriting-round1-20261204.json"
+          ]
+        },
+        {
+          "file": "Kalam-Bold.ttf",
+          "binary_versions": [
+            "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+          ],
+          "bytes": 460896,
+          "sha256": "2f6576601db015d4f6c08678120277fc8510b98c06e932ce7a6a9cbff4cbdded",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Bold.ttf",
+          "blob_sha1": "321272d977887fefb4911789a2691d3131d1bcf0",
+          "weight": 700,
+          "family": "Kalam",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-handwriting-round1-20261204/fonts/Kalam-Bold.ttf",
+          "source_reports": [
+            "docs/font-latin-handwriting-round1-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Klee One",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 2,
+      "total_original_bytes": 17629332,
+      "files": [
+        {
+          "file": "KleeOne-Regular.ttf",
+          "binary_versions": [
+            "Version 1.100"
+          ],
+          "bytes": 8724204,
+          "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-Regular.ttf",
+          "weight": 400,
+          "family": "Klee One",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/KleeOne-Regular.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        },
+        {
+          "file": "KleeOne-SemiBold.ttf",
+          "binary_versions": [
+            "Version 1.100"
+          ],
+          "bytes": 8905128,
+          "sha256": "b031ec426c23ca1143ef1f7d58bee7a79efe119ed654152f121c922202b303fd",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-SemiBold.ttf",
+          "weight": 600,
+          "family": "Klee One",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/KleeOne-SemiBold.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "LXGW WenKai GB",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 26170696,
+      "files": [
+        {
+          "file": "LXGWWenKaiGB-Regular.ttf",
+          "binary_versions": [
+            "Version 1.530; October 18, 2026"
+          ],
+          "bytes": 26170696,
+          "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+          "source": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Regular.ttf",
+          "weight": 400,
+          "family": "LXGW WenKai GB",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/LXGWWenKaiGB-Regular.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "LXGW WenKai Screen",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 26095590,
+      "files": [
+        {
+          "file": "LXGWWenKaiScreen.ttf",
+          "binary_versions": [
+            "Version 1.530;October 19,2026"
+          ],
+          "bytes": 26095590,
+          "sha256": "abd13364163e3cd84372b333f2fdcee9efb848634668f1c0ce5788dcd059ee61",
+          "source": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiScreen.ttf",
+          "weight": 400,
+          "family": "LXGW WenKai Screen",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/LXGWWenKaiScreen.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "LXGW WenKai TC",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 3,
+      "total_original_bytes": 46132328,
+      "files": [
+        {
+          "file": "LXGWWenKaiTC-Light.ttf",
+          "binary_versions": [
+            "Version 1.530; October 13, 2026"
+          ],
+          "bytes": 15668880,
+          "sha256": "9bee950ff833892b823e5cec273ebe1cfe2342dd11cb81d9ba2085c5f5a5c551",
+          "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Light.ttf",
+          "weight": 300,
+          "family": "LXGW WenKai TC",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/LXGWWenKaiTC-Light.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        },
+        {
+          "file": "LXGWWenKaiTC-Medium.ttf",
+          "binary_versions": [
+            "Version 1.530; October 13, 2026"
+          ],
+          "bytes": 15122300,
+          "sha256": "649efd8516f42d36eacc05480d5dbd2713fb28fbd2bbee8ea76fc40875045c49",
+          "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Medium.ttf",
+          "weight": 500,
+          "family": "LXGW WenKai TC",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/LXGWWenKaiTC-Medium.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        },
+        {
+          "file": "LXGWWenKaiTC-Regular.ttf",
+          "binary_versions": [
+            "Version 1.530; October 13, 2026"
+          ],
+          "bytes": 15341148,
+          "sha256": "6662480a3f95b4a90c80b189c679617a48adce3a505118a6af63ce5a482b83fa",
+          "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Regular.ttf",
+          "weight": 400,
+          "family": "LXGW WenKai TC",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/LXGWWenKaiTC-Regular.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Literata",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 2,
+      "total_original_bytes": 1857860,
+      "files": [
+        {
+          "file": "Literata[opsz,wght].ttf",
+          "binary_versions": [
+            "Version 3.103;gftools[0.9.29]"
+          ],
+          "bytes": 955132,
+          "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf",
+          "blob_sha1": "0a81b4984a4a4eb101e0ddc28babc85bb137efef",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "normal",
+          "axes": [
+            {
+              "tag": "opsz",
+              "min": 7.0,
+              "default": 12.0,
+              "max": 72.0
+            },
+            {
+              "tag": "wght",
+              "min": 200.0,
+              "default": 400.0,
+              "max": 900.0
+            }
+          ],
+          "family": "Literata",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/Literata[opsz,wght].ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        },
+        {
+          "file": "Literata-Italic[opsz,wght].ttf",
+          "binary_versions": [
+            "Version 3.103;gftools[0.9.29]"
+          ],
+          "bytes": 902728,
+          "sha256": "d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf",
+          "blob_sha1": "8690209cd1bb4d9be1c1a0e976ee2f740c94093b",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "italic",
+          "axes": [
+            {
+              "tag": "opsz",
+              "min": 7.0,
+              "default": 12.0,
+              "max": 72.0
+            },
+            {
+              "tag": "wght",
+              "min": 200.0,
+              "default": 400.0,
+              "max": 900.0
+            }
+          ],
+          "family": "Literata",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/Literata-Italic[opsz,wght].ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Mea Culpa",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 162232,
+      "files": [
+        {
+          "file": "MeaCulpa-Regular.ttf",
+          "binary_versions": [
+            "Version 1.010; ttfautohint (v1.8.3)"
+          ],
+          "bytes": 162232,
+          "sha256": "c5a293151793820d25ff10844f1418170ae755fa61d0a126cefa1e9b82f21ce5",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/meaculpa/MeaCulpa-Regular.ttf",
+          "blob_sha1": "b4dab6d5cb866a51b372b2426fd91df96e293a22",
+          "weight": 400,
+          "family": "Mea Culpa",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-calligraphy-round4-20261205/fonts/MeaCulpa-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-calligraphy-round4-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Neucha",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 141432,
+      "files": [
+        {
+          "file": "Neucha.ttf",
+          "binary_versions": [
+            "Version 001.001"
+          ],
+          "bytes": 141432,
+          "sha256": "7927bd6ce090fa032857dcbc3ad0e8b765c462d0a72a8779068132496b4e087d",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/neucha/Neucha.ttf",
+          "blob_sha1": "d495d8361c36203e6d3b31dad61d2d199ad44d05",
+          "weight": 400,
+          "family": "Neucha",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-handwriting-round1-20261204/fonts/Neucha.ttf",
+          "source_reports": [
+            "docs/font-latin-handwriting-round1-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Noto Sans Runic",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 55800,
+      "files": [
+        {
+          "file": "NotoSansRunic-Regular.ttf",
+          "binary_versions": [
+            "Version 2.002; ttfautohint (v1.8.4.7-5d5b)"
+          ],
+          "bytes": 55800,
+          "sha256": "615b6c1166a8c51816dc1536784acbf486547e3bed03dbfdd70910e10066793b",
+          "source": "https://github.com/google/fonts/blob/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosansrunic/NotoSansRunic-Regular.ttf",
+          "blob_sha1": "57b2db815c219b0e217d592183618e2a133e0dbc",
+          "weight": 400,
+          "axes": [],
+          "family": "Noto Sans Runic",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/historical-font-rounds6-7-20261205/fonts/NotoSansRunic-Regular.ttf",
+          "source_reports": [
+            "docs/font-runic-round7-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Noto Serif Hentaigana",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 454624,
+      "files": [
+        {
+          "file": "NotoSerifHentaigana[wght].ttf",
+          "binary_versions": [
+            "Version 1.000"
+          ],
+          "bytes": 454624,
+          "sha256": "94d31f3669977a8464d7f4c6597a2c0bacab636e70548e1a3184ffc7e0a5abf1",
+          "source": "https://github.com/google/fonts/blob/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserifhentaigana/NotoSerifHentaigana%5Bwght%5D.ttf",
+          "blob_sha1": "2daa77de5dca8c32bd81365189def33d91af6d70",
+          "weight": 200,
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 200.0,
+              "default": 200.0,
+              "max": 900.0
+            }
+          ],
+          "family": "Noto Serif Hentaigana",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/historical-font-rounds6-7-20261205/fonts/NotoSerifHentaigana[wght].ttf",
+          "source_reports": [
+            "docs/font-hentaigana-mixing-round6-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Patrick Hand",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 214772,
+      "files": [
+        {
+          "file": "PatrickHand-Regular.ttf",
+          "binary_versions": [
+            "Version 1.003;PS 001.003;hotconv 1.0.70;makeotf.lib2.5.58329; ttfautohint (v0.94.20-1c74) -l 8 -r 50 -G 200 -x 14 -w \"gGD\" -c -f"
+          ],
+          "bytes": 214772,
+          "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/patrickhand/PatrickHand-Regular.ttf",
+          "blob_sha1": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e",
+          "weight": 400,
+          "family": "Patrick Hand",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-handwriting-round1-20261204/fonts/PatrickHand-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-handwriting-round1-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Pirata One",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 56316,
+      "files": [
+        {
+          "file": "PirataOne-Regular.ttf",
+          "binary_versions": [
+            "Version 1.001"
+          ],
+          "bytes": 56316,
+          "sha256": "5347a2e155589ecf667d4b766613c8ee003edde9f83717fd24c09599a4b1ecc0",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pirataone/PirataOne-Regular.ttf",
+          "blob_sha1": "fadd34f3634d524a4f1ec6295c3ca273ed1db7d5",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "normal",
+          "axes": [],
+          "family": "Pirata One",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/PirataOne-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Shippori Antique",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 7404988,
+      "files": [
+        {
+          "file": "ShipporiAntique-Regular.ttf",
+          "binary_versions": [
+            "Version 2.001"
+          ],
+          "bytes": 7404988,
+          "sha256": "b88fd5138c77c1359406051786d45c88ab34e2040c6dfa385f00a4e17edaab52",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique/ShipporiAntique-Regular.ttf",
+          "weight": 400,
+          "family": "Shippori Antique",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/ShipporiAntique-Regular.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Sriracha",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 319896,
+      "files": [
+        {
+          "file": "Sriracha-Regular.ttf",
+          "binary_versions": [
+            "Version 1.002g"
+          ],
+          "bytes": 319896,
+          "sha256": "c3128c30cb21e8724b792586c87059d1b5eceae10d9957ba2ab26c80bbed3669",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha/Sriracha-Regular.ttf",
+          "blob_sha1": "ada2b01c981b0de76b7d621ce93f0df32de708d9",
+          "weight": 400,
+          "family": "Sriracha",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/latin-brush-round3-20261205/fonts/Sriracha-Regular.ttf",
+          "source_reports": [
+            "docs/font-latin-brush-round3-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "UnifrakturMaguntia",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 88508,
+      "files": [
+        {
+          "file": "UnifrakturMaguntia-Book.ttf",
+          "binary_versions": [
+            "Version 2010-11-24 "
+          ],
+          "bytes": 88508,
+          "sha256": "d64afc0547059dd2e4a78da48bda0aba0a9901be58c7f8c201a8b2b6b4492cc8",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+          "blob_sha1": "6429ce25445be1568534f5bd7f2b42f42fb6ff17",
+          "weight": 400,
+          "metadata_weight": 400,
+          "style": "normal",
+          "axes": [],
+          "family": "UnifrakturMaguntia",
+          "license": "SIL OFL 1.1 (see source audit)",
+          "local_artifact": "build/latin-gothic-reference-round5-20261205/fonts/UnifrakturMaguntia-Book.ttf",
+          "source_reports": [
+            "docs/font-latin-gothic-reference-round5-20261205.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Zen Kurenaido",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 4303112,
+      "files": [
+        {
+          "file": "ZenKurenaido-Regular.ttf",
+          "binary_versions": [
+            "Version 1.001"
+          ],
+          "bytes": 4303112,
+          "sha256": "58b8d930d9fc10c8a5810c085bae378dacb98d0779073ee6d53d919f19ee6a4f",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
+          "weight": 400,
+          "family": "Zen Kurenaido",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-expansion-20261204/fonts/ZenKurenaido-Regular.ttf",
+          "source_reports": [
+            "docs/font-tc-japanese-testing-20261204.json"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "Zhi Mang Xing",
+      "state": "local_candidate_only",
+      "available_to_model": false,
+      "file_count": 1,
+      "total_original_bytes": 4063532,
+      "files": [
+        {
+          "file": "ZhiMangXing-Regular.ttf",
+          "binary_versions": [
+            "Version 2.001"
+          ],
+          "bytes": 4063532,
+          "sha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
+          "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zhimangxing/ZhiMangXing-Regular.ttf",
+          "weight": 400,
+          "family": "Zhi Mang Xing",
+          "license": "SIL OFL 1.1",
+          "local_artifact": "build/font-fontid-20261204/fonts/ZhiMangXing-Regular.ttf",
+          "source_reports": [
+            "docs/font-candidate-testing-20261204.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "local_raw_evidence": [
+    {
+      "id": "cn-ja-initial",
+      "browser_evidence": "build/font-fontid-20261204/report/browser-results.json",
+      "browser_evidence_sha256": "e300377e0e48d0bc7f62837924c7bb2384ebd17b151a5dc8a88e64634aebaf1f"
+    },
+    {
+      "id": "tc-ja-extra",
+      "browser_evidence": "build/font-expansion-20261204/report/browser-results.json",
+      "browser_evidence_sha256": "61fcca3ccf4ad5b9a624773a47e7e8f241e3e581687d43b493b2370dfce0a51d"
+    },
+    {
+      "id": "round1",
+      "browser_evidence": "build/latin-handwriting-round1-20261204/report/browser-results.json",
+      "browser_evidence_sha256": "3d9db6802fdc6e92652caa5bebfbba799ea49e0c55cc09707adf533d969c1514"
+    },
+    {
+      "id": "round2",
+      "browser_evidence": "build/latin-signatures-round2-20261205/report/browser-results.json",
+      "browser_evidence_sha256": "d9be4e445a67681242ed3e4170446f49b2b3ef302979e12de5788d49d70e5006"
+    },
+    {
+      "id": "round3",
+      "browser_evidence": "build/latin-brush-round3-20261205/report/browser-results.json",
+      "browser_evidence_sha256": "93f782f65937a537846b93a00e1716e275225d9d765a7c9f6cad58595840d239"
+    },
+    {
+      "id": "round4",
+      "browser_evidence": "build/latin-calligraphy-round4-20261205/report/browser-results.json",
+      "browser_evidence_sha256": "36ceb1aa6e6338f79d85550db09ee1ef4a82fa0b0515401208850a6fae4c3140"
+    },
+    {
+      "id": "round5",
+      "browser_evidence": "build/latin-gothic-reference-round5-20261205/report/browser-results.json",
+      "browser_evidence_sha256": "68dcfbaf9a9cec6eefd4b94cbc3b27630df08c4348673243cf7e8fc2e97edb2e"
+    },
+    {
+      "id": "round6",
+      "browser_evidence": "build/historical-font-rounds6-7-20261205/round6/browser-results.json",
+      "browser_evidence_sha256": "83fa5ca4c89cabc51ff6595290b4e606bf69738e0b15e3f4880fad66a65a3718"
+    },
+    {
+      "id": "round7",
+      "browser_evidence": "build/historical-font-rounds6-7-20261205/round7/browser-results.json",
+      "browser_evidence_sha256": "0964c5b648dea560a07dca3ac9a726aad39d2ff0de742d99a41ee2ca9d9c7981"
+    }
+  ]
+}

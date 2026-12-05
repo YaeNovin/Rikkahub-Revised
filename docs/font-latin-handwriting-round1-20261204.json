@@ -1,0 +1,5682 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "local audit only; not installed in system or application",
+  "fonttools": "4.61.1",
+  "unicode_database": "16.0.0",
+  "harfbuzz": "15.0.0",
+  "uharfbuzz": "0.57.0",
+  "shaping_cases": 176,
+  "passed_contract_checks": 81,
+  "corpus": {
+    "English and Western European": "The quick brown fox jumps over the lazy dog. Café naïve Ångström Straße Æsir œuvre.",
+    "Central European": "Zażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy. Ąą Łł Őő Űű.",
+    "Turkish": "İstanbul, Iğdır, ıslak çiçek. İı Iı Ğğ Şş Çç Öö Üü.",
+    "Romanian and Baltic": "Șș Țț Ăă Ââ Îî · Āā Ēē Ģģ Ķķ Ļļ Ņņ Ūū Žž.",
+    "Vietnamese": "Tiếng Việt: Trường, tiếng, ắ ề ữ ộ. Chữ viết có dấu.",
+    "Classical Latin": "Lingua Latīna: ā ē ī ō ū ȳ · ă ĕ ĭ ŏ ŭ · Rōma aeterna.",
+    "Extended Latin and IPA": "ɛ ɔ ŋ ɲ ɓ ɗ ƴ · /t͡ʃ/ /ɹ/ /ə/ · a̤ a̰ ḁ.",
+    "Cyrillic": "Съешь ещё этих мягких французских булок, да выпей чаю. Ёё Йй.",
+    "Historic Latin": "ſ ꝛ ꝑ þ ð ƿ ȝ · ligatures fi fl ffi",
+    "Punctuation and symbols": "“Quotes” ‘apostrophe’ — – … ′ ″ € ₹ → ⇒ ∫ ∑ x² H₂O",
+    "Unicode preservation and fallback": "中文 日本語 𠮷 𝓐 🫫 👩🏽‍💻",
+    "Hindi": "हिन्दी में लिखावट: नमस्ते दुनिया। शिक्षा, संस्कृति और स्वतंत्रता।",
+    "Marathi": "मराठी: महाराष्ट्र, ज्ञान, ळ, ऱ, ॲ, ऑ.",
+    "Nepali": "नेपाली: काठमाडौँ, विद्यालय, राष्ट्रिय भाषा।",
+    "Devanagari vowel signs": "क का कि की कु कू कृ कॄ के कै को कौ कं कँ कः",
+    "Devanagari conjuncts": "क्ष त्र ज्ञ श्र क्र प्र द्व स्त्र हिन्दी क्त क्य राष्ट्र",
+    "Reph and below base": "र्क र्कि र्की र्क्षि क्रि त्रि प्रि श्रि",
+    "Nukta and punctuation": "क़ क़ ख़ ख़ ग़ ग़ ज़ ज़ फ़ फ़ ड़ ड़ । ॥ ॐ ₹ ०१२३४५६७८९",
+    "Vedic and extended Devanagari": "अ॑ अ॒ अ᳚ अ꣠ ऺ ऻ ॎ ॏ",
+    "Latin NFC": "é",
+    "Latin NFD": "é",
+    "Vietnamese NFC": "ớ",
+    "Vietnamese NFD": "ớ",
+    "Vietnamese alternate order": "ớ",
+    "Stacked marks": "ā̤",
+    "Turkish dotted I": "İ İ ı",
+    "Devanagari prebase": "कि",
+    "Devanagari reph": "र्कि",
+    "Devanagari conjunct": "क्ष",
+    "Devanagari ZWJ": "क्‍ष",
+    "Devanagari ZWNJ": "क्‌ष",
+    "Nukta precomposed": "क़",
+    "Nukta decomposed": "क़",
+    "Devanagari joiner stress": "क्‍‌ष"
+  },
+  "browser": {
+    "pages": 20,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "font_scales": [
+      1,
+      1.3
+    ],
+    "external_requests": 0,
+    "errors": 0,
+    "text_unchanged": true,
+    "font_identity_verified": true
+  },
+  "fonts": [
+    {
+      "family": "Patrick Hand",
+      "file": "PatrickHand-Regular.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/patrickhand/PatrickHand-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 214772,
+      "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc",
+      "blob_sha1": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e",
+      "binary_versions": [
+        "Version 1.003;PS 001.003;hotconv 1.0.70;makeotf.lib2.5.58329; ttfautohint (v0.94.20-1c74) -l 8 -r 50 -G 200 -x 14 -w \"gGD\" -c -f"
+      ],
+      "postscript_names": [
+        "PatrickHand-Regular"
+      ],
+      "weight": 400,
+      "glyphs": 728,
+      "unicode_mappings": 515,
+      "features": [
+        "aalt",
+        "cpsp",
+        "frac",
+        "liga",
+        "lnum",
+        "locl",
+        "onum",
+        "ordn",
+        "smcp",
+        "sups"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1042,
+        "hhea_descent": -312,
+        "typo_ascent": 1024,
+        "typo_descent": -312,
+        "typo_line_gap": 0
+      },
+      "passed_contract_checks": [
+        "ASCII printable repertoire",
+        "Latin NFC and NFD shape identically without missing glyphs",
+        "Shaping input preserves scalar sequences",
+        "Vietnamese tone-letter reference",
+        "Vietnamese NFC and both NFD orders agree"
+      ],
+      "available_in_app": false,
+      "sample_coverage": {
+        "English and Western European": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Central European": {
+          "covered": 46,
+          "total": 46,
+          "missing_codepoints": []
+        },
+        "Turkish": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Romanian and Baltic": {
+          "covered": 28,
+          "total": 28,
+          "missing_codepoints": []
+        },
+        "Vietnamese": {
+          "covered": 26,
+          "total": 26,
+          "missing_codepoints": []
+        },
+        "Classical Latin": {
+          "covered": 24,
+          "total": 25,
+          "missing_codepoints": [
+            "U+0233"
+          ]
+        },
+        "Extended Latin and IPA": {
+          "covered": 7,
+          "total": 19,
+          "missing_codepoints": [
+            "U+01B4",
+            "U+0253",
+            "U+0254",
+            "U+0257",
+            "U+0259",
+            "U+025B",
+            "U+0272",
+            "U+0279",
+            "U+0283",
+            "U+0324",
+            "U+0330",
+            "U+0361"
+          ]
+        },
+        "Cyrillic": {
+          "covered": 2,
+          "total": 37,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0419",
+            "U+0421",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451"
+          ]
+        },
+        "Historic Latin": {
+          "covered": 14,
+          "total": 18,
+          "missing_codepoints": [
+            "U+01BF",
+            "U+021D",
+            "U+A751",
+            "U+A75B"
+          ]
+        },
+        "Punctuation and symbols": {
+          "covered": 24,
+          "total": 30,
+          "missing_codepoints": [
+            "U+2032",
+            "U+2033",
+            "U+2082",
+            "U+20B9",
+            "U+2192",
+            "U+21D2"
+          ]
+        },
+        "Unicode preservation and fallback": {
+          "covered": 0,
+          "total": 11,
+          "missing_codepoints": [
+            "U+4E2D",
+            "U+6587",
+            "U+65E5",
+            "U+672C",
+            "U+8A9E",
+            "U+1D4D0",
+            "U+1F3FD",
+            "U+1F469",
+            "U+1F4BB",
+            "U+1FAEB",
+            "U+20BB7"
+          ]
+        },
+        "Hindi": {
+          "covered": 2,
+          "total": 27,
+          "missing_codepoints": [
+            "U+0902",
+            "U+0914",
+            "U+0915",
+            "U+0916",
+            "U+091F",
+            "U+0924",
+            "U+0926",
+            "U+0928",
+            "U+092E",
+            "U+092F",
+            "U+0930",
+            "U+0932",
+            "U+0935",
+            "U+0936",
+            "U+0937",
+            "U+0938",
+            "U+0939",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0941",
+            "U+0943",
+            "U+0947",
+            "U+094D",
+            "U+0964"
+          ]
+        },
+        "Marathi": {
+          "covered": 3,
+          "total": 19,
+          "missing_codepoints": [
+            "U+0911",
+            "U+091C",
+            "U+091E",
+            "U+091F",
+            "U+0920",
+            "U+0928",
+            "U+092E",
+            "U+0930",
+            "U+0931",
+            "U+0933",
+            "U+0937",
+            "U+0939",
+            "U+093E",
+            "U+0940",
+            "U+094D",
+            "U+0972"
+          ]
+        },
+        "Nepali": {
+          "covered": 2,
+          "total": 24,
+          "missing_codepoints": [
+            "U+0901",
+            "U+0915",
+            "U+091F",
+            "U+0920",
+            "U+0921",
+            "U+0926",
+            "U+0928",
+            "U+092A",
+            "U+092D",
+            "U+092E",
+            "U+092F",
+            "U+0930",
+            "U+0932",
+            "U+0935",
+            "U+0937",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0947",
+            "U+094C",
+            "U+094D",
+            "U+0964"
+          ]
+        },
+        "Devanagari vowel signs": {
+          "covered": 0,
+          "total": 15,
+          "missing_codepoints": [
+            "U+0901",
+            "U+0902",
+            "U+0903",
+            "U+0915",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0941",
+            "U+0942",
+            "U+0943",
+            "U+0944",
+            "U+0947",
+            "U+0948",
+            "U+094B",
+            "U+094C"
+          ]
+        },
+        "Devanagari conjuncts": {
+          "covered": 0,
+          "total": 19,
+          "missing_codepoints": [
+            "U+0915",
+            "U+091C",
+            "U+091E",
+            "U+091F",
+            "U+0924",
+            "U+0926",
+            "U+0928",
+            "U+092A",
+            "U+092F",
+            "U+0930",
+            "U+0935",
+            "U+0936",
+            "U+0937",
+            "U+0938",
+            "U+0939",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+094D"
+          ]
+        },
+        "Reph and below base": {
+          "covered": 0,
+          "total": 9,
+          "missing_codepoints": [
+            "U+0915",
+            "U+0924",
+            "U+092A",
+            "U+0930",
+            "U+0936",
+            "U+0937",
+            "U+093F",
+            "U+0940",
+            "U+094D"
+          ]
+        },
+        "Nukta and punctuation": {
+          "covered": 0,
+          "total": 27,
+          "missing_codepoints": [
+            "U+0915",
+            "U+0916",
+            "U+0917",
+            "U+091C",
+            "U+0921",
+            "U+092B",
+            "U+093C",
+            "U+0950",
+            "U+0958",
+            "U+0959",
+            "U+095A",
+            "U+095B",
+            "U+095C",
+            "U+095E",
+            "U+0964",
+            "U+0965",
+            "U+0966",
+            "U+0967",
+            "U+0968",
+            "U+0969",
+            "U+096A",
+            "U+096B",
+            "U+096C",
+            "U+096D",
+            "U+096E",
+            "U+096F",
+            "U+20B9"
+          ]
+        },
+        "Vedic and extended Devanagari": {
+          "covered": 0,
+          "total": 9,
+          "missing_codepoints": [
+            "U+0905",
+            "U+093A",
+            "U+093B",
+            "U+094E",
+            "U+094F",
+            "U+0951",
+            "U+0952",
+            "U+1CDA",
+            "U+A8E0"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "missing_codepoints": []
+        },
+        "Latin NFD": {
+          "missing_codepoints": []
+        },
+        "Vietnamese NFC": {
+          "missing_codepoints": []
+        },
+        "Vietnamese NFD": {
+          "missing_codepoints": []
+        },
+        "Vietnamese alternate order": {
+          "missing_codepoints": []
+        },
+        "Stacked marks": {
+          "missing_codepoints": [
+            "U+0304",
+            "U+0324"
+          ]
+        },
+        "Turkish dotted I": {
+          "missing_codepoints": [
+            "U+0307"
+          ]
+        },
+        "Devanagari prebase": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+093F"
+          ]
+        },
+        "Devanagari reph": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0930",
+            "U+093F",
+            "U+094D"
+          ]
+        },
+        "Devanagari conjunct": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Devanagari ZWJ": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Devanagari ZWNJ": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Nukta precomposed": {
+          "missing_codepoints": [
+            "U+0958"
+          ]
+        },
+        "Nukta decomposed": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+093C"
+          ]
+        },
+        "Devanagari joiner stress": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        }
+      },
+      "reference_repertoires": {
+        "ASCII printable": {
+          "covered": 95,
+          "total": 95,
+          "missing_codepoints": []
+        },
+        "CP1252 codec reference": {
+          "covered": 216,
+          "total": 217,
+          "missing_codepoints": [
+            "U+00B5"
+          ]
+        },
+        "CP1250 codec reference": {
+          "covered": 216,
+          "total": 217,
+          "missing_codepoints": [
+            "U+00B5"
+          ]
+        },
+        "CP1254 codec reference": {
+          "covered": 214,
+          "total": 215,
+          "missing_codepoints": [
+            "U+00B5"
+          ]
+        },
+        "CP1257 codec reference": {
+          "covered": 209,
+          "total": 210,
+          "missing_codepoints": [
+            "U+00B5"
+          ]
+        },
+        "CP1251 codec reference": {
+          "covered": 125,
+          "total": 221,
+          "missing_codepoints": [
+            "U+00B5",
+            "U+0401",
+            "U+0402",
+            "U+0403",
+            "U+0404",
+            "U+0405",
+            "U+0406",
+            "U+0407",
+            "U+0408",
+            "U+0409",
+            "U+040A",
+            "U+040B",
+            "U+040C",
+            "U+040E",
+            "U+040F",
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451",
+            "U+0452",
+            "U+0453",
+            "U+0454",
+            "U+0455",
+            "U+0456",
+            "U+0457",
+            "U+0458",
+            "U+0459",
+            "U+045A",
+            "U+045B",
+            "U+045C",
+            "U+045E",
+            "U+045F",
+            "U+0490",
+            "U+0491",
+            "U+2116"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "covered": 90,
+          "total": 90,
+          "missing_codepoints": []
+        }
+      },
+      "shaping": {
+        "engine": "15.0.0",
+        "binding": "0.57.0",
+        "cases": {
+          "English and Western European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 83,
+            "ink_height_em": 1.171
+          },
+          "Central European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 71,
+            "ink_height_em": 1.205
+          },
+          "Turkish": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.153
+          },
+          "Romanian and Baltic": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 41,
+            "ink_height_em": 1.167
+          },
+          "Vietnamese": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 52,
+            "ink_height_em": 1.129
+          },
+          "Classical Latin": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 54,
+            "ink_height_em": 1.025
+          },
+          "Extended Latin and IPA": {
+            "script": "Latn",
+            "missing_glyphs": 12,
+            "glyph_count": 40,
+            "ink_height_em": 0.946
+          },
+          "Cyrillic": {
+            "script": "Cyrl",
+            "missing_glyphs": 48,
+            "glyph_count": 61,
+            "ink_height_em": 0.208
+          },
+          "Historic Latin": {
+            "script": "Latn",
+            "missing_glyphs": 4,
+            "glyph_count": 32,
+            "ink_height_em": 1.027
+          },
+          "Punctuation and symbols": {
+            "script": "Latn",
+            "missing_glyphs": 6,
+            "glyph_count": 50,
+            "ink_height_em": 1.087
+          },
+          "Unicode preservation and fallback": {
+            "script": "Hani",
+            "missing_glyphs": 11,
+            "glyph_count": 17,
+            "ink_height_em": 0.0
+          },
+          "Hindi": {
+            "script": "Deva",
+            "missing_glyphs": 55,
+            "glyph_count": 65,
+            "ink_height_em": 0.507
+          },
+          "Marathi": {
+            "script": "Deva",
+            "missing_glyphs": 24,
+            "glyph_count": 37,
+            "ink_height_em": 0.507
+          },
+          "Nepali": {
+            "script": "Deva",
+            "missing_glyphs": 36,
+            "glyph_count": 43,
+            "ink_height_em": 0.507
+          },
+          "Devanagari vowel signs": {
+            "script": "Deva",
+            "missing_glyphs": 29,
+            "glyph_count": 43,
+            "ink_height_em": 0.0
+          },
+          "Devanagari conjuncts": {
+            "script": "Deva",
+            "missing_glyphs": 45,
+            "glyph_count": 56,
+            "ink_height_em": 0.0
+          },
+          "Reph and below base": {
+            "script": "Deva",
+            "missing_glyphs": 33,
+            "glyph_count": 40,
+            "ink_height_em": 0.0
+          },
+          "Nukta and punctuation": {
+            "script": "Deva",
+            "missing_glyphs": 32,
+            "glyph_count": 48,
+            "ink_height_em": 0.0
+          },
+          "Vedic and extended Devanagari": {
+            "script": "Deva",
+            "missing_glyphs": 12,
+            "glyph_count": 19,
+            "ink_height_em": 0.0
+          },
+          "Latin NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.681,
+            "glyphs": [
+              {
+                "gid": 171,
+                "glyph_name": "eacute",
+                "cluster_scalar": 0,
+                "advance_x": 398,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Latin NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.681,
+            "glyphs": [
+              {
+                "gid": 171,
+                "glyph_name": "eacute",
+                "cluster_scalar": 0,
+                "advance_x": 398,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.681,
+            "glyphs": [
+              {
+                "gid": 439,
+                "glyph_name": "ohornacute",
+                "cluster_scalar": 0,
+                "advance_x": 403,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.681,
+            "glyphs": [
+              {
+                "gid": 439,
+                "glyph_name": "ohornacute",
+                "cluster_scalar": 0,
+                "advance_x": 403,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese alternate order": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.681
+          },
+          "Stacked marks": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.614
+          },
+          "Turkish dotted I": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 5,
+            "ink_height_em": 0.835
+          },
+          "Devanagari prebase": {
+            "script": "Deva",
+            "missing_glyphs": 2,
+            "glyph_count": 2,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari reph": {
+            "script": "Deva",
+            "missing_glyphs": 4,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari conjunct": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 3,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWJ": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 4,
+                "glyph_name": "space",
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 3,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWNJ": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 4,
+                "glyph_name": "space",
+                "cluster_scalar": 2,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 3,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta precomposed": {
+            "script": "Deva",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta decomposed": {
+            "script": "Deva",
+            "missing_glyphs": 2,
+            "glyph_count": 2,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 228,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari joiner stress": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 5,
+            "ink_height_em": 0.0
+          }
+        }
+      },
+      "browser_example": {
+        "Vietnamese": [
+          {
+            "familyName": "Patrick Hand",
+            "postScriptName": "PatrickHand-Regular",
+            "isCustomFont": true,
+            "glyphCount": 52
+          }
+        ],
+        "Classical Latin": [
+          {
+            "familyName": "Patrick Hand",
+            "postScriptName": "PatrickHand-Regular",
+            "isCustomFont": true,
+            "glyphCount": 53
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 1
+          }
+        ],
+        "Cyrillic": [
+          {
+            "familyName": "Patrick Hand",
+            "postScriptName": "PatrickHand-Regular",
+            "isCustomFont": true,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI",
+            "isCustomFont": false,
+            "glyphCount": 48
+          }
+        ],
+        "Hindi": [
+          {
+            "familyName": "Patrick Hand",
+            "postScriptName": "PatrickHand-Regular",
+            "isCustomFont": true,
+            "glyphCount": 9
+          },
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 42
+          }
+        ],
+        "Devanagari prebase": [
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "Devanagari reph": [
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ]
+      }
+    },
+    {
+      "family": "Kalam",
+      "file": "Kalam-Light.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Light.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 437512,
+      "sha256": "2b8f2c0208d397a1823688783da3317d6af18ea007a9a1b56ddb17e27820507e",
+      "blob_sha1": "cc5fd24ae151bda2cdb8b47477435e5b4a0762fd",
+      "binary_versions": [
+        "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+      ],
+      "postscript_names": [
+        "Kalam-Light"
+      ],
+      "weight": 300,
+      "glyphs": 1027,
+      "unicode_mappings": 1026,
+      "features": [
+        "abvm",
+        "abvs",
+        "akhn",
+        "blwf",
+        "blwm",
+        "blws",
+        "half",
+        "haln",
+        "liga",
+        "nukt",
+        "pres",
+        "psts",
+        "rkrf",
+        "rphf",
+        "vatu"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1063,
+        "hhea_descent": -531,
+        "typo_ascent": 1063,
+        "typo_descent": -531,
+        "typo_line_gap": 0
+      },
+      "passed_contract_checks": [
+        "ASCII printable repertoire",
+        "Latin NFC and NFD shape identically without missing glyphs",
+        "Shaping input preserves scalar sequences",
+        "No missing glyphs: Hindi",
+        "No missing glyphs: Marathi",
+        "No missing glyphs: Nepali",
+        "No missing glyphs: Devanagari vowel signs",
+        "No missing glyphs: Devanagari conjuncts",
+        "No missing glyphs: Reph and below base",
+        "No missing glyphs: Nukta and punctuation",
+        "No missing glyphs: Devanagari prebase",
+        "No missing glyphs: Devanagari reph",
+        "No missing glyphs: Devanagari conjunct",
+        "No missing glyphs: Devanagari ZWJ",
+        "No missing glyphs: Devanagari ZWNJ",
+        "No missing glyphs: Nukta precomposed",
+        "No missing glyphs: Nukta decomposed",
+        "Nukta canonical equivalence",
+        "Joiners retain distinct shaping",
+        "Ksha conjunct substitutes a single glyph",
+        "Required Devanagari features exist",
+        "Reph remains with optional ligatures disabled",
+        "Ksha remains with optional ligatures disabled",
+        "Modern sample ink fits chosen 1.85em audit line height"
+      ],
+      "available_in_app": false,
+      "sample_coverage": {
+        "English and Western European": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Central European": {
+          "covered": 46,
+          "total": 46,
+          "missing_codepoints": []
+        },
+        "Turkish": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Romanian and Baltic": {
+          "covered": 28,
+          "total": 28,
+          "missing_codepoints": []
+        },
+        "Vietnamese": {
+          "covered": 17,
+          "total": 26,
+          "missing_codepoints": [
+            "U+01B0",
+            "U+1EA5",
+            "U+1EAF",
+            "U+1EBF",
+            "U+1EC1",
+            "U+1EC7",
+            "U+1ED9",
+            "U+1EDD",
+            "U+1EEF"
+          ]
+        },
+        "Classical Latin": {
+          "covered": 20,
+          "total": 25,
+          "missing_codepoints": [
+            "U+0115",
+            "U+012D",
+            "U+014F",
+            "U+016D",
+            "U+0233"
+          ]
+        },
+        "Extended Latin and IPA": {
+          "covered": 5,
+          "total": 19,
+          "missing_codepoints": [
+            "U+014B",
+            "U+01B4",
+            "U+0253",
+            "U+0254",
+            "U+0257",
+            "U+0259",
+            "U+025B",
+            "U+0272",
+            "U+0279",
+            "U+0283",
+            "U+0324",
+            "U+0325",
+            "U+0330",
+            "U+0361"
+          ]
+        },
+        "Cyrillic": {
+          "covered": 2,
+          "total": 37,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0419",
+            "U+0421",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451"
+          ]
+        },
+        "Historic Latin": {
+          "covered": 13,
+          "total": 18,
+          "missing_codepoints": [
+            "U+017F",
+            "U+01BF",
+            "U+021D",
+            "U+A751",
+            "U+A75B"
+          ]
+        },
+        "Punctuation and symbols": {
+          "covered": 25,
+          "total": 30,
+          "missing_codepoints": [
+            "U+2032",
+            "U+2033",
+            "U+2082",
+            "U+2192",
+            "U+21D2"
+          ]
+        },
+        "Unicode preservation and fallback": {
+          "covered": 0,
+          "total": 11,
+          "missing_codepoints": [
+            "U+4E2D",
+            "U+6587",
+            "U+65E5",
+            "U+672C",
+            "U+8A9E",
+            "U+1D4D0",
+            "U+1F3FD",
+            "U+1F469",
+            "U+1F4BB",
+            "U+1FAEB",
+            "U+20BB7"
+          ]
+        },
+        "Hindi": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Marathi": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Nepali": {
+          "covered": 24,
+          "total": 24,
+          "missing_codepoints": []
+        },
+        "Devanagari vowel signs": {
+          "covered": 15,
+          "total": 15,
+          "missing_codepoints": []
+        },
+        "Devanagari conjuncts": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Reph and below base": {
+          "covered": 9,
+          "total": 9,
+          "missing_codepoints": []
+        },
+        "Nukta and punctuation": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Vedic and extended Devanagari": {
+          "covered": 1,
+          "total": 9,
+          "missing_codepoints": [
+            "U+093A",
+            "U+093B",
+            "U+094E",
+            "U+094F",
+            "U+0951",
+            "U+0952",
+            "U+1CDA",
+            "U+A8E0"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "missing_codepoints": []
+        },
+        "Latin NFD": {
+          "missing_codepoints": [
+            "U+0301"
+          ]
+        },
+        "Vietnamese NFC": {
+          "missing_codepoints": [
+            "U+1EDB"
+          ]
+        },
+        "Vietnamese NFD": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Vietnamese alternate order": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Stacked marks": {
+          "missing_codepoints": [
+            "U+0304",
+            "U+0324"
+          ]
+        },
+        "Turkish dotted I": {
+          "missing_codepoints": [
+            "U+0307"
+          ]
+        },
+        "Devanagari prebase": {
+          "missing_codepoints": []
+        },
+        "Devanagari reph": {
+          "missing_codepoints": []
+        },
+        "Devanagari conjunct": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWJ": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWNJ": {
+          "missing_codepoints": []
+        },
+        "Nukta precomposed": {
+          "missing_codepoints": []
+        },
+        "Nukta decomposed": {
+          "missing_codepoints": []
+        },
+        "Devanagari joiner stress": {
+          "missing_codepoints": []
+        }
+      },
+      "reference_repertoires": {
+        "ASCII printable": {
+          "covered": 95,
+          "total": 95,
+          "missing_codepoints": []
+        },
+        "CP1252 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1250 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1254 codec reference": {
+          "covered": 215,
+          "total": 215,
+          "missing_codepoints": []
+        },
+        "CP1257 codec reference": {
+          "covered": 210,
+          "total": 210,
+          "missing_codepoints": []
+        },
+        "CP1251 codec reference": {
+          "covered": 126,
+          "total": 221,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0402",
+            "U+0403",
+            "U+0404",
+            "U+0405",
+            "U+0406",
+            "U+0407",
+            "U+0408",
+            "U+0409",
+            "U+040A",
+            "U+040B",
+            "U+040C",
+            "U+040E",
+            "U+040F",
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451",
+            "U+0452",
+            "U+0453",
+            "U+0454",
+            "U+0455",
+            "U+0456",
+            "U+0457",
+            "U+0458",
+            "U+0459",
+            "U+045A",
+            "U+045B",
+            "U+045C",
+            "U+045E",
+            "U+045F",
+            "U+0490",
+            "U+0491",
+            "U+2116"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "covered": 0,
+          "total": 90,
+          "missing_codepoints": [
+            "U+1EA0",
+            "U+1EA1",
+            "U+1EA2",
+            "U+1EA3",
+            "U+1EA4",
+            "U+1EA5",
+            "U+1EA6",
+            "U+1EA7",
+            "U+1EA8",
+            "U+1EA9",
+            "U+1EAA",
+            "U+1EAB",
+            "U+1EAC",
+            "U+1EAD",
+            "U+1EAE",
+            "U+1EAF",
+            "U+1EB0",
+            "U+1EB1",
+            "U+1EB2",
+            "U+1EB3",
+            "U+1EB4",
+            "U+1EB5",
+            "U+1EB6",
+            "U+1EB7",
+            "U+1EB8",
+            "U+1EB9",
+            "U+1EBA",
+            "U+1EBB",
+            "U+1EBC",
+            "U+1EBD",
+            "U+1EBE",
+            "U+1EBF",
+            "U+1EC0",
+            "U+1EC1",
+            "U+1EC2",
+            "U+1EC3",
+            "U+1EC4",
+            "U+1EC5",
+            "U+1EC6",
+            "U+1EC7",
+            "U+1EC8",
+            "U+1EC9",
+            "U+1ECA",
+            "U+1ECB",
+            "U+1ECC",
+            "U+1ECD",
+            "U+1ECE",
+            "U+1ECF",
+            "U+1ED0",
+            "U+1ED1",
+            "U+1ED2",
+            "U+1ED3",
+            "U+1ED4",
+            "U+1ED5",
+            "U+1ED6",
+            "U+1ED7",
+            "U+1ED8",
+            "U+1ED9",
+            "U+1EDA",
+            "U+1EDB",
+            "U+1EDC",
+            "U+1EDD",
+            "U+1EDE",
+            "U+1EDF",
+            "U+1EE0",
+            "U+1EE1",
+            "U+1EE2",
+            "U+1EE3",
+            "U+1EE4",
+            "U+1EE5",
+            "U+1EE6",
+            "U+1EE7",
+            "U+1EE8",
+            "U+1EE9",
+            "U+1EEA",
+            "U+1EEB",
+            "U+1EEC",
+            "U+1EED",
+            "U+1EEE",
+            "U+1EEF",
+            "U+1EF0",
+            "U+1EF1",
+            "U+1EF2",
+            "U+1EF3",
+            "U+1EF4",
+            "U+1EF5",
+            "U+1EF6",
+            "U+1EF7",
+            "U+1EF8",
+            "U+1EF9"
+          ]
+        }
+      },
+      "shaping": {
+        "engine": "15.0.0",
+        "binding": "0.57.0",
+        "cases": {
+          "English and Western European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 83,
+            "ink_height_em": 1.184
+          },
+          "Central European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 71,
+            "ink_height_em": 1.22
+          },
+          "Turkish": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.165
+          },
+          "Romanian and Baltic": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 41,
+            "ink_height_em": 1.227
+          },
+          "Vietnamese": {
+            "script": "Latn",
+            "missing_glyphs": 12,
+            "glyph_count": 52,
+            "ink_height_em": 1.022
+          },
+          "Classical Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 54,
+            "ink_height_em": 0.952
+          },
+          "Extended Latin and IPA": {
+            "script": "Latn",
+            "missing_glyphs": 14,
+            "glyph_count": 41,
+            "ink_height_em": 0.838
+          },
+          "Cyrillic": {
+            "script": "Cyrl",
+            "missing_glyphs": 48,
+            "glyph_count": 61,
+            "ink_height_em": 0.851
+          },
+          "Historic Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 32,
+            "ink_height_em": 1.022
+          },
+          "Punctuation and symbols": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 50,
+            "ink_height_em": 1.063
+          },
+          "Unicode preservation and fallback": {
+            "script": "Hani",
+            "missing_glyphs": 11,
+            "glyph_count": 17,
+            "ink_height_em": 0.701
+          },
+          "Hindi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.323
+          },
+          "Marathi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 31,
+            "ink_height_em": 1.093
+          },
+          "Nepali": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 37,
+            "ink_height_em": 1.173
+          },
+          "Devanagari vowel signs": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 43,
+            "ink_height_em": 1.407
+          },
+          "Devanagari conjuncts": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 28,
+            "ink_height_em": 1.182
+          },
+          "Reph and below base": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 25,
+            "ink_height_em": 1.182
+          },
+          "Nukta and punctuation": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 42,
+            "ink_height_em": 0.915
+          },
+          "Vedic and extended Devanagari": {
+            "script": "Deva",
+            "missing_glyphs": 8,
+            "glyph_count": 23,
+            "ink_height_em": 0.701
+          },
+          "Latin NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.721,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 429,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Latin NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.721,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 429,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFC": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.701,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 750,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFD": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.738,
+            "glyphs": [
+              {
+                "gid": 183,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 452,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 750,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese alternate order": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.738
+          },
+          "Stacked marks": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.701
+          },
+          "Turkish dotted I": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 5,
+            "ink_height_em": 0.906
+          },
+          "Devanagari prebase": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 2,
+            "ink_height_em": 0.917,
+            "glyphs": [
+              {
+                "gid": 975,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 258,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 761,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari reph": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.917,
+            "glyphs": [
+              {
+                "gid": 975,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 258,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 761,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 941,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -207,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari conjunct": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.925,
+            "glyphs": [
+              {
+                "gid": 437,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 755,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.636,
+            "glyphs": [
+              {
+                "gid": 439,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 502,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 471,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWNJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.855,
+            "glyphs": [
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 761,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 364,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -264,
+                "offset_y": 0
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 2,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 471,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta precomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.709,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 761,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta decomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.709,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 761,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari joiner stress": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.636
+          },
+          "Conjunct without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 7,
+            "ink_height_em": 0.925
+          },
+          "Reph without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.917
+          }
+        }
+      },
+      "browser_example": {
+        "Vietnamese": [
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 39
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 12
+          }
+        ],
+        "Classical Latin": [
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 48
+          },
+          {
+            "familyName": "Microsoft YaHei UI Light",
+            "postScriptName": "MicrosoftYaHeiUILight",
+            "isCustomFont": false,
+            "glyphCount": 3
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "Cyrillic": [
+          {
+            "familyName": "Microsoft YaHei UI Light",
+            "postScriptName": "MicrosoftYaHeiUILight",
+            "isCustomFont": false,
+            "glyphCount": 48
+          },
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 12
+          }
+        ],
+        "Hindi": [
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 50
+          }
+        ],
+        "Devanagari prebase": [
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        "Devanagari reph": [
+          {
+            "familyName": "Kalam Light",
+            "postScriptName": "Kalam-Light",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ]
+      }
+    },
+    {
+      "family": "Kalam",
+      "file": "Kalam-Regular.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 427360,
+      "sha256": "57cecb63d4608019371954274ae1d8c397764debd5b19d4a33c1efa4dc923c0b",
+      "blob_sha1": "0c956a29348e69bff24a1ae8952fd0b42569311c",
+      "binary_versions": [
+        "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+      ],
+      "postscript_names": [
+        "Kalam-Regular"
+      ],
+      "weight": 400,
+      "glyphs": 1027,
+      "unicode_mappings": 1026,
+      "features": [
+        "abvm",
+        "abvs",
+        "akhn",
+        "blwf",
+        "blwm",
+        "blws",
+        "half",
+        "haln",
+        "liga",
+        "nukt",
+        "pres",
+        "psts",
+        "rkrf",
+        "rphf",
+        "vatu"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1063,
+        "hhea_descent": -531,
+        "typo_ascent": 1063,
+        "typo_descent": -531,
+        "typo_line_gap": 0
+      },
+      "passed_contract_checks": [
+        "ASCII printable repertoire",
+        "Latin NFC and NFD shape identically without missing glyphs",
+        "Shaping input preserves scalar sequences",
+        "No missing glyphs: Hindi",
+        "No missing glyphs: Marathi",
+        "No missing glyphs: Nepali",
+        "No missing glyphs: Devanagari vowel signs",
+        "No missing glyphs: Devanagari conjuncts",
+        "No missing glyphs: Reph and below base",
+        "No missing glyphs: Nukta and punctuation",
+        "No missing glyphs: Devanagari prebase",
+        "No missing glyphs: Devanagari reph",
+        "No missing glyphs: Devanagari conjunct",
+        "No missing glyphs: Devanagari ZWJ",
+        "No missing glyphs: Devanagari ZWNJ",
+        "No missing glyphs: Nukta precomposed",
+        "No missing glyphs: Nukta decomposed",
+        "Nukta canonical equivalence",
+        "Joiners retain distinct shaping",
+        "Ksha conjunct substitutes a single glyph",
+        "Required Devanagari features exist",
+        "Reph remains with optional ligatures disabled",
+        "Ksha remains with optional ligatures disabled",
+        "Modern sample ink fits chosen 1.85em audit line height"
+      ],
+      "available_in_app": false,
+      "sample_coverage": {
+        "English and Western European": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Central European": {
+          "covered": 46,
+          "total": 46,
+          "missing_codepoints": []
+        },
+        "Turkish": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Romanian and Baltic": {
+          "covered": 28,
+          "total": 28,
+          "missing_codepoints": []
+        },
+        "Vietnamese": {
+          "covered": 17,
+          "total": 26,
+          "missing_codepoints": [
+            "U+01B0",
+            "U+1EA5",
+            "U+1EAF",
+            "U+1EBF",
+            "U+1EC1",
+            "U+1EC7",
+            "U+1ED9",
+            "U+1EDD",
+            "U+1EEF"
+          ]
+        },
+        "Classical Latin": {
+          "covered": 20,
+          "total": 25,
+          "missing_codepoints": [
+            "U+0115",
+            "U+012D",
+            "U+014F",
+            "U+016D",
+            "U+0233"
+          ]
+        },
+        "Extended Latin and IPA": {
+          "covered": 5,
+          "total": 19,
+          "missing_codepoints": [
+            "U+014B",
+            "U+01B4",
+            "U+0253",
+            "U+0254",
+            "U+0257",
+            "U+0259",
+            "U+025B",
+            "U+0272",
+            "U+0279",
+            "U+0283",
+            "U+0324",
+            "U+0325",
+            "U+0330",
+            "U+0361"
+          ]
+        },
+        "Cyrillic": {
+          "covered": 2,
+          "total": 37,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0419",
+            "U+0421",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451"
+          ]
+        },
+        "Historic Latin": {
+          "covered": 13,
+          "total": 18,
+          "missing_codepoints": [
+            "U+017F",
+            "U+01BF",
+            "U+021D",
+            "U+A751",
+            "U+A75B"
+          ]
+        },
+        "Punctuation and symbols": {
+          "covered": 25,
+          "total": 30,
+          "missing_codepoints": [
+            "U+2032",
+            "U+2033",
+            "U+2082",
+            "U+2192",
+            "U+21D2"
+          ]
+        },
+        "Unicode preservation and fallback": {
+          "covered": 0,
+          "total": 11,
+          "missing_codepoints": [
+            "U+4E2D",
+            "U+6587",
+            "U+65E5",
+            "U+672C",
+            "U+8A9E",
+            "U+1D4D0",
+            "U+1F3FD",
+            "U+1F469",
+            "U+1F4BB",
+            "U+1FAEB",
+            "U+20BB7"
+          ]
+        },
+        "Hindi": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Marathi": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Nepali": {
+          "covered": 24,
+          "total": 24,
+          "missing_codepoints": []
+        },
+        "Devanagari vowel signs": {
+          "covered": 15,
+          "total": 15,
+          "missing_codepoints": []
+        },
+        "Devanagari conjuncts": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Reph and below base": {
+          "covered": 9,
+          "total": 9,
+          "missing_codepoints": []
+        },
+        "Nukta and punctuation": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Vedic and extended Devanagari": {
+          "covered": 1,
+          "total": 9,
+          "missing_codepoints": [
+            "U+093A",
+            "U+093B",
+            "U+094E",
+            "U+094F",
+            "U+0951",
+            "U+0952",
+            "U+1CDA",
+            "U+A8E0"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "missing_codepoints": []
+        },
+        "Latin NFD": {
+          "missing_codepoints": [
+            "U+0301"
+          ]
+        },
+        "Vietnamese NFC": {
+          "missing_codepoints": [
+            "U+1EDB"
+          ]
+        },
+        "Vietnamese NFD": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Vietnamese alternate order": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Stacked marks": {
+          "missing_codepoints": [
+            "U+0304",
+            "U+0324"
+          ]
+        },
+        "Turkish dotted I": {
+          "missing_codepoints": [
+            "U+0307"
+          ]
+        },
+        "Devanagari prebase": {
+          "missing_codepoints": []
+        },
+        "Devanagari reph": {
+          "missing_codepoints": []
+        },
+        "Devanagari conjunct": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWJ": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWNJ": {
+          "missing_codepoints": []
+        },
+        "Nukta precomposed": {
+          "missing_codepoints": []
+        },
+        "Nukta decomposed": {
+          "missing_codepoints": []
+        },
+        "Devanagari joiner stress": {
+          "missing_codepoints": []
+        }
+      },
+      "reference_repertoires": {
+        "ASCII printable": {
+          "covered": 95,
+          "total": 95,
+          "missing_codepoints": []
+        },
+        "CP1252 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1250 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1254 codec reference": {
+          "covered": 215,
+          "total": 215,
+          "missing_codepoints": []
+        },
+        "CP1257 codec reference": {
+          "covered": 210,
+          "total": 210,
+          "missing_codepoints": []
+        },
+        "CP1251 codec reference": {
+          "covered": 126,
+          "total": 221,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0402",
+            "U+0403",
+            "U+0404",
+            "U+0405",
+            "U+0406",
+            "U+0407",
+            "U+0408",
+            "U+0409",
+            "U+040A",
+            "U+040B",
+            "U+040C",
+            "U+040E",
+            "U+040F",
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451",
+            "U+0452",
+            "U+0453",
+            "U+0454",
+            "U+0455",
+            "U+0456",
+            "U+0457",
+            "U+0458",
+            "U+0459",
+            "U+045A",
+            "U+045B",
+            "U+045C",
+            "U+045E",
+            "U+045F",
+            "U+0490",
+            "U+0491",
+            "U+2116"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "covered": 0,
+          "total": 90,
+          "missing_codepoints": [
+            "U+1EA0",
+            "U+1EA1",
+            "U+1EA2",
+            "U+1EA3",
+            "U+1EA4",
+            "U+1EA5",
+            "U+1EA6",
+            "U+1EA7",
+            "U+1EA8",
+            "U+1EA9",
+            "U+1EAA",
+            "U+1EAB",
+            "U+1EAC",
+            "U+1EAD",
+            "U+1EAE",
+            "U+1EAF",
+            "U+1EB0",
+            "U+1EB1",
+            "U+1EB2",
+            "U+1EB3",
+            "U+1EB4",
+            "U+1EB5",
+            "U+1EB6",
+            "U+1EB7",
+            "U+1EB8",
+            "U+1EB9",
+            "U+1EBA",
+            "U+1EBB",
+            "U+1EBC",
+            "U+1EBD",
+            "U+1EBE",
+            "U+1EBF",
+            "U+1EC0",
+            "U+1EC1",
+            "U+1EC2",
+            "U+1EC3",
+            "U+1EC4",
+            "U+1EC5",
+            "U+1EC6",
+            "U+1EC7",
+            "U+1EC8",
+            "U+1EC9",
+            "U+1ECA",
+            "U+1ECB",
+            "U+1ECC",
+            "U+1ECD",
+            "U+1ECE",
+            "U+1ECF",
+            "U+1ED0",
+            "U+1ED1",
+            "U+1ED2",
+            "U+1ED3",
+            "U+1ED4",
+            "U+1ED5",
+            "U+1ED6",
+            "U+1ED7",
+            "U+1ED8",
+            "U+1ED9",
+            "U+1EDA",
+            "U+1EDB",
+            "U+1EDC",
+            "U+1EDD",
+            "U+1EDE",
+            "U+1EDF",
+            "U+1EE0",
+            "U+1EE1",
+            "U+1EE2",
+            "U+1EE3",
+            "U+1EE4",
+            "U+1EE5",
+            "U+1EE6",
+            "U+1EE7",
+            "U+1EE8",
+            "U+1EE9",
+            "U+1EEA",
+            "U+1EEB",
+            "U+1EEC",
+            "U+1EED",
+            "U+1EEE",
+            "U+1EEF",
+            "U+1EF0",
+            "U+1EF1",
+            "U+1EF2",
+            "U+1EF3",
+            "U+1EF4",
+            "U+1EF5",
+            "U+1EF6",
+            "U+1EF7",
+            "U+1EF8",
+            "U+1EF9"
+          ]
+        }
+      },
+      "shaping": {
+        "engine": "15.0.0",
+        "binding": "0.57.0",
+        "cases": {
+          "English and Western European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 83,
+            "ink_height_em": 1.214
+          },
+          "Central European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 71,
+            "ink_height_em": 1.243
+          },
+          "Turkish": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.192
+          },
+          "Romanian and Baltic": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 41,
+            "ink_height_em": 1.247
+          },
+          "Vietnamese": {
+            "script": "Latn",
+            "missing_glyphs": 12,
+            "glyph_count": 52,
+            "ink_height_em": 1.038
+          },
+          "Classical Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 54,
+            "ink_height_em": 0.978
+          },
+          "Extended Latin and IPA": {
+            "script": "Latn",
+            "missing_glyphs": 14,
+            "glyph_count": 41,
+            "ink_height_em": 0.873
+          },
+          "Cyrillic": {
+            "script": "Cyrl",
+            "missing_glyphs": 48,
+            "glyph_count": 61,
+            "ink_height_em": 0.877
+          },
+          "Historic Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 32,
+            "ink_height_em": 1.038
+          },
+          "Punctuation and symbols": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 50,
+            "ink_height_em": 1.087
+          },
+          "Unicode preservation and fallback": {
+            "script": "Hani",
+            "missing_glyphs": 11,
+            "glyph_count": 17,
+            "ink_height_em": 0.701
+          },
+          "Hindi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.345
+          },
+          "Marathi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 31,
+            "ink_height_em": 1.132
+          },
+          "Nepali": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 37,
+            "ink_height_em": 1.207
+          },
+          "Devanagari vowel signs": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 43,
+            "ink_height_em": 1.451
+          },
+          "Devanagari conjuncts": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 28,
+            "ink_height_em": 1.212
+          },
+          "Reph and below base": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 25,
+            "ink_height_em": 1.212
+          },
+          "Nukta and punctuation": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 42,
+            "ink_height_em": 0.983
+          },
+          "Vedic and extended Devanagari": {
+            "script": "Deva",
+            "missing_glyphs": 8,
+            "glyph_count": 23,
+            "ink_height_em": 0.701
+          },
+          "Latin NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.737,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 438,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Latin NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.737,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 438,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFC": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.701,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 752,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFD": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.752,
+            "glyphs": [
+              {
+                "gid": 183,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 452,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 752,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese alternate order": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.752
+          },
+          "Stacked marks": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.701
+          },
+          "Turkish dotted I": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 5,
+            "ink_height_em": 0.919
+          },
+          "Devanagari prebase": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 2,
+            "ink_height_em": 0.94,
+            "glyphs": [
+              {
+                "gid": 974,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 268,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 773,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari reph": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.94,
+            "glyphs": [
+              {
+                "gid": 974,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 268,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 773,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 941,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -202,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari conjunct": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.946,
+            "glyphs": [
+              {
+                "gid": 437,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 783,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.645,
+            "glyphs": [
+              {
+                "gid": 439,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 535,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 523,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWNJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.875,
+            "glyphs": [
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 773,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 364,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -268,
+                "offset_y": 4
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 2,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 523,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta precomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.752,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 772,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta decomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.752,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 772,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari joiner stress": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.645
+          },
+          "Conjunct without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 7,
+            "ink_height_em": 0.946
+          },
+          "Reph without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.94
+          }
+        }
+      },
+      "browser_example": {
+        "Vietnamese": [
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 12
+          },
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 39
+          }
+        ],
+        "Classical Latin": [
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 2
+          },
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI",
+            "isCustomFont": false,
+            "glyphCount": 3
+          },
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 48
+          }
+        ],
+        "Cyrillic": [
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI",
+            "isCustomFont": false,
+            "glyphCount": 48
+          },
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 11
+          }
+        ],
+        "Hindi": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 50
+          }
+        ],
+        "Devanagari prebase": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        "Devanagari reph": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Regular",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ]
+      }
+    },
+    {
+      "family": "Kalam",
+      "file": "Kalam-Bold.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Bold.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 460896,
+      "sha256": "2f6576601db015d4f6c08678120277fc8510b98c06e932ce7a6a9cbff4cbdded",
+      "blob_sha1": "321272d977887fefb4911789a2691d3131d1bcf0",
+      "binary_versions": [
+        "Version 2.001;PS 1.0;hotconv 1.0.79;makeotf.lib2.5.61930; ttfautohint (v1.3)"
+      ],
+      "postscript_names": [
+        "Kalam-Bold"
+      ],
+      "weight": 700,
+      "glyphs": 1027,
+      "unicode_mappings": 1026,
+      "features": [
+        "abvm",
+        "abvs",
+        "akhn",
+        "blwf",
+        "blwm",
+        "blws",
+        "half",
+        "haln",
+        "liga",
+        "nukt",
+        "pres",
+        "psts",
+        "rkrf",
+        "rphf",
+        "vatu"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1063,
+        "hhea_descent": -531,
+        "typo_ascent": 1063,
+        "typo_descent": -531,
+        "typo_line_gap": 0
+      },
+      "passed_contract_checks": [
+        "ASCII printable repertoire",
+        "Latin NFC and NFD shape identically without missing glyphs",
+        "Shaping input preserves scalar sequences",
+        "No missing glyphs: Hindi",
+        "No missing glyphs: Marathi",
+        "No missing glyphs: Nepali",
+        "No missing glyphs: Devanagari vowel signs",
+        "No missing glyphs: Devanagari conjuncts",
+        "No missing glyphs: Reph and below base",
+        "No missing glyphs: Nukta and punctuation",
+        "No missing glyphs: Devanagari prebase",
+        "No missing glyphs: Devanagari reph",
+        "No missing glyphs: Devanagari conjunct",
+        "No missing glyphs: Devanagari ZWJ",
+        "No missing glyphs: Devanagari ZWNJ",
+        "No missing glyphs: Nukta precomposed",
+        "No missing glyphs: Nukta decomposed",
+        "Nukta canonical equivalence",
+        "Joiners retain distinct shaping",
+        "Ksha conjunct substitutes a single glyph",
+        "Required Devanagari features exist",
+        "Reph remains with optional ligatures disabled",
+        "Ksha remains with optional ligatures disabled",
+        "Modern sample ink fits chosen 1.85em audit line height"
+      ],
+      "available_in_app": false,
+      "sample_coverage": {
+        "English and Western European": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Central European": {
+          "covered": 46,
+          "total": 46,
+          "missing_codepoints": []
+        },
+        "Turkish": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Romanian and Baltic": {
+          "covered": 28,
+          "total": 28,
+          "missing_codepoints": []
+        },
+        "Vietnamese": {
+          "covered": 17,
+          "total": 26,
+          "missing_codepoints": [
+            "U+01B0",
+            "U+1EA5",
+            "U+1EAF",
+            "U+1EBF",
+            "U+1EC1",
+            "U+1EC7",
+            "U+1ED9",
+            "U+1EDD",
+            "U+1EEF"
+          ]
+        },
+        "Classical Latin": {
+          "covered": 20,
+          "total": 25,
+          "missing_codepoints": [
+            "U+0115",
+            "U+012D",
+            "U+014F",
+            "U+016D",
+            "U+0233"
+          ]
+        },
+        "Extended Latin and IPA": {
+          "covered": 5,
+          "total": 19,
+          "missing_codepoints": [
+            "U+014B",
+            "U+01B4",
+            "U+0253",
+            "U+0254",
+            "U+0257",
+            "U+0259",
+            "U+025B",
+            "U+0272",
+            "U+0279",
+            "U+0283",
+            "U+0324",
+            "U+0325",
+            "U+0330",
+            "U+0361"
+          ]
+        },
+        "Cyrillic": {
+          "covered": 2,
+          "total": 37,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0419",
+            "U+0421",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451"
+          ]
+        },
+        "Historic Latin": {
+          "covered": 13,
+          "total": 18,
+          "missing_codepoints": [
+            "U+017F",
+            "U+01BF",
+            "U+021D",
+            "U+A751",
+            "U+A75B"
+          ]
+        },
+        "Punctuation and symbols": {
+          "covered": 25,
+          "total": 30,
+          "missing_codepoints": [
+            "U+2032",
+            "U+2033",
+            "U+2082",
+            "U+2192",
+            "U+21D2"
+          ]
+        },
+        "Unicode preservation and fallback": {
+          "covered": 0,
+          "total": 11,
+          "missing_codepoints": [
+            "U+4E2D",
+            "U+6587",
+            "U+65E5",
+            "U+672C",
+            "U+8A9E",
+            "U+1D4D0",
+            "U+1F3FD",
+            "U+1F469",
+            "U+1F4BB",
+            "U+1FAEB",
+            "U+20BB7"
+          ]
+        },
+        "Hindi": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Marathi": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Nepali": {
+          "covered": 24,
+          "total": 24,
+          "missing_codepoints": []
+        },
+        "Devanagari vowel signs": {
+          "covered": 15,
+          "total": 15,
+          "missing_codepoints": []
+        },
+        "Devanagari conjuncts": {
+          "covered": 19,
+          "total": 19,
+          "missing_codepoints": []
+        },
+        "Reph and below base": {
+          "covered": 9,
+          "total": 9,
+          "missing_codepoints": []
+        },
+        "Nukta and punctuation": {
+          "covered": 27,
+          "total": 27,
+          "missing_codepoints": []
+        },
+        "Vedic and extended Devanagari": {
+          "covered": 1,
+          "total": 9,
+          "missing_codepoints": [
+            "U+093A",
+            "U+093B",
+            "U+094E",
+            "U+094F",
+            "U+0951",
+            "U+0952",
+            "U+1CDA",
+            "U+A8E0"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "missing_codepoints": []
+        },
+        "Latin NFD": {
+          "missing_codepoints": [
+            "U+0301"
+          ]
+        },
+        "Vietnamese NFC": {
+          "missing_codepoints": [
+            "U+1EDB"
+          ]
+        },
+        "Vietnamese NFD": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Vietnamese alternate order": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Stacked marks": {
+          "missing_codepoints": [
+            "U+0304",
+            "U+0324"
+          ]
+        },
+        "Turkish dotted I": {
+          "missing_codepoints": [
+            "U+0307"
+          ]
+        },
+        "Devanagari prebase": {
+          "missing_codepoints": []
+        },
+        "Devanagari reph": {
+          "missing_codepoints": []
+        },
+        "Devanagari conjunct": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWJ": {
+          "missing_codepoints": []
+        },
+        "Devanagari ZWNJ": {
+          "missing_codepoints": []
+        },
+        "Nukta precomposed": {
+          "missing_codepoints": []
+        },
+        "Nukta decomposed": {
+          "missing_codepoints": []
+        },
+        "Devanagari joiner stress": {
+          "missing_codepoints": []
+        }
+      },
+      "reference_repertoires": {
+        "ASCII printable": {
+          "covered": 95,
+          "total": 95,
+          "missing_codepoints": []
+        },
+        "CP1252 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1250 codec reference": {
+          "covered": 217,
+          "total": 217,
+          "missing_codepoints": []
+        },
+        "CP1254 codec reference": {
+          "covered": 215,
+          "total": 215,
+          "missing_codepoints": []
+        },
+        "CP1257 codec reference": {
+          "covered": 210,
+          "total": 210,
+          "missing_codepoints": []
+        },
+        "CP1251 codec reference": {
+          "covered": 126,
+          "total": 221,
+          "missing_codepoints": [
+            "U+0401",
+            "U+0402",
+            "U+0403",
+            "U+0404",
+            "U+0405",
+            "U+0406",
+            "U+0407",
+            "U+0408",
+            "U+0409",
+            "U+040A",
+            "U+040B",
+            "U+040C",
+            "U+040E",
+            "U+040F",
+            "U+0410",
+            "U+0411",
+            "U+0412",
+            "U+0413",
+            "U+0414",
+            "U+0415",
+            "U+0416",
+            "U+0417",
+            "U+0418",
+            "U+0419",
+            "U+041A",
+            "U+041B",
+            "U+041C",
+            "U+041D",
+            "U+041E",
+            "U+041F",
+            "U+0420",
+            "U+0421",
+            "U+0422",
+            "U+0423",
+            "U+0424",
+            "U+0425",
+            "U+0426",
+            "U+0427",
+            "U+0428",
+            "U+0429",
+            "U+042A",
+            "U+042B",
+            "U+042C",
+            "U+042D",
+            "U+042E",
+            "U+042F",
+            "U+0430",
+            "U+0431",
+            "U+0432",
+            "U+0433",
+            "U+0434",
+            "U+0435",
+            "U+0436",
+            "U+0437",
+            "U+0438",
+            "U+0439",
+            "U+043A",
+            "U+043B",
+            "U+043C",
+            "U+043D",
+            "U+043E",
+            "U+043F",
+            "U+0440",
+            "U+0441",
+            "U+0442",
+            "U+0443",
+            "U+0444",
+            "U+0445",
+            "U+0446",
+            "U+0447",
+            "U+0448",
+            "U+0449",
+            "U+044A",
+            "U+044B",
+            "U+044C",
+            "U+044D",
+            "U+044E",
+            "U+044F",
+            "U+0451",
+            "U+0452",
+            "U+0453",
+            "U+0454",
+            "U+0455",
+            "U+0456",
+            "U+0457",
+            "U+0458",
+            "U+0459",
+            "U+045A",
+            "U+045B",
+            "U+045C",
+            "U+045E",
+            "U+045F",
+            "U+0490",
+            "U+0491",
+            "U+2116"
+          ]
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "covered": 0,
+          "total": 90,
+          "missing_codepoints": [
+            "U+1EA0",
+            "U+1EA1",
+            "U+1EA2",
+            "U+1EA3",
+            "U+1EA4",
+            "U+1EA5",
+            "U+1EA6",
+            "U+1EA7",
+            "U+1EA8",
+            "U+1EA9",
+            "U+1EAA",
+            "U+1EAB",
+            "U+1EAC",
+            "U+1EAD",
+            "U+1EAE",
+            "U+1EAF",
+            "U+1EB0",
+            "U+1EB1",
+            "U+1EB2",
+            "U+1EB3",
+            "U+1EB4",
+            "U+1EB5",
+            "U+1EB6",
+            "U+1EB7",
+            "U+1EB8",
+            "U+1EB9",
+            "U+1EBA",
+            "U+1EBB",
+            "U+1EBC",
+            "U+1EBD",
+            "U+1EBE",
+            "U+1EBF",
+            "U+1EC0",
+            "U+1EC1",
+            "U+1EC2",
+            "U+1EC3",
+            "U+1EC4",
+            "U+1EC5",
+            "U+1EC6",
+            "U+1EC7",
+            "U+1EC8",
+            "U+1EC9",
+            "U+1ECA",
+            "U+1ECB",
+            "U+1ECC",
+            "U+1ECD",
+            "U+1ECE",
+            "U+1ECF",
+            "U+1ED0",
+            "U+1ED1",
+            "U+1ED2",
+            "U+1ED3",
+            "U+1ED4",
+            "U+1ED5",
+            "U+1ED6",
+            "U+1ED7",
+            "U+1ED8",
+            "U+1ED9",
+            "U+1EDA",
+            "U+1EDB",
+            "U+1EDC",
+            "U+1EDD",
+            "U+1EDE",
+            "U+1EDF",
+            "U+1EE0",
+            "U+1EE1",
+            "U+1EE2",
+            "U+1EE3",
+            "U+1EE4",
+            "U+1EE5",
+            "U+1EE6",
+            "U+1EE7",
+            "U+1EE8",
+            "U+1EE9",
+            "U+1EEA",
+            "U+1EEB",
+            "U+1EEC",
+            "U+1EED",
+            "U+1EEE",
+            "U+1EEF",
+            "U+1EF0",
+            "U+1EF1",
+            "U+1EF2",
+            "U+1EF3",
+            "U+1EF4",
+            "U+1EF5",
+            "U+1EF6",
+            "U+1EF7",
+            "U+1EF8",
+            "U+1EF9"
+          ]
+        }
+      },
+      "shaping": {
+        "engine": "15.0.0",
+        "binding": "0.57.0",
+        "cases": {
+          "English and Western European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 83,
+            "ink_height_em": 1.269
+          },
+          "Central European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 71,
+            "ink_height_em": 1.286
+          },
+          "Turkish": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.241
+          },
+          "Romanian and Baltic": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 41,
+            "ink_height_em": 1.287
+          },
+          "Vietnamese": {
+            "script": "Latn",
+            "missing_glyphs": 12,
+            "glyph_count": 52,
+            "ink_height_em": 1.067
+          },
+          "Classical Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 54,
+            "ink_height_em": 1.025
+          },
+          "Extended Latin and IPA": {
+            "script": "Latn",
+            "missing_glyphs": 14,
+            "glyph_count": 41,
+            "ink_height_em": 0.937
+          },
+          "Cyrillic": {
+            "script": "Cyrl",
+            "missing_glyphs": 48,
+            "glyph_count": 61,
+            "ink_height_em": 0.926
+          },
+          "Historic Latin": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 32,
+            "ink_height_em": 1.067
+          },
+          "Punctuation and symbols": {
+            "script": "Latn",
+            "missing_glyphs": 5,
+            "glyph_count": 50,
+            "ink_height_em": 1.13
+          },
+          "Unicode preservation and fallback": {
+            "script": "Hani",
+            "missing_glyphs": 11,
+            "glyph_count": 17,
+            "ink_height_em": 0.701
+          },
+          "Hindi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 51,
+            "ink_height_em": 1.45
+          },
+          "Marathi": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 31,
+            "ink_height_em": 1.209
+          },
+          "Nepali": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 37,
+            "ink_height_em": 1.288
+          },
+          "Devanagari vowel signs": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 43,
+            "ink_height_em": 1.551
+          },
+          "Devanagari conjuncts": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 28,
+            "ink_height_em": 1.268
+          },
+          "Reph and below base": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 25,
+            "ink_height_em": 1.268
+          },
+          "Nukta and punctuation": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 42,
+            "ink_height_em": 1.141
+          },
+          "Vedic and extended Devanagari": {
+            "script": "Deva",
+            "missing_glyphs": 8,
+            "glyph_count": 23,
+            "ink_height_em": 0.702
+          },
+          "Latin NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.766,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 454,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Latin NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.766,
+            "glyphs": [
+              {
+                "gid": 173,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 454,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFC": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.701,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 756,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFD": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.778,
+            "glyphs": [
+              {
+                "gid": 183,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 452,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 756,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese alternate order": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.778
+          },
+          "Stacked marks": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.701
+          },
+          "Turkish dotted I": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 5,
+            "ink_height_em": 0.944
+          },
+          "Devanagari prebase": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 2,
+            "ink_height_em": 0.983,
+            "glyphs": [
+              {
+                "gid": 972,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 287,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 794,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari reph": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.983,
+            "glyphs": [
+              {
+                "gid": 972,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 287,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 794,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 941,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -185,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari conjunct": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.984,
+            "glyphs": [
+              {
+                "gid": 437,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 836,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.665,
+            "glyphs": [
+              {
+                "gid": 439,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 596,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 620,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWNJ": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.913,
+            "glyphs": [
+              {
+                "gid": 314,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 794,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 364,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": -274,
+                "offset_y": 10
+              },
+              {
+                "gid": 5,
+                "glyph_name": null,
+                "cluster_scalar": 2,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 346,
+                "glyph_name": null,
+                "cluster_scalar": 3,
+                "advance_x": 620,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta precomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.831,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 791,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta decomposed": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.831,
+            "glyphs": [
+              {
+                "gid": 366,
+                "glyph_name": null,
+                "cluster_scalar": 0,
+                "advance_x": 791,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari joiner stress": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 4,
+            "ink_height_em": 0.665
+          },
+          "Conjunct without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 7,
+            "ink_height_em": 0.984
+          },
+          "Reph without optional ligatures": {
+            "script": "Deva",
+            "missing_glyphs": 0,
+            "glyph_count": 3,
+            "ink_height_em": 0.983
+          }
+        }
+      },
+      "browser_example": {
+        "Vietnamese": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 39
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPS-BoldMT",
+            "isCustomFont": false,
+            "glyphCount": 12
+          }
+        ],
+        "Classical Latin": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 48
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPS-BoldMT",
+            "isCustomFont": false,
+            "glyphCount": 2
+          },
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI-Bold",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ],
+        "Cyrillic": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI-Bold",
+            "isCustomFont": false,
+            "glyphCount": 48
+          }
+        ],
+        "Hindi": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 50
+          }
+        ],
+        "Devanagari prebase": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 2
+          }
+        ],
+        "Devanagari reph": [
+          {
+            "familyName": "Kalam",
+            "postScriptName": "Kalam-Bold",
+            "isCustomFont": true,
+            "glyphCount": 3
+          }
+        ]
+      }
+    },
+    {
+      "family": "Neucha",
+      "file": "Neucha.ttf",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/neucha/Neucha.ttf",
+      "license": "SIL OFL 1.1",
+      "bytes": 141432,
+      "sha256": "7927bd6ce090fa032857dcbc3ad0e8b765c462d0a72a8779068132496b4e087d",
+      "blob_sha1": "d495d8361c36203e6d3b31dad61d2d199ad44d05",
+      "binary_versions": [
+        "Version 001.001"
+      ],
+      "postscript_names": [
+        "Neucha"
+      ],
+      "weight": 400,
+      "glyphs": 286,
+      "unicode_mappings": 283,
+      "features": [
+        "kern"
+      ],
+      "metrics": {
+        "units_per_em": 1024,
+        "hhea_ascent": 787,
+        "hhea_descent": -292,
+        "typo_ascent": 787,
+        "typo_descent": -292,
+        "typo_line_gap": 49
+      },
+      "passed_contract_checks": [
+        "ASCII printable repertoire",
+        "Latin NFC and NFD shape identically without missing glyphs",
+        "Shaping input preserves scalar sequences",
+        "Cyrillic CP1251 reference"
+      ],
+      "available_in_app": false,
+      "sample_coverage": {
+        "English and Western European": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Central European": {
+          "covered": 22,
+          "total": 46,
+          "missing_codepoints": [
+            "U+00FD",
+            "U+0104",
+            "U+0105",
+            "U+0107",
+            "U+010D",
+            "U+010F",
+            "U+0119",
+            "U+011B",
+            "U+0141",
+            "U+0142",
+            "U+0144",
+            "U+0148",
+            "U+0150",
+            "U+0151",
+            "U+0159",
+            "U+015B",
+            "U+0161",
+            "U+0165",
+            "U+016F",
+            "U+0170",
+            "U+0171",
+            "U+017A",
+            "U+017C",
+            "U+017E"
+          ]
+        },
+        "Turkish": {
+          "covered": 22,
+          "total": 27,
+          "missing_codepoints": [
+            "U+011E",
+            "U+011F",
+            "U+0130",
+            "U+015E",
+            "U+015F"
+          ]
+        },
+        "Romanian and Baltic": {
+          "covered": 6,
+          "total": 28,
+          "missing_codepoints": [
+            "U+0100",
+            "U+0101",
+            "U+0102",
+            "U+0103",
+            "U+0112",
+            "U+0113",
+            "U+0122",
+            "U+0123",
+            "U+0136",
+            "U+0137",
+            "U+013B",
+            "U+013C",
+            "U+0145",
+            "U+0146",
+            "U+016A",
+            "U+016B",
+            "U+017D",
+            "U+017E",
+            "U+0218",
+            "U+0219",
+            "U+021A",
+            "U+021B"
+          ]
+        },
+        "Vietnamese": {
+          "covered": 17,
+          "total": 26,
+          "missing_codepoints": [
+            "U+01B0",
+            "U+1EA5",
+            "U+1EAF",
+            "U+1EBF",
+            "U+1EC1",
+            "U+1EC7",
+            "U+1ED9",
+            "U+1EDD",
+            "U+1EEF"
+          ]
+        },
+        "Classical Latin": {
+          "covered": 14,
+          "total": 25,
+          "missing_codepoints": [
+            "U+0101",
+            "U+0103",
+            "U+0113",
+            "U+0115",
+            "U+012B",
+            "U+012D",
+            "U+014D",
+            "U+014F",
+            "U+016B",
+            "U+016D",
+            "U+0233"
+          ]
+        },
+        "Extended Latin and IPA": {
+          "covered": 5,
+          "total": 19,
+          "missing_codepoints": [
+            "U+014B",
+            "U+01B4",
+            "U+0253",
+            "U+0254",
+            "U+0257",
+            "U+0259",
+            "U+025B",
+            "U+0272",
+            "U+0279",
+            "U+0283",
+            "U+0324",
+            "U+0325",
+            "U+0330",
+            "U+0361"
+          ]
+        },
+        "Cyrillic": {
+          "covered": 37,
+          "total": 37,
+          "missing_codepoints": []
+        },
+        "Historic Latin": {
+          "covered": 11,
+          "total": 18,
+          "missing_codepoints": [
+            "U+00F0",
+            "U+00FE",
+            "U+017F",
+            "U+01BF",
+            "U+021D",
+            "U+A751",
+            "U+A75B"
+          ]
+        },
+        "Punctuation and symbols": {
+          "covered": 21,
+          "total": 30,
+          "missing_codepoints": [
+            "U+00B2",
+            "U+2032",
+            "U+2033",
+            "U+2082",
+            "U+20B9",
+            "U+2192",
+            "U+21D2",
+            "U+2211",
+            "U+222B"
+          ]
+        },
+        "Unicode preservation and fallback": {
+          "covered": 0,
+          "total": 11,
+          "missing_codepoints": [
+            "U+4E2D",
+            "U+6587",
+            "U+65E5",
+            "U+672C",
+            "U+8A9E",
+            "U+1D4D0",
+            "U+1F3FD",
+            "U+1F469",
+            "U+1F4BB",
+            "U+1FAEB",
+            "U+20BB7"
+          ]
+        },
+        "Hindi": {
+          "covered": 2,
+          "total": 27,
+          "missing_codepoints": [
+            "U+0902",
+            "U+0914",
+            "U+0915",
+            "U+0916",
+            "U+091F",
+            "U+0924",
+            "U+0926",
+            "U+0928",
+            "U+092E",
+            "U+092F",
+            "U+0930",
+            "U+0932",
+            "U+0935",
+            "U+0936",
+            "U+0937",
+            "U+0938",
+            "U+0939",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0941",
+            "U+0943",
+            "U+0947",
+            "U+094D",
+            "U+0964"
+          ]
+        },
+        "Marathi": {
+          "covered": 3,
+          "total": 19,
+          "missing_codepoints": [
+            "U+0911",
+            "U+091C",
+            "U+091E",
+            "U+091F",
+            "U+0920",
+            "U+0928",
+            "U+092E",
+            "U+0930",
+            "U+0931",
+            "U+0933",
+            "U+0937",
+            "U+0939",
+            "U+093E",
+            "U+0940",
+            "U+094D",
+            "U+0972"
+          ]
+        },
+        "Nepali": {
+          "covered": 2,
+          "total": 24,
+          "missing_codepoints": [
+            "U+0901",
+            "U+0915",
+            "U+091F",
+            "U+0920",
+            "U+0921",
+            "U+0926",
+            "U+0928",
+            "U+092A",
+            "U+092D",
+            "U+092E",
+            "U+092F",
+            "U+0930",
+            "U+0932",
+            "U+0935",
+            "U+0937",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0947",
+            "U+094C",
+            "U+094D",
+            "U+0964"
+          ]
+        },
+        "Devanagari vowel signs": {
+          "covered": 0,
+          "total": 15,
+          "missing_codepoints": [
+            "U+0901",
+            "U+0902",
+            "U+0903",
+            "U+0915",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+0941",
+            "U+0942",
+            "U+0943",
+            "U+0944",
+            "U+0947",
+            "U+0948",
+            "U+094B",
+            "U+094C"
+          ]
+        },
+        "Devanagari conjuncts": {
+          "covered": 0,
+          "total": 19,
+          "missing_codepoints": [
+            "U+0915",
+            "U+091C",
+            "U+091E",
+            "U+091F",
+            "U+0924",
+            "U+0926",
+            "U+0928",
+            "U+092A",
+            "U+092F",
+            "U+0930",
+            "U+0935",
+            "U+0936",
+            "U+0937",
+            "U+0938",
+            "U+0939",
+            "U+093E",
+            "U+093F",
+            "U+0940",
+            "U+094D"
+          ]
+        },
+        "Reph and below base": {
+          "covered": 0,
+          "total": 9,
+          "missing_codepoints": [
+            "U+0915",
+            "U+0924",
+            "U+092A",
+            "U+0930",
+            "U+0936",
+            "U+0937",
+            "U+093F",
+            "U+0940",
+            "U+094D"
+          ]
+        },
+        "Nukta and punctuation": {
+          "covered": 0,
+          "total": 27,
+          "missing_codepoints": [
+            "U+0915",
+            "U+0916",
+            "U+0917",
+            "U+091C",
+            "U+0921",
+            "U+092B",
+            "U+093C",
+            "U+0950",
+            "U+0958",
+            "U+0959",
+            "U+095A",
+            "U+095B",
+            "U+095C",
+            "U+095E",
+            "U+0964",
+            "U+0965",
+            "U+0966",
+            "U+0967",
+            "U+0968",
+            "U+0969",
+            "U+096A",
+            "U+096B",
+            "U+096C",
+            "U+096D",
+            "U+096E",
+            "U+096F",
+            "U+20B9"
+          ]
+        },
+        "Vedic and extended Devanagari": {
+          "covered": 0,
+          "total": 9,
+          "missing_codepoints": [
+            "U+0905",
+            "U+093A",
+            "U+093B",
+            "U+094E",
+            "U+094F",
+            "U+0951",
+            "U+0952",
+            "U+1CDA",
+            "U+A8E0"
+          ]
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "missing_codepoints": []
+        },
+        "Latin NFD": {
+          "missing_codepoints": [
+            "U+0301"
+          ]
+        },
+        "Vietnamese NFC": {
+          "missing_codepoints": [
+            "U+1EDB"
+          ]
+        },
+        "Vietnamese NFD": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Vietnamese alternate order": {
+          "missing_codepoints": [
+            "U+0301",
+            "U+031B"
+          ]
+        },
+        "Stacked marks": {
+          "missing_codepoints": [
+            "U+0304",
+            "U+0324"
+          ]
+        },
+        "Turkish dotted I": {
+          "missing_codepoints": [
+            "U+0130",
+            "U+0307"
+          ]
+        },
+        "Devanagari prebase": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+093F"
+          ]
+        },
+        "Devanagari reph": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0930",
+            "U+093F",
+            "U+094D"
+          ]
+        },
+        "Devanagari conjunct": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Devanagari ZWJ": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Devanagari ZWNJ": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        },
+        "Nukta precomposed": {
+          "missing_codepoints": [
+            "U+0958"
+          ]
+        },
+        "Nukta decomposed": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+093C"
+          ]
+        },
+        "Devanagari joiner stress": {
+          "missing_codepoints": [
+            "U+0915",
+            "U+0937",
+            "U+094D"
+          ]
+        }
+      },
+      "reference_repertoires": {
+        "ASCII printable": {
+          "covered": 95,
+          "total": 95,
+          "missing_codepoints": []
+        },
+        "CP1252 codec reference": {
+          "covered": 182,
+          "total": 217,
+          "missing_codepoints": [
+            "U+00A2",
+            "U+00A5",
+            "U+00AA",
+            "U+00AF",
+            "U+00B2",
+            "U+00B3",
+            "U+00B8",
+            "U+00B9",
+            "U+00BA",
+            "U+00BC",
+            "U+00BD",
+            "U+00BE",
+            "U+00C3",
+            "U+00CC",
+            "U+00D0",
+            "U+00D2",
+            "U+00D5",
+            "U+00D7",
+            "U+00D8",
+            "U+00DD",
+            "U+00DE",
+            "U+00E3",
+            "U+00EC",
+            "U+00F0",
+            "U+00F2",
+            "U+00F5",
+            "U+00F7",
+            "U+00F8",
+            "U+00FD",
+            "U+00FE",
+            "U+0160",
+            "U+0161",
+            "U+017D",
+            "U+017E",
+            "U+0192"
+          ]
+        },
+        "CP1250 codec reference": {
+          "covered": 155,
+          "total": 217,
+          "missing_codepoints": [
+            "U+00B8",
+            "U+00D7",
+            "U+00DD",
+            "U+00F7",
+            "U+00FD",
+            "U+0102",
+            "U+0103",
+            "U+0104",
+            "U+0105",
+            "U+0106",
+            "U+0107",
+            "U+010C",
+            "U+010D",
+            "U+010E",
+            "U+010F",
+            "U+0110",
+            "U+0111",
+            "U+0118",
+            "U+0119",
+            "U+011A",
+            "U+011B",
+            "U+0139",
+            "U+013A",
+            "U+013D",
+            "U+013E",
+            "U+0141",
+            "U+0142",
+            "U+0143",
+            "U+0144",
+            "U+0147",
+            "U+0148",
+            "U+0150",
+            "U+0151",
+            "U+0154",
+            "U+0155",
+            "U+0158",
+            "U+0159",
+            "U+015A",
+            "U+015B",
+            "U+015E",
+            "U+015F",
+            "U+0160",
+            "U+0161",
+            "U+0162",
+            "U+0163",
+            "U+0164",
+            "U+0165",
+            "U+016E",
+            "U+016F",
+            "U+0170",
+            "U+0171",
+            "U+0179",
+            "U+017A",
+            "U+017B",
+            "U+017C",
+            "U+017D",
+            "U+017E",
+            "U+02C7",
+            "U+02D8",
+            "U+02D9",
+            "U+02DB",
+            "U+02DD"
+          ]
+        },
+        "CP1254 codec reference": {
+          "covered": 183,
+          "total": 215,
+          "missing_codepoints": [
+            "U+00A2",
+            "U+00A5",
+            "U+00AA",
+            "U+00AF",
+            "U+00B2",
+            "U+00B3",
+            "U+00B8",
+            "U+00B9",
+            "U+00BA",
+            "U+00BC",
+            "U+00BD",
+            "U+00BE",
+            "U+00C3",
+            "U+00CC",
+            "U+00D2",
+            "U+00D5",
+            "U+00D7",
+            "U+00D8",
+            "U+00E3",
+            "U+00EC",
+            "U+00F2",
+            "U+00F5",
+            "U+00F7",
+            "U+00F8",
+            "U+011E",
+            "U+011F",
+            "U+0130",
+            "U+015E",
+            "U+015F",
+            "U+0160",
+            "U+0161",
+            "U+0192"
+          ]
+        },
+        "CP1257 codec reference": {
+          "covered": 144,
+          "total": 210,
+          "missing_codepoints": [
+            "U+00A2",
+            "U+00AF",
+            "U+00B2",
+            "U+00B3",
+            "U+00B8",
+            "U+00B9",
+            "U+00BC",
+            "U+00BD",
+            "U+00BE",
+            "U+00D5",
+            "U+00D7",
+            "U+00D8",
+            "U+00F5",
+            "U+00F7",
+            "U+00F8",
+            "U+0100",
+            "U+0101",
+            "U+0104",
+            "U+0105",
+            "U+0106",
+            "U+0107",
+            "U+010C",
+            "U+010D",
+            "U+0112",
+            "U+0113",
+            "U+0116",
+            "U+0117",
+            "U+0118",
+            "U+0119",
+            "U+0122",
+            "U+0123",
+            "U+012A",
+            "U+012B",
+            "U+012E",
+            "U+012F",
+            "U+0136",
+            "U+0137",
+            "U+013B",
+            "U+013C",
+            "U+0141",
+            "U+0142",
+            "U+0143",
+            "U+0144",
+            "U+0145",
+            "U+0146",
+            "U+014C",
+            "U+014D",
+            "U+0156",
+            "U+0157",
+            "U+015A",
+            "U+015B",
+            "U+0160",
+            "U+0161",
+            "U+016A",
+            "U+016B",
+            "U+0172",
+            "U+0173",
+            "U+0179",
+            "U+017A",
+            "U+017B",
+            "U+017C",
+            "U+017D",
+            "U+017E",
+            "U+02C7",
+            "U+02D9",
+            "U+02DB"
+          ]
+        },
+        "CP1251 codec reference": {
+          "covered": 221,
+          "total": 221,
+          "missing_codepoints": []
+        },
+        "Vietnamese precomposed tone letters U+1EA0..U+1EF9": {
+          "covered": 0,
+          "total": 90,
+          "missing_codepoints": [
+            "U+1EA0",
+            "U+1EA1",
+            "U+1EA2",
+            "U+1EA3",
+            "U+1EA4",
+            "U+1EA5",
+            "U+1EA6",
+            "U+1EA7",
+            "U+1EA8",
+            "U+1EA9",
+            "U+1EAA",
+            "U+1EAB",
+            "U+1EAC",
+            "U+1EAD",
+            "U+1EAE",
+            "U+1EAF",
+            "U+1EB0",
+            "U+1EB1",
+            "U+1EB2",
+            "U+1EB3",
+            "U+1EB4",
+            "U+1EB5",
+            "U+1EB6",
+            "U+1EB7",
+            "U+1EB8",
+            "U+1EB9",
+            "U+1EBA",
+            "U+1EBB",
+            "U+1EBC",
+            "U+1EBD",
+            "U+1EBE",
+            "U+1EBF",
+            "U+1EC0",
+            "U+1EC1",
+            "U+1EC2",
+            "U+1EC3",
+            "U+1EC4",
+            "U+1EC5",
+            "U+1EC6",
+            "U+1EC7",
+            "U+1EC8",
+            "U+1EC9",
+            "U+1ECA",
+            "U+1ECB",
+            "U+1ECC",
+            "U+1ECD",
+            "U+1ECE",
+            "U+1ECF",
+            "U+1ED0",
+            "U+1ED1",
+            "U+1ED2",
+            "U+1ED3",
+            "U+1ED4",
+            "U+1ED5",
+            "U+1ED6",
+            "U+1ED7",
+            "U+1ED8",
+            "U+1ED9",
+            "U+1EDA",
+            "U+1EDB",
+            "U+1EDC",
+            "U+1EDD",
+            "U+1EDE",
+            "U+1EDF",
+            "U+1EE0",
+            "U+1EE1",
+            "U+1EE2",
+            "U+1EE3",
+            "U+1EE4",
+            "U+1EE5",
+            "U+1EE6",
+            "U+1EE7",
+            "U+1EE8",
+            "U+1EE9",
+            "U+1EEA",
+            "U+1EEB",
+            "U+1EEC",
+            "U+1EED",
+            "U+1EEE",
+            "U+1EEF",
+            "U+1EF0",
+            "U+1EF1",
+            "U+1EF2",
+            "U+1EF3",
+            "U+1EF4",
+            "U+1EF5",
+            "U+1EF6",
+            "U+1EF7",
+            "U+1EF8",
+            "U+1EF9"
+          ]
+        }
+      },
+      "shaping": {
+        "engine": "15.0.0",
+        "binding": "0.57.0",
+        "cases": {
+          "English and Western European": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 83,
+            "ink_height_em": 1.1005859375
+          },
+          "Central European": {
+            "script": "Latn",
+            "missing_glyphs": 26,
+            "glyph_count": 71,
+            "ink_height_em": 1.0576171875
+          },
+          "Turkish": {
+            "script": "Latn",
+            "missing_glyphs": 7,
+            "glyph_count": 51,
+            "ink_height_em": 1.1923828125
+          },
+          "Romanian and Baltic": {
+            "script": "Latn",
+            "missing_glyphs": 22,
+            "glyph_count": 41,
+            "ink_height_em": 0.9365234375
+          },
+          "Vietnamese": {
+            "script": "Latn",
+            "missing_glyphs": 12,
+            "glyph_count": 52,
+            "ink_height_em": 1.02734375
+          },
+          "Classical Latin": {
+            "script": "Latn",
+            "missing_glyphs": 13,
+            "glyph_count": 54,
+            "ink_height_em": 0.9736328125
+          },
+          "Extended Latin and IPA": {
+            "script": "Latn",
+            "missing_glyphs": 14,
+            "glyph_count": 41,
+            "ink_height_em": 0.927734375
+          },
+          "Cyrillic": {
+            "script": "Cyrl",
+            "missing_glyphs": 0,
+            "glyph_count": 61,
+            "ink_height_em": 1.2197265625
+          },
+          "Historic Latin": {
+            "script": "Latn",
+            "missing_glyphs": 7,
+            "glyph_count": 35,
+            "ink_height_em": 0.9638671875
+          },
+          "Punctuation and symbols": {
+            "script": "Latn",
+            "missing_glyphs": 9,
+            "glyph_count": 50,
+            "ink_height_em": 1.05859375
+          },
+          "Unicode preservation and fallback": {
+            "script": "Hani",
+            "missing_glyphs": 11,
+            "glyph_count": 17,
+            "ink_height_em": 0.0
+          },
+          "Hindi": {
+            "script": "Deva",
+            "missing_glyphs": 55,
+            "glyph_count": 65,
+            "ink_height_em": 0.6123046875
+          },
+          "Marathi": {
+            "script": "Deva",
+            "missing_glyphs": 24,
+            "glyph_count": 37,
+            "ink_height_em": 0.6123046875
+          },
+          "Nepali": {
+            "script": "Deva",
+            "missing_glyphs": 36,
+            "glyph_count": 43,
+            "ink_height_em": 0.6123046875
+          },
+          "Devanagari vowel signs": {
+            "script": "Deva",
+            "missing_glyphs": 29,
+            "glyph_count": 43,
+            "ink_height_em": 0.0
+          },
+          "Devanagari conjuncts": {
+            "script": "Deva",
+            "missing_glyphs": 45,
+            "glyph_count": 56,
+            "ink_height_em": 0.0
+          },
+          "Reph and below base": {
+            "script": "Deva",
+            "missing_glyphs": 33,
+            "glyph_count": 40,
+            "ink_height_em": 0.0
+          },
+          "Nukta and punctuation": {
+            "script": "Deva",
+            "missing_glyphs": 32,
+            "glyph_count": 48,
+            "ink_height_em": 0.0
+          },
+          "Vedic and extended Devanagari": {
+            "script": "Deva",
+            "missing_glyphs": 12,
+            "glyph_count": 19,
+            "ink_height_em": 0.0
+          },
+          "Latin NFC": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.7236328125,
+            "glyphs": [
+              {
+                "gid": 149,
+                "glyph_name": "eacute",
+                "cluster_scalar": 0,
+                "advance_x": 453,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Latin NFD": {
+            "script": "Latn",
+            "missing_glyphs": 0,
+            "glyph_count": 1,
+            "ink_height_em": 0.7236328125,
+            "glyphs": [
+              {
+                "gid": 149,
+                "glyph_name": "eacute",
+                "cluster_scalar": 0,
+                "advance_x": 453,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFC": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese NFD": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.7705078125,
+            "glyphs": [
+              {
+                "gid": 156,
+                "glyph_name": "oacute",
+                "cluster_scalar": 0,
+                "advance_x": 457,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Vietnamese alternate order": {
+            "script": "Latn",
+            "missing_glyphs": 1,
+            "glyph_count": 2,
+            "ink_height_em": 0.7705078125
+          },
+          "Stacked marks": {
+            "script": "Latn",
+            "missing_glyphs": 2,
+            "glyph_count": 3,
+            "ink_height_em": 0.544921875
+          },
+          "Turkish dotted I": {
+            "script": "Latn",
+            "missing_glyphs": 2,
+            "glyph_count": 6,
+            "ink_height_em": 0.697265625
+          },
+          "Devanagari prebase": {
+            "script": "Deva",
+            "missing_glyphs": 2,
+            "glyph_count": 2,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari reph": {
+            "script": "Deva",
+            "missing_glyphs": 4,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari conjunct": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 3,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 2,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWJ": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 3,
+                "glyph_name": "space",
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 3,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari ZWNJ": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 4,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 3,
+                "glyph_name": "space",
+                "cluster_scalar": 0,
+                "advance_x": 0,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 3,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta precomposed": {
+            "script": "Deva",
+            "missing_glyphs": 1,
+            "glyph_count": 1,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Nukta decomposed": {
+            "script": "Deva",
+            "missing_glyphs": 2,
+            "glyph_count": 2,
+            "ink_height_em": 0.0,
+            "glyphs": [
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              },
+              {
+                "gid": 0,
+                "glyph_name": ".notdef",
+                "cluster_scalar": 0,
+                "advance_x": 512,
+                "advance_y": 0,
+                "offset_x": 0,
+                "offset_y": 0
+              }
+            ]
+          },
+          "Devanagari joiner stress": {
+            "script": "Deva",
+            "missing_glyphs": 3,
+            "glyph_count": 5,
+            "ink_height_em": 0.0
+          }
+        }
+      },
+      "browser_example": {
+        "Vietnamese": [
+          {
+            "familyName": "Neucha",
+            "postScriptName": "Neucha",
+            "isCustomFont": true,
+            "glyphCount": 39
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 12
+          }
+        ],
+        "Classical Latin": [
+          {
+            "familyName": "Neucha",
+            "postScriptName": "Neucha",
+            "isCustomFont": true,
+            "glyphCount": 40
+          },
+          {
+            "familyName": "Microsoft YaHei UI",
+            "postScriptName": "MicrosoftYaHeiUI",
+            "isCustomFont": false,
+            "glyphCount": 11
+          },
+          {
+            "familyName": "Times New Roman",
+            "postScriptName": "TimesNewRomanPSMT",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "Cyrillic": [
+          {
+            "familyName": "Neucha",
+            "postScriptName": "Neucha",
+            "isCustomFont": true,
+            "glyphCount": 60
+          }
+        ],
+        "Hindi": [
+          {
+            "familyName": "Neucha",
+            "postScriptName": "Neucha",
+            "isCustomFont": true,
+            "glyphCount": 9
+          },
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 42
+          }
+        ],
+        "Devanagari prebase": [
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 2
+          }
+        ],
+        "Devanagari reph": [
+          {
+            "familyName": "Nirmala UI",
+            "postScriptName": "NirmalaUI",
+            "isCustomFont": false,
+            "glyphCount": 3
+          }
+        ]
+      }
+    }
+  ]
+}

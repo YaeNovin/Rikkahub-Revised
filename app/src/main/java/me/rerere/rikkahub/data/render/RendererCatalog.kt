@@ -14,7 +14,7 @@ internal data class RendererSpec(
 )
 
 internal object RendererCatalog {
-    const val version = 13
+    const val version = 15
     private const val curveNotes = " Shared curve layer: {type:curve,formula:hypotrochoid|epitrochoid|lissajous|harmonic,radius:80}. " +
         "Default formula hypotrochoid. Trochoids: fixed integer 1..24 (default 7), rolling integer 1..12 (default 3), " +
         "pen 0..2 (default .7, distance/rolling radius); hypotrochoid requires fixed>rolling. " +
@@ -26,6 +26,9 @@ internal object RendererCatalog {
         "<=24000 curve vertices after symmetry copies. " +
         "Example layer: {\"type\":\"curve\",\"formula\":\"hypotrochoid\",\"fixed\":7,\"rolling\":3,\"pen\":0.7,\"radius\":80}."
     val entries = listOf(traceryRendererSpec) + scientificRendererSpecs + musicRendererSpecs + linguisticRendererSpecs + listOf(
+        RendererSpec("inline_font", "Local prose fonts", "Controlled <span data-font=\"FONT_ID\">text</span>; no code fence",
+            "普通正文，<span data-font=\"caveat\">A little handwritten note</span>，一段普通正文。",
+            setOf("inline_font", "local_font", "local-font"), maxChars = 32768, notes = LocalFontStyles.modelGuidance),
         RendererSpec("annotated_text", "Annotated literary / linguistic prose", "Controlled inline HTML and TEI critical-apparatus subset; no code fence",
             """<vertical lang="ja"><ruby>古語<rt>こご</rt></ruby>の文。<app><lem>春</lem><rdg wit="#A">花</rdg><note>異文</note></app></vertical>""",
             setOf("annotated_text", "literature", "critical_apparatus"), maxChars = 32768,

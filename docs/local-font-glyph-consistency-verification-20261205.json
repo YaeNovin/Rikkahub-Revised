@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-05",
+  "status": "verified",
+  "fonts": [
+    {
+      "id": "lxgw-wenkai-gb",
+      "version": "1.530",
+      "shapingLocale": "zh-Hans",
+      "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e"
+    },
+    {
+      "id": "lxgw-wenkai-tc",
+      "version": "1.530",
+      "shapingLocale": "zh-Hant",
+      "sha256": "6662480a3f95b4a90c80b189c679617a48adce3a505118a6af63ce5a482b83fa"
+    },
+    {
+      "id": "klee-one",
+      "version": "1.100",
+      "shapingLocale": "ja",
+      "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a"
+    },
+    {
+      "id": "hina-mincho",
+      "version": "1.100",
+      "shapingLocale": "ja",
+      "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0"
+    }
+  ],
+  "coverage": {
+    "codepoints": 90765,
+    "variation_sequences": 82,
+    "source": {
+      "path": "build/reports/local-font-glyphs/source-fonts.json",
+      "bytes": 4521,
+      "sha256": "a70354c3d966fc93dc288df151842f395f0f997104b29445117c1fa8e0a8a1ed"
+    },
+    "note": "Coverage is a prerequisite, not an override of the plain-content policy."
+  },
+  "jvm": {
+    "tests": 124,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "scenes": 94,
+    "new_host_locale_scenes": 40,
+    "policy_cases_per_new_scene": 360,
+    "reports": [
+      {
+        "category": "local-font-glyphs",
+        "scenes": 8,
+        "evidence": {
+          "path": "app/build/reports/local-font-glyphs/browser-results.json",
+          "bytes": 14942,
+          "sha256": "0b689061f3a678637dbe47983884c4caad2a08f1b5adff078bdd88efadae1843"
+        }
+      },
+      {
+        "category": "bundled-fonts",
+        "scenes": 16,
+        "evidence": {
+          "path": "app/build/reports/bundled-fonts/browser-results.json",
+          "bytes": 24971,
+          "sha256": "e28d22575844c5615df29cd76bb14a54f95d8ec51bba057067792a96fb332d08"
+        }
+      },
+      {
+        "category": "local-fonts",
+        "scenes": 24,
+        "evidence": {
+          "path": "app/build/reports/local-fonts/browser-results.json",
+          "bytes": 3533,
+          "sha256": "22e3a018e060eaacd3f79669ba1a787ba5ca01480668d1f9bcd150070e2f5a06"
+        }
+      },
+      {
+        "category": "academic-prose",
+        "scenes": 46,
+        "evidence": {
+          "path": "app/build/reports/academic-prose/browser-results.json",
+          "bytes": 5454,
+          "sha256": "630f57f6d20d24bb0dd2936ee62e97d421c7f93b6e0314010385f62e519b7f98"
+        }
+      }
+    ]
+  },
+  "build": {
+    "offline": true,
+    "heap_mib": 1280,
+    "workers": 1,
+    "log": {
+      "path": "build/reports/qa-build/20261205-170305/attempt-1.log",
+      "bytes": 20368,
+      "sha256": "301a41679322a7ac33cefef72e06a9547099269086e4639775f1446993b63d67"
+    }
+  },
+  "device": {
+    "model": "vivo V2301A",
+    "transport": "USB",
+    "tests_passed": 3,
+    "native_display_scenes": 20,
+    "web_display_scenes": 4,
+    "native_actual_font_origin_scenes": 20,
+    "screenshots": 28,
+    "result": {
+      "transport": "usb",
+      "package": "me.rerere.rikkahub.revised.fontfoundationqa",
+      "passed": true,
+      "screenTimeoutBefore": "600000",
+      "memorySnapshotAvailable": false,
+      "crashDetected": false,
+      "screenTimeoutAfter": "600000",
+      "settingsRestored": true
+    },
+    "actual_origins": {
+      "path": "build/local-font-glyphs-20261205/device/files/bundled-fonts/native-origins.json",
+      "bytes": 4127,
+      "sha256": "6018655c4a4044cbb21a45680a99b04ef304fcdf202cf2934ce76a7b679d616c"
+    },
+    "instrumentation": {
+      "path": "build/local-font-glyphs-20261205/device/instrumentation.txt",
+      "bytes": 2265,
+      "sha256": "47ceedb91b30b783e90699326a55189e0edde3ad21e2de4e38d540013d56d112"
+    },
+    "apks": [
+      {
+        "path": "D:\\Codex\\rikkahub\\rikkahub\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+        "package": "me.rerere.rikkahub.revised.fontfoundationqa",
+        "versionCode": "193",
+        "versionName": "2.4.8-revised.17-20261205-170318-debug",
+        "certificateSha256": "162baa6d5944b7b3e914d206ade182612610116fb306c553fbff3db7b32ab1f5",
+        "sha256": "6a244199c8edfe745ecb3875a66f3312de2be4c291fbcf70f3d86ad36cc251ee"
+      },
+      {
+        "path": "D:\\Codex\\rikkahub\\rikkahub\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk",
+        "package": "me.rerere.rikkahub.revised.fontfoundationqa.test",
+        "versionCode": "",
+        "versionName": "",
+        "certificateSha256": "162baa6d5944b7b3e914d206ade182612610116fb306c553fbff3db7b32ab1f5",
+        "sha256": "4e2e624a80563c65c45ee009dfa53eb74718096d2e36d325441a5360ca55a3a9"
+      }
+    ]
+  },
+  "limitations": [
+    "Shared Han language semantics cannot be inferred reliably.",
+    "Different faces/regions retain their intentional glyph designs.",
+    "Unsupported whole spans inherit existing body rendering; fallback is not a cross-ROM glyph guarantee.",
+    "Source TC glyph merges, arbitrary IVS, full historic kana, PDF and multi-device matrices remain separate work.",
+    "No global font change, original font modification, production/QA overwrite or GitHub push."
+  ]
+}

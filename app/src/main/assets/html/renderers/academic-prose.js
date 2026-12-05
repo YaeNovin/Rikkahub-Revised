@@ -78,7 +78,9 @@ window.rikkaTypesetAcademic=async function(root){'use strict';
     catch(error){n.classList.add('math-error');n.textContent='〔公式无法排版〕 '+formula;n.setAttribute('aria-label',n.textContent);}
    });
    for(const n of root.querySelectorAll('.syntax-tree')){const data=JSON.parse(n.dataset.spec);n.removeAttribute('data-spec');await window.rikkaRenderLinguistics(n,data);}
-   if(document.fonts){let timer;try{await Promise.race([Promise.all([document.fonts.load('18px RikkaIPA'),document.fonts.ready]),new Promise(resolve=>timer=setTimeout(resolve,8000))]);}finally{clearTimeout(timer);}}
+   const localFonts=window.rikkaReadyLocalFonts?.(root);
+   if(document.fonts){let timer;try{await Promise.race([Promise.all([localFonts,document.fonts.load('18px RikkaIPA'),document.fonts.ready]),new Promise(resolve=>timer=setTimeout(resolve,8000))]);}finally{clearTimeout(timer);}}
+   await localFonts;
    // Use actual font metrics after fonts settle. Keep vertical/inter-character
    // Ruby on its existing writing-mode path; its overhang is horizontal.
    const rubies=[...root.querySelectorAll('ruby')].filter(ruby=>!ruby.closest('.vertical-rl,.vertical-lr')&&!ruby.classList.contains('ruby-inter'));
@@ -86,6 +88,7 @@ window.rikkaTypesetAcademic=async function(root){'use strict';
     let box=ruby.parentElement;
     if(!box.classList.contains('prose-ruby')){box=document.createElement('span');box.className='prose-ruby';ruby.replaceWith(box);box.append(ruby);}
    });
+   window.rikkaMeasureLocalFonts?.(root);
    const rubyMetrics=rubies.map(ruby=>{
     const base=ruby.getBoundingClientRect(),readings=[...ruby.querySelectorAll('rt')].map(n=>n.getBoundingClientRect());
     const gap=parseFloat(getComputedStyle(ruby).fontSize)*.12;

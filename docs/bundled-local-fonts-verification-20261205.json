@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "status": "bundled_and_verified",
+  "available_font_ids": [
+    "caveat",
+    "lxgw-wenkai-gb",
+    "lxgw-wenkai-tc",
+    "klee-one",
+    "hina-mincho"
+  ],
+  "fonts": [
+    {
+      "id": "caveat",
+      "enum": "CAVEAT",
+      "name": "Caveat",
+      "version": "2.000",
+      "description": "Informal pen handwriting for Latin and Cyrillic text, notes and short creative passages; weights 400–700. Not a Chinese/Japanese handwriting font: uncovered glyphs use the existing system fallback. Changes this text span only; does not alter the user's global font.",
+      "delivery": "bundled",
+      "asset": "html/renderers/fonts/Caveat.ttf",
+      "cssFamily": "RikkaCaveat",
+      "cssDeclaredElsewhere": true,
+      "file": "Caveat[wght].ttf",
+      "bytes": 403648,
+      "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988",
+      "source": "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/caveat/Caveat[wght].ttf",
+      "license": "SIL OFL 1.1",
+      "weightMin": 400,
+      "weightMax": 700,
+      "limitations": [
+        "Not complete Chinese, Japanese or IPA coverage"
+      ],
+      "regionalGlyphMerges": [],
+      "languageScope": "unrestricted",
+      "compressed_ttf_bytes": 230402
+    },
+    {
+      "id": "lxgw-wenkai-gb",
+      "enum": "WENKAI_GB",
+      "name": "LXGW WenKai GB",
+      "version": "1.530",
+      "description": "Simplified Chinese Wenkai, selected Regular face. Preserve source characters, supplementary Han and IVS; unsupported clusters inherit the surrounding font.",
+      "delivery": "bundled",
+      "asset": "html/renderers/fonts/LXGWWenKaiGB-Regular.ttf",
+      "cssFamily": "RikkaWenkaiGB",
+      "cssDeclaredElsewhere": false,
+      "file": "LXGWWenKaiGB-Regular.ttf",
+      "bytes": 26170696,
+      "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+      "source": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "weightMin": 400,
+      "weightMax": 400,
+      "limitations": [
+        "Selected Regular only; other weights have not been enabled",
+        "Sample U+20000 and selected IVS require fallback; not GB18030 certification"
+      ],
+      "regionalGlyphMerges": [],
+      "languageScope": "zh",
+      "licenseAsset": "html/renderers/fonts/LXGWWenKaiGB-Regular.OFL.txt",
+      "licenseSha256": "a8aa32c38a3402ba4e40fb6d39c913300dd4a0336290dce5c14e3a2f9308d092",
+      "compressed_ttf_bytes": 14263316
+    },
+    {
+      "id": "lxgw-wenkai-tc",
+      "enum": "WENKAI_TC",
+      "name": "LXGW WenKai TC",
+      "version": "1.530",
+      "description": "Traditional Chinese Wenkai, selected Regular face. Some distinct codepoints share glyphs; unsuitable for faithful visual collation. Source codepoints remain distinct.",
+      "delivery": "bundled",
+      "asset": "html/renderers/fonts/LXGWWenKaiTC-Regular.ttf",
+      "cssFamily": "RikkaWenkaiTC",
+      "cssDeclaredElsewhere": false,
+      "file": "LXGWWenKaiTC-Regular.ttf",
+      "bytes": 15341148,
+      "sha256": "6662480a3f95b4a90c80b189c679617a48adce3a505118a6af63ce5a482b83fa",
+      "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "weightMin": 400,
+      "weightMax": 400,
+      "limitations": [
+        "Regular selected; Medium excluded because U+FF4C maps to .notdef",
+        "Big5 reference complete; HKSCS reference is not complete",
+        "Some regional variants share glyphs; no promise of arbitrary IVS"
+      ],
+      "regionalGlyphMerges": [
+        "真眞",
+        "為爲",
+        "緒緖"
+      ],
+      "languageScope": "zh",
+      "licenseAsset": "html/renderers/fonts/LXGWWenKaiTC-Regular.OFL.txt",
+      "licenseSha256": "1a13783bf4337242834b60309cdcdbeb566ae3f923576fdbba8b78db9d174def",
+      "compressed_ttf_bytes": 9665356
+    },
+    {
+      "id": "klee-one",
+      "enum": "KLEE_ONE",
+      "name": "Klee One",
+      "version": "1.100",
+      "description": "Japanese pen handwriting for local prose. Regular 400 selected; genuine SemiBold 600 is a separate, audited future resource. Preserve source kana, supplementary Han and variation selectors.",
+      "delivery": "bundled",
+      "asset": "html/renderers/fonts/KleeOne-Regular.ttf",
+      "cssFamily": "RikkaKleeOne",
+      "cssDeclaredElsewhere": false,
+      "file": "KleeOne-Regular.ttf",
+      "bytes": 8724204,
+      "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "weightMin": 400,
+      "weightMax": 400,
+      "limitations": [
+        "Regular 400 only; no synthetic claim of the separate SemiBold face",
+        "U+3031/U+3032 and sample U+29E3D need system fallback",
+        "No explicit UVS mapping; displaying a base glyph does not verify its requested IVS",
+        "Historic kana and Hentaigana need a separate font; Ruby annotations keep the prose font"
+      ],
+      "regionalGlyphMerges": [],
+      "languageScope": "ja",
+      "licenseAsset": "html/renderers/fonts/KleeOne-Regular.OFL.txt",
+      "licenseSha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38",
+      "compressed_ttf_bytes": 5164778
+    },
+    {
+      "id": "hina-mincho",
+      "enum": "HINA_MINCHO",
+      "name": "Hina Mincho",
+      "version": "1.100",
+      "description": "Soft Japanese Mincho for literary prose. Regular 400 only. Preserve punctuation and historical spellings; missing glyphs use the existing platform fallback without character substitution.",
+      "delivery": "bundled",
+      "asset": "html/renderers/fonts/HinaMincho-Regular.ttf",
+      "cssFamily": "RikkaHinaMincho",
+      "cssDeclaredElsewhere": false,
+      "file": "HinaMincho-Regular.ttf",
+      "bytes": 6451924,
+      "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/HinaMincho-Regular.ttf",
+      "license": "SIL OFL 1.1",
+      "weightMin": 400,
+      "weightMax": 400,
+      "limitations": [
+        "No direct cmap for U+2016/U+3000/U+30FE; no automatic replacement by similar characters",
+        "U+3031 through U+3035 and sample U+20BB7/U+29E3D need system fallback",
+        "No explicit UVS mapping; historic kana and Hentaigana require a separate font",
+        "No native bold or italic face; Ruby annotations keep the prose font"
+      ],
+      "regionalGlyphMerges": [],
+      "languageScope": "ja",
+      "licenseAsset": "html/renderers/fonts/HinaMincho-Regular.OFL.txt",
+      "licenseSha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba",
+      "compressed_ttf_bytes": 3122677
+    }
+  ],
+  "contract": {
+    "content": "plain language text and ordinary punctuation only",
+    "invalid_directive": "remove entire local font instruction, preserve content and semantic rendering",
+    "language": "Explicit zh/ja declaration plus script checks; shared Han does not identify a natural language",
+    "scope": "local spans only; no global font setting changes"
+  },
+  "build": {
+    "status": "passed",
+    "offline": true,
+    "workers": 1,
+    "application_heap_mib": 2048,
+    "jvm_final_heap_mib": 1536,
+    "test_heap_mib": 384,
+    "logs": {
+      "app_and_tests": "build/reports/qa-build/20261205-162120/attempt-1.log",
+      "jvm_final": "build/reports/qa-build/20261205-162413/attempt-1.log",
+      "instrumentation_final": "build/reports/qa-build/20261205-163306/attempt-1.log"
+    },
+    "apks": [
+      {
+        "path": "app/build/outputs/apk/debug/app-debug.apk",
+        "bytes": 151347143,
+        "sha256": "e222a016aa18b64c35deab76c2b16514be73349bbc9ddc3cb97571012f07261d"
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "bytes": 25770968,
+        "sha256": "9e132a363bce86477c60401b2d3795109b0e4714d72492fc940a3f0b2aed218d"
+      }
+    ]
+  },
+  "jvm": {
+    "tests": 97,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.CategorizedCapabilitiesToolsTest",
+        "tests": 10
+      },
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.RenderingToolsTest",
+        "tests": 10
+      },
+      {
+        "class": "me.rerere.rikkahub.data.render.LocalFontRegistryTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicClusterBoundaryTest",
+        "tests": 1
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicInlineCodeTest",
+        "tests": 12
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicProseTest",
+        "tests": 15
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.BundledLocalFontsTest",
+        "tests": 3
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineContentMetricsTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineProseBoundaryTest",
+        "tests": 8
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.JapaneseFontPlanTest",
+        "tests": 3
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontFoundationPageTest",
+        "tests": 1
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontStylesTest",
+        "tests": 11
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownIntegrationTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownTableTest",
+        "tests": 8
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.SymbolTypographyPageTest",
+        "tests": 2
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.UnicodeSymbolTextTest",
+        "tests": 5
+      },
+      {
+        "class": "me.rerere.rikkahub.utils.TextClustersTest",
+        "tests": 2
+      }
+    ]
+  },
+  "browser": {
+    "passed": 118,
+    "external_requests": 0,
+    "javascript_errors": 0,
+    "policy_parity_cases_per_bundled_scene": 30,
+    "reports": [
+      {
+        "category": "bundled-fonts",
+        "passed": 16,
+        "path": "app/build/reports/bundled-fonts/browser-results.json",
+        "bytes": 24971,
+        "sha256": "b12fe65b0b2267d123f560d54cb47e0023cce61d30354d01dbca42ea5ecd799d"
+      },
+      {
+        "category": "local-fonts",
+        "passed": 24,
+        "path": "app/build/reports/local-fonts/browser-results.json",
+        "bytes": 3533,
+        "sha256": "22e3a018e060eaacd3f79669ba1a787ba5ca01480668d1f9bcd150070e2f5a06"
+      },
+      {
+        "category": "font-foundation",
+        "passed": 16,
+        "path": "app/build/reports/font-foundation/browser-results.json",
+        "bytes": 10235,
+        "sha256": "c8a3d86103537f29d43a6fa4e0cee6cf97facd4f0b2a9e45bceb12176228e448"
+      },
+      {
+        "category": "symbol-typography",
+        "passed": 16,
+        "path": "app/build/reports/symbol-typography/browser-results.json",
+        "bytes": 2365,
+        "sha256": "07080cb6499fa1842ad20035df5700061d7fced265f1d332458b6cdbbc4e4c86"
+      },
+      {
+        "category": "academic-prose",
+        "passed": 46,
+        "path": "app/build/reports/academic-prose/browser-results.json",
+        "bytes": 5454,
+        "sha256": "630f57f6d20d24bb0dd2936ee62e97d421c7f93b6e0314010385f62e519b7f98"
+      }
+    ]
+  },
+  "device": {
+    "model": "vivo V2301A",
+    "android": "16",
+    "sdk": 36,
+    "webview": "150.0.7871.181",
+    "variant": "isolated Debug",
+    "transport": "USB",
+    "package": "me.rerere.rikkahub.revised.fontfoundationqa",
+    "tests_passed": 2,
+    "native_scenes": 20,
+    "web_scenes": 4,
+    "screenshots": 24,
+    "font_source": "main APK only; no font-probe assets in instrumentation APK",
+    "instrumentation": {
+      "path": "build/bundled-fonts-20261205/device/instrumentation.txt",
+      "bytes": 1562,
+      "sha256": "2f5eeff0450c32c5bf4ccb2d455870cb18453fb3a4d33059c23dd7ed232a0bb5"
+    },
+    "native": {
+      "path": "build/bundled-fonts-20261205/device/files/bundled-fonts/native.json",
+      "bytes": 2194,
+      "sha256": "320a9f0a064c30e37b567400dd58e9119eede57bbf4dd29358b27765754244be"
+    },
+    "web": {
+      "path": "build/bundled-fonts-20261205/device/files/bundled-fonts/web.json",
+      "bytes": 366,
+      "sha256": "20bfc35f3cc8e44bae98d866c8d9be8cb52db91ecdd73b9ce47f5a3a4a234c59"
+    },
+    "settings_restored": {
+      "screen_off_timeout": "600000",
+      "stay_on_while_plugged_in": "0"
+    },
+    "crash_detected": false
+  },
+  "resources": {
+    "new_raw_ttf_bytes": 56687972,
+    "new_compressed_ttf_bytes": 32216127,
+    "not_total_apk_delta_or_process_memory": true,
+    "cache": "Requested local font families only; existing Caveat reused; up to 8 cached added families"
+  },
+  "implementation": [
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/data/render/LocalFontContentPolicy.kt",
+      "bytes": 3148,
+      "sha256": "5ab72c9e7762d10ad4001aa07009be509d44d74909b7d48e7569d6996f00cdcc"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/LocalFontText.kt",
+      "bytes": 6707,
+      "sha256": "3e91812cd11aea7c5b7624cadb90194cff9a8b12291c1ed9079a6787d5f59d25"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/theme/LocalFontFamilies.kt",
+      "bytes": 2303,
+      "sha256": "daf62453a758402f1d5cbaba6e46c46cd376c330478ecb13d624514bca4303bb"
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/local-font-metrics-v1.js",
+      "bytes": 5532,
+      "sha256": "721a1c2d5c7508608150f4fc10a845a2390e5106b9fbd9083ca59c2adde96dc1"
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/local-font-catalog-v1.js",
+      "bytes": 279,
+      "sha256": "f1d231dd3afb4a915f4dd8d6337ce42b182baf2fc55716d79f2ed962e87e80a8"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/data/ai/tools/RenderingTools.kt",
+      "bytes": 10532,
+      "sha256": "5a245afc073acc8f221c735cf406340c3343e346db48d9254bffbd230ed032d4"
+    },
+    {
+      "path": "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/JapaneseKanaText.kt",
+      "bytes": 4622,
+      "sha256": "e776dac5c0157c4b95f5c4c0cd01d6aa6b25df1f20143e6bf969278f96e6c04b"
+    }
+  ],
+  "limitations": [
+    "No arbitrary IVS, complete historic-kana or faithful TC regional-glyph collation claim.",
+    "Language declaration is required and script-checked; no reliable semantic detection of shared-Han language.",
+    "One device, synthetic content; no full lifecycle, PDF, clipboard or memory/leak diagnosis claimed.",
+    "Post-instrumentation exited-process meminfo samples are excluded.",
+    "Earlier zero-width test-host and rejected test-APK installation results are excluded from final pass counts.",
+    "No GitHub push, Release publication or daily QA/production package overwrite."
+  ]
+}

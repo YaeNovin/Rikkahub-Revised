@@ -1288,7 +1288,17 @@ private fun AnnotatedString.Builder.appendHtmlInlineElement(
         }
 
         "span" -> {
-            if (element.hasClass("ipa")) {
+            if (element.hasAttr("data-font")) {
+                val localFont = localFontForElement(element)
+                if (localFont == null) recurseChildren(element)
+                else {
+                    val marker = pushStringAnnotation(LOCAL_FONT_TAG, localFont.id)
+                    val language = element.localFontLanguage()?.let { pushStringAnnotation(LOCAL_FONT_LANGUAGE_TAG, it) }
+                    recurseChildren(element)
+                    if (language != null) pop(language)
+                    pop(marker)
+                }
+            } else if (element.hasClass("ipa")) {
                 if (academic != null) academic.appendIpa(this, element, inlineContents, density, style)
                 else withStyle(SpanStyle(fontFamily = FontFamily.Serif)) { withChatLiteral { append(element.wholeText()) } }
             } else if (element.hasClass("user-del")) {

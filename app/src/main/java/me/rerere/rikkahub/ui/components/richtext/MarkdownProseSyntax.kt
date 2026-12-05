@@ -45,7 +45,7 @@ internal fun plainTypographyTagOffsets(content: String): Set<Int> {
             }
         }
     }
-    return offsets
+    return offsets + localFontTagOffsets(content)
 }
 
 private val INLINE_TYPOGRAPHY_BREAK = Regex("""\r?\n[ \t]*\r?\n""")

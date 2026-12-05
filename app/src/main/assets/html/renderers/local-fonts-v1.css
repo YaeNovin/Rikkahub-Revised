@@ -1,0 +1,12 @@
+/* Generated from local-fonts-manifest.json; run generate_local_font_catalog.py. */
+/* Catalog SHA-256: 1b31cb0676b96af8592da0665dee53c0c6f741ae5cdcbf7ae34f85e7ade27daa */
+.rikka-local-font-caveat{font-family:RikkaCaveat,system-ui,RikkaEmoji,sans-serif}
+@font-face{font-family:RikkaWenkaiGB;src:url('fonts/LXGWWenKaiGB-Regular.ttf');font-weight:400 400;font-display:block}
+.rikka-local-font-lxgw-wenkai-gb{font-family:RikkaWenkaiGB,system-ui,RikkaEmoji,sans-serif;font-weight:400;font-style:normal;font-synthesis:none;font-feature-settings:"locl" 1;font-language-override:"ZHS"}
+@font-face{font-family:RikkaWenkaiTC;src:url('fonts/LXGWWenKaiTC-Regular.ttf');font-weight:400 400;font-display:block}
+.rikka-local-font-lxgw-wenkai-tc{font-family:RikkaWenkaiTC,system-ui,RikkaEmoji,sans-serif;font-weight:400;font-style:normal;font-synthesis:none;font-feature-settings:"locl" 1;font-language-override:"ZHT"}
+@font-face{font-family:RikkaKleeOne;src:url('fonts/KleeOne-Regular.ttf');font-weight:400 400;font-display:block}
+.rikka-local-font-klee-one{font-family:RikkaKleeOne,system-ui,RikkaEmoji,sans-serif;font-weight:400;font-style:normal;font-synthesis:none;font-feature-settings:"locl" 1;font-language-override:"JAN"}
+@font-face{font-family:RikkaHinaMincho;src:url('fonts/HinaMincho-Regular.ttf');font-weight:400 400;font-display:block}
+.rikka-local-font-hina-mincho{font-family:RikkaHinaMincho,system-ui,RikkaEmoji,sans-serif;font-weight:400;font-style:normal;font-synthesis:none;font-feature-settings:"locl" 1;font-language-override:"JAN"}
+[data-font] ruby,[data-font] rt{font-family:var(--rikka-prose-font,system-ui)}

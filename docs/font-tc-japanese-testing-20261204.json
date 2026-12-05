@@ -1,0 +1,6057 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "local font testing only; no application or system installation",
+  "fonttools": "4.61.1",
+  "unicode_database": "16.0.0",
+  "browser": {
+    "pages": 14,
+    "font_files": 7,
+    "external_requests": 0,
+    "errors": 0,
+    "text_unchanged": true
+  },
+  "fonts": [
+    {
+      "file": "KaiseiOpti-Regular.ttf",
+      "family": "Kaisei Opti",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+      "bytes": 4503024,
+      "sha256": "990cfb1fb00f311c8975c2c5f4778b2fe5462fd5eabf0884828a323dad3f18c0",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "weight": 400,
+      "family_names": [
+        "Kaisei Opti",
+        "解星-オプティ"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Regular"
+      ],
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "uvs_mappings": 0,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "uni771F",
+            "uni771E"
+          ],
+          "same_glyph": false
+        },
+        "為爲": {
+          "glyph_names": [
+            "uni70BA",
+            "uni7232"
+          ],
+          "same_glyph": false
+        },
+        "緒緖": {
+          "glyph_names": [
+            "uni7DD2",
+            "uni7DD6"
+          ],
+          "same_glyph": false
+        },
+        "裏裡": {
+          "glyph_names": [
+            "uni88CF",
+            "uni88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "uni53F0",
+            "uni81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "uni908A",
+            "uni9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [
+            {
+              "character": "゙",
+              "codepoint": "U+3099",
+              "name": "COMBINING KATAKANA-HIRAGANA VOICED SOUND MARK"
+            }
+          ],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 3961,
+          "total": 7445,
+          "missing_first_12": [
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "ǎ",
+              "codepoint": "U+01CE",
+              "name": "LATIN SMALL LETTER A WITH CARON"
+            },
+            {
+              "character": "ǐ",
+              "codepoint": "U+01D0",
+              "name": "LATIN SMALL LETTER I WITH CARON"
+            },
+            {
+              "character": "ǒ",
+              "codepoint": "U+01D2",
+              "name": "LATIN SMALL LETTER O WITH CARON"
+            },
+            {
+              "character": "ǔ",
+              "codepoint": "U+01D4",
+              "name": "LATIN SMALL LETTER U WITH CARON"
+            },
+            {
+              "character": "ǖ",
+              "codepoint": "U+01D6",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND MACRON"
+            },
+            {
+              "character": "ǘ",
+              "codepoint": "U+01D8",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND ACUTE"
+            }
+          ]
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6846,
+          "total": 6879,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            },
+            {
+              "character": "∝",
+              "codepoint": "U+221D",
+              "name": "PROPORTIONAL TO"
+            }
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7274,
+          "total": 7326,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            }
+          ]
+        },
+        "BIG5 codec repertoire": {
+          "covered": 6080,
+          "total": 13706,
+          "missing_first_12": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˉ",
+              "codepoint": "U+02C9",
+              "name": "MODIFIER LETTER MACRON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "ˍ",
+              "codepoint": "U+02CD",
+              "name": "MODIFIER LETTER LOW MACRON"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "‵",
+              "codepoint": "U+2035",
+              "name": "REVERSED PRIME"
+            },
+            {
+              "character": "‾",
+              "codepoint": "U+203E",
+              "name": "OVERLINE"
+            },
+            {
+              "character": "℅",
+              "codepoint": "U+2105",
+              "name": "CARE OF"
+            },
+            {
+              "character": "↖",
+              "codepoint": "U+2196",
+              "name": "NORTH WEST ARROW"
+            },
+            {
+              "character": "↗",
+              "codepoint": "U+2197",
+              "name": "NORTH EAST ARROW"
+            }
+          ]
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 6639,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "Ā",
+              "codepoint": "U+0100",
+              "name": "LATIN CAPITAL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "Ē",
+              "codepoint": "U+0112",
+              "name": "LATIN CAPITAL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "Ě",
+              "codepoint": "U+011A",
+              "name": "LATIN CAPITAL LETTER E WITH CARON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ŋ",
+              "codepoint": "U+014B",
+              "name": "LATIN SMALL LETTER ENG"
+            },
+            {
+              "character": "Ō",
+              "codepoint": "U+014C",
+              "name": "LATIN CAPITAL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "Ǎ",
+              "codepoint": "U+01CD",
+              "name": "LATIN CAPITAL LETTER A WITH CARON"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 29,
+          "missing": [
+            {
+              "character": "ά",
+              "codepoint": "U+03AC",
+              "name": "GREEK SMALL LETTER ALPHA WITH TONOS"
+            }
+          ]
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 17,
+          "missing": [
+            {
+              "character": "习",
+              "codepoint": "U+4E60",
+              "name": "CJK UNIFIED IDEOGRAPH-4E60"
+            },
+            {
+              "character": "时",
+              "codepoint": "U+65F6",
+              "name": "CJK UNIFIED IDEOGRAPH-65F6"
+            },
+            {
+              "character": "汉",
+              "codepoint": "U+6C49",
+              "name": "CJK UNIFIED IDEOGRAPH-6C49"
+            },
+            {
+              "character": "测",
+              "codepoint": "U+6D4B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D4B"
+            },
+            {
+              "character": "简",
+              "codepoint": "U+7B80",
+              "name": "CJK UNIFIED IDEOGRAPH-7B80"
+            },
+            {
+              "character": "绿",
+              "codepoint": "U+7EFF",
+              "name": "CJK UNIFIED IDEOGRAPH-7EFF"
+            },
+            {
+              "character": "试",
+              "codepoint": "U+8BD5",
+              "name": "CJK UNIFIED IDEOGRAPH-8BD5"
+            },
+            {
+              "character": "语",
+              "codepoint": "U+8BED",
+              "name": "CJK UNIFIED IDEOGRAPH-8BED"
+            },
+            {
+              "character": "还",
+              "codepoint": "U+8FD8",
+              "name": "CJK UNIFIED IDEOGRAPH-8FD8"
+            },
+            {
+              "character": "风",
+              "codepoint": "U+98CE",
+              "name": "CJK UNIFIED IDEOGRAPH-98CE"
+            },
+            {
+              "character": "马",
+              "codepoint": "U+9A6C",
+              "name": "CJK UNIFIED IDEOGRAPH-9A6C"
+            },
+            {
+              "character": "龙",
+              "codepoint": "U+9F99",
+              "name": "CJK UNIFIED IDEOGRAPH-9F99"
+            }
+          ]
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 10,
+          "missing": [
+            {
+              "character": "冇",
+              "codepoint": "U+5187",
+              "name": "CJK UNIFIED IDEOGRAPH-5187"
+            },
+            {
+              "character": "啲",
+              "codepoint": "U+5572",
+              "name": "CJK UNIFIED IDEOGRAPH-5572"
+            },
+            {
+              "character": "喺",
+              "codepoint": "U+55BA",
+              "name": "CJK UNIFIED IDEOGRAPH-55BA"
+            },
+            {
+              "character": "嘅",
+              "codepoint": "U+5605",
+              "name": "CJK UNIFIED IDEOGRAPH-5605"
+            },
+            {
+              "character": "噉",
+              "codepoint": "U+5649",
+              "name": "CJK UNIFIED IDEOGRAPH-5649"
+            },
+            {
+              "character": "嚟",
+              "codepoint": "U+569F",
+              "name": "CJK UNIFIED IDEOGRAPH-569F"
+            },
+            {
+              "character": "粵",
+              "codepoint": "U+7CB5",
+              "name": "CJK UNIFIED IDEOGRAPH-7CB5"
+            },
+            {
+              "character": "閩",
+              "codepoint": "U+95A9",
+              "name": "CJK UNIFIED IDEOGRAPH-95A9"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            }
+          ]
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "ㄅ",
+              "codepoint": "U+3105",
+              "name": "BOPOMOFO LETTER B"
+            },
+            {
+              "character": "ㄆ",
+              "codepoint": "U+3106",
+              "name": "BOPOMOFO LETTER P"
+            },
+            {
+              "character": "ㄇ",
+              "codepoint": "U+3107",
+              "name": "BOPOMOFO LETTER M"
+            },
+            {
+              "character": "ㄈ",
+              "codepoint": "U+3108",
+              "name": "BOPOMOFO LETTER F"
+            },
+            {
+              "character": "ㄉ",
+              "codepoint": "U+3109",
+              "name": "BOPOMOFO LETTER D"
+            },
+            {
+              "character": "ㄊ",
+              "codepoint": "U+310A",
+              "name": "BOPOMOFO LETTER T"
+            },
+            {
+              "character": "ㄋ",
+              "codepoint": "U+310B",
+              "name": "BOPOMOFO LETTER N"
+            },
+            {
+              "character": "ㄌ",
+              "codepoint": "U+310C",
+              "name": "BOPOMOFO LETTER L"
+            },
+            {
+              "character": "ㄍ",
+              "codepoint": "U+310D",
+              "name": "BOPOMOFO LETTER G"
+            },
+            {
+              "character": "ㄎ",
+              "codepoint": "U+310E",
+              "name": "BOPOMOFO LETTER K"
+            },
+            {
+              "character": "ㄏ",
+              "codepoint": "U+310F",
+              "name": "BOPOMOFO LETTER H"
+            },
+            {
+              "character": "ㄐ",
+              "codepoint": "U+3110",
+              "name": "BOPOMOFO LETTER J"
+            },
+            {
+              "character": "ㄑ",
+              "codepoint": "U+3111",
+              "name": "BOPOMOFO LETTER Q"
+            },
+            {
+              "character": "ㄒ",
+              "codepoint": "U+3112",
+              "name": "BOPOMOFO LETTER X"
+            },
+            {
+              "character": "ㄓ",
+              "codepoint": "U+3113",
+              "name": "BOPOMOFO LETTER ZH"
+            },
+            {
+              "character": "ㄔ",
+              "codepoint": "U+3114",
+              "name": "BOPOMOFO LETTER CH"
+            },
+            {
+              "character": "ㄕ",
+              "codepoint": "U+3115",
+              "name": "BOPOMOFO LETTER SH"
+            },
+            {
+              "character": "ㄖ",
+              "codepoint": "U+3116",
+              "name": "BOPOMOFO LETTER R"
+            },
+            {
+              "character": "ㄗ",
+              "codepoint": "U+3117",
+              "name": "BOPOMOFO LETTER Z"
+            },
+            {
+              "character": "ㄘ",
+              "codepoint": "U+3118",
+              "name": "BOPOMOFO LETTER C"
+            },
+            {
+              "character": "ㄙ",
+              "codepoint": "U+3119",
+              "name": "BOPOMOFO LETTER S"
+            },
+            {
+              "character": "ㄚ",
+              "codepoint": "U+311A",
+              "name": "BOPOMOFO LETTER A"
+            },
+            {
+              "character": "ㄛ",
+              "codepoint": "U+311B",
+              "name": "BOPOMOFO LETTER O"
+            },
+            {
+              "character": "ㄜ",
+              "codepoint": "U+311C",
+              "name": "BOPOMOFO LETTER E"
+            },
+            {
+              "character": "ㄝ",
+              "codepoint": "U+311D",
+              "name": "BOPOMOFO LETTER EH"
+            },
+            {
+              "character": "ㄞ",
+              "codepoint": "U+311E",
+              "name": "BOPOMOFO LETTER AI"
+            },
+            {
+              "character": "ㄟ",
+              "codepoint": "U+311F",
+              "name": "BOPOMOFO LETTER EI"
+            },
+            {
+              "character": "ㄠ",
+              "codepoint": "U+3120",
+              "name": "BOPOMOFO LETTER AU"
+            },
+            {
+              "character": "ㄡ",
+              "codepoint": "U+3121",
+              "name": "BOPOMOFO LETTER OU"
+            },
+            {
+              "character": "ㄢ",
+              "codepoint": "U+3122",
+              "name": "BOPOMOFO LETTER AN"
+            },
+            {
+              "character": "ㄣ",
+              "codepoint": "U+3123",
+              "name": "BOPOMOFO LETTER EN"
+            },
+            {
+              "character": "ㄤ",
+              "codepoint": "U+3124",
+              "name": "BOPOMOFO LETTER ANG"
+            },
+            {
+              "character": "ㄥ",
+              "codepoint": "U+3125",
+              "name": "BOPOMOFO LETTER ENG"
+            },
+            {
+              "character": "ㄦ",
+              "codepoint": "U+3126",
+              "name": "BOPOMOFO LETTER ER"
+            },
+            {
+              "character": "ㄧ",
+              "codepoint": "U+3127",
+              "name": "BOPOMOFO LETTER I"
+            },
+            {
+              "character": "ㄨ",
+              "codepoint": "U+3128",
+              "name": "BOPOMOFO LETTER U"
+            },
+            {
+              "character": "ㄩ",
+              "codepoint": "U+3129",
+              "name": "BOPOMOFO LETTER IU"
+            }
+          ]
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "∥",
+              "codepoint": "U+2225",
+              "name": "PARALLEL TO"
+            }
+          ]
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 1,
+          "missing": [
+            {
+              "character": "麤",
+              "codepoint": "U+9EA4",
+              "name": "CJK UNIFIED IDEOGRAPH-9EA4"
+            },
+            {
+              "character": "龘",
+              "codepoint": "U+9F98",
+              "name": "CJK UNIFIED IDEOGRAPH-9F98"
+            },
+            {
+              "character": "﨑",
+              "codepoint": "U+FA11",
+              "name": "CJK COMPATIBILITY IDEOGRAPH-FA11"
+            },
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            },
+            {
+              "character": "𩸽",
+              "codepoint": "U+29E3D",
+              "name": "CJK UNIFIED IDEOGRAPH-29E3D"
+            },
+            {
+              "character": "𪚥",
+              "codepoint": "U+2A6A5",
+              "name": "CJK UNIFIED IDEOGRAPH-2A6A5"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "ə",
+              "codepoint": "U+0259",
+              "name": "LATIN SMALL LETTER SCHWA"
+            },
+            {
+              "character": "ɹ",
+              "codepoint": "U+0279",
+              "name": "LATIN SMALL LETTER TURNED R"
+            },
+            {
+              "character": "ʃ",
+              "codepoint": "U+0283",
+              "name": "LATIN SMALL LETTER ESH"
+            },
+            {
+              "character": "͡",
+              "codepoint": "U+0361",
+              "name": "COMBINING DOUBLE INVERTED BREVE"
+            },
+            {
+              "character": "₂",
+              "codepoint": "U+2082",
+              "name": "SUBSCRIPT TWO"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "∏",
+              "codepoint": "U+220F",
+              "name": "N-ARY PRODUCT"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "∫",
+              "codepoint": "U+222B",
+              "name": "INTEGRAL"
+            },
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "KaiseiOpti-Medium.ttf",
+      "family": "Kaisei Opti",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
+      "bytes": 4297952,
+      "sha256": "5fb67055d4d3e60625b6ee10c93fa87e348b7d99f2bfd2632bdf4e43c96d54da",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "weight": 500,
+      "family_names": [
+        "Kaisei Opti Medium",
+        "解星-オプティ"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Medium"
+      ],
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "uvs_mappings": 0,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "uni771F",
+            "uni771E"
+          ],
+          "same_glyph": false
+        },
+        "為爲": {
+          "glyph_names": [
+            "uni70BA",
+            "uni7232"
+          ],
+          "same_glyph": false
+        },
+        "緒緖": {
+          "glyph_names": [
+            "uni7DD2",
+            "uni7DD6"
+          ],
+          "same_glyph": false
+        },
+        "裏裡": {
+          "glyph_names": [
+            "uni88CF",
+            "uni88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "uni53F0",
+            "uni81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "uni908A",
+            "uni9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [
+            {
+              "character": "゙",
+              "codepoint": "U+3099",
+              "name": "COMBINING KATAKANA-HIRAGANA VOICED SOUND MARK"
+            }
+          ],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 3961,
+          "total": 7445,
+          "missing_first_12": [
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "ǎ",
+              "codepoint": "U+01CE",
+              "name": "LATIN SMALL LETTER A WITH CARON"
+            },
+            {
+              "character": "ǐ",
+              "codepoint": "U+01D0",
+              "name": "LATIN SMALL LETTER I WITH CARON"
+            },
+            {
+              "character": "ǒ",
+              "codepoint": "U+01D2",
+              "name": "LATIN SMALL LETTER O WITH CARON"
+            },
+            {
+              "character": "ǔ",
+              "codepoint": "U+01D4",
+              "name": "LATIN SMALL LETTER U WITH CARON"
+            },
+            {
+              "character": "ǖ",
+              "codepoint": "U+01D6",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND MACRON"
+            },
+            {
+              "character": "ǘ",
+              "codepoint": "U+01D8",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND ACUTE"
+            }
+          ]
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6846,
+          "total": 6879,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            },
+            {
+              "character": "∝",
+              "codepoint": "U+221D",
+              "name": "PROPORTIONAL TO"
+            }
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7274,
+          "total": 7326,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            }
+          ]
+        },
+        "BIG5 codec repertoire": {
+          "covered": 6080,
+          "total": 13706,
+          "missing_first_12": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˉ",
+              "codepoint": "U+02C9",
+              "name": "MODIFIER LETTER MACRON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "ˍ",
+              "codepoint": "U+02CD",
+              "name": "MODIFIER LETTER LOW MACRON"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "‵",
+              "codepoint": "U+2035",
+              "name": "REVERSED PRIME"
+            },
+            {
+              "character": "‾",
+              "codepoint": "U+203E",
+              "name": "OVERLINE"
+            },
+            {
+              "character": "℅",
+              "codepoint": "U+2105",
+              "name": "CARE OF"
+            },
+            {
+              "character": "↖",
+              "codepoint": "U+2196",
+              "name": "NORTH WEST ARROW"
+            },
+            {
+              "character": "↗",
+              "codepoint": "U+2197",
+              "name": "NORTH EAST ARROW"
+            }
+          ]
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 6639,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "Ā",
+              "codepoint": "U+0100",
+              "name": "LATIN CAPITAL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "Ē",
+              "codepoint": "U+0112",
+              "name": "LATIN CAPITAL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "Ě",
+              "codepoint": "U+011A",
+              "name": "LATIN CAPITAL LETTER E WITH CARON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ŋ",
+              "codepoint": "U+014B",
+              "name": "LATIN SMALL LETTER ENG"
+            },
+            {
+              "character": "Ō",
+              "codepoint": "U+014C",
+              "name": "LATIN CAPITAL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "Ǎ",
+              "codepoint": "U+01CD",
+              "name": "LATIN CAPITAL LETTER A WITH CARON"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 29,
+          "missing": [
+            {
+              "character": "ά",
+              "codepoint": "U+03AC",
+              "name": "GREEK SMALL LETTER ALPHA WITH TONOS"
+            }
+          ]
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 17,
+          "missing": [
+            {
+              "character": "习",
+              "codepoint": "U+4E60",
+              "name": "CJK UNIFIED IDEOGRAPH-4E60"
+            },
+            {
+              "character": "时",
+              "codepoint": "U+65F6",
+              "name": "CJK UNIFIED IDEOGRAPH-65F6"
+            },
+            {
+              "character": "汉",
+              "codepoint": "U+6C49",
+              "name": "CJK UNIFIED IDEOGRAPH-6C49"
+            },
+            {
+              "character": "测",
+              "codepoint": "U+6D4B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D4B"
+            },
+            {
+              "character": "简",
+              "codepoint": "U+7B80",
+              "name": "CJK UNIFIED IDEOGRAPH-7B80"
+            },
+            {
+              "character": "绿",
+              "codepoint": "U+7EFF",
+              "name": "CJK UNIFIED IDEOGRAPH-7EFF"
+            },
+            {
+              "character": "试",
+              "codepoint": "U+8BD5",
+              "name": "CJK UNIFIED IDEOGRAPH-8BD5"
+            },
+            {
+              "character": "语",
+              "codepoint": "U+8BED",
+              "name": "CJK UNIFIED IDEOGRAPH-8BED"
+            },
+            {
+              "character": "还",
+              "codepoint": "U+8FD8",
+              "name": "CJK UNIFIED IDEOGRAPH-8FD8"
+            },
+            {
+              "character": "风",
+              "codepoint": "U+98CE",
+              "name": "CJK UNIFIED IDEOGRAPH-98CE"
+            },
+            {
+              "character": "马",
+              "codepoint": "U+9A6C",
+              "name": "CJK UNIFIED IDEOGRAPH-9A6C"
+            },
+            {
+              "character": "龙",
+              "codepoint": "U+9F99",
+              "name": "CJK UNIFIED IDEOGRAPH-9F99"
+            }
+          ]
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 10,
+          "missing": [
+            {
+              "character": "冇",
+              "codepoint": "U+5187",
+              "name": "CJK UNIFIED IDEOGRAPH-5187"
+            },
+            {
+              "character": "啲",
+              "codepoint": "U+5572",
+              "name": "CJK UNIFIED IDEOGRAPH-5572"
+            },
+            {
+              "character": "喺",
+              "codepoint": "U+55BA",
+              "name": "CJK UNIFIED IDEOGRAPH-55BA"
+            },
+            {
+              "character": "嘅",
+              "codepoint": "U+5605",
+              "name": "CJK UNIFIED IDEOGRAPH-5605"
+            },
+            {
+              "character": "噉",
+              "codepoint": "U+5649",
+              "name": "CJK UNIFIED IDEOGRAPH-5649"
+            },
+            {
+              "character": "嚟",
+              "codepoint": "U+569F",
+              "name": "CJK UNIFIED IDEOGRAPH-569F"
+            },
+            {
+              "character": "粵",
+              "codepoint": "U+7CB5",
+              "name": "CJK UNIFIED IDEOGRAPH-7CB5"
+            },
+            {
+              "character": "閩",
+              "codepoint": "U+95A9",
+              "name": "CJK UNIFIED IDEOGRAPH-95A9"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            }
+          ]
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "ㄅ",
+              "codepoint": "U+3105",
+              "name": "BOPOMOFO LETTER B"
+            },
+            {
+              "character": "ㄆ",
+              "codepoint": "U+3106",
+              "name": "BOPOMOFO LETTER P"
+            },
+            {
+              "character": "ㄇ",
+              "codepoint": "U+3107",
+              "name": "BOPOMOFO LETTER M"
+            },
+            {
+              "character": "ㄈ",
+              "codepoint": "U+3108",
+              "name": "BOPOMOFO LETTER F"
+            },
+            {
+              "character": "ㄉ",
+              "codepoint": "U+3109",
+              "name": "BOPOMOFO LETTER D"
+            },
+            {
+              "character": "ㄊ",
+              "codepoint": "U+310A",
+              "name": "BOPOMOFO LETTER T"
+            },
+            {
+              "character": "ㄋ",
+              "codepoint": "U+310B",
+              "name": "BOPOMOFO LETTER N"
+            },
+            {
+              "character": "ㄌ",
+              "codepoint": "U+310C",
+              "name": "BOPOMOFO LETTER L"
+            },
+            {
+              "character": "ㄍ",
+              "codepoint": "U+310D",
+              "name": "BOPOMOFO LETTER G"
+            },
+            {
+              "character": "ㄎ",
+              "codepoint": "U+310E",
+              "name": "BOPOMOFO LETTER K"
+            },
+            {
+              "character": "ㄏ",
+              "codepoint": "U+310F",
+              "name": "BOPOMOFO LETTER H"
+            },
+            {
+              "character": "ㄐ",
+              "codepoint": "U+3110",
+              "name": "BOPOMOFO LETTER J"
+            },
+            {
+              "character": "ㄑ",
+              "codepoint": "U+3111",
+              "name": "BOPOMOFO LETTER Q"
+            },
+            {
+              "character": "ㄒ",
+              "codepoint": "U+3112",
+              "name": "BOPOMOFO LETTER X"
+            },
+            {
+              "character": "ㄓ",
+              "codepoint": "U+3113",
+              "name": "BOPOMOFO LETTER ZH"
+            },
+            {
+              "character": "ㄔ",
+              "codepoint": "U+3114",
+              "name": "BOPOMOFO LETTER CH"
+            },
+            {
+              "character": "ㄕ",
+              "codepoint": "U+3115",
+              "name": "BOPOMOFO LETTER SH"
+            },
+            {
+              "character": "ㄖ",
+              "codepoint": "U+3116",
+              "name": "BOPOMOFO LETTER R"
+            },
+            {
+              "character": "ㄗ",
+              "codepoint": "U+3117",
+              "name": "BOPOMOFO LETTER Z"
+            },
+            {
+              "character": "ㄘ",
+              "codepoint": "U+3118",
+              "name": "BOPOMOFO LETTER C"
+            },
+            {
+              "character": "ㄙ",
+              "codepoint": "U+3119",
+              "name": "BOPOMOFO LETTER S"
+            },
+            {
+              "character": "ㄚ",
+              "codepoint": "U+311A",
+              "name": "BOPOMOFO LETTER A"
+            },
+            {
+              "character": "ㄛ",
+              "codepoint": "U+311B",
+              "name": "BOPOMOFO LETTER O"
+            },
+            {
+              "character": "ㄜ",
+              "codepoint": "U+311C",
+              "name": "BOPOMOFO LETTER E"
+            },
+            {
+              "character": "ㄝ",
+              "codepoint": "U+311D",
+              "name": "BOPOMOFO LETTER EH"
+            },
+            {
+              "character": "ㄞ",
+              "codepoint": "U+311E",
+              "name": "BOPOMOFO LETTER AI"
+            },
+            {
+              "character": "ㄟ",
+              "codepoint": "U+311F",
+              "name": "BOPOMOFO LETTER EI"
+            },
+            {
+              "character": "ㄠ",
+              "codepoint": "U+3120",
+              "name": "BOPOMOFO LETTER AU"
+            },
+            {
+              "character": "ㄡ",
+              "codepoint": "U+3121",
+              "name": "BOPOMOFO LETTER OU"
+            },
+            {
+              "character": "ㄢ",
+              "codepoint": "U+3122",
+              "name": "BOPOMOFO LETTER AN"
+            },
+            {
+              "character": "ㄣ",
+              "codepoint": "U+3123",
+              "name": "BOPOMOFO LETTER EN"
+            },
+            {
+              "character": "ㄤ",
+              "codepoint": "U+3124",
+              "name": "BOPOMOFO LETTER ANG"
+            },
+            {
+              "character": "ㄥ",
+              "codepoint": "U+3125",
+              "name": "BOPOMOFO LETTER ENG"
+            },
+            {
+              "character": "ㄦ",
+              "codepoint": "U+3126",
+              "name": "BOPOMOFO LETTER ER"
+            },
+            {
+              "character": "ㄧ",
+              "codepoint": "U+3127",
+              "name": "BOPOMOFO LETTER I"
+            },
+            {
+              "character": "ㄨ",
+              "codepoint": "U+3128",
+              "name": "BOPOMOFO LETTER U"
+            },
+            {
+              "character": "ㄩ",
+              "codepoint": "U+3129",
+              "name": "BOPOMOFO LETTER IU"
+            }
+          ]
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "∥",
+              "codepoint": "U+2225",
+              "name": "PARALLEL TO"
+            }
+          ]
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 1,
+          "missing": [
+            {
+              "character": "麤",
+              "codepoint": "U+9EA4",
+              "name": "CJK UNIFIED IDEOGRAPH-9EA4"
+            },
+            {
+              "character": "龘",
+              "codepoint": "U+9F98",
+              "name": "CJK UNIFIED IDEOGRAPH-9F98"
+            },
+            {
+              "character": "﨑",
+              "codepoint": "U+FA11",
+              "name": "CJK COMPATIBILITY IDEOGRAPH-FA11"
+            },
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            },
+            {
+              "character": "𩸽",
+              "codepoint": "U+29E3D",
+              "name": "CJK UNIFIED IDEOGRAPH-29E3D"
+            },
+            {
+              "character": "𪚥",
+              "codepoint": "U+2A6A5",
+              "name": "CJK UNIFIED IDEOGRAPH-2A6A5"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "ə",
+              "codepoint": "U+0259",
+              "name": "LATIN SMALL LETTER SCHWA"
+            },
+            {
+              "character": "ɹ",
+              "codepoint": "U+0279",
+              "name": "LATIN SMALL LETTER TURNED R"
+            },
+            {
+              "character": "ʃ",
+              "codepoint": "U+0283",
+              "name": "LATIN SMALL LETTER ESH"
+            },
+            {
+              "character": "͡",
+              "codepoint": "U+0361",
+              "name": "COMBINING DOUBLE INVERTED BREVE"
+            },
+            {
+              "character": "₂",
+              "codepoint": "U+2082",
+              "name": "SUBSCRIPT TWO"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "∏",
+              "codepoint": "U+220F",
+              "name": "N-ARY PRODUCT"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "∫",
+              "codepoint": "U+222B",
+              "name": "INTEGRAL"
+            },
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "KaiseiOpti-Bold.ttf",
+      "family": "Kaisei Opti",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Bold.ttf",
+      "bytes": 4287516,
+      "sha256": "48e0a6e35903eeaea2b9559ac62cbe83dac701b2c9355c7cff8927722c965acc",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 5.003"
+      ],
+      "weight": 700,
+      "family_names": [
+        "Kaisei Opti",
+        "解星-オプティ"
+      ],
+      "postscript_names": [
+        "KaiseiOpti-Bold"
+      ],
+      "unicode_mappings": 7930,
+      "supplementary_mappings": 10,
+      "uvs_mappings": 0,
+      "cmap_formats": [
+        4,
+        12
+      ],
+      "features": [
+        "dlig",
+        "expt",
+        "frac",
+        "fwid",
+        "hwid",
+        "jp04",
+        "jp78",
+        "nlck",
+        "trad",
+        "vert",
+        "vrt2"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "uni771F",
+            "uni771E"
+          ],
+          "same_glyph": false
+        },
+        "為爲": {
+          "glyph_names": [
+            "uni70BA",
+            "uni7232"
+          ],
+          "same_glyph": false
+        },
+        "緒緖": {
+          "glyph_names": [
+            "uni7DD2",
+            "uni7DD6"
+          ],
+          "same_glyph": false
+        },
+        "裏裡": {
+          "glyph_names": [
+            "uni88CF",
+            "uni88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "uni53F0",
+            "uni81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "uni908A",
+            "uni9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [
+            {
+              "character": "゙",
+              "codepoint": "U+3099",
+              "name": "COMBINING KATAKANA-HIRAGANA VOICED SOUND MARK"
+            }
+          ],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 3961,
+          "total": 7445,
+          "missing_first_12": [
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "ǎ",
+              "codepoint": "U+01CE",
+              "name": "LATIN SMALL LETTER A WITH CARON"
+            },
+            {
+              "character": "ǐ",
+              "codepoint": "U+01D0",
+              "name": "LATIN SMALL LETTER I WITH CARON"
+            },
+            {
+              "character": "ǒ",
+              "codepoint": "U+01D2",
+              "name": "LATIN SMALL LETTER O WITH CARON"
+            },
+            {
+              "character": "ǔ",
+              "codepoint": "U+01D4",
+              "name": "LATIN SMALL LETTER U WITH CARON"
+            },
+            {
+              "character": "ǖ",
+              "codepoint": "U+01D6",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND MACRON"
+            },
+            {
+              "character": "ǘ",
+              "codepoint": "U+01D8",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND ACUTE"
+            }
+          ]
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6846,
+          "total": 6879,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            },
+            {
+              "character": "∝",
+              "codepoint": "U+221D",
+              "name": "PROPORTIONAL TO"
+            }
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7274,
+          "total": 7326,
+          "missing_first_12": [
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "″",
+              "codepoint": "U+2033",
+              "name": "DOUBLE PRIME"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "⇔",
+              "codepoint": "U+21D4",
+              "name": "LEFT RIGHT DOUBLE ARROW"
+            },
+            {
+              "character": "∀",
+              "codepoint": "U+2200",
+              "name": "FOR ALL"
+            },
+            {
+              "character": "∂",
+              "codepoint": "U+2202",
+              "name": "PARTIAL DIFFERENTIAL"
+            },
+            {
+              "character": "∃",
+              "codepoint": "U+2203",
+              "name": "THERE EXISTS"
+            },
+            {
+              "character": "∇",
+              "codepoint": "U+2207",
+              "name": "NABLA"
+            },
+            {
+              "character": "∈",
+              "codepoint": "U+2208",
+              "name": "ELEMENT OF"
+            },
+            {
+              "character": "∋",
+              "codepoint": "U+220B",
+              "name": "CONTAINS AS MEMBER"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "√",
+              "codepoint": "U+221A",
+              "name": "SQUARE ROOT"
+            }
+          ]
+        },
+        "BIG5 codec repertoire": {
+          "covered": 6080,
+          "total": 13706,
+          "missing_first_12": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˉ",
+              "codepoint": "U+02C9",
+              "name": "MODIFIER LETTER MACRON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "ˍ",
+              "codepoint": "U+02CD",
+              "name": "MODIFIER LETTER LOW MACRON"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "′",
+              "codepoint": "U+2032",
+              "name": "PRIME"
+            },
+            {
+              "character": "‵",
+              "codepoint": "U+2035",
+              "name": "REVERSED PRIME"
+            },
+            {
+              "character": "‾",
+              "codepoint": "U+203E",
+              "name": "OVERLINE"
+            },
+            {
+              "character": "℅",
+              "codepoint": "U+2105",
+              "name": "CARE OF"
+            },
+            {
+              "character": "↖",
+              "codepoint": "U+2196",
+              "name": "NORTH WEST ARROW"
+            },
+            {
+              "character": "↗",
+              "codepoint": "U+2197",
+              "name": "NORTH EAST ARROW"
+            }
+          ]
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 6639,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "Ā",
+              "codepoint": "U+0100",
+              "name": "LATIN CAPITAL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "Ē",
+              "codepoint": "U+0112",
+              "name": "LATIN CAPITAL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "Ě",
+              "codepoint": "U+011A",
+              "name": "LATIN CAPITAL LETTER E WITH CARON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ŋ",
+              "codepoint": "U+014B",
+              "name": "LATIN SMALL LETTER ENG"
+            },
+            {
+              "character": "Ō",
+              "codepoint": "U+014C",
+              "name": "LATIN CAPITAL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "Ǎ",
+              "codepoint": "U+01CD",
+              "name": "LATIN CAPITAL LETTER A WITH CARON"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 29,
+          "missing": [
+            {
+              "character": "ά",
+              "codepoint": "U+03AC",
+              "name": "GREEK SMALL LETTER ALPHA WITH TONOS"
+            }
+          ]
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 17,
+          "missing": [
+            {
+              "character": "习",
+              "codepoint": "U+4E60",
+              "name": "CJK UNIFIED IDEOGRAPH-4E60"
+            },
+            {
+              "character": "时",
+              "codepoint": "U+65F6",
+              "name": "CJK UNIFIED IDEOGRAPH-65F6"
+            },
+            {
+              "character": "汉",
+              "codepoint": "U+6C49",
+              "name": "CJK UNIFIED IDEOGRAPH-6C49"
+            },
+            {
+              "character": "测",
+              "codepoint": "U+6D4B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D4B"
+            },
+            {
+              "character": "简",
+              "codepoint": "U+7B80",
+              "name": "CJK UNIFIED IDEOGRAPH-7B80"
+            },
+            {
+              "character": "绿",
+              "codepoint": "U+7EFF",
+              "name": "CJK UNIFIED IDEOGRAPH-7EFF"
+            },
+            {
+              "character": "试",
+              "codepoint": "U+8BD5",
+              "name": "CJK UNIFIED IDEOGRAPH-8BD5"
+            },
+            {
+              "character": "语",
+              "codepoint": "U+8BED",
+              "name": "CJK UNIFIED IDEOGRAPH-8BED"
+            },
+            {
+              "character": "还",
+              "codepoint": "U+8FD8",
+              "name": "CJK UNIFIED IDEOGRAPH-8FD8"
+            },
+            {
+              "character": "风",
+              "codepoint": "U+98CE",
+              "name": "CJK UNIFIED IDEOGRAPH-98CE"
+            },
+            {
+              "character": "马",
+              "codepoint": "U+9A6C",
+              "name": "CJK UNIFIED IDEOGRAPH-9A6C"
+            },
+            {
+              "character": "龙",
+              "codepoint": "U+9F99",
+              "name": "CJK UNIFIED IDEOGRAPH-9F99"
+            }
+          ]
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 10,
+          "missing": [
+            {
+              "character": "冇",
+              "codepoint": "U+5187",
+              "name": "CJK UNIFIED IDEOGRAPH-5187"
+            },
+            {
+              "character": "啲",
+              "codepoint": "U+5572",
+              "name": "CJK UNIFIED IDEOGRAPH-5572"
+            },
+            {
+              "character": "喺",
+              "codepoint": "U+55BA",
+              "name": "CJK UNIFIED IDEOGRAPH-55BA"
+            },
+            {
+              "character": "嘅",
+              "codepoint": "U+5605",
+              "name": "CJK UNIFIED IDEOGRAPH-5605"
+            },
+            {
+              "character": "噉",
+              "codepoint": "U+5649",
+              "name": "CJK UNIFIED IDEOGRAPH-5649"
+            },
+            {
+              "character": "嚟",
+              "codepoint": "U+569F",
+              "name": "CJK UNIFIED IDEOGRAPH-569F"
+            },
+            {
+              "character": "粵",
+              "codepoint": "U+7CB5",
+              "name": "CJK UNIFIED IDEOGRAPH-7CB5"
+            },
+            {
+              "character": "閩",
+              "codepoint": "U+95A9",
+              "name": "CJK UNIFIED IDEOGRAPH-95A9"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            }
+          ]
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "ㄅ",
+              "codepoint": "U+3105",
+              "name": "BOPOMOFO LETTER B"
+            },
+            {
+              "character": "ㄆ",
+              "codepoint": "U+3106",
+              "name": "BOPOMOFO LETTER P"
+            },
+            {
+              "character": "ㄇ",
+              "codepoint": "U+3107",
+              "name": "BOPOMOFO LETTER M"
+            },
+            {
+              "character": "ㄈ",
+              "codepoint": "U+3108",
+              "name": "BOPOMOFO LETTER F"
+            },
+            {
+              "character": "ㄉ",
+              "codepoint": "U+3109",
+              "name": "BOPOMOFO LETTER D"
+            },
+            {
+              "character": "ㄊ",
+              "codepoint": "U+310A",
+              "name": "BOPOMOFO LETTER T"
+            },
+            {
+              "character": "ㄋ",
+              "codepoint": "U+310B",
+              "name": "BOPOMOFO LETTER N"
+            },
+            {
+              "character": "ㄌ",
+              "codepoint": "U+310C",
+              "name": "BOPOMOFO LETTER L"
+            },
+            {
+              "character": "ㄍ",
+              "codepoint": "U+310D",
+              "name": "BOPOMOFO LETTER G"
+            },
+            {
+              "character": "ㄎ",
+              "codepoint": "U+310E",
+              "name": "BOPOMOFO LETTER K"
+            },
+            {
+              "character": "ㄏ",
+              "codepoint": "U+310F",
+              "name": "BOPOMOFO LETTER H"
+            },
+            {
+              "character": "ㄐ",
+              "codepoint": "U+3110",
+              "name": "BOPOMOFO LETTER J"
+            },
+            {
+              "character": "ㄑ",
+              "codepoint": "U+3111",
+              "name": "BOPOMOFO LETTER Q"
+            },
+            {
+              "character": "ㄒ",
+              "codepoint": "U+3112",
+              "name": "BOPOMOFO LETTER X"
+            },
+            {
+              "character": "ㄓ",
+              "codepoint": "U+3113",
+              "name": "BOPOMOFO LETTER ZH"
+            },
+            {
+              "character": "ㄔ",
+              "codepoint": "U+3114",
+              "name": "BOPOMOFO LETTER CH"
+            },
+            {
+              "character": "ㄕ",
+              "codepoint": "U+3115",
+              "name": "BOPOMOFO LETTER SH"
+            },
+            {
+              "character": "ㄖ",
+              "codepoint": "U+3116",
+              "name": "BOPOMOFO LETTER R"
+            },
+            {
+              "character": "ㄗ",
+              "codepoint": "U+3117",
+              "name": "BOPOMOFO LETTER Z"
+            },
+            {
+              "character": "ㄘ",
+              "codepoint": "U+3118",
+              "name": "BOPOMOFO LETTER C"
+            },
+            {
+              "character": "ㄙ",
+              "codepoint": "U+3119",
+              "name": "BOPOMOFO LETTER S"
+            },
+            {
+              "character": "ㄚ",
+              "codepoint": "U+311A",
+              "name": "BOPOMOFO LETTER A"
+            },
+            {
+              "character": "ㄛ",
+              "codepoint": "U+311B",
+              "name": "BOPOMOFO LETTER O"
+            },
+            {
+              "character": "ㄜ",
+              "codepoint": "U+311C",
+              "name": "BOPOMOFO LETTER E"
+            },
+            {
+              "character": "ㄝ",
+              "codepoint": "U+311D",
+              "name": "BOPOMOFO LETTER EH"
+            },
+            {
+              "character": "ㄞ",
+              "codepoint": "U+311E",
+              "name": "BOPOMOFO LETTER AI"
+            },
+            {
+              "character": "ㄟ",
+              "codepoint": "U+311F",
+              "name": "BOPOMOFO LETTER EI"
+            },
+            {
+              "character": "ㄠ",
+              "codepoint": "U+3120",
+              "name": "BOPOMOFO LETTER AU"
+            },
+            {
+              "character": "ㄡ",
+              "codepoint": "U+3121",
+              "name": "BOPOMOFO LETTER OU"
+            },
+            {
+              "character": "ㄢ",
+              "codepoint": "U+3122",
+              "name": "BOPOMOFO LETTER AN"
+            },
+            {
+              "character": "ㄣ",
+              "codepoint": "U+3123",
+              "name": "BOPOMOFO LETTER EN"
+            },
+            {
+              "character": "ㄤ",
+              "codepoint": "U+3124",
+              "name": "BOPOMOFO LETTER ANG"
+            },
+            {
+              "character": "ㄥ",
+              "codepoint": "U+3125",
+              "name": "BOPOMOFO LETTER ENG"
+            },
+            {
+              "character": "ㄦ",
+              "codepoint": "U+3126",
+              "name": "BOPOMOFO LETTER ER"
+            },
+            {
+              "character": "ㄧ",
+              "codepoint": "U+3127",
+              "name": "BOPOMOFO LETTER I"
+            },
+            {
+              "character": "ㄨ",
+              "codepoint": "U+3128",
+              "name": "BOPOMOFO LETTER U"
+            },
+            {
+              "character": "ㄩ",
+              "codepoint": "U+3129",
+              "name": "BOPOMOFO LETTER IU"
+            }
+          ]
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "∥",
+              "codepoint": "U+2225",
+              "name": "PARALLEL TO"
+            }
+          ]
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 1,
+          "missing": [
+            {
+              "character": "麤",
+              "codepoint": "U+9EA4",
+              "name": "CJK UNIFIED IDEOGRAPH-9EA4"
+            },
+            {
+              "character": "龘",
+              "codepoint": "U+9F98",
+              "name": "CJK UNIFIED IDEOGRAPH-9F98"
+            },
+            {
+              "character": "﨑",
+              "codepoint": "U+FA11",
+              "name": "CJK COMPATIBILITY IDEOGRAPH-FA11"
+            },
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            },
+            {
+              "character": "𩸽",
+              "codepoint": "U+29E3D",
+              "name": "CJK UNIFIED IDEOGRAPH-29E3D"
+            },
+            {
+              "character": "𪚥",
+              "codepoint": "U+2A6A5",
+              "name": "CJK UNIFIED IDEOGRAPH-2A6A5"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "ə",
+              "codepoint": "U+0259",
+              "name": "LATIN SMALL LETTER SCHWA"
+            },
+            {
+              "character": "ɹ",
+              "codepoint": "U+0279",
+              "name": "LATIN SMALL LETTER TURNED R"
+            },
+            {
+              "character": "ʃ",
+              "codepoint": "U+0283",
+              "name": "LATIN SMALL LETTER ESH"
+            },
+            {
+              "character": "͡",
+              "codepoint": "U+0361",
+              "name": "COMBINING DOUBLE INVERTED BREVE"
+            },
+            {
+              "character": "₂",
+              "codepoint": "U+2082",
+              "name": "SUBSCRIPT TWO"
+            },
+            {
+              "character": "⇒",
+              "codepoint": "U+21D2",
+              "name": "RIGHTWARDS DOUBLE ARROW"
+            },
+            {
+              "character": "∏",
+              "codepoint": "U+220F",
+              "name": "N-ARY PRODUCT"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "∫",
+              "codepoint": "U+222B",
+              "name": "INTEGRAL"
+            },
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "ZenKurenaido-Regular.ttf",
+      "family": "Zen Kurenaido",
+      "version_source": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "source": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
+      "bytes": 4303112,
+      "sha256": "58b8d930d9fc10c8a5810c085bae378dacb98d0779073ee6d53d919f19ee6a4f",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.001"
+      ],
+      "weight": 400,
+      "family_names": [
+        "Zen Kurenaido"
+      ],
+      "postscript_names": [
+        "ZenKurenaido-Regular"
+      ],
+      "unicode_mappings": 7815,
+      "supplementary_mappings": 0,
+      "uvs_mappings": 0,
+      "cmap_formats": [
+        4
+      ],
+      "features": [
+        "aalt",
+        "ccmp",
+        "frac",
+        "fwid",
+        "hwid",
+        "kern",
+        "mark",
+        "mkmk",
+        "ordn",
+        "sups",
+        "vert",
+        "vkna",
+        "vrt2"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 1160,
+        "hhea_descent": -288,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "uni771F",
+            "uni771E"
+          ],
+          "same_glyph": false
+        },
+        "為爲": {
+          "glyph_names": [
+            "uni70BA",
+            "uni7232"
+          ],
+          "same_glyph": false
+        },
+        "緒緖": {
+          "glyph_names": [
+            "uni7DD2",
+            "uni7DD6"
+          ],
+          "same_glyph": false
+        },
+        "裏裡": {
+          "glyph_names": [
+            "uni88CF",
+            "uni88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "uni53F0",
+            "uni81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "uni908A",
+            "uni9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [
+            {
+              "character": "゙",
+              "codepoint": "U+3099",
+              "name": "COMBINING KATAKANA-HIRAGANA VOICED SOUND MARK"
+            }
+          ],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 3924,
+          "total": 7445,
+          "missing_first_12": [
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "ǎ",
+              "codepoint": "U+01CE",
+              "name": "LATIN SMALL LETTER A WITH CARON"
+            },
+            {
+              "character": "ǐ",
+              "codepoint": "U+01D0",
+              "name": "LATIN SMALL LETTER I WITH CARON"
+            },
+            {
+              "character": "ǒ",
+              "codepoint": "U+01D2",
+              "name": "LATIN SMALL LETTER O WITH CARON"
+            },
+            {
+              "character": "ǔ",
+              "codepoint": "U+01D4",
+              "name": "LATIN SMALL LETTER U WITH CARON"
+            },
+            {
+              "character": "ǖ",
+              "codepoint": "U+01D6",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND MACRON"
+            },
+            {
+              "character": "ǘ",
+              "codepoint": "U+01D8",
+              "name": "LATIN SMALL LETTER U WITH DIAERESIS AND ACUTE"
+            }
+          ]
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6878,
+          "total": 6879,
+          "missing_first_12": [
+            {
+              "character": "―",
+              "codepoint": "U+2015",
+              "name": "HORIZONTAL BAR"
+            }
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7320,
+          "total": 7326,
+          "missing_first_12": [
+            {
+              "character": "―",
+              "codepoint": "U+2015",
+              "name": "HORIZONTAL BAR"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "∥",
+              "codepoint": "U+2225",
+              "name": "PARALLEL TO"
+            },
+            {
+              "character": "－",
+              "codepoint": "U+FF0D",
+              "name": "FULLWIDTH HYPHEN-MINUS"
+            },
+            {
+              "character": "～",
+              "codepoint": "U+FF5E",
+              "name": "FULLWIDTH TILDE"
+            },
+            {
+              "character": "￠",
+              "codepoint": "U+FFE0",
+              "name": "FULLWIDTH CENT SIGN"
+            }
+          ]
+        },
+        "BIG5 codec repertoire": {
+          "covered": 6034,
+          "total": 13706,
+          "missing_first_12": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˉ",
+              "codepoint": "U+02C9",
+              "name": "MODIFIER LETTER MACRON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "ˍ",
+              "codepoint": "U+02CD",
+              "name": "MODIFIER LETTER LOW MACRON"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "‵",
+              "codepoint": "U+2035",
+              "name": "REVERSED PRIME"
+            },
+            {
+              "character": "‾",
+              "codepoint": "U+203E",
+              "name": "OVERLINE"
+            },
+            {
+              "character": "℅",
+              "codepoint": "U+2105",
+              "name": "CARE OF"
+            },
+            {
+              "character": "↖",
+              "codepoint": "U+2196",
+              "name": "NORTH WEST ARROW"
+            },
+            {
+              "character": "↗",
+              "codepoint": "U+2197",
+              "name": "NORTH EAST ARROW"
+            },
+            {
+              "character": "↘",
+              "codepoint": "U+2198",
+              "name": "SOUTH EAST ARROW"
+            }
+          ]
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 6594,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "Ā",
+              "codepoint": "U+0100",
+              "name": "LATIN CAPITAL LETTER A WITH MACRON"
+            },
+            {
+              "character": "ā",
+              "codepoint": "U+0101",
+              "name": "LATIN SMALL LETTER A WITH MACRON"
+            },
+            {
+              "character": "Ē",
+              "codepoint": "U+0112",
+              "name": "LATIN CAPITAL LETTER E WITH MACRON"
+            },
+            {
+              "character": "ē",
+              "codepoint": "U+0113",
+              "name": "LATIN SMALL LETTER E WITH MACRON"
+            },
+            {
+              "character": "Ě",
+              "codepoint": "U+011A",
+              "name": "LATIN CAPITAL LETTER E WITH CARON"
+            },
+            {
+              "character": "ě",
+              "codepoint": "U+011B",
+              "name": "LATIN SMALL LETTER E WITH CARON"
+            },
+            {
+              "character": "ī",
+              "codepoint": "U+012B",
+              "name": "LATIN SMALL LETTER I WITH MACRON"
+            },
+            {
+              "character": "ŋ",
+              "codepoint": "U+014B",
+              "name": "LATIN SMALL LETTER ENG"
+            },
+            {
+              "character": "Ō",
+              "codepoint": "U+014C",
+              "name": "LATIN CAPITAL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ō",
+              "codepoint": "U+014D",
+              "name": "LATIN SMALL LETTER O WITH MACRON"
+            },
+            {
+              "character": "ū",
+              "codepoint": "U+016B",
+              "name": "LATIN SMALL LETTER U WITH MACRON"
+            },
+            {
+              "character": "Ǎ",
+              "codepoint": "U+01CD",
+              "name": "LATIN CAPITAL LETTER A WITH CARON"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 30,
+          "missing": []
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 17,
+          "missing": [
+            {
+              "character": "习",
+              "codepoint": "U+4E60",
+              "name": "CJK UNIFIED IDEOGRAPH-4E60"
+            },
+            {
+              "character": "时",
+              "codepoint": "U+65F6",
+              "name": "CJK UNIFIED IDEOGRAPH-65F6"
+            },
+            {
+              "character": "汉",
+              "codepoint": "U+6C49",
+              "name": "CJK UNIFIED IDEOGRAPH-6C49"
+            },
+            {
+              "character": "测",
+              "codepoint": "U+6D4B",
+              "name": "CJK UNIFIED IDEOGRAPH-6D4B"
+            },
+            {
+              "character": "简",
+              "codepoint": "U+7B80",
+              "name": "CJK UNIFIED IDEOGRAPH-7B80"
+            },
+            {
+              "character": "绿",
+              "codepoint": "U+7EFF",
+              "name": "CJK UNIFIED IDEOGRAPH-7EFF"
+            },
+            {
+              "character": "试",
+              "codepoint": "U+8BD5",
+              "name": "CJK UNIFIED IDEOGRAPH-8BD5"
+            },
+            {
+              "character": "语",
+              "codepoint": "U+8BED",
+              "name": "CJK UNIFIED IDEOGRAPH-8BED"
+            },
+            {
+              "character": "还",
+              "codepoint": "U+8FD8",
+              "name": "CJK UNIFIED IDEOGRAPH-8FD8"
+            },
+            {
+              "character": "风",
+              "codepoint": "U+98CE",
+              "name": "CJK UNIFIED IDEOGRAPH-98CE"
+            },
+            {
+              "character": "马",
+              "codepoint": "U+9A6C",
+              "name": "CJK UNIFIED IDEOGRAPH-9A6C"
+            },
+            {
+              "character": "龙",
+              "codepoint": "U+9F99",
+              "name": "CJK UNIFIED IDEOGRAPH-9F99"
+            }
+          ]
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 10,
+          "missing": [
+            {
+              "character": "冇",
+              "codepoint": "U+5187",
+              "name": "CJK UNIFIED IDEOGRAPH-5187"
+            },
+            {
+              "character": "啲",
+              "codepoint": "U+5572",
+              "name": "CJK UNIFIED IDEOGRAPH-5572"
+            },
+            {
+              "character": "喺",
+              "codepoint": "U+55BA",
+              "name": "CJK UNIFIED IDEOGRAPH-55BA"
+            },
+            {
+              "character": "嘅",
+              "codepoint": "U+5605",
+              "name": "CJK UNIFIED IDEOGRAPH-5605"
+            },
+            {
+              "character": "噉",
+              "codepoint": "U+5649",
+              "name": "CJK UNIFIED IDEOGRAPH-5649"
+            },
+            {
+              "character": "嚟",
+              "codepoint": "U+569F",
+              "name": "CJK UNIFIED IDEOGRAPH-569F"
+            },
+            {
+              "character": "粵",
+              "codepoint": "U+7CB5",
+              "name": "CJK UNIFIED IDEOGRAPH-7CB5"
+            },
+            {
+              "character": "閩",
+              "codepoint": "U+95A9",
+              "name": "CJK UNIFIED IDEOGRAPH-95A9"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            }
+          ]
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "ˇ",
+              "codepoint": "U+02C7",
+              "name": "CARON"
+            },
+            {
+              "character": "ˊ",
+              "codepoint": "U+02CA",
+              "name": "MODIFIER LETTER ACUTE ACCENT"
+            },
+            {
+              "character": "ˋ",
+              "codepoint": "U+02CB",
+              "name": "MODIFIER LETTER GRAVE ACCENT"
+            },
+            {
+              "character": "˙",
+              "codepoint": "U+02D9",
+              "name": "DOT ABOVE"
+            },
+            {
+              "character": "ㄅ",
+              "codepoint": "U+3105",
+              "name": "BOPOMOFO LETTER B"
+            },
+            {
+              "character": "ㄆ",
+              "codepoint": "U+3106",
+              "name": "BOPOMOFO LETTER P"
+            },
+            {
+              "character": "ㄇ",
+              "codepoint": "U+3107",
+              "name": "BOPOMOFO LETTER M"
+            },
+            {
+              "character": "ㄈ",
+              "codepoint": "U+3108",
+              "name": "BOPOMOFO LETTER F"
+            },
+            {
+              "character": "ㄉ",
+              "codepoint": "U+3109",
+              "name": "BOPOMOFO LETTER D"
+            },
+            {
+              "character": "ㄊ",
+              "codepoint": "U+310A",
+              "name": "BOPOMOFO LETTER T"
+            },
+            {
+              "character": "ㄋ",
+              "codepoint": "U+310B",
+              "name": "BOPOMOFO LETTER N"
+            },
+            {
+              "character": "ㄌ",
+              "codepoint": "U+310C",
+              "name": "BOPOMOFO LETTER L"
+            },
+            {
+              "character": "ㄍ",
+              "codepoint": "U+310D",
+              "name": "BOPOMOFO LETTER G"
+            },
+            {
+              "character": "ㄎ",
+              "codepoint": "U+310E",
+              "name": "BOPOMOFO LETTER K"
+            },
+            {
+              "character": "ㄏ",
+              "codepoint": "U+310F",
+              "name": "BOPOMOFO LETTER H"
+            },
+            {
+              "character": "ㄐ",
+              "codepoint": "U+3110",
+              "name": "BOPOMOFO LETTER J"
+            },
+            {
+              "character": "ㄑ",
+              "codepoint": "U+3111",
+              "name": "BOPOMOFO LETTER Q"
+            },
+            {
+              "character": "ㄒ",
+              "codepoint": "U+3112",
+              "name": "BOPOMOFO LETTER X"
+            },
+            {
+              "character": "ㄓ",
+              "codepoint": "U+3113",
+              "name": "BOPOMOFO LETTER ZH"
+            },
+            {
+              "character": "ㄔ",
+              "codepoint": "U+3114",
+              "name": "BOPOMOFO LETTER CH"
+            },
+            {
+              "character": "ㄕ",
+              "codepoint": "U+3115",
+              "name": "BOPOMOFO LETTER SH"
+            },
+            {
+              "character": "ㄖ",
+              "codepoint": "U+3116",
+              "name": "BOPOMOFO LETTER R"
+            },
+            {
+              "character": "ㄗ",
+              "codepoint": "U+3117",
+              "name": "BOPOMOFO LETTER Z"
+            },
+            {
+              "character": "ㄘ",
+              "codepoint": "U+3118",
+              "name": "BOPOMOFO LETTER C"
+            },
+            {
+              "character": "ㄙ",
+              "codepoint": "U+3119",
+              "name": "BOPOMOFO LETTER S"
+            },
+            {
+              "character": "ㄚ",
+              "codepoint": "U+311A",
+              "name": "BOPOMOFO LETTER A"
+            },
+            {
+              "character": "ㄛ",
+              "codepoint": "U+311B",
+              "name": "BOPOMOFO LETTER O"
+            },
+            {
+              "character": "ㄜ",
+              "codepoint": "U+311C",
+              "name": "BOPOMOFO LETTER E"
+            },
+            {
+              "character": "ㄝ",
+              "codepoint": "U+311D",
+              "name": "BOPOMOFO LETTER EH"
+            },
+            {
+              "character": "ㄞ",
+              "codepoint": "U+311E",
+              "name": "BOPOMOFO LETTER AI"
+            },
+            {
+              "character": "ㄟ",
+              "codepoint": "U+311F",
+              "name": "BOPOMOFO LETTER EI"
+            },
+            {
+              "character": "ㄠ",
+              "codepoint": "U+3120",
+              "name": "BOPOMOFO LETTER AU"
+            },
+            {
+              "character": "ㄡ",
+              "codepoint": "U+3121",
+              "name": "BOPOMOFO LETTER OU"
+            },
+            {
+              "character": "ㄢ",
+              "codepoint": "U+3122",
+              "name": "BOPOMOFO LETTER AN"
+            },
+            {
+              "character": "ㄣ",
+              "codepoint": "U+3123",
+              "name": "BOPOMOFO LETTER EN"
+            },
+            {
+              "character": "ㄤ",
+              "codepoint": "U+3124",
+              "name": "BOPOMOFO LETTER ANG"
+            },
+            {
+              "character": "ㄥ",
+              "codepoint": "U+3125",
+              "name": "BOPOMOFO LETTER ENG"
+            },
+            {
+              "character": "ㄦ",
+              "codepoint": "U+3126",
+              "name": "BOPOMOFO LETTER ER"
+            },
+            {
+              "character": "ㄧ",
+              "codepoint": "U+3127",
+              "name": "BOPOMOFO LETTER I"
+            },
+            {
+              "character": "ㄨ",
+              "codepoint": "U+3128",
+              "name": "BOPOMOFO LETTER U"
+            },
+            {
+              "character": "ㄩ",
+              "codepoint": "U+3129",
+              "name": "BOPOMOFO LETTER IU"
+            }
+          ]
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 6,
+          "missing": [
+            {
+              "character": "∥",
+              "codepoint": "U+2225",
+              "name": "PARALLEL TO"
+            },
+            {
+              "character": "～",
+              "codepoint": "U+FF5E",
+              "name": "FULLWIDTH TILDE"
+            }
+          ]
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 2,
+          "missing": [
+            {
+              "character": "麤",
+              "codepoint": "U+9EA4",
+              "name": "CJK UNIFIED IDEOGRAPH-9EA4"
+            },
+            {
+              "character": "龘",
+              "codepoint": "U+9F98",
+              "name": "CJK UNIFIED IDEOGRAPH-9F98"
+            },
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            },
+            {
+              "character": "𠮷",
+              "codepoint": "U+20BB7",
+              "name": "CJK UNIFIED IDEOGRAPH-20BB7"
+            },
+            {
+              "character": "𩸽",
+              "codepoint": "U+29E3D",
+              "name": "CJK UNIFIED IDEOGRAPH-29E3D"
+            },
+            {
+              "character": "𪚥",
+              "codepoint": "U+2A6A5",
+              "name": "CJK UNIFIED IDEOGRAPH-2A6A5"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 9,
+          "missing": [
+            {
+              "character": "ə",
+              "codepoint": "U+0259",
+              "name": "LATIN SMALL LETTER SCHWA"
+            },
+            {
+              "character": "ɹ",
+              "codepoint": "U+0279",
+              "name": "LATIN SMALL LETTER TURNED R"
+            },
+            {
+              "character": "ʃ",
+              "codepoint": "U+0283",
+              "name": "LATIN SMALL LETTER ESH"
+            },
+            {
+              "character": "͡",
+              "codepoint": "U+0361",
+              "name": "COMBINING DOUBLE INVERTED BREVE"
+            },
+            {
+              "character": "₂",
+              "codepoint": "U+2082",
+              "name": "SUBSCRIPT TWO"
+            },
+            {
+              "character": "∏",
+              "codepoint": "U+220F",
+              "name": "N-ARY PRODUCT"
+            },
+            {
+              "character": "∑",
+              "codepoint": "U+2211",
+              "name": "N-ARY SUMMATION"
+            },
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "LXGWWenKaiTC-Light.ttf",
+      "family": "LXGW WenKai TC",
+      "version_source": "v1.530",
+      "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Light.ttf",
+      "bytes": 15668880,
+      "sha256": "9bee950ff833892b823e5cec273ebe1cfe2342dd11cb81d9ba2085c5f5a5c551",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.530; October 13, 2026"
+      ],
+      "weight": 300,
+      "family_names": [
+        "LXGW WenKai TC Light",
+        "霞鶩文楷 TC Light",
+        "霞鹜文楷 TC Light"
+      ],
+      "postscript_names": [
+        "LXGWWenKaiTC-Light"
+      ],
+      "unicode_mappings": 25694,
+      "supplementary_mappings": 2240,
+      "uvs_mappings": 41,
+      "cmap_formats": [
+        4,
+        12,
+        14
+      ],
+      "features": [
+        "afrc",
+        "calt",
+        "ccmp",
+        "dlig",
+        "frac",
+        "fwid",
+        "halt",
+        "salt",
+        "subs",
+        "sups",
+        "vert",
+        "vhal"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 928,
+        "hhea_descent": -256,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "u771E",
+            "u771E"
+          ],
+          "same_glyph": true
+        },
+        "為爲": {
+          "glyph_names": [
+            "u70BA",
+            "u70BA"
+          ],
+          "same_glyph": true
+        },
+        "緒緖": {
+          "glyph_names": [
+            "u7DD2",
+            "u7DD2"
+          ],
+          "same_glyph": true
+        },
+        "裏裡": {
+          "glyph_names": [
+            "u88CF",
+            "u88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "u53F0",
+            "u81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "u908A",
+            "u9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Font-declared UVS 1": {
+          "text": "‘︀",
+          "scalars": [
+            "U+2018",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteleft"
+            }
+          ]
+        },
+        "Font-declared UVS 2": {
+          "text": "‘︁",
+          "scalars": [
+            "U+2018",
+            "U+FE01"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE01",
+              "explicit_mapping": true,
+              "glyph": "quoteleft.full"
+            }
+          ]
+        },
+        "Font-declared UVS 3": {
+          "text": "’︀",
+          "scalars": [
+            "U+2019",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2019",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteright"
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 7445,
+          "total": 7445,
+          "missing_first_12": []
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6879,
+          "total": 6879,
+          "missing_first_12": []
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7326,
+          "total": 7326,
+          "missing_first_12": []
+        },
+        "BIG5 codec repertoire": {
+          "covered": 13706,
+          "total": 13706,
+          "missing_first_12": []
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 16018,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "㐵",
+              "codepoint": "U+3435",
+              "name": "CJK UNIFIED IDEOGRAPH-3435"
+            },
+            {
+              "character": "㑤",
+              "codepoint": "U+3464",
+              "name": "CJK UNIFIED IDEOGRAPH-3464"
+            },
+            {
+              "character": "㑽",
+              "codepoint": "U+347D",
+              "name": "CJK UNIFIED IDEOGRAPH-347D"
+            },
+            {
+              "character": "㑾",
+              "codepoint": "U+347E",
+              "name": "CJK UNIFIED IDEOGRAPH-347E"
+            },
+            {
+              "character": "㒖",
+              "codepoint": "U+3496",
+              "name": "CJK UNIFIED IDEOGRAPH-3496"
+            },
+            {
+              "character": "㒥",
+              "codepoint": "U+34A5",
+              "name": "CJK UNIFIED IDEOGRAPH-34A5"
+            },
+            {
+              "character": "㒯",
+              "codepoint": "U+34AF",
+              "name": "CJK UNIFIED IDEOGRAPH-34AF"
+            },
+            {
+              "character": "㓈",
+              "codepoint": "U+34C8",
+              "name": "CJK UNIFIED IDEOGRAPH-34C8"
+            },
+            {
+              "character": "㓻",
+              "codepoint": "U+34FB",
+              "name": "CJK UNIFIED IDEOGRAPH-34FB"
+            },
+            {
+              "character": "㔆",
+              "codepoint": "U+3506",
+              "name": "CJK UNIFIED IDEOGRAPH-3506"
+            },
+            {
+              "character": "㕓",
+              "codepoint": "U+3553",
+              "name": "CJK UNIFIED IDEOGRAPH-3553"
+            },
+            {
+              "character": "㕙",
+              "codepoint": "U+3559",
+              "name": "CJK UNIFIED IDEOGRAPH-3559"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 30,
+          "missing": []
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 19,
+          "missing": []
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 41,
+          "missing": []
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 8,
+          "missing": []
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 16,
+          "missing": [
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "LXGWWenKaiTC-Medium.ttf",
+      "family": "LXGW WenKai TC",
+      "version_source": "v1.530",
+      "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Medium.ttf",
+      "bytes": 15122300,
+      "sha256": "649efd8516f42d36eacc05480d5dbd2713fb28fbd2bbee8ea76fc40875045c49",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.530; October 13, 2026"
+      ],
+      "weight": 500,
+      "family_names": [
+        "LXGW WenKai TC Medium",
+        "霞鶩文楷 TC Medium",
+        "霞鹜文楷 TC Medium"
+      ],
+      "postscript_names": [
+        "LXGWWenKaiTC-Medium"
+      ],
+      "unicode_mappings": 25693,
+      "supplementary_mappings": 2240,
+      "uvs_mappings": 41,
+      "cmap_formats": [
+        4,
+        12,
+        14
+      ],
+      "features": [
+        "afrc",
+        "calt",
+        "ccmp",
+        "dlig",
+        "frac",
+        "fwid",
+        "halt",
+        "salt",
+        "subs",
+        "sups",
+        "vert",
+        "vhal"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 928,
+        "hhea_descent": -256,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "u771E",
+            "u771E"
+          ],
+          "same_glyph": true
+        },
+        "為爲": {
+          "glyph_names": [
+            "u70BA",
+            "u70BA"
+          ],
+          "same_glyph": true
+        },
+        "緒緖": {
+          "glyph_names": [
+            "u7DD2",
+            "u7DD2"
+          ],
+          "same_glyph": true
+        },
+        "裏裡": {
+          "glyph_names": [
+            "u88CF",
+            "u88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "u53F0",
+            "u81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "u908A",
+            "u9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Font-declared UVS 1": {
+          "text": "‘︀",
+          "scalars": [
+            "U+2018",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteleft"
+            }
+          ]
+        },
+        "Font-declared UVS 2": {
+          "text": "‘︁",
+          "scalars": [
+            "U+2018",
+            "U+FE01"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE01",
+              "explicit_mapping": true,
+              "glyph": "quoteleft.full"
+            }
+          ]
+        },
+        "Font-declared UVS 3": {
+          "text": "’︀",
+          "scalars": [
+            "U+2019",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2019",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteright"
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 7444,
+          "total": 7445,
+          "missing_first_12": [
+            {
+              "character": "ｌ",
+              "codepoint": "U+FF4C",
+              "name": "FULLWIDTH LATIN SMALL LETTER L"
+            }
+          ]
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6878,
+          "total": 6879,
+          "missing_first_12": [
+            {
+              "character": "ｌ",
+              "codepoint": "U+FF4C",
+              "name": "FULLWIDTH LATIN SMALL LETTER L"
+            }
+          ]
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7325,
+          "total": 7326,
+          "missing_first_12": [
+            {
+              "character": "ｌ",
+              "codepoint": "U+FF4C",
+              "name": "FULLWIDTH LATIN SMALL LETTER L"
+            }
+          ]
+        },
+        "BIG5 codec repertoire": {
+          "covered": 13705,
+          "total": 13706,
+          "missing_first_12": [
+            {
+              "character": "ｌ",
+              "codepoint": "U+FF4C",
+              "name": "FULLWIDTH LATIN SMALL LETTER L"
+            }
+          ]
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 16017,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "㐵",
+              "codepoint": "U+3435",
+              "name": "CJK UNIFIED IDEOGRAPH-3435"
+            },
+            {
+              "character": "㑤",
+              "codepoint": "U+3464",
+              "name": "CJK UNIFIED IDEOGRAPH-3464"
+            },
+            {
+              "character": "㑽",
+              "codepoint": "U+347D",
+              "name": "CJK UNIFIED IDEOGRAPH-347D"
+            },
+            {
+              "character": "㑾",
+              "codepoint": "U+347E",
+              "name": "CJK UNIFIED IDEOGRAPH-347E"
+            },
+            {
+              "character": "㒖",
+              "codepoint": "U+3496",
+              "name": "CJK UNIFIED IDEOGRAPH-3496"
+            },
+            {
+              "character": "㒥",
+              "codepoint": "U+34A5",
+              "name": "CJK UNIFIED IDEOGRAPH-34A5"
+            },
+            {
+              "character": "㒯",
+              "codepoint": "U+34AF",
+              "name": "CJK UNIFIED IDEOGRAPH-34AF"
+            },
+            {
+              "character": "㓈",
+              "codepoint": "U+34C8",
+              "name": "CJK UNIFIED IDEOGRAPH-34C8"
+            },
+            {
+              "character": "㓻",
+              "codepoint": "U+34FB",
+              "name": "CJK UNIFIED IDEOGRAPH-34FB"
+            },
+            {
+              "character": "㔆",
+              "codepoint": "U+3506",
+              "name": "CJK UNIFIED IDEOGRAPH-3506"
+            },
+            {
+              "character": "㕓",
+              "codepoint": "U+3553",
+              "name": "CJK UNIFIED IDEOGRAPH-3553"
+            },
+            {
+              "character": "㕙",
+              "codepoint": "U+3559",
+              "name": "CJK UNIFIED IDEOGRAPH-3559"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 30,
+          "missing": []
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 19,
+          "missing": []
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 41,
+          "missing": []
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 8,
+          "missing": []
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 10,
+          "missing": [
+            {
+              "character": "ｌ",
+              "codepoint": "U+FF4C",
+              "name": "FULLWIDTH LATIN SMALL LETTER L"
+            }
+          ]
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 16,
+          "missing": [
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "LXGWWenKaiTC-Regular.ttf",
+      "family": "LXGW WenKai TC",
+      "version_source": "v1.530",
+      "source": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Regular.ttf",
+      "bytes": 15341148,
+      "sha256": "6662480a3f95b4a90c80b189c679617a48adce3a505118a6af63ce5a482b83fa",
+      "license": "SIL OFL 1.1",
+      "binary_versions": [
+        "Version 1.530; October 13, 2026"
+      ],
+      "weight": 400,
+      "family_names": [
+        "LXGW WenKai TC",
+        "霞鶩文楷 TC",
+        "霞鹜文楷 TC"
+      ],
+      "postscript_names": [
+        "LXGWWenKaiTC-Regular"
+      ],
+      "unicode_mappings": 25694,
+      "supplementary_mappings": 2240,
+      "uvs_mappings": 41,
+      "cmap_formats": [
+        4,
+        12,
+        14
+      ],
+      "features": [
+        "afrc",
+        "calt",
+        "ccmp",
+        "dlig",
+        "frac",
+        "fwid",
+        "halt",
+        "salt",
+        "subs",
+        "sups",
+        "vert",
+        "vhal"
+      ],
+      "metrics": {
+        "units_per_em": 1000,
+        "hhea_ascent": 928,
+        "hhea_descent": -256,
+        "typo_ascent": 880,
+        "typo_descent": -120,
+        "typo_line_gap": 0
+      },
+      "regional_pairs": {
+        "真眞": {
+          "glyph_names": [
+            "u771E",
+            "u771E"
+          ],
+          "same_glyph": true
+        },
+        "為爲": {
+          "glyph_names": [
+            "u70BA",
+            "u70BA"
+          ],
+          "same_glyph": true
+        },
+        "緒緖": {
+          "glyph_names": [
+            "u7DD2",
+            "u7DD2"
+          ],
+          "same_glyph": true
+        },
+        "裏裡": {
+          "glyph_names": [
+            "u88CF",
+            "u88E1"
+          ],
+          "same_glyph": false
+        },
+        "台臺": {
+          "glyph_names": [
+            "u53F0",
+            "u81FA"
+          ],
+          "same_glyph": false
+        },
+        "邊邉": {
+          "glyph_names": [
+            "u908A",
+            "u9089"
+          ],
+          "same_glyph": false
+        }
+      },
+      "sequences": {
+        "Latin NFC": {
+          "text": "é",
+          "scalars": [
+            "U+00E9"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Latin NFD": {
+          "text": "é",
+          "scalars": [
+            "U+0065",
+            "U+0301"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFC": {
+          "text": "が",
+          "scalars": [
+            "U+304C"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Kana NFD": {
+          "text": "が",
+          "scalars": [
+            "U+304B",
+            "U+3099"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Halfwidth voiced kana": {
+          "text": "ｶﾞ",
+          "scalars": [
+            "U+FF76",
+            "U+FF9E"
+          ],
+          "missing": [],
+          "variations": []
+        },
+        "Han IVS": {
+          "text": "辻󠄀",
+          "scalars": [
+            "U+8FBB",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+8FBB",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Han alternate IVS": {
+          "text": "葛󠄀",
+          "scalars": [
+            "U+845B",
+            "U+E0100"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+845B",
+              "selector": "U+E0100",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji ZWJ": {
+          "text": "👩🏽‍💻",
+          "scalars": [
+            "U+1F469",
+            "U+1F3FD",
+            "U+200D",
+            "U+1F4BB"
+          ],
+          "missing": [
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            }
+          ],
+          "variations": []
+        },
+        "Text presentation": {
+          "text": "❤︎",
+          "scalars": [
+            "U+2764",
+            "U+FE0E"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0E",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Emoji presentation": {
+          "text": "❤️",
+          "scalars": [
+            "U+2764",
+            "U+FE0F"
+          ],
+          "missing": [
+            {
+              "character": "❤",
+              "codepoint": "U+2764",
+              "name": "HEAVY BLACK HEART"
+            }
+          ],
+          "variations": [
+            {
+              "base": "U+2764",
+              "selector": "U+FE0F",
+              "explicit_mapping": false
+            }
+          ]
+        },
+        "Font-declared UVS 1": {
+          "text": "‘︀",
+          "scalars": [
+            "U+2018",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteleft"
+            }
+          ]
+        },
+        "Font-declared UVS 2": {
+          "text": "‘︁",
+          "scalars": [
+            "U+2018",
+            "U+FE01"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2018",
+              "selector": "U+FE01",
+              "explicit_mapping": true,
+              "glyph": "quoteleft.full"
+            }
+          ]
+        },
+        "Font-declared UVS 3": {
+          "text": "’︀",
+          "scalars": [
+            "U+2019",
+            "U+FE00"
+          ],
+          "missing": [],
+          "variations": [
+            {
+              "base": "U+2019",
+              "selector": "U+FE00",
+              "explicit_mapping": true,
+              "glyph": "quoteright"
+            }
+          ]
+        }
+      },
+      "available_in_app": false,
+      "reference_repertoires": {
+        "GB2312 codec repertoire": {
+          "covered": 7445,
+          "total": 7445,
+          "missing_first_12": []
+        },
+        "JIS X 0208 via iso2022_jp codec": {
+          "covered": 6879,
+          "total": 6879,
+          "missing_first_12": []
+        },
+        "CP932 non-private-use codec repertoire": {
+          "covered": 7326,
+          "total": 7326,
+          "missing_first_12": []
+        },
+        "BIG5 codec repertoire": {
+          "covered": 13706,
+          "total": 13706,
+          "missing_first_12": []
+        },
+        "BIG5HKSCS codec repertoire": {
+          "covered": 16018,
+          "total": 18388,
+          "missing_first_12": [
+            {
+              "character": "㐵",
+              "codepoint": "U+3435",
+              "name": "CJK UNIFIED IDEOGRAPH-3435"
+            },
+            {
+              "character": "㑤",
+              "codepoint": "U+3464",
+              "name": "CJK UNIFIED IDEOGRAPH-3464"
+            },
+            {
+              "character": "㑽",
+              "codepoint": "U+347D",
+              "name": "CJK UNIFIED IDEOGRAPH-347D"
+            },
+            {
+              "character": "㑾",
+              "codepoint": "U+347E",
+              "name": "CJK UNIFIED IDEOGRAPH-347E"
+            },
+            {
+              "character": "㒖",
+              "codepoint": "U+3496",
+              "name": "CJK UNIFIED IDEOGRAPH-3496"
+            },
+            {
+              "character": "㒥",
+              "codepoint": "U+34A5",
+              "name": "CJK UNIFIED IDEOGRAPH-34A5"
+            },
+            {
+              "character": "㒯",
+              "codepoint": "U+34AF",
+              "name": "CJK UNIFIED IDEOGRAPH-34AF"
+            },
+            {
+              "character": "㓈",
+              "codepoint": "U+34C8",
+              "name": "CJK UNIFIED IDEOGRAPH-34C8"
+            },
+            {
+              "character": "㓻",
+              "codepoint": "U+34FB",
+              "name": "CJK UNIFIED IDEOGRAPH-34FB"
+            },
+            {
+              "character": "㔆",
+              "codepoint": "U+3506",
+              "name": "CJK UNIFIED IDEOGRAPH-3506"
+            },
+            {
+              "character": "㕓",
+              "codepoint": "U+3553",
+              "name": "CJK UNIFIED IDEOGRAPH-3553"
+            },
+            {
+              "character": "㕙",
+              "codepoint": "U+3559",
+              "name": "CJK UNIFIED IDEOGRAPH-3559"
+            }
+          ]
+        }
+      },
+      "sample_coverage": {
+        "Latin": {
+          "text": "Café naïve Ångström Straße Ελληνικά Привет",
+          "total": 30,
+          "covered": 30,
+          "missing": []
+        },
+        "Simplified Chinese": {
+          "text": "春风又绿江南岸，明月何时照我还。汉语学习，龙马精神，简体字测试。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional Chinese": {
+          "text": "春風又綠江南岸，明月何時照我還。臺灣學習，龍馬精神，繁體字測試。",
+          "total": 29,
+          "covered": 29,
+          "missing": []
+        },
+        "Traditional regional forms": {
+          "text": "真眞 為爲 緒緖 裏裡 台臺 里裏 邊邉 骨直令道返",
+          "total": 18,
+          "covered": 18,
+          "missing": []
+        },
+        "Taiwan and Hong Kong": {
+          "text": "臺灣閩南語，粵語嘅噉啲冇喺嚟，香港裏嘅𠮷祥。",
+          "total": 19,
+          "covered": 19,
+          "missing": []
+        },
+        "Bopomofo": {
+          "text": "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩˊˇˋ˙",
+          "total": 41,
+          "covered": 41,
+          "missing": []
+        },
+        "Japanese": {
+          "text": "春の海、ひねもすのたり。日本語を学ぶ。ひらがな カタカナ ゐゑヰヱ ゔヷヸヹヺ。",
+          "total": 32,
+          "covered": 32,
+          "missing": []
+        },
+        "Punctuation": {
+          "text": "，。、；：「」『』〈〉《》【】〔〕（）［］！？・〜…—",
+          "total": 27,
+          "covered": 27,
+          "missing": []
+        },
+        "Legacy punctuation and repeats": {
+          "text": "‖∥～〜　ヾヽゝゞ",
+          "total": 8,
+          "covered": 8,
+          "missing": []
+        },
+        "Fullwidth Latin": {
+          "text": "ＡＢＣａｂｃｌＬ１２３",
+          "total": 11,
+          "covered": 11,
+          "missing": []
+        },
+        "Rare and supplementary Han": {
+          "text": "𠮷𩸽𠀀𪚥龘麤髙﨑",
+          "total": 8,
+          "covered": 7,
+          "missing": [
+            {
+              "character": "𠀀",
+              "codepoint": "U+20000",
+              "name": "CJK UNIFIED IDEOGRAPH-20000"
+            }
+          ]
+        },
+        "Historic kana": {
+          "text": "𛀀𛀁𛀆𛄟",
+          "total": 4,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𛀀",
+              "codepoint": "U+1B000",
+              "name": "KATAKANA LETTER ARCHAIC E"
+            },
+            {
+              "character": "𛀁",
+              "codepoint": "U+1B001",
+              "name": "HIRAGANA LETTER ARCHAIC YE"
+            },
+            {
+              "character": "𛀆",
+              "codepoint": "U+1B006",
+              "name": "HENTAIGANA LETTER I-1"
+            },
+            {
+              "character": "𛄟",
+              "codepoint": "U+1B11F",
+              "name": "HIRAGANA LETTER ARCHAIC WU"
+            }
+          ]
+        },
+        "IPA and math": {
+          "text": "/t͡ʃ/ /ə/ /ɹ/ ∫∑∏ x² H₂O →⇒⟶",
+          "total": 17,
+          "covered": 16,
+          "missing": [
+            {
+              "character": "⟶",
+              "codepoint": "U+27F6",
+              "name": "LONG RIGHTWARDS ARROW"
+            }
+          ]
+        },
+        "Emoji and artistic Unicode": {
+          "text": "𝓐 𝔄 𝔸 🫫 👩🏽‍💻",
+          "total": 7,
+          "covered": 0,
+          "missing": [
+            {
+              "character": "𝓐",
+              "codepoint": "U+1D4D0",
+              "name": "MATHEMATICAL BOLD SCRIPT CAPITAL A"
+            },
+            {
+              "character": "𝔄",
+              "codepoint": "U+1D504",
+              "name": "MATHEMATICAL FRAKTUR CAPITAL A"
+            },
+            {
+              "character": "𝔸",
+              "codepoint": "U+1D538",
+              "name": "MATHEMATICAL DOUBLE-STRUCK CAPITAL A"
+            },
+            {
+              "character": "🏽",
+              "codepoint": "U+1F3FD",
+              "name": "EMOJI MODIFIER FITZPATRICK TYPE-4"
+            },
+            {
+              "character": "👩",
+              "codepoint": "U+1F469",
+              "name": "WOMAN"
+            },
+            {
+              "character": "💻",
+              "codepoint": "U+1F4BB",
+              "name": "PERSONAL COMPUTER"
+            },
+            {
+              "character": "🫫",
+              "codepoint": "U+1FAEB",
+              "name": "UNASSIGNED"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

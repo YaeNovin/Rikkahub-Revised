@@ -1,0 +1,13 @@
+// Separate data sandbox. Chinese source fonts are staged ONLY in the test APK.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                android.buildTypes.getByName('debug').applicationIdSuffix = '.revised.fontfoundationqa'
+                def keystore = System.getenv('RIKKAHUB_QA_KEYSTORE')
+                if (keystore != null) android.buildTypes.getByName('debug').signingConfig.storeFile = new File(keystore)
+                android.sourceSets.getByName('androidTest').assets.srcDir(project.rootProject.file('build/font-foundation-20261205/device-assets'))
+            }
+        }
+    }
+}

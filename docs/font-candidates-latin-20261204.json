@@ -1,0 +1,2548 @@
+{
+  "checked_on": "2026-12-04",
+  "scope": "Curated Latin script and artistic/academic directions; not all global commercial fonts",
+  "google_fonts_revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+  "new_latin_font_binaries_downloaded": false,
+  "families": [
+    {
+      "name": "Caveat",
+      "slug": "caveat",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b",
+      "metadata_sha256": "038342ea08d3f09e11b7f08cfd1e1d556b4f56a48269b0909395aa6fecd4c4f7",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveat",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveat/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "Caveat[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveat/Caveat%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "已有随包随笔手写；继续保持原版本与回退，作为基线比较。",
+      "proposed_id": "caveat",
+      "available_in_app": true,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Patrick Hand",
+      "slug": "patrickhand",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "377f4f9c19e935228552478eb68cc2ed82910988a60ba60e2ac73b09f32d02d1",
+      "metadata_sha256": "6513eb0ff338568490bc748407c19bdc97e32237806e702fc623ae24eb0bb17b",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/patrickhand",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/patrickhand/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "PatrickHand-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/patrickhand/PatrickHand-Regular.ttf"
+        }
+      ],
+      "description": "清楚的手写印刷体，适合便签、词汇解释和短段正文的首轮比较。",
+      "proposed_id": "patrick-hand",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Kalam",
+      "slug": "kalam",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f",
+      "metadata_sha256": "05215fad8a93c5cd7ddd45e5ef59f217d9b59601a54dbb3a976e898b74609d3e",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/OFL.txt",
+      "subsets": [
+        "menu",
+        "devanagari",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Kalam-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Light.ttf"
+        },
+        {
+          "file": "Kalam-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Regular.ttf"
+        },
+        {
+          "file": "Kalam-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kalam/Kalam-Bold.ttf"
+        }
+      ],
+      "description": "圆润笔写，字形较有个性；同时含天城文，但不能据此推断覆盖所有转写字符。",
+      "proposed_id": "kalam",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Handlee",
+      "slug": "handlee",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "5f1f5510eff7922864bf326ffa1d4a62f01add5193e9367b542378e5a808b500",
+      "metadata_sha256": "c55763e3f958dcb24bfcb099360427e91d2bb2e17e6dc37a27c483fd69bea8d8",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/handlee",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/handlee/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Handlee-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/handlee/Handlee-Regular.ttf"
+        }
+      ],
+      "description": "轻松细笔手写，适合短句；小字号和深色模式需重点看细笔画。",
+      "proposed_id": "handlee",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Indie Flower",
+      "slug": "indieflower",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "d9cdb075679d15a99bab2a8541b9c4fdc71347502111fbe9affd1d462219d96b",
+      "metadata_sha256": "95213589fd9dd43cdf49735a7a64ff1a78b51439f914722b97bdf624997ae668",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/indieflower",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/indieflower/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "IndieFlower-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/indieflower/IndieFlower-Regular.ttf"
+        }
+      ],
+      "description": "松散随笔感，适合角色口吻、日记和娱乐片段。",
+      "proposed_id": "indie-flower",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Architects Daughter",
+      "slug": "architectsdaughter",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0e441ae9f18ad0c294cc5b6ae3974c2db1614cab220598578b1b58c4cc334485",
+      "metadata_sha256": "a4ac887cadf0b000cf360993cba5e0e02982c7966d4c2177748aa3c106e36e1a",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/architectsdaughter",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/architectsdaughter/OFL.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "ArchitectsDaughter-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/architectsdaughter/ArchitectsDaughter-Regular.ttf"
+        }
+      ],
+      "description": "制图笔记感，适合注记和学习卡片；不是代码字体。",
+      "proposed_id": "architects-daughter",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Gloria Hallelujah",
+      "slug": "gloriahallelujah",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0e441ae9f18ad0c294cc5b6ae3974c2db1614cab220598578b1b58c4cc334485",
+      "metadata_sha256": "1a7e9bcdb25e0a07ed02900c92b9cc1d607f0a456a8e14fb889dcde6a6a9198b",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gloriahallelujah",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gloriahallelujah/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "GloriaHallelujah.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gloriahallelujah/GloriaHallelujah.ttf"
+        }
+      ],
+      "description": "起伏明显的手写，适合有意保留不规则节奏的短句。",
+      "proposed_id": "gloria-hallelujah",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Gochi Hand",
+      "slug": "gochihand",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "b36cb03d6ddc163452d9935ce6f325741434272d3889acf42cc23584f31a85bf",
+      "metadata_sha256": "a9e76b4d7374a387e7f1fbb4f9abe0966aa497caaac61b3f74e64574f728e8b4",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gochihand",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gochihand/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "GochiHand-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/gochihand/GochiHand-Regular.ttf"
+        }
+      ],
+      "description": "粗重、俏皮的手写短句，注意与正文的笔画对比。",
+      "proposed_id": "gochi-hand",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Neucha",
+      "slug": "neucha",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "656a20870fbcb8f559f1c6308c1df90ac93d7cd0279aab49b43a43b5e58534e6",
+      "metadata_sha256": "5041c9e321922328581df4b12c5b8e7e6f2cc75dd772f76e706731a9f14b8573",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/neucha",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/neucha/OFL.txt",
+      "subsets": [
+        "menu",
+        "cyrillic",
+        "latin"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Neucha.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/neucha/Neucha.ttf"
+        }
+      ],
+      "description": "直立、紧凑的手写风格，适合短条目与轻松说明。",
+      "proposed_id": "neucha",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Marck Script",
+      "slug": "marckscript",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f22a2beea88d631a620b15683fd03e79f13ad3297ad97fa5e42283c0b1a3a038",
+      "metadata_sha256": "1f91cca3d297bfa9376b7b0c6ab820edd78e3f9929969af35924a238727a6065",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/marckscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/marckscript/OFL.txt",
+      "subsets": [
+        "menu",
+        "cyrillic",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "MarckScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/marckscript/MarckScript-Regular.ttf"
+        }
+      ],
+      "description": "流畅的随意连笔，适合签名式句子；元数据还声明西里尔子集。",
+      "proposed_id": "marck-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Bad Script",
+      "slug": "badscript",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0b742ad45c246502b6d56c62146011e37098978b8feb5970d7da313553dedd91",
+      "metadata_sha256": "9118205260f0664a4834cc0e95f804c7e2e8153c0a427c6402fbeffc115db213",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/badscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/badscript/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "BadScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/badscript/BadScript-Regular.ttf"
+        }
+      ],
+      "description": "细而倾斜的连笔手写，装饰性强于普通正文。",
+      "proposed_id": "bad-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Pangolin",
+      "slug": "pangolin",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "b4fc1d55ce610f255c5712f8169543f9610536d002deb99bbc99bfbba9f8a560",
+      "metadata_sha256": "bc0eadbd1179221a2383e2b948f765257ab81aa8f01e1f0336a0f0899a014545",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pangolin",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pangolin/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Pangolin-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pangolin/Pangolin-Regular.ttf"
+        }
+      ],
+      "description": "圆润随笔风格，适合趣味问答、笔记；保持词组整体整形。",
+      "proposed_id": "pangolin",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Comic Neue",
+      "slug": "comicneue",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "7c38a22e5878e60fe423360553e63dd7be23d29f1f60336034935dbfc96e8320",
+      "metadata_sha256": "fafec54f4c9a4d59766c40a1aa4fb632306bd3c90c49852f74624bf7f0e2f7cb",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/OFL.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        300,
+        400,
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "ComicNeue-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-Light.ttf"
+        },
+        {
+          "file": "ComicNeue-LightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-LightItalic.ttf"
+        },
+        {
+          "file": "ComicNeue-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-Regular.ttf"
+        },
+        {
+          "file": "ComicNeue-Italic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-Italic.ttf"
+        },
+        {
+          "file": "ComicNeue-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-Bold.ttf"
+        },
+        {
+          "file": "ComicNeue-BoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/comicneue/ComicNeue-BoldItalic.ttf"
+        }
+      ],
+      "description": "漫画式轻松印刷体，适合对话短句，不等同于 Comic Sans 的可直接替代字库。",
+      "proposed_id": "comic-neue",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Mali",
+      "slug": "mali",
+      "group": "日常手写",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "bc1175730d609233043cde47e48f69831f012e85537c5ec1a2cf4836757c1540",
+      "metadata_sha256": "947e9d6a41dae798718b0d9d9cd021bd68c35af331dbdbbf0cbf3a7d53c95388",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "thai",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        200,
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Mali-ExtraLight.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-ExtraLight.ttf"
+        },
+        {
+          "file": "Mali-ExtraLightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-ExtraLightItalic.ttf"
+        },
+        {
+          "file": "Mali-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-Light.ttf"
+        },
+        {
+          "file": "Mali-LightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-LightItalic.ttf"
+        },
+        {
+          "file": "Mali-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-Regular.ttf"
+        },
+        {
+          "file": "Mali-Italic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-Italic.ttf"
+        },
+        {
+          "file": "Mali-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-Medium.ttf"
+        },
+        {
+          "file": "Mali-MediumItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-MediumItalic.ttf"
+        },
+        {
+          "file": "Mali-SemiBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-SemiBold.ttf"
+        },
+        {
+          "file": "Mali-SemiBoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-SemiBoldItalic.ttf"
+        },
+        {
+          "file": "Mali-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-Bold.ttf"
+        },
+        {
+          "file": "Mali-BoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mali/Mali-BoldItalic.ttf"
+        }
+      ],
+      "description": "圆润可亲的手写，适合学习或娱乐短文；语言覆盖按实际文件确认。",
+      "proposed_id": "mali",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Dancing Script",
+      "slug": "dancingscript",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "6f090277c00af96651ce6dbcc38ff1591047a3bffef486e80b6a32e8276a8201",
+      "metadata_sha256": "02340c7f8cd71fc22a4a54466f4bf45ff699db9e43fc0a0dc8e448f7c60756df",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dancingscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dancingscript/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "DancingScript[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dancingscript/DancingScript%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "轻快连笔与明显字形起伏，适合名字、便签和短诗。",
+      "proposed_id": "dancing-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Allura",
+      "slug": "allura",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "c8cb4c94a558b6cb82ac5dc981a73a0b8aee35a5c52c8a7832fc0280c289ad49",
+      "metadata_sha256": "3b1331c55d8cd20d20ad64fed0cc1598952ebc6fd57cd82c9fb23ad070653d6c",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/allura",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/allura/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Allura-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/allura/Allura-Regular.ttf"
+        }
+      ],
+      "description": "较优雅的连笔，适合姓名与短句的首轮比较。",
+      "proposed_id": "allura",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Great Vibes",
+      "slug": "greatvibes",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "61093a21f5e63dedf54222b3c09997e54c0fe43e3851d21386e02ddcbc246d49",
+      "metadata_sha256": "9acaa7e4a6ff0598c8ed6f53b6dc572dfdccfeebde4e80d65064c922f4426362",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/greatvibes",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/greatvibes/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "GreatVibes-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/greatvibes/GreatVibes-Regular.ttf"
+        }
+      ],
+      "description": "装饰性大写与长延伸笔画，适合标题、邀请或署名，不宜长正文。",
+      "proposed_id": "great-vibes",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Parisienne",
+      "slug": "parisienne",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "1dd84b611f4bed7f9ff9089e76a96337b187e6f283a4ab33bcb987f844f2c4db",
+      "metadata_sha256": "377f03529334d9885fd01c146dd507452cd56b8ef150531fbfb533085ebc1a79",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/parisienne",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/parisienne/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Parisienne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/parisienne/Parisienne-Regular.ttf"
+        }
+      ],
+      "description": "轻细优雅的连笔，适合角色名字、短标题。",
+      "proposed_id": "parisienne",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Sacramento",
+      "slug": "sacramento",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "2e2cb5a98da665f2ab82a9fd01fb18c2337f845761b0c163f690ed65f3b94677",
+      "metadata_sha256": "7330a81f2f6597bd68b05b20994c8c225d6713fc38ce275df2577c3b8de56045",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sacramento",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sacramento/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Sacramento-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sacramento/Sacramento-Regular.ttf"
+        }
+      ],
+      "description": "签名感单线连笔，适合署名与短标签。",
+      "proposed_id": "sacramento",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Satisfy",
+      "slug": "satisfy",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "Apache-2.0",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "metadata_sha256": "3c0f8b70e28bd68a1181817dadfdb6e7b2c9cdfc469d5f1ebecb18536133eb61",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/satisfy",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/satisfy/LICENSE.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Satisfy-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/satisfy/Satisfy-Regular.ttf"
+        }
+      ],
+      "description": "刷笔式连笔，适合温暖的短句；本快照授权为 Apache 2.0。",
+      "proposed_id": "satisfy",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Pinyon Script",
+      "slug": "pinyonscript",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "61d07cb0eaa943943648df2b11d0c2210e772053c192871e13f680b53fe0b77e",
+      "metadata_sha256": "929caec9540b8bb48ecaffccb02c9df9a08af79efbeaf5b4d77acd2272893b12",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pinyonscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pinyonscript/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "PinyonScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pinyonscript/PinyonScript-Regular.ttf"
+        }
+      ],
+      "description": "正式书法连笔，适合短署名；必须检查上伸/下伸是否与相邻行重叠。",
+      "proposed_id": "pinyon-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Tangerine",
+      "slug": "tangerine",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "adadb8d5d34fe2218dca0f4a4919a9b6f81dfaebb289e5446ac7b3063d6965e9",
+      "metadata_sha256": "109d638404885e6711be6fa3f01daff1fd777b1d1ac0ebcf5383fbb2f4028dc1",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/tangerine",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/tangerine/OFL.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400,
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Tangerine-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/tangerine/Tangerine-Regular.ttf"
+        },
+        {
+          "file": "Tangerine-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/tangerine/Tangerine-Bold.ttf"
+        }
+      ],
+      "description": "细长、书法感强，适合较大字号短语。",
+      "proposed_id": "tangerine",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Alex Brush",
+      "slug": "alexbrush",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0ee34ce7c99b0deb7f7332bca0a4950d3796c23c00de77ada8aa29a4b55ff2c2",
+      "metadata_sha256": "c3170e5675f22b4166d680d569cf222cdca9e0ff330f28d86bcd8816a4723e1d",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alexbrush",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alexbrush/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "AlexBrush-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alexbrush/AlexBrush-Regular.ttf"
+        }
+      ],
+      "description": "流畅刷笔书法，适合名字或短诗标题。",
+      "proposed_id": "alex-brush",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Italianno",
+      "slug": "italianno",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "bce79721f0203586872bbd7016922baf449980bdd1c44550a821112a3b547185",
+      "metadata_sha256": "c2f438dc7cd6f3b30208ea2efe90f175aa7e2c0570e2c482f41dd320107f5239",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/italianno",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/italianno/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Italianno-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/italianno/Italianno-Regular.ttf"
+        }
+      ],
+      "description": "纤细而有装饰感的连笔，手机小字号谨慎使用。",
+      "proposed_id": "italianno",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Monsieur La Doulaise",
+      "slug": "monsieurladoulaise",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "a5fc033225d145b43fd7391482ae7689825414ce29a01614d651a3012b57c81e",
+      "metadata_sha256": "0c2e4b29912640e484bb1450c447a468ee86206806a2cde30e750c54372a4d0d",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/monsieurladoulaise",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/monsieurladoulaise/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "MonsieurLaDoulaise-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/monsieurladoulaise/MonsieurLaDoulaise-Regular.ttf"
+        }
+      ],
+      "description": "华丽署名和卷曲大写，适合极少量装饰文字。",
+      "proposed_id": "monsieur-la-doulaise",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "La Belle Aurore",
+      "slug": "labelleaurore",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0e441ae9f18ad0c294cc5b6ae3974c2db1614cab220598578b1b58c4cc334485",
+      "metadata_sha256": "a4947cb6dcb8c802ba3d173617c03e2b25064a9fd7f87d86e5351d96fe6da6e4",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/labelleaurore",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/labelleaurore/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "LaBelleAurore.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/labelleaurore/LaBelleAurore.ttf"
+        }
+      ],
+      "description": "自由随笔连写，适合日记、便签式短句。",
+      "proposed_id": "la-belle-aurore",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Mrs Saint Delafield",
+      "slug": "mrssaintdelafield",
+      "group": "连笔与签名",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f354ef1e7256644b320c5e1d9a07a819c2e2b930166003c96680894f9fba81be",
+      "metadata_sha256": "5d0110a19c588fd4806b96012a08a82a6276315f546e0063efa7168fad699776",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mrssaintdelafield",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mrssaintdelafield/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "MrsSaintDelafield-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mrssaintdelafield/MrsSaintDelafield-Regular.ttf"
+        }
+      ],
+      "description": "细笔署名风格，适合少量局部，需检查可读性。",
+      "proposed_id": "mrs-saint-delafield",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Caveat Brush",
+      "slug": "caveatbrush",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "21b54eb0d7513524798a00dfbaf99a02c003a0012a728cc5f0e02d24c50482fb",
+      "metadata_sha256": "82196d71ac0a4e73e84a41c56cddbbc02938fee505e9687930d69715f4c4543c",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "CaveatBrush-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/caveatbrush/CaveatBrush-Regular.ttf"
+        }
+      ],
+      "description": "比 Caveat 更明显的刷笔感，是不同具体字体，不复用 Caveat ID。",
+      "proposed_id": "caveat-brush",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Permanent Marker",
+      "slug": "permanentmarker",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "Apache-2.0",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "metadata_sha256": "e8c6f976c51817b22d458c031e1b270d05aa28685f99ed57a2d099bb1634724f",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/permanentmarker",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/permanentmarker/LICENSE.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "PermanentMarker-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/permanentmarker/PermanentMarker-Regular.ttf"
+        }
+      ],
+      "description": "粗记号笔，适合强调与短标题；本快照授权为 Apache 2.0。",
+      "proposed_id": "permanent-marker",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Rock Salt",
+      "slug": "rocksalt",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "Apache-2.0",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "metadata_sha256": "3d8b2138c88ed0fa7bc9764d2c815786eb02f79a189c46714ab0a7d1aa261008",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/rocksalt",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/rocksalt/LICENSE.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "RockSalt-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/rocksalt/RockSalt-Regular.ttf"
+        }
+      ],
+      "description": "不规则粗笔手写，适合短口号；不宜大段文本。",
+      "proposed_id": "rock-salt",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Yellowtail",
+      "slug": "yellowtail",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "Apache-2.0",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "metadata_sha256": "83473cc148bd7eb300292e2f52f25b6f3eb0fd0fe72603c252dfc2187532b283",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/yellowtail",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/yellowtail/LICENSE.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Yellowtail-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/apache/yellowtail/Yellowtail-Regular.ttf"
+        }
+      ],
+      "description": "复古招牌式连笔，适合短标题；本快照授权为 Apache 2.0。",
+      "proposed_id": "yellowtail",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Kaushan Script",
+      "slug": "kaushanscript",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "3336bf5d4e7eedba48ecb831f37bf676e901c39f2e6a422cceadd9d2ffa55be8",
+      "metadata_sha256": "a73ae27578425cdd13fa729da90acc69d5c1d7eab3280dce520648c4a002ab9b",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaushanscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaushanscript/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "KaushanScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaushanscript/KaushanScript-Regular.ttf"
+        }
+      ],
+      "description": "有力度的刷笔连写，适合角色名字和有节奏的短句。",
+      "proposed_id": "kaushan-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Courgette",
+      "slug": "courgette",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "metadata_sha256": "4b5d836e3b6e2cfe83b2187809f8d440e2f74fa62251486178f25133309549f0",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Courgette-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/courgette/Courgette-Regular.ttf"
+        }
+      ],
+      "description": "较紧凑的书写体，适合优雅短段的比较。",
+      "proposed_id": "courgette",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Sriracha",
+      "slug": "sriracha",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "1f00d1f970b4ea469b6936e599b599bb217edaab792e586658ef2e71cf438685",
+      "metadata_sha256": "9b2d4fe3e5f67f5508999f5b942c658a5d4cb41df47ddbdbe1f80ee0b8978f0c",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext",
+        "thai",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Sriracha-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sriracha/Sriracha-Regular.ttf"
+        }
+      ],
+      "description": "直立刷笔与较圆轮廓，适合轻松文字；同时有泰文子集。",
+      "proposed_id": "sriracha",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Sedgwick Ave",
+      "slug": "sedgwickave",
+      "group": "刷笔与记号笔",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f323edc1e5a6d8fa16120aa15367cdfb15468474cc621f9bda1a2f73c5d08d73",
+      "metadata_sha256": "84d9c239fe8375120d08a5e6862be86344446ec06e37c34001332bc6911b3f6a",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sedgwickave",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sedgwickave/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "SedgwickAve-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/sedgwickave/SedgwickAve-Regular.ttf"
+        }
+      ],
+      "description": "街头手写感，适合娱乐性的短句或标题。",
+      "proposed_id": "sedgwick-ave",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Birthstone",
+      "slug": "birthstone",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "ae70628cbdffc3f7178e05a6c5ef0f94253e72eaa9c4bf109d50187151d16b12",
+      "metadata_sha256": "ba0da0f28f6f948867f5de885e83b182b9dc9c41c7caf3b8cee06db7e8d334c7",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/birthstone",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/birthstone/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Birthstone-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/birthstone/Birthstone-Regular.ttf"
+        }
+      ],
+      "description": "装饰性连笔，适合名字和短标题，避免与商业同类字体混淆授权。",
+      "proposed_id": "birthstone",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Imperial Script",
+      "slug": "imperialscript",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "42b758018a3f0fa429f9aaf7cafaa273ce922ea7dfba30f50cc828b8aa3e1717",
+      "metadata_sha256": "8a0fc3647526d5c3ace7461d5bfa29e22945d4891c1e7ef61a10bb3f2903a2e4",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imperialscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imperialscript/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "ImperialScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imperialscript/ImperialScript-Regular.ttf"
+        }
+      ],
+      "description": "华丽卷曲的书法，适合邀请、头衔与少量强调。",
+      "proposed_id": "imperial-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Luxurious Script",
+      "slug": "luxuriousscript",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0d53601eaba9a6f5dbf7ee43e26edbb37ea5fb7f3f170052ca5dc8d51704a5ea",
+      "metadata_sha256": "a969d907eedf81cd3187c1c02aa080ccdf7fbc50a1dbb21a87e2160eecc508cc",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/luxuriousscript",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/luxuriousscript/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "LuxuriousScript-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/luxuriousscript/LuxuriousScript-Regular.ttf"
+        }
+      ],
+      "description": "纤细、延伸明显的署名书法，需较大显示空间。",
+      "proposed_id": "luxurious-script",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Mea Culpa",
+      "slug": "meaculpa",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "bcc0945e23c5ea0269327a87b443443a15d2867f4bf6791f3c01c32245880849",
+      "metadata_sha256": "4c8f67044e979433a014bd15401d5efb981be43e4576e02ebb6775c99f14e708",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/meaculpa",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/meaculpa/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "MeaCulpa-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/meaculpa/MeaCulpa-Regular.ttf"
+        }
+      ],
+      "description": "繁复书法连写，适合装饰性短语。",
+      "proposed_id": "mea-culpa",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Fleur De Leah",
+      "slug": "fleurdeleah",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "bb3ee29bfc75dc1ac4407831b665c92e9e58fb5e2e07022f6f731d8e063e37f8",
+      "metadata_sha256": "86c863745494a134d24c9b5b7a191821029d1a1627611e6fd932a26b92e53067",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/fleurdeleah",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/fleurdeleah/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "FleurDeLeah-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/fleurdeleah/FleurDeLeah-Regular.ttf"
+        }
+      ],
+      "description": "装饰大写与连笔，适合标题，不宜复杂符号或学术文本。",
+      "proposed_id": "fleur-de-leah",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Ephesis",
+      "slug": "ephesis",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "6160853a95e0826f3d9dd21d26b7518b86e50a3469f19a62c3f4ce1ab1ed5573",
+      "metadata_sha256": "bdec7518977ad45c73b7233319b8c6194bd0c25054fd1a359bc6f750aacd3397",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ephesis",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ephesis/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "Ephesis-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ephesis/Ephesis-Regular.ttf"
+        }
+      ],
+      "description": "流动的现代书法，适合署名、名字和抒情短句。",
+      "proposed_id": "ephesis",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Beau Rivage",
+      "slug": "beaurivage",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "072b20402dd2e98e819b7469e9ffc0f5e3cc42224e3ccd012494a8080198f516",
+      "metadata_sha256": "08ed0cb9a3d6055f56a67d477d4e1c1ff46f2797913bf3102492b2acde98b9ab",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/beaurivage",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/beaurivage/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "BeauRivage-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/beaurivage/BeauRivage-Regular.ttf"
+        }
+      ],
+      "description": "优雅连笔，适合短诗、卡片标题。",
+      "proposed_id": "beau-rivage",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Lavishly Yours",
+      "slug": "lavishlyyours",
+      "group": "华丽书法",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f679d25307d193d34ed36afedde50715c97f155a3c720d90d39e7e5d468e0092",
+      "metadata_sha256": "e4646203365cb8295fb66f5e9f47c4a3a3456d50b3f5a8c812d32491c2e66df8",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lavishlyyours",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lavishlyyours/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "HANDWRITING"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "LavishlyYours-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lavishlyyours/LavishlyYours-Regular.ttf"
+        }
+      ],
+      "description": "卷曲与延伸丰富的书法，适合极少量装饰。",
+      "proposed_id": "lavishly-yours",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "UnifrakturCook",
+      "slug": "unifrakturcook",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "99d2f30e282d6174af8ff68597f58bb53c0dcb2b104a4c1b8d19da49021d00d3",
+      "metadata_sha256": "d134dbb1862c31a9443ab41a129ebaed3d9af45cebe6588bc4b5dfbf36d6731b",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturcook",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturcook/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "UnifrakturCook-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturcook/UnifrakturCook-Bold.ttf"
+        }
+      ],
+      "description": "Fraktur 黑字体风格；当前元数据只声明 latin，不能当作完整德语历史字库。",
+      "proposed_id": "unifrakturcook",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "UnifrakturMaguntia",
+      "slug": "unifrakturmaguntia",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "96199bf9ff12dd471a66911dee95440737b437e7f5a6fd30e9e950c16d66e8df",
+      "metadata_sha256": "555063583c63e67f4c85448953c432f79317bd3a841bee2835ab6f8ca3931a16",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturmaguntia",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturmaguntia/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "UnifrakturMaguntia-Book.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf"
+        }
+      ],
+      "description": "古印刷黑字体风格，适合标题或历史氛围，须另查长 s 与合字能力。",
+      "proposed_id": "unifrakturmaguntia",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Pirata One",
+      "slug": "pirataone",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "e8ad3f3de5baeff6bac6e711d8c406e0a6b8a61d2944741532d8965d893a2681",
+      "metadata_sha256": "173f07a977c4fe86df666f9dd95f178a85a9ecda56894393e5cdf7d345ac669e",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pirataone",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pirataone/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "PirataOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pirataone/PirataOne-Regular.ttf"
+        }
+      ],
+      "description": "强烈哥特视觉，适合角色名与标题。",
+      "proposed_id": "pirata-one",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Grenze Gotisch",
+      "slug": "grenzegotisch",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "bca29af2c3c9e142d11f523f414902ab8fb9ab8ffa3c34c63b6b72aa4e7d6acc",
+      "metadata_sha256": "a3e6e7ab3125f30b1436cb99fd54ebc2e2b6378ea72d1bdfe24e92cdf77f1dd9",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/grenzegotisch",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/grenzegotisch/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "GrenzeGotisch[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "哥特式标题与多字重方向，不能仅凭外观认作中世纪文字编码方案。",
+      "proposed_id": "grenze-gotisch",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "MedievalSharp",
+      "slug": "medievalsharp",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "45b1f44d2cb859ea4b7be2f322c57b8ff7be55075c336744e62b5550cd0a97eb",
+      "metadata_sha256": "82b56697a9efab6c8c2ee0c8661f5263e8e3e447652124557b34202fef03993c",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/medievalsharp",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/medievalsharp/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "MedievalSharp.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/medievalsharp/MedievalSharp.ttf"
+        }
+      ],
+      "description": "中世纪氛围的简化字形，适合娱乐展示，不承担文献学完整字符支持。",
+      "proposed_id": "medievalsharp",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "New Rocker",
+      "slug": "newrocker",
+      "group": "哥特与中世纪视觉",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "942d51cf079299e83e9dd7a9a37eb92260524e8d1d576b2f0b3f7ca207c53f8e",
+      "metadata_sha256": "b4944ee2d54a8903c8d49274b1fefc22d1fe1eb6d2e0c48300970aecd31dfadf",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newrocker",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newrocker/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin",
+        "latin-ext"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "NewRocker-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newrocker/NewRocker-Regular.ttf"
+        }
+      ],
+      "description": "摇滚/哥特标题感，适合装饰标题。",
+      "proposed_id": "new-rocker",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Cinzel",
+      "slug": "cinzel",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f2b3029aba64c378bf0963b62945eee15e564fe4330b934c8f2eb058282b5e83",
+      "metadata_sha256": "70a587c100edb8a0384f0d48908ef7bd42816488ec5771075c92f7d0720c0904",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzel",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzel/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "Cinzel[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzel/Cinzel%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "古罗马铭文风格标题，适合名字或格言；铭文外观不代表古拉丁全部字符已支持。",
+      "proposed_id": "cinzel",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Cinzel Decorative",
+      "slug": "cinzeldecorative",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "1e5d6660366ddcfca4f2fc10e2acfba9fa4d97d40aec80d7dbfd41d730a420ae",
+      "metadata_sha256": "6cb106e941e9f01478dc8cc0e36359fabc218a7511a352822b7fcd6b3bccc1ba",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzeldecorative",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzeldecorative/OFL.txt",
+      "subsets": [
+        "latin",
+        "menu"
+      ],
+      "categories": [
+        "DISPLAY"
+      ],
+      "weights": [
+        400,
+        700,
+        900
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "CinzelDecorative-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzeldecorative/CinzelDecorative-Regular.ttf"
+        },
+        {
+          "file": "CinzelDecorative-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzeldecorative/CinzelDecorative-Bold.ttf"
+        },
+        {
+          "file": "CinzelDecorative-Black.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cinzeldecorative/CinzelDecorative-Black.ttf"
+        }
+      ],
+      "description": "比 Cinzel 更装饰的标题分支，应有独立字体 ID。",
+      "proposed_id": "cinzel-decorative",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Cormorant Garamond",
+      "slug": "cormorantgaramond",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "metadata_sha256": "466f46793256e2a6dceb42b87df6e2058225a6e26f142b592b1c69d64e83e1f4",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantgaramond",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantgaramond/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "CormorantGaramond[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf"
+        },
+        {
+          "file": "CormorantGaramond-Italic[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "文学书籍与典雅标题，可作艺术字体与正文之间的比较项。",
+      "proposed_id": "cormorant-garamond",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Cormorant Unicase",
+      "slug": "cormorantunicase",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "metadata_sha256": "939346a7ee8894a1148f10d46a051c79a801fb1ff0929423d557ec3b58e6069f",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "CormorantUnicase-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/CormorantUnicase-Light.ttf"
+        },
+        {
+          "file": "CormorantUnicase-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/CormorantUnicase-Regular.ttf"
+        },
+        {
+          "file": "CormorantUnicase-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/CormorantUnicase-Medium.ttf"
+        },
+        {
+          "file": "CormorantUnicase-SemiBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/CormorantUnicase-SemiBold.ttf"
+        },
+        {
+          "file": "CormorantUnicase-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/cormorantunicase/CormorantUnicase-Bold.ttf"
+        }
+      ],
+      "description": "大小写视觉融合的特殊标题风格；不得通过改写文本大小写实现。",
+      "proposed_id": "cormorant-unicase",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "IM Fell English",
+      "slug": "imfellenglish",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773",
+      "metadata_sha256": "61f6d6866e5da1e9aea7ab866cd04970c5c9d4c20e7fcc8bb75e166b39a220a0",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfellenglish",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfellenglish/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "IMFeENrm28P.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfellenglish/IMFeENrm28P.ttf"
+        },
+        {
+          "file": "IMFeENit28P.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfellenglish/IMFeENit28P.ttf"
+        }
+      ],
+      "description": "历史印刷质感，适合文学或仿古正文片段。",
+      "proposed_id": "im-fell-english",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "IM Fell DW Pica",
+      "slug": "imfelldwpica",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773",
+      "metadata_sha256": "3aed1b81d6f36b52fdb50c433fa44b3bdd8b5be7a8c3c2a371e192866e1b36be",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfelldwpica",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfelldwpica/OFL.txt",
+      "subsets": [
+        "menu",
+        "latin"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "IMFePIrm28P.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfelldwpica/IMFePIrm28P.ttf"
+        },
+        {
+          "file": "IMFePIit28P.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/imfelldwpica/IMFePIit28P.ttf"
+        }
+      ],
+      "description": "旧式书籍印刷感，适合文献展示片段；与同系列其他变体区分。",
+      "proposed_id": "im-fell-dw-pica",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "EB Garamond",
+      "slug": "ebgaramond",
+      "group": "古典罗马与文学标题",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7",
+      "metadata_sha256": "be94098be975a66281842ed599baefa14959eff9da14c87250678e905f6043f2",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ebgaramond",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ebgaramond/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "EBGaramond[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"
+        },
+        {
+          "file": "EBGaramond-Italic[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "古典书籍阅读风格，可作长音符与文学排版的后续测字候选。",
+      "proposed_id": "eb-garamond",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Literata",
+      "slug": "literata",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+      "metadata_sha256": "8dbc5c48f254be32c879f006391cb5f6781941beb1a643c13acf66fa989b6a83",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "opsz",
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "Literata[opsz,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf"
+        },
+        {
+          "file": "Literata-Italic[opsz,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf"
+        }
+      ],
+      "description": "阅读取向的文学正文参考，不自动加入模型的普通字体映射。",
+      "proposed_id": "literata",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Alegreya",
+      "slug": "alegreya",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "f6f60d5d4cf4f4b1fc4e41353c897a2f5a16e6396c0cd8fa8bdfd2f4586a9a68",
+      "metadata_sha256": "d575cb9aa23331b584f7dd07251cd311694f88a5047c0562e118d779c6a00ebd",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreya",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreya/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "Alegreya[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreya/Alegreya%5Bwght%5D.ttf"
+        },
+        {
+          "file": "Alegreya-Italic[wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreya/Alegreya-Italic%5Bwght%5D.ttf"
+        }
+      ],
+      "description": "文学阅读和较长文本的参考，与华丽连笔对照可读性。",
+      "proposed_id": "alegreya",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Alegreya Sans",
+      "slug": "alegreyasans",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a",
+      "metadata_sha256": "3b4bf3eae006b88adad1c8a73ba4701d0847eb92f89f531ea5a61abe53a29e97",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SANS_SERIF"
+      ],
+      "weights": [
+        100,
+        300,
+        400,
+        500,
+        700,
+        800,
+        900
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "AlegreyaSans-Thin.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Thin.ttf"
+        },
+        {
+          "file": "AlegreyaSans-ThinItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ThinItalic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Light.ttf"
+        },
+        {
+          "file": "AlegreyaSans-LightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-LightItalic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Regular.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Italic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Italic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Medium.ttf"
+        },
+        {
+          "file": "AlegreyaSans-MediumItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-MediumItalic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Bold.ttf"
+        },
+        {
+          "file": "AlegreyaSans-BoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-BoldItalic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-ExtraBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ExtraBold.ttf"
+        },
+        {
+          "file": "AlegreyaSans-ExtraBoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-ExtraBoldItalic.ttf"
+        },
+        {
+          "file": "AlegreyaSans-Black.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-Black.ttf"
+        },
+        {
+          "file": "AlegreyaSans-BlackItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/alegreyasans/AlegreyaSans-BlackItalic.ttf"
+        }
+      ],
+      "description": "较轻松的无衬线阅读参考，仅用于选型比较。",
+      "proposed_id": "alegreya-sans",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Be Vietnam Pro",
+      "slug": "bevietnampro",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85",
+      "metadata_sha256": "4a05839d9c18b54699b4b63a7335ac1775dae8d99eb17937d4ebc8e8741aff5d",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/OFL.txt",
+      "subsets": [
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SANS_SERIF"
+      ],
+      "weights": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900
+      ],
+      "axes": [],
+      "files": [
+        {
+          "file": "BeVietnamPro-Thin.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Thin.ttf"
+        },
+        {
+          "file": "BeVietnamPro-ThinItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-ThinItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-ExtraLight.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-ExtraLight.ttf"
+        },
+        {
+          "file": "BeVietnamPro-ExtraLightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-ExtraLightItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Light.ttf"
+        },
+        {
+          "file": "BeVietnamPro-LightItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-LightItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Regular.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Italic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Italic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Medium.ttf"
+        },
+        {
+          "file": "BeVietnamPro-MediumItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-MediumItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-SemiBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-SemiBold.ttf"
+        },
+        {
+          "file": "BeVietnamPro-SemiBoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-SemiBoldItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Bold.ttf"
+        },
+        {
+          "file": "BeVietnamPro-BoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-BoldItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-ExtraBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-ExtraBold.ttf"
+        },
+        {
+          "file": "BeVietnamPro-ExtraBoldItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-ExtraBoldItalic.ttf"
+        },
+        {
+          "file": "BeVietnamPro-Black.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-Black.ttf"
+        },
+        {
+          "file": "BeVietnamPro-BlackItalic.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/bevietnampro/BeVietnamPro-BlackItalic.ttf"
+        }
+      ],
+      "description": "越南语优先设计的阅读参考，用来比较叠加声调和多语文本。",
+      "proposed_id": "be-vietnam-pro",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Noto Sans",
+      "slug": "notosans",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "metadata_sha256": "9fd9566184e9833ae3a33b8950e2782a8abb1f0a9d6fb2c51b3fb615f2d78cfe",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosans",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosans/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "devanagari",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SANS_SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wdth",
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "NotoSans[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+        },
+        {
+          "file": "NotoSans-Italic[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notosans/NotoSans-Italic%5Bwdth%2Cwght%5D.ttf"
+        }
+      ],
+      "description": "扩展语言覆盖的基准候选，具体 IPA/转写序列仍需测试。",
+      "proposed_id": "noto-sans",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    },
+    {
+      "name": "Noto Serif",
+      "slug": "notoserif",
+      "group": "扩展拉丁正文参考",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "pinned source revision; binary name table not inspected",
+      "license": "SIL OFL 1.1",
+      "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "metadata_sha256": "659cf6a2475eabfa3e3bbb92e3ed15c604e6fb035b3b1057d469cc88e67357bb",
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserif",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserif/OFL.txt",
+      "subsets": [
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "math",
+        "menu",
+        "vietnamese"
+      ],
+      "categories": [
+        "SERIF"
+      ],
+      "weights": [
+        400
+      ],
+      "axes": [
+        "wdth",
+        "wght"
+      ],
+      "files": [
+        {
+          "file": "NotoSerif[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserif/NotoSerif%5Bwdth%2Cwght%5D.ttf"
+        },
+        {
+          "file": "NotoSerif-Italic[wdth,wght].ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/notoserif/NotoSerif-Italic%5Bwdth%2Cwght%5D.ttf"
+        }
+      ],
+      "description": "多语衬线阅读基准，与装饰字库分开定位。",
+      "proposed_id": "noto-serif",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false
+    }
+  ],
+  "specialist_families": [
+    {
+      "name": "Junicode",
+      "version": "2.226",
+      "license": "SIL OFL 1.1",
+      "source": "https://github.com/psb1558/Junicode-font",
+      "download": "https://github.com/psb1558/Junicode-font/releases/download/v2.226/Junicode_2.226.zip",
+      "purpose": "中世纪文献、MUFI、长 s、缩写与历史合字；优先使用 Unicode 加 OpenType 特性，避免任意 PUA。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    },
+    {
+      "name": "Gentium",
+      "version": "7.000",
+      "license": "SIL OFL 1.1",
+      "source": "https://software.sil.org/gentium/download",
+      "download": "https://software.sil.org/downloads/r/gentium/Gentium-7.000.zip",
+      "purpose": "扩展拉丁、希腊、西里尔与组合变音符；学术语言和多语引文。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    },
+    {
+      "name": "Gentium Book",
+      "version": "7.000",
+      "license": "SIL OFL 1.1",
+      "source": "https://software.sil.org/gentium/download",
+      "download": "https://software.sil.org/downloads/r/gentium/GentiumBook-7.000.zip",
+      "purpose": "更重的书籍阅读变体；需与 Gentium 独立比较行高与字重。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    },
+    {
+      "name": "Charis",
+      "version": "7.000",
+      "license": "SIL OFL 1.1",
+      "source": "https://software.sil.org/charis/download",
+      "download": "https://software.sil.org/downloads/r/charis/Charis-7.000.zip",
+      "purpose": "扩展拉丁/西里尔、IPA、语言学文字；可读性优先的衬线参考。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    },
+    {
+      "name": "Andika",
+      "version": "7.000",
+      "license": "SIL OFL 1.1",
+      "source": "https://software.sil.org/andika/download",
+      "download": "https://software.sil.org/downloads/r/andika/Andika-7.000.zip",
+      "purpose": "识字教育、清楚区分字形的无衬线；IPA 与扩展拉丁参考。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    },
+    {
+      "name": "Doulos SIL",
+      "version": "7.000",
+      "license": "SIL OFL 1.1",
+      "source": "https://software.sil.org/doulos/download",
+      "download": "https://software.sil.org/downloads/r/doulos/DoulosSIL-7.000.zip",
+      "purpose": "专门语音学/IPA 的比较基准；上游提示考虑迁移至其他家族，不作为首选新增长期依赖。",
+      "available_in_app": false,
+      "binary_coverage_tested_this_round": false,
+      "version_kind": "official download/release version, binary not downloaded"
+    }
+  ]
+}

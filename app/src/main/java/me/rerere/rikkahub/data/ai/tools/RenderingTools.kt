@@ -31,6 +31,17 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
     if (renderer.id == "annotated_text") require(
         me.rerere.rikkahub.ui.components.richtext.protectAcademicProse(source) != source
     ) { "Provide complete ruby, ipa, vertical, app, choice, note or syntax-tree markup; call list_renderers for the subset" }
+    if (renderer.id == "inline_font") {
+        val offsets = me.rerere.rikkahub.ui.components.richtext.localFontTagOffsets(source)
+        val requested = me.rerere.rikkahub.ui.components.richtext.localFontOpening.findAll(source)
+            .filter { it.range.first in offsets }.toList()
+        val document = me.rerere.rikkahub.ui.components.richtext.buildMarkdownDocument(source)
+        val sanitized = org.jsoup.Jsoup.parseBodyFragment(me.rerere.rikkahub.ui.components.richtext.academicProseHtml(
+            document.body().childNodes(), LinguisticRenderingSettings(), true))
+        require(requested.isNotEmpty() && sanitized.select("[data-font]").size == requested.size) {
+            "Use complete installed-font spans containing plain text only. Chinese fonts require lang=\"zh-Hans\" or lang=\"zh-Hant\"; Japanese fonts require lang=\"ja\". Keep formatting, code, math and Emoji outside the spans."
+        }
+    }
     if (renderer.id in setOf("musicxml", "mei")) me.rerere.rikkahub.data.render.ScoreDocuments.parseXml(source, renderer.id)
     val language = text("language") ?: "plaintext"
     require(language.length <= 64 && language.all { it.isLetterOrDigit() || it in "_+-.#" }) { "Invalid code language" }
@@ -54,7 +65,7 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                     runCatching { Json.parseToJsonElement(text.text).jsonObject["catalog_version"]?.jsonPrimitive?.intOrNull == RendererCatalog.version }.getOrDefault(false)
                 } }
             val refresh = if (stale) "The current renderer catalog version is ${RendererCatalog.version}. Older list_renderers results may omit supported renderers; query list_renderers again before claiming a renderer is unavailable. " else ""
-            refresh + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
+            refresh + me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance + " " + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
                 (if (traceryEnabled) "" else "Tracery tool generation is disabled for this assistant; do not invoke it. ") +
                 if ((linguisticRendererIds + "annotated_text").all(linguistic::enabled)) "" else "Current linguistic renderers: " + (linguisticRendererIds + "annotated_text").joinToString { "$it=${linguistic.enabled(it)}" } +
                 ". Use list_renderers for input schemas before render_content; false means disabled by the user, use readable plain text instead."
@@ -69,6 +80,7 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                 put("platform", "android_chat")
                 put("catalog_version", RendererCatalog.version)
                 put("snapshot_scope", "current_request")
+                if (spec == null || spec.id == "inline_font") put("local_fonts", me.rerere.rikkahub.data.render.LocalFontStyles.capabilities())
                 put("render_tool", RENDER_CONTENT_TOOL_NAME)
                 put("renderers", buildJsonArray {
                     (spec?.let(::listOf) ?: RendererCatalog.entries).forEach { renderer -> add(buildJsonObject {

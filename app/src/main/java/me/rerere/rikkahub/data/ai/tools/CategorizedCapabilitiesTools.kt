@@ -31,7 +31,7 @@ internal fun missingToolDescription(name: String): String =
 
 private fun rendererCategory(renderer: RendererSpec): CapabilityCategory = when (renderer.id) {
     "tracery" -> CapabilityCategory.ENTERTAINMENT
-    in linguisticRendererIds + setOf("annotated_text", "markdown", "latex", "code", "diff", "terminal") -> CapabilityCategory.TEXT
+    in linguisticRendererIds + setOf("annotated_text", "inline_font", "markdown", "latex", "code", "diff", "terminal") -> CapabilityCategory.TEXT
     else -> CapabilityCategory.IMAGE
 }
 
@@ -149,6 +149,7 @@ internal fun createCategorizedCapabilitiesTools(
                     put("enabled", anyEnabled)
                     if (renderingAvailable) {
                         put("catalog_version", RendererCatalog.version)
+                        if (category == CapabilityCategory.TEXT) put("local_fonts", me.rerere.rikkahub.data.render.LocalFontStyles.capabilities())
                         if (anyEnabled) {
                             put("format_query_tool", LIST_RENDERERS_TOOL_NAME)
                             put("render_tool", RENDER_CONTENT_TOOL_NAME)

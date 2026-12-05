@@ -13,6 +13,8 @@ import org.jsoup.nodes.TextNode
 import me.rerere.rikkahub.data.render.LinguisticRenderingSettings
 import me.rerere.rikkahub.utils.escapeHtml
 import me.rerere.rikkahub.utils.webLinkUrl
+import me.rerere.rikkahub.utils.takeTextClusters
+import me.rerere.rikkahub.utils.textClusterRanges
 
 internal const val ACADEMIC_SOURCE = "data-rikka-academic"
 internal const val MAX_PROSE_FRAGMENT = 32768
@@ -129,7 +131,7 @@ internal fun academicNotePreview(encodedSource: String, settings: LinguisticRend
     }
     val details = safe.selectFirst("details.apparatus") ?: return null
     val summary = details.children().firstOrNull { it.normalName() == "summary" } ?: return null
-    val title = summary.text().take(240)
+    val title = summary.text().takeTextClusters(240)
     summary.remove()
     return AcademicNotePreview(title, details.html())
 }
@@ -212,7 +214,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
                 summary.appendElement("sup").text("〔校〕")
                 node.children().filter { it !== lemma }.forEach { child ->
                     val line = details.appendElement("div").addClass("reading")
-                    val witness = child.attr("wit").trim().take(240)
+                    val witness = child.attr("wit").trim().takeTextClusters(240)
                     if (witness.isNotBlank()) line.appendElement("b").text(witness.replace("#", "") + "：")
                     append(child, line, depth + 1)
                 }
@@ -233,7 +235,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             tag == "note" -> {
                 if (!settings.literary) { literal(); return }
                 val details = noteDetails()
-                details.appendElement("summary").text("〔" + node.attr("n").take(40).ifBlank { "注" } + "〕")
+                details.appendElement("summary").text("〔" + node.attr("n").takeTextClusters(40).ifBlank { "注" } + "〕")
                 children(details.appendElement("div"))
             }
             tag == "syntax-tree" -> {
@@ -252,6 +254,14 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
                     .also { span -> academicMathSource(node)?.let { span.attr("data-math-source", node.attr("data-math-source")) } }
                     .text(node.wholeText().trim().removeSurrounding("$$").removeSurrounding("$"))
             }
+            tag == "span" && node.hasAttr("data-font") -> {
+                val font = localFontForElement(node)
+                if (font == null) children(parent)
+                else children(parent.appendElement("span").attr("data-font", font.id).addClass("rikka-local-font-" + font.id).also {
+                    val language = font.shapingLocale.ifEmpty { node.localFontLanguage().orEmpty() }
+                    if (language.isNotEmpty()) it.attr("lang", language)
+                })
+            }
             tag == "span" && node.hasClass("user-del") -> children(parent.appendElement("s"))
             tag == "a" -> {
                 val citations = markdownCitations(node.text(), node.attr("href"))
@@ -265,7 +275,7 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
             }
             tag in setOf("lb", "gap", "supplied", "unclear", "tcy") && !settings.literary -> literal()
             tag == "lb" -> parent.appendElement("br")
-            tag == "gap" -> parent.appendElement("span").text("〔缺文" + node.attr("extent").take(24) + "〕")
+            tag == "gap" -> parent.appendElement("span").text("〔缺文" + node.attr("extent").takeTextClusters(24) + "〕")
             tag == "supplied" -> { parent.appendText("〔"); children(parent); parent.appendText("〕") }
             tag == "unclear" -> children(parent.appendElement("span").addClass("unclear"))
             tag == "tcy" -> children(parent.appendElement("span").addClass("tcy"))
@@ -278,5 +288,32 @@ internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingS
         }
     }
     nodes.forEach { append(it, output, 0) }
+    protectLocalFontClusters(output)
     return output.html()
+}
+
+/** Cross-element clusters (e.g. <span>e</span> + acute) must not change
+ * typeface halfway through. Removing only the font directive preserves text,
+ * links, emphasis and the original message stored outside this display DOM. */
+private fun protectLocalFontClusters(root: Element) {
+    if (root.select("[data-font]").isEmpty()) return
+    val projection = StringBuilder()
+    val ranges = mutableListOf<Triple<Element, Int, Int>>()
+    fun walk(node: Node) {
+        if (node is TextNode) { projection.append(node.wholeText); return }
+        if (node !is Element) return
+        if (node != root && (node.normalName() in setOf("code", "pre", "samp", "kbd", "ruby", "rt", "svg") ||
+                node.hasClass("ipa") || node.hasClass("prose-math"))) { projection.append('\uFFFC'); return }
+        val block = node != root && node.isBlock
+        if (block || node.normalName() == "br") projection.append('\n')
+        val start = projection.length
+        node.childNodes().forEach(::walk)
+        if (node.hasAttr("data-font")) ranges += Triple(node, start, projection.length)
+        if (block) projection.append('\n')
+    }
+    walk(root)
+    val boundaries = projection.toString().textClusterRanges().flatMap { listOf(it.first, it.last + 1) }.toHashSet()
+    for ((node, start, end) in ranges) if (start !in boundaries || end !in boundaries) {
+        node.removeClass("rikka-local-font-" + node.attr("data-font")); node.removeAttr("data-font")
+    }
 }

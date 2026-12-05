@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/katex.min.css">
     <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/academic-prose.css">
     <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/symbols-v1.css">
+    <link rel="stylesheet" href="https://rikkahub.local/assets/html/renderers/local-fonts-v1.css">
+    <script src="https://rikkahub.local/assets/html/renderers/local-font-catalog-v1.js"></script>
+    <script src="https://rikkahub.local/assets/html/renderers/local-font-metrics-v1.js"></script>
     <style>:root{--fg:{{ON_BACKGROUND_COLOR}};--bg:{{BACKGROUND_COLOR}};--accent:{{PRIMARY_COLOR}};--panel:{{SURFACE_VARIANT_COLOR}}}</style>
 
     <!-- Highlight.js for syntax highlighting -->
@@ -195,7 +198,7 @@
         /* Theme colors are dynamically replaced by the Android app */
     </style>
 </head>
-<body data-bundled-emoji="{{BUNDLED_EMOJI}}" style="font-family:{{CHAT_FONT_FAMILY}}">
+<body data-bundled-emoji="{{BUNDLED_EMOJI}}" style="font-family:{{CHAT_FONT_FAMILY}};--rikka-prose-font:{{CHAT_FONT_FAMILY}}">
     <div id="preview-status" role="status">正在排版…</div>
     <div id="content"><pre id="preview-fallback" style="white-space:pre-wrap;overflow-wrap:anywhere">{{MARKDOWN_FALLBACK}}</pre></div>
     <script>
@@ -275,6 +278,45 @@
 
         md.use(markdownItTaskLists, {
             enabled: false
+        });
+
+        // Fixed logical font styles; no author CSS, paths, URLs or global preference writes.
+        const localFontAliases = JSON.parse({{LOCAL_FONT_ALIASES_JSON}});
+        md.inline.ruler.before('html_inline', 'local_font', function(state, silent) {
+            if (state.src[state.pos] !== '<') return false;
+            if (!state.rikkaLocalFontOffsets) {
+                const offsets = new Map(), stack = [], literals = [], src = state.src;
+                for (let i = 0; i < src.length;) {
+                    if (src[i] !== '`' || (i > 0 && src[i - 1] === '\\')) { i++; continue; }
+                    let end = i + 1; while (src[end] === '`') end++;
+                    const run = src.slice(i, end); let close = src.indexOf(run, end);
+                    while (close >= 0 && (src[close - 1] === '`' || src[close + run.length] === '`')) close = src.indexOf(run, close + run.length);
+                    if (close >= 0) { literals.push([i, close + run.length]); i = close + run.length; } else i = end;
+                }
+                for (const token of src.matchAll(/<(\/?)span\b[^>]*>/ig)) {
+                    if (literals.some(([start, end]) => token.index >= start && token.index < end)) continue;
+                    if (!token[1]) {
+                        if (stack.length >= 32) { stack.length = 0; offsets.clear(); break; }
+                        stack.push(token);
+                    } else {
+                        const opening = stack.pop(); if (!opening) continue;
+                        const font = /^<span[ \t]+data-font[ \t]*=[ \t]*(["'])([^"'<>\r\n]{1,64})\1(?:[ \t]+lang[ \t]*=[ \t]*(["'])([A-Za-z0-9-]{1,48})\3)?[ \t]*>$/i.exec(opening[0]);
+                        if (!font || !/^<\/span[ \t]*>$/i.test(token[0]) || token.index + token[0].length - opening.index > 32768 ||
+                            /\r?\n[ \t]*\r?\n/.test(src.slice(opening.index + opening[0].length, token.index))) continue;
+                        const alias = font[2].trim().toLowerCase();
+                        const id = Object.prototype.hasOwnProperty.call(localFontAliases, alias) ? localFontAliases[alias] : null;
+                        offsets.set(opening.index, {length:opening[0].length,id,language:font[4],closing:false});
+                        offsets.set(token.index, {length:token[0].length,id,closing:true});
+                    }
+                }
+                state.rikkaLocalFontOffsets = offsets;
+            }
+            const font = state.rikkaLocalFontOffsets.get(state.pos); if (!font) return false;
+            if (!silent) {
+                const token = state.push(font.closing ? 'local_font_close' : 'local_font_open', 'span', font.closing ? -1 : 1);
+                if (!font.closing && font.id) { token.attrSet('data-font', font.id); token.attrSet('class', 'rikka-local-font-' + font.id); if(font.language)token.attrSet('lang',font.language); }
+            }
+            state.pos += font.length; return true;
         });
 
         // Recognize plain typography pairs without enabling author HTML.
@@ -483,12 +525,15 @@
                     link.rel = 'noopener noreferrer';
                 });
                 // Export/preview readiness includes local symbol and decorative fonts.
+                const localFonts = window.rikkaReadyLocalFonts?.(document.getElementById('content'));
                 if (document.fonts) {
                     let fontTimer;
                     try { await Promise.race([document.fonts.ready, new Promise(resolve => fontTimer = setTimeout(resolve, 8000))]); }
                     finally { clearTimeout(fontTimer); }
                 }
+                await localFonts;
                 clearTimeout(window.rikkaPreviewTimer);
+                window.rikkaMeasureLocalFonts?.(document.getElementById('content'));
                 window.__rikkaRenderStatus = 'ready';
                 document.getElementById('preview-status').hidden = true;
             } catch (error) {

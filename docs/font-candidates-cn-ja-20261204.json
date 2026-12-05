@@ -1,0 +1,1652 @@
+{
+  "checked_at": "2026-12-04T12:24:50.367842+00:00",
+  "google_fonts_revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+  "font_binaries_downloaded": false,
+  "families": [
+    {
+      "language": "zh",
+      "slug": "liujianmaocao",
+      "name": "Liu Jian Mao Cao",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/liujianmaocao",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/liujianmaocao/METADATA.pb",
+      "metadata_sha256": "22725c680fa61f8facbedbeb668292454214c740050e16f1c89a9c66ddcb2538",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/liujianmaocao/OFL.txt",
+      "license_sha256": "ff56684b0212481e7c3886c26d5a655de9b211c8119e5ccc756138a97b066acc",
+      "downloads": [
+        {
+          "file": "LiuJianMaoCao-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/liujianmaocao/LiuJianMaoCao-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "longcang",
+      "name": "Long Cang",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/longcang",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/longcang/METADATA.pb",
+      "metadata_sha256": "85837f4e51d8699f8ba58c51d775209692463fc62e4585906563fa07ef154448",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/longcang/OFL.txt",
+      "license_sha256": "603546b7219a94bb59bf8294458194a5010119486354092b66a09a3fd61aeacc",
+      "downloads": [
+        {
+          "file": "LongCang-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/longcang/LongCang-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "mashanzheng",
+      "name": "Ma Shan Zheng",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mashanzheng",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mashanzheng/METADATA.pb",
+      "metadata_sha256": "7e21912b6659b58694f0b999e69ad5a95da12fdc453565059727a2467e525f84",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mashanzheng/OFL.txt",
+      "license_sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08",
+      "downloads": [
+        {
+          "file": "MaShanZheng-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "zhimangxing",
+      "name": "Zhi Mang Xing",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zhimangxing",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zhimangxing/METADATA.pb",
+      "metadata_sha256": "a3319526a687b010f28e79bc5fef7072005be36615224df60df37847b2ef0c78",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zhimangxing/OFL.txt",
+      "license_sha256": "10947328199e369a3e6b4a67e8e5507ed99d5bbb264a1f156415aa9b665e4d15",
+      "downloads": [
+        {
+          "file": "ZhiMangXing-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zhimangxing/ZhiMangXing-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "zcoolkuaile",
+      "name": "ZCOOL KuaiLe",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolkuaile",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolkuaile/METADATA.pb",
+      "metadata_sha256": "fc1f48f54521ac41b8aa59d5b44c6b3c7cb7d24b9d4d499564c9febd01f84769",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolkuaile/OFL.txt",
+      "license_sha256": "538078469839b4a2e7ad22bef4ebe41681a4e53749bb2a072144024f1d6d703d",
+      "downloads": [
+        {
+          "file": "ZCOOLKuaiLe-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "zcoolqingkehuangyou",
+      "name": "ZCOOL QingKe HuangYou",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolqingkehuangyou",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolqingkehuangyou/METADATA.pb",
+      "metadata_sha256": "254f65c558dd29fdabcec269174fb5d80fbd36350a8df729a85686163840f74f",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolqingkehuangyou/OFL.txt",
+      "license_sha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d",
+      "downloads": [
+        {
+          "file": "ZCOOLQingKeHuangYou-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "zcoolxiaowei",
+      "name": "ZCOOL XiaoWei",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "chinese-simplified",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolxiaowei",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolxiaowei/METADATA.pb",
+      "metadata_sha256": "aa1ced447d625faa508f81efc73d5f158e5fcecd59dbecb66a27bcb89947bdeb",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolxiaowei/OFL.txt",
+      "license_sha256": "a094514ca57cf8f9c5e8d8d1adab5d8cd3a377297ff016f9df2c05b3ecd77f0a",
+      "downloads": [
+        {
+          "file": "ZCOOLXiaoWei-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "lxgwwenkaitc",
+      "name": "LXGW WenKai TC",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "lisu",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "300",
+        "400",
+        "700"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc/METADATA.pb",
+      "metadata_sha256": "4593c1ee0ab360fc8d467e4fecd78f420e7fd64d1f3f4316bc6ee19e115aefd3",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc/OFL.txt",
+      "license_sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
+      "downloads": [
+        {
+          "file": "LXGWWenKaiTC-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc/LXGWWenKaiTC-Light.ttf"
+        },
+        {
+          "file": "LXGWWenKaiTC-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf"
+        },
+        {
+          "file": "LXGWWenKaiTC-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "lxgwwenkaimonotc",
+      "name": "LXGW WenKai Mono TC",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "MONOSPACE"
+      ],
+      "subsets": [
+        "chinese-traditional",
+        "cyrillic",
+        "cyrillic-ext",
+        "greek",
+        "greek-ext",
+        "latin",
+        "latin-ext",
+        "lisu",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "300",
+        "400",
+        "700"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc/METADATA.pb",
+      "metadata_sha256": "9b8a9585ce39ce2079a5810eb6476cca9a1fa4d247d970b39a39ac25bd219507",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc/OFL.txt",
+      "license_sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
+      "downloads": [
+        {
+          "file": "LXGWWenKaiMonoTC-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Light.ttf"
+        },
+        {
+          "file": "LXGWWenKaiMonoTC-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Regular.ttf"
+        },
+        {
+          "file": "LXGWWenKaiMonoTC-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "zh",
+      "slug": "iansui",
+      "name": "Iansui",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "chinese-traditional",
+        "latin",
+        "latin-ext",
+        "menu",
+        "symbols2"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/iansui",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/iansui/METADATA.pb",
+      "metadata_sha256": "8be1fcfc601c27211304d32e83746f7f31f9c7e76d0ef12c9c8912bdf7f8c82e",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/iansui/OFL.txt",
+      "license_sha256": "ba756a625db54032da8e4c8e58a19519964b93fac04267ec15e14ee8c5cc82a5",
+      "downloads": [
+        {
+          "file": "Iansui-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/iansui/Iansui-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kleeone",
+      "name": "Klee One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek-ext",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "600"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/METADATA.pb",
+      "metadata_sha256": "98f183ba8134540f03b5a09b9601bcbef379cfbc8ab65ade11bb5fa9514ebb09",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/OFL.txt",
+      "license_sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38",
+      "downloads": [
+        {
+          "file": "KleeOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-Regular.ttf"
+        },
+        {
+          "file": "KleeOne-SemiBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kleeone/KleeOne-SemiBold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "yomogi",
+      "name": "Yomogi",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yomogi",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yomogi/METADATA.pb",
+      "metadata_sha256": "6ae5a1028bd9606d1ba2312608677b35d249917510444495cab40578f8111c37",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yomogi/OFL.txt",
+      "license_sha256": "bc0330d5973ab1f200553f51b4cb4ef11b81187fdcd0249f7f83992726c02a48",
+      "downloads": [
+        {
+          "file": "Yomogi-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yomogi/Yomogi-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "yuseimagic",
+      "name": "Yusei Magic",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yuseimagic",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yuseimagic/METADATA.pb",
+      "metadata_sha256": "5cba823af5c1b49a6c00d1eec66bc8672a3eac3c7526c866fa43d54caa7eb001",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yuseimagic/OFL.txt",
+      "license_sha256": "c74e8c47951ddd9c902f07097761cfa0457993e28d8e1e946e273c0250be77c9",
+      "downloads": [
+        {
+          "file": "YuseiMagic-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yuseimagic/YuseiMagic-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "yujisyuku",
+      "name": "Yuji Syuku",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujisyuku",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujisyuku/METADATA.pb",
+      "metadata_sha256": "4af705c43a1f93d83f14aa3707b1e1a27d62cb7a8fad260e732fed1789cd7ce5",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujisyuku/OFL.txt",
+      "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
+      "downloads": [
+        {
+          "file": "YujiSyuku-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujisyuku/YujiSyuku-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "yujimai",
+      "name": "Yuji Mai",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujimai",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujimai/METADATA.pb",
+      "metadata_sha256": "de79b08693b734cd83a1a6a32fdf994ad039244a8658c209cd1ccfb6f6008d8c",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujimai/OFL.txt",
+      "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
+      "downloads": [
+        {
+          "file": "YujiMai-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujimai/YujiMai-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "yujiboku",
+      "name": "Yuji Boku",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujiboku",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujiboku/METADATA.pb",
+      "metadata_sha256": "5ce077bee05ac42a909ba49860e1a3897ac0a434feb65c6f2ff98177ffef45a4",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujiboku/OFL.txt",
+      "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
+      "downloads": [
+        {
+          "file": "YujiBoku-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/yujiboku/YujiBoku-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "hinamincho",
+      "name": "Hina Mincho",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/METADATA.pb",
+      "metadata_sha256": "2a4403e9bab1a464d92d8b6a36396f62e98f9a551bd00d4b2e94506774de4c4c",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/OFL.txt",
+      "license_sha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba",
+      "downloads": [
+        {
+          "file": "HinaMincho-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hinamincho/HinaMincho-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kaiseidecol",
+      "name": "Kaisei Decol",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "500",
+        "700"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol/METADATA.pb",
+      "metadata_sha256": "4d147cc12db0d1fd04f281670cfe607905d1104feaa86d468bed4bb57a10ec95",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol/OFL.txt",
+      "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
+      "downloads": [
+        {
+          "file": "KaiseiDecol-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol/KaiseiDecol-Regular.ttf"
+        },
+        {
+          "file": "KaiseiDecol-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol/KaiseiDecol-Medium.ttf"
+        },
+        {
+          "file": "KaiseiDecol-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseidecol/KaiseiDecol-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kaiseiopti",
+      "name": "Kaisei Opti",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "500",
+        "700"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/METADATA.pb",
+      "metadata_sha256": "f4602ed28e3d5e0bea47fa3e61930ff787f58496893956ccecdffe70c858c757",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/OFL.txt",
+      "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
+      "downloads": [
+        {
+          "file": "KaiseiOpti-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Regular.ttf"
+        },
+        {
+          "file": "KaiseiOpti-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Medium.ttf"
+        },
+        {
+          "file": "KaiseiOpti-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiopti/KaiseiOpti-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kaiseitokumin",
+      "name": "Kaisei Tokumin",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "500",
+        "700",
+        "800"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/METADATA.pb",
+      "metadata_sha256": "b738af8fb8e377bf8917ffb43e38a12640044f783064be68b9b8c9199888bab7",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/OFL.txt",
+      "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
+      "downloads": [
+        {
+          "file": "KaiseiTokumin-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/KaiseiTokumin-Regular.ttf"
+        },
+        {
+          "file": "KaiseiTokumin-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/KaiseiTokumin-Medium.ttf"
+        },
+        {
+          "file": "KaiseiTokumin-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/KaiseiTokumin-Bold.ttf"
+        },
+        {
+          "file": "KaiseiTokumin-ExtraBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kaiseiharunoumi",
+      "name": "Kaisei HarunoUmi",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "500",
+        "700"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi/METADATA.pb",
+      "metadata_sha256": "78aa56e5ebc45efaa51cd7a7fc49048f7c843e562bf257482b379f8a1ece217b",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi/OFL.txt",
+      "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
+      "downloads": [
+        {
+          "file": "KaiseiHarunoUmi-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Regular.ttf"
+        },
+        {
+          "file": "KaiseiHarunoUmi-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Medium.ttf"
+        },
+        {
+          "file": "KaiseiHarunoUmi-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Bold.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "rocknrollone",
+      "name": "RocknRoll One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rocknrollone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rocknrollone/METADATA.pb",
+      "metadata_sha256": "c57b8963a7bd0752989bcfeec1d832c0ff82e339b88f542db4e6daaeb516c771",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rocknrollone/OFL.txt",
+      "license_sha256": "b2f42a005a6a48ead81e369021e300184f0cbecb48aee6f831e46c7897f6055b",
+      "downloads": [
+        {
+          "file": "RocknRollOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rocknrollone/RocknRollOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "reggaeone",
+      "name": "Reggae One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/reggaeone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/reggaeone/METADATA.pb",
+      "metadata_sha256": "c473d9afa7855cc05c68c163548e8b547a967e6a37f67e7a39a4856b0d283139",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/reggaeone/OFL.txt",
+      "license_sha256": "2756c3dcd85ad997b742330f91332fb478afad302708d4149f7bcd4600543ce2",
+      "downloads": [
+        {
+          "file": "ReggaeOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/reggaeone/ReggaeOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "rampartone",
+      "name": "Rampart One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rampartone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rampartone/METADATA.pb",
+      "metadata_sha256": "261c401abc639b02796b9d558bc10c4779325ed60f2b6995bf00f800c7376d8e",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rampartone/OFL.txt",
+      "license_sha256": "1286896706738557c1fb98f0f66006d4ca675e475d681ca85976fd0da9daa353",
+      "downloads": [
+        {
+          "file": "RampartOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/rampartone/RampartOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "trainone",
+      "name": "Train One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/trainone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/trainone/METADATA.pb",
+      "metadata_sha256": "0af5c042a9eac2ea8b73153a227baccba99bdaded05b7ce449ccbf8597c8694f",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/trainone/OFL.txt",
+      "license_sha256": "709f9689eabbab61e913ddc288187e7e3d09550339f7df894a909548f90af814",
+      "downloads": [
+        {
+          "file": "TrainOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/trainone/TrainOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "stick",
+      "name": "Stick",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/stick",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/stick/METADATA.pb",
+      "metadata_sha256": "81d29467934c227a6a00ad3c1602f7b5591e2a47e27087c5df13e235a1167995",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/stick/OFL.txt",
+      "license_sha256": "35187dd015d0c0006d57f99815fb3f81304c4445f04c3fa35bc533a7a4b00676",
+      "downloads": [
+        {
+          "file": "Stick-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/stick/Stick-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "dotgothic16",
+      "name": "DotGothic16",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dotgothic16",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dotgothic16/METADATA.pb",
+      "metadata_sha256": "504829d311bb5410365d30ec7ece66e5338b79965c281ab33e3e48d27a3ce48b",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dotgothic16/OFL.txt",
+      "license_sha256": "b6630c61ea078cacd7fabe37d14ffe557a0b45b06683374a9aa9e24262993e33",
+      "downloads": [
+        {
+          "file": "DotGothic16-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/dotgothic16/DotGothic16-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "hachimarupop",
+      "name": "Hachi Maru Pop",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hachimarupop",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hachimarupop/METADATA.pb",
+      "metadata_sha256": "0c00d2e99d67d7de5956a36a2aa378b9c5b78c6d8a77214a829f082b236e8200",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hachimarupop/OFL.txt",
+      "license_sha256": "8d3c434650e84f42ddb33e9b5929089ea51c39b231b798dacb33087d5f05d9f1",
+      "downloads": [
+        {
+          "file": "HachiMaruPop-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/hachimarupop/HachiMaruPop-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "mochiypopone",
+      "name": "Mochiy Pop One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypopone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypopone/METADATA.pb",
+      "metadata_sha256": "a73a4d99683c4636bb9536a134d134bd1de1a0a5d854794592ed5d72c1fac1c5",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypopone/OFL.txt",
+      "license_sha256": "76be26178f13ef82866cf6a5c54272191bb583c203ad7035021c7681c9043558",
+      "downloads": [
+        {
+          "file": "MochiyPopOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypopone/MochiyPopOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "mochiypoppone",
+      "name": "Mochiy Pop P One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypoppone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypoppone/METADATA.pb",
+      "metadata_sha256": "9523760ba4166528a05a7dcd3a4887ae4ba68c9dae1b862c1bf8b13dcfb600e1",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypoppone/OFL.txt",
+      "license_sha256": "76be26178f13ef82866cf6a5c54272191bb583c203ad7035021c7681c9043558",
+      "downloads": [
+        {
+          "file": "MochiyPopPOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/mochiypoppone/MochiyPopPOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "pottaone",
+      "name": "Potta One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pottaone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pottaone/METADATA.pb",
+      "metadata_sha256": "174c16340c118c42fa787e90b3991cae9537d033fc014dc77dcbc1c80d3b16ef",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pottaone/OFL.txt",
+      "license_sha256": "fe55933bcfad354914050fe0e7c879bd666a623f1e363a651198ac40c271cd26",
+      "downloads": [
+        {
+          "file": "PottaOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/pottaone/PottaOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "kiwimaru",
+      "name": "Kiwi Maru",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "300",
+        "400",
+        "500"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru/METADATA.pb",
+      "metadata_sha256": "73a49deaef49cce4ba8dc788222bde6e29d56c1b33f9ca6aa39489cc60691ccc",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru/OFL.txt",
+      "license_sha256": "07ceae7a6e3294cbbd0fdf6e35226550566a1cce9fd226d0f8a57f3d34c664fe",
+      "downloads": [
+        {
+          "file": "KiwiMaru-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru/KiwiMaru-Light.ttf"
+        },
+        {
+          "file": "KiwiMaru-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru/KiwiMaru-Regular.ttf"
+        },
+        {
+          "file": "KiwiMaru-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/kiwimaru/KiwiMaru-Medium.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "zenkurenaido",
+      "name": "Zen Kurenaido",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/METADATA.pb",
+      "metadata_sha256": "4af3718f96f879f17a6844f86032b4bf123b7a371545454ce7efc6ba10ef9f79",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/OFL.txt",
+      "license_sha256": "fdfcb596ac910b447e482f42d4d1e5df3cfcb71c681a9f10e7f2d0126b274111",
+      "downloads": [
+        {
+          "file": "ZenKurenaido-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenkurenaido/ZenKurenaido-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "zenmarugothic",
+      "name": "Zen Maru Gothic",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "300",
+        "400",
+        "500",
+        "700",
+        "900"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/METADATA.pb",
+      "metadata_sha256": "ca7003349939baf51b9d493fc556be2a02bcae9adf954750b64968aeb0bef784",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/OFL.txt",
+      "license_sha256": "2a20cf7ce1909d8ee1e949095d340f7d7656705f7c810a2d6faf56800ad0cb3d",
+      "downloads": [
+        {
+          "file": "ZenMaruGothic-Light.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/ZenMaruGothic-Light.ttf"
+        },
+        {
+          "file": "ZenMaruGothic-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/ZenMaruGothic-Regular.ttf"
+        },
+        {
+          "file": "ZenMaruGothic-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/ZenMaruGothic-Medium.ttf"
+        },
+        {
+          "file": "ZenMaruGothic-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/ZenMaruGothic-Bold.ttf"
+        },
+        {
+          "file": "ZenMaruGothic-Black.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenmarugothic/ZenMaruGothic-Black.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "zenantiquesoft",
+      "name": "Zen Antique Soft",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenantiquesoft",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenantiquesoft/METADATA.pb",
+      "metadata_sha256": "7e87bcef0366f4b9ace625d56b0f120e2ca0f68ad298258011720a050e102489",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenantiquesoft/OFL.txt",
+      "license_sha256": "c76594cc8f4af2ea35d1e05278b1911b22cc6227bc3b0ad404f68be03fe3f107",
+      "downloads": [
+        {
+          "file": "ZenAntiqueSoft-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenantiquesoft/ZenAntiqueSoft-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "zenoldmincho",
+      "name": "Zen Old Mincho",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400",
+        "500",
+        "600",
+        "700",
+        "900"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/METADATA.pb",
+      "metadata_sha256": "ad95513b2a927e0674fac34e576d4421a2e3f209350a7f231db873164a19e231",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/OFL.txt",
+      "license_sha256": "469d214f9842809659c827b7f2adaf40ec0df6efdd5fe18b7127665c32aafaec",
+      "downloads": [
+        {
+          "file": "ZenOldMincho-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/ZenOldMincho-Regular.ttf"
+        },
+        {
+          "file": "ZenOldMincho-Medium.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/ZenOldMincho-Medium.ttf"
+        },
+        {
+          "file": "ZenOldMincho-SemiBold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/ZenOldMincho-SemiBold.ttf"
+        },
+        {
+          "file": "ZenOldMincho-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/ZenOldMincho-Bold.ttf"
+        },
+        {
+          "file": "ZenOldMincho-Black.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/zenoldmincho/ZenOldMincho-Black.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "delagothicone",
+      "name": "Dela Gothic One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "cyrillic",
+        "greek",
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu",
+        "vietnamese"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/delagothicone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/delagothicone/METADATA.pb",
+      "metadata_sha256": "80ab4d57443de24994b42d56dbb351fa5f6124917701088911766f558f31217a",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/delagothicone/OFL.txt",
+      "license_sha256": "c0014792d4f4abc0508c295b277f2b17ae44465c8dc88d12af9cea48279b5fda",
+      "downloads": [
+        {
+          "file": "DelaGothicOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/delagothicone/DelaGothicOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "newtegomin",
+      "name": "New Tegomin",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newtegomin",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newtegomin/METADATA.pb",
+      "metadata_sha256": "4d54921a24f17c278b8f5cf1484989069a77755fdc596be08a7b0c7f648a9ddf",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newtegomin/OFL.txt",
+      "license_sha256": "448df04b698cb1101857b61c7d1b4187beb59d3a0fb5edbd834d308758cda95e",
+      "downloads": [
+        {
+          "file": "NewTegomin-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/newtegomin/NewTegomin-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "slacksideone",
+      "name": "Slackside One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "HANDWRITING"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/slacksideone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/slacksideone/METADATA.pb",
+      "metadata_sha256": "482362e01fdcc94258554cca68d8ba1144522ed3a9b23e672fb12c93d216e46d",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/slacksideone/OFL.txt",
+      "license_sha256": "7d4c49f4c5e195125c1bbec7b8c6b884b616555cdf7c7101b98b39a766f88945",
+      "downloads": [
+        {
+          "file": "SlacksideOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/slacksideone/SlacksideOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "darumadropone",
+      "name": "Darumadrop One",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "DISPLAY"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/darumadropone",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/darumadropone/METADATA.pb",
+      "metadata_sha256": "71dbc67591eab4859b874bf438eef40fef3e1e3e0d4c68418af48e381e28a0df",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/darumadropone/OFL.txt",
+      "license_sha256": "bd898c86fb555f060ee9e5d318d631bbdcd196b98ae8019e0077421f46da132f",
+      "downloads": [
+        {
+          "file": "DarumadropOne-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/darumadropone/DarumadropOne-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "language": "ja",
+      "slug": "shipporiantique",
+      "name": "Shippori Antique",
+      "revision": "3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a",
+      "version_kind": "Google Fonts source revision; binary name-table version not inspected",
+      "category": [
+        "SANS_SERIF"
+      ],
+      "subsets": [
+        "japanese",
+        "latin",
+        "latin-ext",
+        "menu"
+      ],
+      "weights": [
+        "400"
+      ],
+      "source": "https://github.com/google/fonts/tree/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique",
+      "metadata_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique/METADATA.pb",
+      "metadata_sha256": "eb22aef36f43140f8f8711cb0aa03c8607c7fca01557a24cee9b512fd7b1e02e",
+      "license": "SIL OFL 1.1",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique/OFL.txt",
+      "license_sha256": "9ad629515fb62dfc2a831187b260bb53b4fcae1494dd4cb94c2b30da2466da51",
+      "downloads": [
+        {
+          "file": "ShipporiAntique-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/google/fonts/3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a/ofl/shipporiantique/ShipporiAntique-Regular.ttf"
+        }
+      ]
+    }
+  ],
+  "community_repositories": [
+    {
+      "repo": "lxgw/LxgwWenKai",
+      "name": "LxgwWenKai",
+      "source": "https://github.com/lxgw/LxgwWenKai",
+      "license": "OFL-1.1",
+      "version": "v1.530",
+      "release": "https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530",
+      "published_at": "2026-10-17T18:44:16Z",
+      "assets": [
+        {
+          "name": "lxgw-wenkai-v1.530.tar.gz",
+          "bytes": 81916519,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/lxgw-wenkai-v1.530.tar.gz"
+        },
+        {
+          "name": "lxgw-wenkai-v1.530.zip",
+          "bytes": 81919348,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/lxgw-wenkai-v1.530.zip"
+        },
+        {
+          "name": "LXGWWenKai-Light.ttf",
+          "bytes": 28625516,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKai-Medium.ttf",
+          "bytes": 25800076,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKai-Regular.ttf",
+          "bytes": 25928940,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMono-Light.ttf",
+          "bytes": 28645564,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKaiMono-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMono-Medium.ttf",
+          "bytes": 25864536,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKaiMono-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMono-Regular.ttf",
+          "bytes": 25957300,
+          "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKaiMono-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "repo": "lxgw/LxgwWenkaiGB",
+      "name": "LxgwWenkaiGB",
+      "source": "https://github.com/lxgw/LxgwWenkaiGB",
+      "license": "OFL-1.1",
+      "version": "v1.530",
+      "release": "https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530",
+      "published_at": "2026-10-17T18:49:29Z",
+      "assets": [
+        {
+          "name": "lxgw-wenkai-gb-v1.530.tar.gz",
+          "bytes": 81942638,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/lxgw-wenkai-gb-v1.530.tar.gz"
+        },
+        {
+          "name": "lxgw-wenkai-gb-v1.530.zip",
+          "bytes": 81935289,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/lxgw-wenkai-gb-v1.530.zip"
+        },
+        {
+          "name": "LXGWWenKaiGB-Light.ttf",
+          "bytes": 27609656,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKaiGB-Medium.ttf",
+          "bytes": 26162776,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKaiGB-Regular.ttf",
+          "bytes": 26170696,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiGB-Regular.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoGB-Light.ttf",
+          "bytes": 27630272,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiMonoGB-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoGB-Medium.ttf",
+          "bytes": 26189908,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiMonoGB-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoGB-Regular.ttf",
+          "bytes": 26198796,
+          "url": "https://github.com/lxgw/LxgwWenkaiGB/releases/download/v1.530/LXGWWenKaiMonoGB-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "repo": "lxgw/LxgwWenKai-Screen",
+      "name": "LxgwWenKai-Screen",
+      "source": "https://github.com/lxgw/LxgwWenKai-Screen",
+      "license": "OFL-1.1",
+      "version": "v1.530",
+      "release": "https://github.com/lxgw/LxgwWenKai-Screen/releases/tag/v1.530",
+      "published_at": "2026-10-18T12:39:46Z",
+      "assets": [
+        {
+          "name": "LXGWWenKaiGBScreen.ttf",
+          "bytes": 26456786,
+          "url": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiGBScreen.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoGBScreen.ttf",
+          "bytes": 26375494,
+          "url": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiMonoGBScreen.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoScreen.ttf",
+          "bytes": 26050966,
+          "url": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiMonoScreen.ttf"
+        },
+        {
+          "name": "LXGWWenKaiScreen.ttf",
+          "bytes": 26095590,
+          "url": "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiScreen.ttf"
+        }
+      ]
+    },
+    {
+      "repo": "lxgw/LxgwWenkaiTC",
+      "name": "LxgwWenkaiTC",
+      "source": "https://github.com/lxgw/LxgwWenkaiTC",
+      "license": "OFL-1.1",
+      "version": "v1.530",
+      "release": "https://github.com/lxgw/LxgwWenkaiTC/releases/tag/v1.530",
+      "published_at": "2026-10-17T18:51:17Z",
+      "assets": [
+        {
+          "name": "lxgw-wenkai-tc-v1.530.tar.gz",
+          "bytes": 54853189,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/lxgw-wenkai-tc-v1.530.tar.gz"
+        },
+        {
+          "name": "lxgw-wenkai-tc-v1.530.zip",
+          "bytes": 54843818,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/lxgw-wenkai-tc-v1.530.zip"
+        },
+        {
+          "name": "LXGWWenKaiMonoTC-Light.ttf",
+          "bytes": 15664336,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiMonoTC-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoTC-Medium.ttf",
+          "bytes": 15124284,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiMonoTC-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKaiMonoTC-Regular.ttf",
+          "bytes": 15350816,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiMonoTC-Regular.ttf"
+        },
+        {
+          "name": "LXGWWenKaiTC-Light.ttf",
+          "bytes": 15668880,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Light.ttf"
+        },
+        {
+          "name": "LXGWWenKaiTC-Medium.ttf",
+          "bytes": 15122300,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Medium.ttf"
+        },
+        {
+          "name": "LXGWWenKaiTC-Regular.ttf",
+          "bytes": 15341148,
+          "url": "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Regular.ttf"
+        }
+      ]
+    },
+    {
+      "repo": "ButTaiwan/iansui",
+      "name": "iansui",
+      "source": "https://github.com/ButTaiwan/iansui",
+      "license": "OFL-1.1",
+      "version": "v1.020",
+      "release": "https://github.com/ButTaiwan/iansui/releases/tag/v1.020",
+      "published_at": "2025-05-30T07:52:33Z",
+      "assets": [
+        {
+          "name": "iansui.zip",
+          "bytes": 4803795,
+          "url": "https://github.com/ButTaiwan/iansui/releases/download/v1.020/iansui.zip"
+        }
+      ]
+    },
+    {
+      "repo": "Chenyu-otf/chenyuluoyan_thin",
+      "name": "chenyuluoyan_thin",
+      "source": "https://github.com/Chenyu-otf/chenyuluoyan_thin",
+      "license": "OFL-1.1",
+      "version": "v2.0",
+      "release": "https://github.com/Chenyu-otf/chenyuluoyan_thin/releases/tag/v2.0",
+      "published_at": "2025-02-28T04:00:34Z",
+      "assets": [
+        {
+          "name": "ChenYuluoyan-2.0-Thin.ttf",
+          "bytes": 9522140,
+          "url": "https://github.com/Chenyu-otf/chenyuluoyan_thin/releases/download/v2.0/ChenYuluoyan-2.0-Thin.ttf"
+        }
+      ]
+    }
+  ]
+}

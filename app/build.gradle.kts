@@ -7,6 +7,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Properties
+import groovy.json.JsonSlurper
 
 // Test builds remain identifiable across installs without changing the release version.
 val buildTimestamp = ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
@@ -195,6 +196,45 @@ tasks.register("buildAll") {
     dependsOn("assembleRelease", "bundleRelease")
     description = "Build both APK and AAB"
 }
+
+// Fail before compiling a package that advertises a missing or corrupt bundled
+// local font. Planned candidates are metadata only and never cause downloads.
+val verifyLocalFontAssets = tasks.register("verifyLocalFontAssets") {
+    val manifest = layout.projectDirectory.file("src/main/assets/html/renderers/local-fonts-manifest.json")
+    inputs.file(manifest)
+    doLast {
+        val stamp = MessageDigest.getInstance("SHA-256").digest(manifest.asFile.readBytes())
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        listOf("src/main/java/me/rerere/rikkahub/data/render/LocalFontCatalog.kt", "src/main/java/me/rerere/rikkahub/data/render/LocalFontCoverageData.kt", "src/main/assets/html/renderers/local-fonts-v1.css", "src/main/assets/html/renderers/local-font-catalog-v1.js").forEach {
+            check(layout.projectDirectory.file(it).asFile.readText().contains("Catalog SHA-256: $stamp")) {
+                "Local font catalog drift: run python scripts/generate_local_font_catalog.py"
+            }
+        }
+        val catalog = JsonSlurper().parseText(manifest.asFile.readText()) as Map<*, *>
+        check(catalog["schemaVersion"] == 1)
+        val fonts = catalog["fonts"] as List<*>
+        fonts.map { it as Map<*, *> }.filter { it["delivery"] == "bundled" }.forEach { font ->
+            val asset = font["asset"] as String
+            check(asset.matches(Regex("html/renderers/fonts/[A-Za-z0-9_.-]+\\.ttf")))
+            val file = layout.projectDirectory.file("src/main/assets/$asset").asFile
+            check(file.isFile && file.length() == (font["bytes"] as Number).toLong()) { "Local font missing or wrong size: $asset" }
+            val hash = file.inputStream().use { input ->
+                val digest = MessageDigest.getInstance("SHA-256")
+                val buffer = ByteArray(16 * 1024)
+                while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }
+                digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+            }
+            check(hash == font["sha256"]) { "Local font checksum mismatch: $asset" }
+            (font["licenseAsset"] as? String)?.let { license ->
+                check(license.matches(Regex("html/renderers/fonts/[A-Za-z0-9_.-]+\\.txt")))
+                val source = layout.projectDirectory.file("src/main/assets/$license").asFile
+                check(source.isFile && MessageDigest.getInstance("SHA-256").digest(source.readBytes())
+                    .joinToString("") { "%02x".format(it.toInt() and 255) } == font["licenseSha256"]) { "Local font license missing or changed: $license" }
+            }
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(verifyLocalFontAssets) }
 
 // QA artifacts include the current build timestamp in versionName. The manifest
 // task must therefore run for every QA build instead of reusing its old output.

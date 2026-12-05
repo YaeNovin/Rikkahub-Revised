@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationExceptio
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import me.rerere.rikkahub.ui.theme.chatQuoteSeed
 import me.rerere.rikkahub.ui.theme.currentTextPaletteSeed
 import me.rerere.rikkahub.ui.theme.withEmojiStyle
@@ -75,8 +78,15 @@ fun LinkText(
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
 ) {
     val symbolFonts = me.rerere.rikkahub.ui.theme.rememberSymbolFonts()
+    val localFonts = me.rerere.rikkahub.ui.theme.rememberLocalFontFamilies(text)
     val prose = LocalChatProseDecorationsEnabled.current
-    val symbolText = remember(text, symbolFonts, prose) { if (prose) text.withSymbolFontFallback(symbolFonts) else text }
+    val localFontText = remember(text, localFonts, prose) { if (prose) text.withLocalFontStyles(localFonts) else text }
+    val ink = rememberLocalFontInk(localFontText, if (fontWeight == null) style else style.copy(fontWeight = fontWeight), localFonts)
+    val density = LocalDensity.current
+    val fontPadding = if (ink.leftPx > 0 || ink.rightPx > 0) with(density) {
+        Modifier.padding(start = ink.leftPx.toDp(), end = ink.rightPx.toDp())
+    } else Modifier
+    val symbolText = remember(localFontText, symbolFonts, prose) { if (prose) localFontText.withSymbolFontFallback(symbolFonts) else localFontText }
     val display = me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting
     val emojiStyle = style.withEmojiStyle(display.useBundledEmoji)
     val glyphText = me.rerere.rikkahub.ui.theme.rememberEmojiGlyphFallback(symbolText, display.useBundledEmoji)
@@ -98,8 +108,9 @@ fun LinkText(
             readableText.withChatQuoteHighlights(plan.quotes, surface.backgrounds, quoteSeed, fontWeight ?: style.fontWeight)
         }
     }
-    val decorated = rememberHexInlineContent(styled, plan.hexSwatches, inlineContent,
-        style.copy(color = surface.foreground, fontWeight = fontWeight ?: style.fontWeight))
+    val inlineStyle = style.copy(color = surface.foreground, fontWeight = fontWeight ?: style.fontWeight)
+    val kana = rememberJapaneseKanaContent(styled, inlineContent, inlineStyle)
+    val decorated = rememberHexInlineContent(kana.text, plan.hexSwatches, kana.inlineContent, inlineStyle)
     val showActions by rememberUpdatedState(LocalLinkActionHandler.current)
     val candidateScope by rememberUpdatedState(LocalCandidateLinkScope.current)
     val uriHandler by rememberUpdatedState(LocalUriHandler.current)
@@ -139,8 +150,10 @@ fun LinkText(
         }
     }
     CompositionLocalProvider(LocalViewConfiguration provides if (interceptLinks) linkConfiguration else viewConfiguration) {
-        Text(decorated.text, modifier.then(gesture), color = surface.foreground, fontWeight = fontWeight,
-            style = emojiStyle.withInlineContentMetrics(inlineContent.isNotEmpty()),
+        val measuredStyle = if (ink.lineHeight.isSpecified &&
+            (!emojiStyle.lineHeight.isSpecified || ink.lineHeight > emojiStyle.lineHeight)) emojiStyle.copy(lineHeight = ink.lineHeight) else emojiStyle
+        Text(decorated.text, modifier.then(fontPadding).then(gesture), color = surface.foreground, fontWeight = fontWeight,
+            style = measuredStyle.withInlineContentMetrics(inlineContent.isNotEmpty()),
             softWrap = softWrap, overflow = overflow, maxLines = maxLines, inlineContent = decorated.inlineContent,
             onTextLayout = { layout = it })
     }

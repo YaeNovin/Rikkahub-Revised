@@ -5,6 +5,7 @@ app/src/release/generated/baselineProfiles/*.txt text eol=lf
 /.gitattributes text eol=lf
 /.gitignore text eol=lf
 /docs/**/*.md text eol=lf
+/docs/**/*.json text eol=lf
 /README*.md text eol=lf
 /scripts/*.md text eol=lf
 /scripts/*.py text eol=lf
@@ -40,6 +41,8 @@ app/src/release/generated/baselineProfiles/*.txt text eol=lf
 /app/src/main/assets/html/renderers/fonts/Caveat-OFL.txt whitespace=-trailing-space
 /app/src/main/assets/html/renderers/fonts/NotoSansMath-OFL.txt whitespace=-trailing-space
 /app/src/main/assets/html/renderers/fonts/NotoSansSymbols2-OFL.txt whitespace=-trailing-space
+# Newly bundled originals retain upstream OFL bytes, including line endings.
+/app/src/main/assets/html/renderers/fonts/*.OFL.txt whitespace=-trailing-space,cr-at-eol
 /app/src/main/assets/html/renderers/verovio-6.4.1/verovio.mjs whitespace=-trailing-space
 
 # Pinned sky/grammar distributions retain upstream CRLF and Markdown spacing.

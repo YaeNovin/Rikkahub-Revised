@@ -75,12 +75,13 @@ internal fun buildAcademicProseMarkupPage(
         <meta name="rikkahub-preview" content="academic-prose-v1">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $assets/; style-src 'unsafe-inline' $assets/; font-src $assets/; img-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-        <link rel="stylesheet" href="$assets/katex.min.css"><link rel="stylesheet" href="$assets/academic-prose.css"><link rel="stylesheet" href="$assets/symbols-v1.css">
+        <link rel="stylesheet" href="$assets/katex.min.css"><link rel="stylesheet" href="$assets/academic-prose.css"><link rel="stylesheet" href="$assets/symbols-v1.css"><link rel="stylesheet" href="$assets/local-fonts-v1.css">
         <style>:root{--fg:${foreground.toCssHex()};--bg:${colors.surface.toCssHex()};--accent:${colors.primary.toCssHex()};--quote:${quoteColor.toCssHex()};--panel:${colors.surfaceContainerHigh.toCssHex()};font-size:${size}px;font-weight:${fontWeight.coerceIn(100, 900)}}
-        #academic{white-space:${if (preserveLines) "pre-wrap" else "normal"};font-family:${chatFont.toProseCssFont()}}</style>
+        #academic{white-space:${if (preserveLines) "pre-wrap" else "normal"};font-family:${chatFont.toProseCssFont()};--rikka-prose-font:${chatFont.toProseCssFont()}}</style>
         </head><body data-bundled-emoji="$bundledEmoji"><article id="academic">$markup</article>
         <script src="$assets/katex.min.js"></script><script src="$assets/mhchem.min.js"></script>
         <script src="$assets/symbols-data-v1.js"></script><script src="$assets/symbols-v1.js"></script>
+        <script src="$assets/local-font-catalog-v1.js"></script><script src="$assets/local-font-metrics-v1.js"></script>
         <script src="$assets/linguistics-v1.js"></script><script src="$assets/academic-prose.js"></script></body></html>
     """.trimIndent()
 }
@@ -99,14 +100,15 @@ internal fun AcademicProse(nodes: List<Node>, modifier: Modifier = Modifier, onC
     val quoteColor = me.rerere.rikkahub.ui.theme.chatQuoteAccent(colors.primary,
         LocalTextSurfaceBackgrounds.current ?: listOf(colors.surface), textColor)
     val markup = nodes.joinToString("") { it.outerHtml() }
-    val native = remember(markup, display.linguisticRendering, display.enableLatexRendering) {
+    val localFonts by me.rerere.rikkahub.data.render.LocalFontStyles.registryUpdates.collectAsState()
+    val native = remember(markup, display.linguisticRendering, display.enableLatexRendering, localFonts) {
         nativeAcademicMarkup(academicProseHtml(nodes, display.linguisticRendering, display.enableLatexRendering))
     }
     if (native != null) {
         NativeAcademicProse(native, modifier, onClickCitation)
         return
     }
-    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor) {
+    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor, localFonts) {
         buildAcademicProsePage(nodes, display.linguisticRendering, display.enableLatexRendering, colors, textColor, cssFontSize, preserve,
             style.fontWeight?.weight ?: 400, decorations, quoteColor, display.chatFontFamily, display.useBundledEmoji)
     }

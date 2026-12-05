@@ -1,0 +1,554 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "scope": "P0 shared foundation and Chinese P1 preparation; Chinese fonts remain planned, not shipped or model-selectable",
+  "production_available_font_ids": [
+    "caveat"
+  ],
+  "planned_chinese_font_ids": [
+    "lxgw-wenkai-gb",
+    "lxgw-wenkai-tc"
+  ],
+  "build": {
+    "status": "passed",
+    "gradle_heap_mib": 1536,
+    "test_heap_mib": 384,
+    "workers": 1,
+    "offline": true,
+    "log": "build/reports/qa-build/20261205-125453/attempt-1.log",
+    "apks": [
+      {
+        "path": "app/build/outputs/apk/debug/app-arm64-v8a-debug.apk",
+        "bytes": 108234011,
+        "sha256": "426e4dca757417d0937e84f3faab49296b109fc35b20ffbdd16b70c54fc98af8"
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "bytes": 25776828,
+        "sha256": "faa7845890419051e0df0d0d5620013a5999bc5a08a3aad535a52f2b22a8bbef"
+      }
+    ]
+  },
+  "jvm": {
+    "passed": 91,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.CategorizedCapabilitiesToolsTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.data.ai.tools.RenderingToolsTest",
+        "tests": 10,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.data.render.LocalFontRegistryTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicClusterBoundaryTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicInlineCodeTest",
+        "tests": 12,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.AcademicProseTest",
+        "tests": 15,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineContentMetricsTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.InlineProseBoundaryTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontFoundationPageTest",
+        "tests": 1,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.LocalFontStylesTest",
+        "tests": 11,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownIntegrationTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.MarkdownTableTest",
+        "tests": 8,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.SymbolTypographyPageTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.ui.components.richtext.UnicodeSymbolTextTest",
+        "tests": 5,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "class": "me.rerere.rikkahub.utils.TextClustersTest",
+        "tests": 2,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "offline_browser": {
+    "passed_scenes": 102,
+    "external_requests": 0,
+    "javascript_errors": 0,
+    "reports": [
+      {
+        "path": "app/build/reports/local-fonts/browser-results.json",
+        "bytes": 3533,
+        "sha256": "22e3a018e060eaacd3f79669ba1a787ba5ca01480668d1f9bcd150070e2f5a06",
+        "passed": 24,
+        "external_requests": 0,
+        "javascript_errors": 0
+      },
+      {
+        "path": "app/build/reports/font-foundation/browser-results.json",
+        "bytes": 18891,
+        "sha256": "af11fd99d6b47a289910fc630ccf6e42b85a96439c8ade7ea1ac86025a524be1",
+        "passed": 16,
+        "external_requests": 0,
+        "javascript_errors": 0
+      },
+      {
+        "path": "app/build/reports/symbol-typography/browser-results.json",
+        "bytes": 2365,
+        "sha256": "07080cb6499fa1842ad20035df5700061d7fced265f1d332458b6cdbbc4e4c86",
+        "passed": 16,
+        "external_requests": 0,
+        "javascript_errors": 0
+      },
+      {
+        "path": "app/build/reports/academic-prose/browser-results.json",
+        "bytes": 5454,
+        "sha256": "630f57f6d20d24bb0dd2936ee62e97d421c7f93b6e0314010385f62e519b7f98",
+        "passed": 46,
+        "external_requests": 0,
+        "javascript_errors": 0
+      }
+    ]
+  },
+  "device": {
+    "model": "vivo V2301A",
+    "android": "16",
+    "sdk": 36,
+    "webview": "150.0.7871.181",
+    "package": "me.rerere.rikkahub.revised.fontfoundationqa",
+    "variant": "isolated Debug",
+    "instrumentation_tests_passed": 3,
+    "instrumentation_log": {
+      "path": "build/font-foundation-20261205/device/instrumentation.txt",
+      "bytes": 2247,
+      "sha256": "dbbd677aadee31d3bdfd9669a1cc3d5f0e00bd4bd01a4a3d6666f8b536c9c6ff"
+    },
+    "first_ready_ms_including_compose_and_test_initialization": 509,
+    "repeated_scroll_instrumentation": {
+      "first_ready_ms": 509,
+      "rows": 120,
+      "cycles": 4,
+      "instrumented_debug_process": true,
+      "samples": [
+        {
+          "label": "before_local_prose",
+          "pss_kib": 432308,
+          "native_heap_bytes": 53130208,
+          "java_used_bytes": 26910000
+        },
+        {
+          "label": "first_visible",
+          "pss_kib": 506768,
+          "native_heap_bytes": 90793040,
+          "java_used_bytes": 35547056
+        },
+        {
+          "label": "cycle_0",
+          "pss_kib": 620267,
+          "native_heap_bytes": 173835344,
+          "java_used_bytes": 48327040
+        },
+        {
+          "label": "cycle_1",
+          "pss_kib": 714695,
+          "native_heap_bytes": 256188080,
+          "java_used_bytes": 60385664
+        },
+        {
+          "label": "cycle_2",
+          "pss_kib": 727618,
+          "native_heap_bytes": 70754416,
+          "java_used_bytes": 39387456
+        },
+        {
+          "label": "cycle_3",
+          "pss_kib": 740923,
+          "native_heap_bytes": 160027488,
+          "java_used_bytes": 52265280
+        }
+      ]
+    },
+    "chinese_font_asset_first_use": [
+      {
+        "file": "LXGWWenKaiGB-Regular.ttf",
+        "test_asset_first_load_ms": 119.758125,
+        "fullwidth_l": true,
+        "model_fonts": [
+          "caveat"
+        ]
+      },
+      {
+        "file": "LXGWWenKaiTC-Regular.ttf",
+        "test_asset_first_load_ms": 65.141302,
+        "fullwidth_l": true,
+        "model_fonts": [
+          "caveat"
+        ]
+      }
+    ],
+    "chinese_screenshot_count": 8,
+    "foreground_comparison": [
+      {
+        "artifact_directory": "build/font-foundation-20261205/device/foreground-budget",
+        "run_count": 1,
+        "flow": "40 synthetic paragraphs; 18 short swipes; isolated Debug foreground",
+        "local_font_enabled": true,
+        "cold_activity_total_ms": 1618,
+        "frames": {
+          "frames": 298,
+          "janky": 5,
+          "p50_ms": 8,
+          "p90_ms": 10,
+          "p95_ms": 11,
+          "p99_ms": 22,
+          "jank_percent": 1.68
+        },
+        "whole_debug_process_pss": [
+          {
+            "label": "first",
+            "pss_kib": 513796
+          },
+          {
+            "label": "cycle-0",
+            "pss_kib": 508099
+          },
+          {
+            "label": "cycle-1",
+            "pss_kib": 424249
+          },
+          {
+            "label": "cycle-2",
+            "pss_kib": 400349
+          }
+        ]
+      },
+      {
+        "artifact_directory": "build/font-foundation-20261205/device/foreground-control",
+        "run_count": 1,
+        "flow": "40 synthetic paragraphs; 18 short swipes; isolated Debug foreground",
+        "local_font_enabled": false,
+        "cold_activity_total_ms": 1539,
+        "frames": {
+          "frames": 302,
+          "janky": 3,
+          "p50_ms": 8,
+          "p90_ms": 10,
+          "p95_ms": 11,
+          "p99_ms": 16,
+          "jank_percent": 0.99
+        },
+        "whole_debug_process_pss": [
+          {
+            "label": "first",
+            "pss_kib": 556391
+          },
+          {
+            "label": "cycle-0",
+            "pss_kib": 521983
+          },
+          {
+            "label": "cycle-1",
+            "pss_kib": 413791
+          },
+          {
+            "label": "cycle-2",
+            "pss_kib": 406651
+          }
+        ]
+      }
+    ],
+    "restored_screen_settings": {
+      "screen_off_timeout": "600000",
+      "stay_on_while_plugged_in": "0",
+      "verified_by_adb": true
+    }
+  },
+  "resource_budget": {
+    "apk_bytes": 108234011,
+    "font_assets_unchanged_from_baseline": true,
+    "font_binary_bytes_added": 0,
+    "local_font_metadata_assets": [
+      {
+        "name": "assets/html/renderers/local-font-metrics-v1.js",
+        "bytes": 3631,
+        "compressed_bytes": 1736
+      },
+      {
+        "name": "assets/html/renderers/local-fonts-manifest.json",
+        "bytes": 3265,
+        "compressed_bytes": 1333
+      },
+      {
+        "name": "assets/html/renderers/local-fonts-v1.css",
+        "bytes": 333,
+        "compressed_bytes": 231
+      }
+    ],
+    "chinese_fonts_delivery": "test APK only; production plan remains disabled",
+    "two_selected_full_source_bytes": 41511844,
+    "total_apk_difference_not_attributed_to_this_patch": true,
+    "test_apk_chinese_font_assets": [
+      {
+        "file": "assets/font-probe/LXGWWenKaiGB-Regular.ttf",
+        "bytes": 26170696,
+        "compressed_bytes": 14263316
+      },
+      {
+        "file": "assets/font-probe/LXGWWenKaiTC-Regular.ttf",
+        "bytes": 15341148,
+        "compressed_bytes": 9665356
+      }
+    ],
+    "selected_sources_compressed_in_test_apk": 23928672,
+    "test_apk_chinese_licenses": [
+      "assets/font-probe/LXGWWenKaiGB-Regular.OFL.txt",
+      "assets/font-probe/LXGWWenKaiTC-Regular.OFL.txt"
+    ],
+    "baseline_comparison_scope": "All TTF/WOFF2 names, sizes and compressed sizes; every packaged font also matches its current source bytes"
+  },
+  "chinese_audit": {
+    "artifact": {
+      "path": "build/font-foundation-20261205/chinese/results.json",
+      "bytes": 13040,
+      "sha256": "8383259fad4b030c98a67376e27154a3fc744921b4a6c5e217b8be3f147e8064"
+    },
+    "fonts": [
+      {
+        "id": "lxgw-wenkai-gb",
+        "file": "LXGWWenKaiGB-Regular.ttf",
+        "sha256": "5561d48097d92e5ab99fe7b1459d381bbcdff533bfc479207b089c6860c3990e",
+        "bytes": 26170696,
+        "weight": 400,
+        "fullwidth_l": "present",
+        "regional_pairs": {
+          "真眞": {
+            "codepoints": [
+              "U+771F",
+              "U+771E"
+            ],
+            "glyphs": [
+              "u771F",
+              "u771E"
+            ],
+            "same_glyph": false
+          },
+          "為爲": {
+            "codepoints": [
+              "U+70BA",
+              "U+7232"
+            ],
+            "glyphs": [
+              "u70BA",
+              "u7232"
+            ],
+            "same_glyph": false
+          },
+          "緒緖": {
+            "codepoints": [
+              "U+7DD2",
+              "U+7DD6"
+            ],
+            "glyphs": [
+              "u7DD2",
+              "u7DD6"
+            ],
+            "same_glyph": false
+          },
+          "臺台": {
+            "codepoints": [
+              "U+81FA",
+              "U+53F0"
+            ],
+            "glyphs": [
+              "u81FA",
+              "u53F0"
+            ],
+            "same_glyph": false
+          },
+          "裏裡": {
+            "codepoints": [
+              "U+88CF",
+              "U+88E1"
+            ],
+            "glyphs": [
+              "u88CF",
+              "u88E1"
+            ],
+            "same_glyph": false
+          }
+        },
+        "selected_unsupported_uvs": [
+          {
+            "base": "U+8FBB",
+            "selector": "U+E0100"
+          },
+          {
+            "base": "U+845B",
+            "selector": "U+E0100"
+          }
+        ],
+        "app_state": "planned_not_packaged",
+        "explicit_uvs_count": 41
+      },
+      {
+        "id": "lxgw-wenkai-tc",
+        "file": "LXGWWenKaiTC-Regular.ttf",
+        "sha256": "6662480a3f95b4a90c80b189c679617a48adce3a505118a6af63ce5a482b83fa",
+        "bytes": 15341148,
+        "weight": 400,
+        "fullwidth_l": "present",
+        "regional_pairs": {
+          "真眞": {
+            "codepoints": [
+              "U+771F",
+              "U+771E"
+            ],
+            "glyphs": [
+              "u771E",
+              "u771E"
+            ],
+            "same_glyph": true
+          },
+          "為爲": {
+            "codepoints": [
+              "U+70BA",
+              "U+7232"
+            ],
+            "glyphs": [
+              "u70BA",
+              "u70BA"
+            ],
+            "same_glyph": true
+          },
+          "緒緖": {
+            "codepoints": [
+              "U+7DD2",
+              "U+7DD6"
+            ],
+            "glyphs": [
+              "u7DD2",
+              "u7DD2"
+            ],
+            "same_glyph": true
+          },
+          "臺台": {
+            "codepoints": [
+              "U+81FA",
+              "U+53F0"
+            ],
+            "glyphs": [
+              "u81FA",
+              "u53F0"
+            ],
+            "same_glyph": false
+          },
+          "裏裡": {
+            "codepoints": [
+              "U+88CF",
+              "U+88E1"
+            ],
+            "glyphs": [
+              "u88CF",
+              "u88E1"
+            ],
+            "same_glyph": false
+          }
+        },
+        "selected_unsupported_uvs": [
+          {
+            "base": "U+8FBB",
+            "selector": "U+E0100"
+          },
+          {
+            "base": "U+845B",
+            "selector": "U+E0100"
+          }
+        ],
+        "app_state": "planned_not_packaged",
+        "explicit_uvs_count": 41
+      }
+    ],
+    "excluded_file": "LXGWWenKaiTC-Medium.ttf",
+    "reason": "U+FF4C maps to .notdef in the tested 1.530 binary"
+  },
+  "limitations": [
+    "One device and one run per foreground mode; no statistical performance or leak conclusion.",
+    "Foreground scroll uses existing Caveat; full GB/TC files were probed in instrumentation only.",
+    "PSS is the whole Debug process, with instrumentation/graphics/GC variation; it is not per-font retained memory.",
+    "Post-instrumentation exited-process meminfo/gfxinfo samples are invalid and excluded.",
+    "First-ready and cold-activity timing include app/Compose/test work; font asset timings are individual initial probes.",
+    "No GB/TC production availability, font-pack installation/uninstallation, full PDF export or full device matrix claimed.",
+    "Selected IVS remain unsupported; F-106 and later Japanese/Hentaigana/IVS work remain open.",
+    "No GitHub push, Release publication, QA or production overwrite performed."
+  ]
+}

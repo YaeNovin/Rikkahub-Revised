@@ -4,6 +4,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
 import me.rerere.rikkahub.ui.theme.SymbolFontFamilies
+import me.rerere.rikkahub.utils.textClusterRanges
+import me.rerere.rikkahub.utils.isClusterExtension
 
 internal enum class SymbolFontRole { MATH, SYMBOLS }
 
@@ -18,6 +20,12 @@ internal fun symbolFontRole(codePoint: Int): SymbolFontRole? = if (isEmojiLeadin
 }
 
 internal fun AnnotatedString.withSymbolFontFallback(fonts: SymbolFontFamilies): AnnotatedString {
+    // Ordinary prose is the hot path: do not allocate a cluster list when no
+    // authored symbols (or the existing CSS cursive alias) need a font change.
+    var probe = 0
+    while (probe < length && symbolFontRole(Character.codePointAt(text, probe)) == null)
+        probe += Character.charCount(Character.codePointAt(text, probe))
+    if (probe == length && spanStyles.none { it.item.fontFamily == FontFamily.Cursive }) return this
     val blocked = getStringAnnotations(0, length).filter {
         it.tag == CHAT_LITERAL_TAG || it.tag == "androidx.compose.foundation.text.inlineContent"
     }.sortedBy { it.start }
@@ -26,21 +34,30 @@ internal fun AnnotatedString.withSymbolFontFallback(fonts: SymbolFontFamilies): 
         spanStyles.filter { it.item.fontFamily == FontFamily.Cursive }.forEach {
             addStyle(SpanStyle(fontFamily = fonts.handwriting), it.start, it.end)
         }
-        var offset = 0
         var blockedIndex = 0
-        while (offset < length) {
+        for (cluster in text.textClusterRanges()) {
+            val offset = cluster.first
+            val end = cluster.last + 1
             while (blockedIndex < blocked.size && blocked[blockedIndex].end <= offset) blockedIndex++
             val block = blocked.getOrNull(blockedIndex)
-            if (block != null && offset >= block.start) { offset = block.end; continue }
+            if (block != null && block.start < end) continue
             val cp = Character.codePointAt(text, offset)
-            val end = offset + Character.charCount(cp)
+            // Never force a font on only one half of a joiner sequence or IVS.
+            // Variation selectors and authored combination marks stay with the base.
+            var cursor = offset + Character.charCount(cp)
+            var simpleCluster = true
+            while (cursor < end) {
+                val next = Character.codePointAt(text, cursor)
+                if (!isClusterExtension(next) || next in 0xFE00..0xFE0F || next in 0xE0100..0xE01EF) simpleCluster = false
+                cursor += Character.charCount(next)
+            }
+            if (!simpleCluster) continue
             val family = when (symbolFontRole(cp)) {
                 SymbolFontRole.MATH -> fonts.math
                 SymbolFontRole.SYMBOLS -> fonts.symbols
                 null -> null
             }
             if (family != null) addStyle(SpanStyle(fontFamily = family), offset, end)
-            offset = end
         }
     }.toAnnotatedString()
 }

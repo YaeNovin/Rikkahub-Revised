@@ -11,6 +11,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CategorizedCapabilitiesToolsTest {
+    @Test fun `local font styles are in text discovery and do not change global settings`() = runBlocking {
+        val result = tools().query(TEXT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "inline_font") })["rendering"]!!.jsonObject
+        assertEquals("inline_font", result["renderers"]!!.jsonArray.single().jsonObject["id"]!!.jsonPrimitive.content)
+        assertFalse(result["local_fonts"]!!.jsonObject["changes_global_settings"]!!.jsonPrimitive.boolean)
+        assertFalse("local_fonts" in tools().query(IMAGE_CAPABILITIES_TOOL_NAME)["rendering"]!!.jsonObject)
+    }
     private fun stub(name: String) = Tool(name, "test", execute = { error("Discovery must not execute $name") })
     private fun tools(config: CreativeTextToolSettings = CreativeTextToolSettings(), suggestions: ((Boolean) -> JsonObject)? = null): List<Tool> {
         val assistant = Assistant(enableImageGenerationTool = true, creativeTextTools = config)

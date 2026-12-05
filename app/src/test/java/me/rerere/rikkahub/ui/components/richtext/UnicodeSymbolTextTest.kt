@@ -55,4 +55,11 @@ class UnicodeSymbolTextTest {
         assertNull(parseFontFamily("my-serifish-font"))
         assertEquals("RikkaCaveat,system-ui,RikkaEmoji,sans-serif", ChatFontFamily.HANDWRITING.toProseCssFont())
     }
+
+    @Test fun combiningMarksStayWithTheirBaseAndJoinerOrVariationSequencesAreNotSplit() {
+        val source = AnnotatedString("𝓐\u0301 𝓐\u200d𝔄 𝓐\uDB40\uDD00 →\uFE0E ᚷ\u200dᚨ 𛀆\u3099")
+        val result = source.withSymbolFontFallback(fonts)
+        assertEquals(source.text, result.text)
+        assertEquals(listOf(0 to 3), result.spanStyles.map { it.start to it.end })
+    }
 }

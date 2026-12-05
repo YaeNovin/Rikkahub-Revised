@@ -74,12 +74,13 @@ class RenderingToolsTest {
     @Test fun `old catalog queries cannot silently hide new renderers from discovery guidance`() = runBlocking {
         val list = createRenderingTools().first()
         val model = me.rerere.ai.provider.Model()
-        assertEquals("", list.systemPrompt(model, emptyList()))
+        assertTrue(list.systemPrompt(model, emptyList()).contains(me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance))
+        assertFalse(list.systemPrompt(model, emptyList()).contains("query list_renderers again"))
         val old = me.rerere.ai.ui.UIMessage.assistant("").copy(parts = listOf(UIMessagePart.Tool("old", LIST_RENDERERS_TOOL_NAME, "{}",
             listOf(UIMessagePart.Text("""{"renderers":[]}""")))))
         assertTrue(list.systemPrompt(model, listOf(old)).contains("query list_renderers again"))
         val current = old.copy(parts = listOf(old.getTools().single().copy(output = list.execute(buildJsonObject {}))))
-        assertEquals("", list.systemPrompt(model, listOf(current)))
+        assertFalse(list.systemPrompt(model, listOf(current)).contains("query list_renderers again"))
     }
     private suspend fun Tool.query(input: JsonObject = buildJsonObject {}) =
         Json.parseToJsonElement((execute(input).single() as UIMessagePart.Text).text).jsonObject
