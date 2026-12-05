@@ -78,6 +78,14 @@ Optional toolchain arguments are `--gradle PATH`, `--java-home PATH`,
 `--gradle-user-home PATH`, `--init-script PATH`, and repeated `--tests PATTERN`.
 Pass Gradle task names before options. Build logs are under `build/reports/qa-build/`.
 
+The launcher now budgets Gradle, Lint, JVM tests and Node from available physical
+memory and Windows commit headroom. Kotlin runs in-process, test forks and workers
+are bounded, and a shared-cache lock prevents overlapping launches. Use
+`--print-plan` to inspect the budget, `--heap-mib N` for a deliberate task-specific
+heap, and `python -m unittest discover -s scripts -p test_build_memory.py` to check
+the low-memory and concurrency guards. Raw heap/compiler overrides in older
+wrapper scripts have been removed. See [memory and cleanup guidance](../docs/building.md#内存预算).
+
 Portable environment setup and optional resource-store configuration are
 documented in [the build guide](../docs/building.md). One-time disk migration
 tools and machine-specific reports remain local; do not run another maintainer's
@@ -296,3 +304,33 @@ The script does not access user conversations or clear the installed QA data.
 - `verify-music-renderers.cjs`：`MusicScoreRenderingTest` 生成生产 HTML；离线验证翻页、系统完整性、屏宽重排、MusicXML 功能和声、MEI 定量谱/纽姆谱、逐页 SVG 与整条消息导出。
 - `music-qa.init.gradle`：独立 `.revised.musicqa` Debug 包；合成谱面与常用 QA 数据隔离。
 - `qa_music_renderers.py`：通过 ADB 驱动 `MusicRenderingDeviceTest`，检查深浅色、翻页后整谱 PDF 页数和每页墨迹、Android 原生 XML/MXL 解析与模型附件上下文，收集截图/PDF并恢复亮屏设置。命令与结果见 [音乐学说明](../docs/music-rendering.md)。
+
+### 局部字体与候选测字
+
+- `generate_local_font_catalog.py [--check]`：从单一 manifest 生成/核对 Kotlin 与 CSS，并验证实际随包资源。计划中的 GB/TC 不触发下载或装载。
+- `verify_chinese_font_plan.py --dependencies PATH`：复核 GB/TC Regular、TC Medium 的排除原因、共形字与 41 项 UVS；`--stage-device-assets` 只把已核验字库及 OFL 放入忽略的测试 APK 资产目录。
+- `verify_japanese_font_plan.py --dependencies PATH --dependencies HARFBUZZ_PATH`：复核 Klee One / Hina Mincho Regular 1.100 的原文件、覆盖、NFC/NFD 实际整形、竖排特性和 UVS 缺口；`--stage-device-assets` 只暂存两款原字库及 OFL。`JapaneseFontPlanTest` 生成生产 HTML，`verify-japanese-fonts.cjs` 检查字体实际来源、系统回退、窄屏/主题/缩放和竖排。`qa_japanese_fonts.py --serial SERIAL` 驱动独立包原生及离线 WebView 测试；使用 `japanese-font-qa.init.gradle` 构建，勿与中文 init script 叠加。见[日语 P1](../docs/font-japanese-p1-20261205.md)。
+- `verify-font-foundation.cjs`：读取生产夹具，检查跨 DOM 字簇、Ruby/代码隔离、实际字体、窄屏/深浅色、表格与导出准备。先运行 `LocalFontFoundationPageTest` 生成页面。
+- `qa_font_foundation.py --serial SERIAL`：复用独立包签名/安装和测试框架，应用包固定为 `.revised.fontfoundationqa`；用 `font-foundation-qa.init.gradle` 构建。`capture_font_budget.py --serial SERIAL` 在前台合成文本中采集帧与 PSS，保持与退出后的无效采样分开。见[实施记录](../docs/font-foundation-and-chinese-preparation-20261205.md)。
+
+- `verify-local-fonts.cjs <测试源码根目录>`：读取 `LocalFontStylesTest` 生成的生产页面，检查具体字体 ID、旧 ID 回退、代码隔离、链接、Unicode 与主题组合；见[局部字体说明](../docs/local-font-styles.md)。
+- `test_font_candidates.py`：读取已下载、带 SHA-256 的测试字库，使用 FontTools 检查版本、Unicode cmap/UVS、Big5/HKSCS/JIS 等参考集合、地区字形合并与度量，生成离线测字页面；不下载字库或修改应用资源。
+- `verify-font-candidates.cjs <报告目录>`：离线加载测字页面，核对原文与组合字符不变、PostScript 字体身份和实际字形来源，生成深浅色截图。运行方式与结果见[首轮测字](../docs/font-candidate-testing-20261204.md)及[TC/日文追加测字](../docs/font-tc-japanese-testing-20261204.md)。
+- `test_latin_handwriting.py`：复用字库分析器，添加拉丁参考集合、NFC/NFD、IPA、现代/吠陀天城文语料和 HarfBuzz 整形断言。`verify-latin-handwriting.cjs <报告目录>` 核对深浅色、100%/130% 字号、实际字形来源与布局；见[拉丁手写首轮测字](../docs/font-latin-handwriting-round1-20261204.md)。只使用本机测试依赖，不加入应用。
+- `test_latin_signatures.py`：第二轮 Dancing Script、Great Vibes、Alex Brush 本机测字，覆盖可变字重、连笔/合字/替代字形、NFC/NFD 与花体墨迹边界；`verify-latin-signatures.cjs <报告目录>` 验证实际字体来源、基线、深浅色及 100%/130% 缩放并生成对照图。见[连笔与签名测字报告](../docs/font-latin-signatures-round2-20261205.md)，只读本地字库，不安装到应用或系统。
+- `test_latin_brush.py`：第三轮 Sriracha、Caveat Brush、Courgette 本机测字，复用既有覆盖与 HarfBuzz 分析，追加泰文组合、真实特性开关与墨迹边界。`verify-latin-brush.cjs <报告目录>` 核对 320px/440px、深浅色、100%/130% 字号、实际字体来源及拉丁/泰文基线，生成截图和对照图；见[刷笔与记号笔测字报告](../docs/font-latin-brush-round3-20261205.md)。不下载字体或修改应用资源。
+- `test_latin_calligraphy.py`：第四轮 Beau Rivage、Mea Culpa 本机测字，分开检查默认与装饰字形、越南语 NFC/NFD、连笔与留白。`verify-latin-calligraphy.cjs <报告目录>` 验证 320px/440px、深浅色、100%/130% 字号和真实字体来源，并通过实际 DOM 截图像素检查 `ss01/salt` 边界；复用 Playwright 自带 PNG 读取器。见[华丽书法测字报告](../docs/font-latin-calligraphy-round4-20261205.md)，不修改应用资源。
+- `test_latin_gothic_reference.py`：第五轮 Pirata One、UnifrakturMaguntia、Literata、Alegreya Sans，读取全部静态字重/斜体，测试 Literata 轴边界、历史合字与扩展文字覆盖。`verify-latin-gothic-reference.cjs <报告目录>` 验证实际字体、原生样式、光学尺寸、深浅色和字距下必要/普通合字的区别。见[哥特与扩展拉丁参考测字](../docs/font-latin-gothic-reference-round5-20261205.md)，不修改应用资源或字体映射。
+- `test_historical_font_candidates.py --round 6/7`：使用固定 UCD 18、原字库与既有日文候选，分别完成变体假名混排、Runic 全字符/ZWJ 合字/方向与镜像测字。`verify-historical-font-candidates.cjs <报告目录>` 验证真实字体、选区、竖排滚动、深浅色与窄屏布局，并生成原字库对照图；`--comparison-only` 只重建对照图。见[第六轮](../docs/font-hentaigana-mixing-round6-20261205.md)与[第七轮](../docs/font-runic-round7-20261205.md)。仅使用本地已准备资源，不下载或接入应用。
+
+
+### 正式随包局部字体
+
+- `generate_local_font_catalog.py --check` 验证生产字库及原 OFL 摘要，生成 Kotlin、CSS 和浏览器语言目录。
+- `BundledLocalFontsTest` 生成生产夹具；`verify-bundled-fonts.cjs` 核对四款新字体与 Caveat 的真实来源、纯文本/语言规则、公式和 Emoji 回退、窄屏/深浅色/缩放及选择。
+- `bundled-font-qa.init.gradle` 仅隔离包名，不注入测试字库。`qa_bundled_fonts.py --serial SERIAL` 运行主 APK 中真实字库的原生与 WebView 验证。
+- `verify_chinese_font_plan.py` / `verify_japanese_font_plan.py` 仍可复核原文件；新报告默认写入 `build/bundled-fonts-20261205/`，避免覆盖历史前置证据。
+- `font_cmap.py` 为生成器提供标准库实现的 cmap/UVS 读取；`verify_local_font_glyphs.py --dependencies PATH --dependencies HARFBUZZ_PATH` 使用已有 FontTools/HarfBuzz 独立比对真实 glyph ID，不下载字体。
+- `LocalFontGlyphPolicyTest` 生成区域与覆盖策略夹具，`verify-local-font-glyphs.cjs` 验证实际字体、五种外层语言下的像素稳定性及整段回退。`qa_bundled_fonts.py` 还通过 Android 实际整形核验原字库 SHA-256。见[字形一致性](../docs/local-font-glyph-consistency-20261205.md)。
+
+当前契约见[正式接入记录](../docs/bundled-local-fonts-20261205.md)。早期 `verify-local-fonts.cjs` 的混排断言已按纯文本规则更新，历史测试次数仍属于各自时点。

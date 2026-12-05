@@ -1,6 +1,6 @@
 # 文档索引
 
-更新：2026-12-04。`2.4.8-revised.17` 的[发行说明](release-notes-2.4.8-revised.17.md)和[验证记录](release-verification-2.4.8-revised.17.md)对应本次发布准备；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
+更新：2026-12-05。本轮为[分批源码同步](source-sync-20261205.md)，不发布安装包。`2.4.8-revised.17` 的[发行说明](release-notes-2.4.8-revised.17.md)和[验证记录](release-verification-2.4.8-revised.17.md)保留其正式发布时的范围；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
 
 ## 使用与开发
 
@@ -10,10 +10,11 @@
 | 聊天与上下文 | [聊天入口](chat-entry-improvements.md)、[上下文与记忆](context-memory-upgrade.md)、[聊天建议](chat-suggestions-upgrade.md)、[记忆提取](memory-extraction-only.md)、[记忆身份与可读性](memory-identity-and-readability.md) |
 | 富文本与链接 | [渲染总览](rendering-components.md)、[原生表格](markdown-tables.md)、[引用与按需加载](citation-links-and-network-loading-20261128.md)、[链接与图片操作](chat-links-and-image-tools.md)、[图片导出](chat-image-export.md)、[HEX 与引号](chat-inline-hex-and-quote-highlights.md)、[GitHub 仓库卡片](github-repository-cards.md) |
 | 语言、文学与符号 | [语言学](linguistic-rendering.md)、[文学正文与校勘](academic-prose-rendering.md)、[Emoji 与字体](symbol-typography.md)、[趣味文字规则](tracery-rendering.md)、[聊天候选与离线文字生成](creative-text-in-chat.md)、[Lexiconlang 修正与接入](lexiconlang-integration.md) |
+| 字体选型与接入 | [测字总览](font-audit-overview-20261205.md)、[27 家族清单](font-audit-inventory-20261205.md)、[接入方向](font-integration-roadmap-20261205.md)、[待处理事项](font-audit-backlog-20261205.md)、[当前局部字体](local-font-styles.md)、[共享汉字的字形一致性](local-font-glyph-consistency-20261205.md) |
 | 音乐与科学 | [乐谱与 PDF](music-rendering.md)、[科学数据与天文图表](astronomy-rendering.md)、[离线星图](offline-sky-rendering.md)、[图像交互与验证](renderer-interaction-review-20261201.md) |
 | 图形与安全 | [WebView](webview-rendering.md)、[HTML 策略](rendering-tools-and-html-policy.md)、[数学与法阵](math-plot-and-sigil.md)、[纹样](procedural-patterns.md)、[特效预算](decorative-effects-and-performance.md)、[几何手势](geometry-background-and-gestures.md) |
 | 外观 | [文字配色](text-color-modes.md)、[液态玻璃](liquid-glass.md)、[背景与输入栏](background-composer-fixes.md)、[云母与聊天控件](mica-background-and-floating-chat-controls.md)、[代码原色](highlight-original-palette-and-comments.md) |
-| 模型与搜索 | [模型名称识别](model-name-and-dark-text.md)、[模型协议](model-protocol-adaptation-20261118.md)、[官方供应商参数](official-provider-audit-20261118.md)、[自定义搜索](custom-search-service.md)、[Gemini 工具与豆包密钥](gemini-assistant-tools-and-doubao-keys.md) |
+| 模型与搜索 | [模型覆盖审阅](model-coverage-review-20261205.md)、[42 型号验证矩阵](model-coverage-matrix-20261205.json)、[模型名称识别](model-name-and-dark-text.md)、[模型协议](model-protocol-adaptation-20261118.md)、[官方供应商参数](official-provider-audit-20261118.md)、[自定义搜索](custom-search-service.md)、[Gemini 工具与豆包密钥](gemini-assistant-tools-and-doubao-keys.md) |
 | 图片、媒体与语音 | [图片参数](lingke-image26-shared-parameters.md)、[图片接口与决策模型](image-api-decision-model-and-prompt-fixes.md)、[视频配置](video-provider-setup.md)、[Gemini Responses 音视频](gemini-responses-media.md)、[语音服务](speech-services.md) |
 | 工具与世界书 | [分类能力查询与娱乐开关](assistant-tool-discovery.md)、[交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
 | 日志 | [日志设计](logging-reliability.md)、[日志重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md) |
@@ -29,6 +30,7 @@
 - [Markdown/GFM 覆盖](markdown-gfm-rendering-audit-20261120.md)、[上游同步](markdown-upstream-sync-review-20261119.md)、[渲染路线](rendering-roadmap-20261120.md)、[分学科路线](subject-rendering-roadmap-20261120.md)、[学科讨论](subject-rendering-discussion-20261129.md)。
 - [长期方向](long-term-evolution-review-20261122.md)、[服务与功能目录](long-term-feature-and-service-catalog-20261122.md)、[符号与代码预览讨论](symbol-typography.md)、[命名语言与趣味文字本机验证](text-generators-evaluation-20261203.md)。
 - [开发基线实施](development-baseline-alignment-20261119.md)、[上游组件集成](upstream-component-migration.md)、[早期 Web 链路审阅](web-access-webui-review.md)。
+- [字体测字总览](font-audit-overview-20261205.md)、[P0 与简繁中文](font-foundation-and-chinese-preparation-20261205.md)、[日语 Klee One / Hina Mincho P1](font-japanese-p1-20261205.md)、[字体待办](font-audit-backlog-20261205.md)、[中文/日语正式接入](bundled-local-fonts-20261205.md)。
 
 </details>
 

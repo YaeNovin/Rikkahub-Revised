@@ -8,6 +8,14 @@ in Android application packages.
 
 ## Bundled Assets
 
+### Provider icons (2026-12-04)
+
+`icons/tencent-color.svg`, `icons/kling-color.svg`, and `icons/bailian-color.svg` come unmodified from
+`@lobehub/icons-static-svg` **1.107.0** (MIT). The fixed npm archive integrity
+and file hashes are recorded in `icons/lobehub-additions.json`; the original
+copyright and MIT terms are bundled in `icons/LobeHub-LICENSE.txt`.
+Source: [LobeHub Icons](https://github.com/lobehub/lobe-icons/tree/979a584b5e04a0354532c3ec296092ce57d9a9c9).
+
 ### Offline text-generation tools (2026-12-03)
 
 `@dropecho/langgen` **0.7.1** is bundled as its original ESM distribution under
@@ -303,3 +311,20 @@ as `verovio-6.4.1-GPL-3.0.txt` and `verovio-6.4.1-LGPL-3.0.txt`. The main app's 
 and Android build files permit rebuilding a separate install with modified assets;
 no library hash check prevents replacement. Preserve these notices, corresponding
 source access and build instructions with any future binary distribution.
+
+
+## Bundled Chinese and Japanese local fonts (2026-12-05)
+
+The app includes unmodified Regular 400 originals of LXGW WenKai GB 1.530,
+LXGW WenKai TC 1.530, Klee One 1.100 and Hina Mincho 1.100 under SIL OFL 1.1.
+Each original license is packaged next to its TTF as `<font-file>.OFL.txt` in
+`html/renderers/fonts/`. Copyright and reserved font names remain in those
+original notices; no subsetting, renaming or glyph editing is performed.
+
+Exact versions, sources, file sizes, SHA-256 hashes and license hashes are recorded
+in [local-fonts-manifest.json](../app/src/main/assets/html/renderers/local-fonts-manifest.json).
+Klee/Hina use the pinned Google Fonts revision
+`3e6a55cf5c3a745ae5a90fef4229e9bcb8f1352a`; LXGW files use the recorded v1.530
+release assets. Caveat and the existing symbol/Emoji fonts keep their previous
+sources and licenses. See the [integration guide](bundled-local-fonts-20261205.md)
+for language/content restrictions and known glyph limitations.
