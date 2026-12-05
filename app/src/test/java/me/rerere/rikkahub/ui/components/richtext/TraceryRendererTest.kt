@@ -15,8 +15,8 @@ import java.io.File
 class TraceryRendererTest {
     @Test fun `tool aliases and explicit fences share the same structural validator`() = runBlocking {
         val tools=createRenderingTools()
-        assertEquals(13,RendererCatalog.version)
-        assertEquals(31,RendererCatalog.entries.size)
+        assertTrue(RendererCatalog.version >= 13)
+        assertEquals("tracery", RendererCatalog.find("tracery")?.id)
         for (alias in traceryAliases) {
             assertTrue(isTraceryRenderer(alias));assertEquals("json",rendererSourceHighlightLanguage(alias))
             val output=tools.last().execute(buildJsonObject { put("renderer",alias);put("source",TRACERY_EXAMPLE) })

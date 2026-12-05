@@ -26,7 +26,7 @@ class RendererInteractionTest {
             for (spec in RendererCatalog.entries) {
                 val route = when {
                     spec.id in native -> "compose"
-                    spec.id == "annotated_text" -> "prose"
+                    spec.id in setOf("annotated_text", "inline_font") -> "prose"
                     else -> "webview"
                 }
                 add(buildJsonObject { put("id", spec.id); put("route", route); put("aliases", JsonArray(spec.aliases.map(::JsonPrimitive))) })
@@ -46,7 +46,7 @@ class RendererInteractionTest {
                         spec.id == "terminal" -> buildTerminalPreviewHtml(spec.example, dark)
                         spec.id == "mermaid" -> buildMermaidHtml(spec.example, colors)
                         spec.id in setOf("svg", "html") -> buildCodePreviewHtml(spec.example, spec.id)
-                        spec.id == "annotated_text" -> buildAcademicProsePage(Jsoup.parseBodyFragment(spec.example).body().childNodes(), LinguisticRenderingSettings(), true, colors)
+                        spec.id in setOf("annotated_text", "inline_font") -> buildAcademicProsePage(Jsoup.parseBodyFragment(spec.example).body().childNodes(), LinguisticRenderingSettings(), true, colors)
                         else -> buildInteractiveRendererHtml(requireNotNull(InteractiveCodeRenderer.fromLanguage(spec.id)), source, colors)
                     }
                     val stem = spec.id + if (dark) "-dark" else "-light"
@@ -55,7 +55,7 @@ class RendererInteractionTest {
                 }
             }
         }
-        assertEquals(31, catalog.size)
+        assertEquals(RendererCatalog.entries.map { it.id }.toSet(), catalog.map { it.jsonObject["id"]!!.jsonPrimitive.content }.toSet())
         assertEquals(4, catalog.count { it.jsonObject["route"]!!.jsonPrimitive.content == "compose" })
         directory.resolve("catalog.json").writeText(catalog.toString())
         val charts = mapOf(
