@@ -56,7 +56,25 @@ internal fun JsonObject.withNewOfficialModelOptions(params: TextGenerationParams
             })
         }
     }
-    val thinking = (body["enable_thinking"] as? JsonPrimitive)?.booleanOrNull ?: params.reasoningLevel.isEnabled
+    if (qwen4 && responses) {
+        val reasoning = body["reasoning"] as? JsonObject
+        val requested = (reasoning?.get("effort") as? JsonPrimitive)?.contentOrNull
+        val enabled = (body["enable_thinking"] as? JsonPrimitive)?.booleanOrNull ?: params.reasoningLevel.isEnabled
+        val effort = when (requested) {
+            "none" -> "none"
+            "minimal", "low" -> "low"
+            "xhigh", "max" -> "xhigh"
+            "medium", "high" -> "high"
+            else -> if (enabled) "high" else "none"
+        }
+        body["reasoning"] = JsonObject(reasoning.orEmpty() + ("effort" to JsonPrimitive(effort)))
+        body.remove("enable_thinking")
+        body.remove("thinking_budget")
+        body.remove("reasoning_effort")
+    }
+    val thinking = if (qwen4 && responses)
+        ((body["reasoning"] as? JsonObject)?.get("effort") as? JsonPrimitive)?.contentOrNull != "none"
+        else (body["enable_thinking"] as? JsonPrimitive)?.booleanOrNull ?: params.reasoningLevel.isEnabled
     val limit = if (gpt62) 128_000 else if (thinking) 262_144 else 131_072
     val keys = if (responses) listOf("max_output_tokens") else listOf("max_completion_tokens", "max_tokens")
     keys.forEach { key -> (body[key] as? JsonPrimitive)?.intOrNull?.let { body[key] = JsonPrimitive(it.coerceIn(1, limit)) } }

@@ -1,12 +1,11 @@
 package me.rerere.ai.provider.providers.openai
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonObjectBuilder
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.*
+import me.rerere.ai.core.ReasoningLevel
+import me.rerere.ai.provider.providers.claude.isClaudeHaiku55
+import me.rerere.ai.provider.providers.claude.resolveClaudeModelParameterSupport
+import me.rerere.ai.provider.providers.google.gemini4DefaultThinking
+import me.rerere.ai.provider.providers.google.gemini4ThinkingLevels
 import me.rerere.ai.provider.ClaudeResponseFormat
 import me.rerere.ai.provider.ClaudeToolChoice
 import me.rerere.ai.provider.GeminiResponseMimeType
@@ -97,3 +96,47 @@ private fun JsonObjectBuilder.putCompatibleResponseFormat(
 private fun parseSchema(raw: String): JsonObject? = raw
     .takeIf(String::isNotBlank)
     ?.let { runCatching { Json.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+
+/** Relays retain their actual deployment IDs, but still need the underlying model's limits. */
+internal fun JsonObject.withCompatibleCurrentClaudeOptions(params: TextGenerationParams, responses: Boolean): JsonObject {
+    val support = resolveClaudeModelParameterSupport(params.model.parameterModelId())
+    val limit = support.maximumOutputTokens ?: return this
+    val fields = toMutableMap()
+    listOf("temperature", "top_p", "top_k", "service_tier").forEach(fields::remove)
+    val key = if (responses) "max_output_tokens" else if ("max_completion_tokens" in fields) "max_completion_tokens" else "max_tokens"
+    (fields[key] as? JsonPrimitive)?.intOrNull?.let { fields[key] = JsonPrimitive(it.coerceIn(1, limit)) }
+    val reasoning = fields["reasoning"] as? JsonObject
+    val requested = (if (responses) reasoning?.get("effort") else fields["reasoning_effort"] as? JsonPrimitive)
+        ?.let { (it as? JsonPrimitive)?.contentOrNull }
+    val effort = when (requested) {
+        "none" -> if (support.requiresAdaptiveThinking) support.defaultEffort else "none"
+        "low", "medium", "high", "xhigh", "max" -> requested
+        "minimal" -> "low"
+        null -> when (params.reasoningLevel) {
+            ReasoningLevel.AUTO -> null
+            ReasoningLevel.OFF -> if (support.requiresAdaptiveThinking) support.defaultEffort else "none"
+            ReasoningLevel.MINIMAL -> "low"
+            else -> params.reasoningLevel.effort
+        }
+        else -> support.defaultEffort
+    }
+    if (effort != null) {
+        if (responses) fields["reasoning"] = JsonObject(reasoning.orEmpty() + ("effort" to JsonPrimitive(effort)))
+        else fields["reasoning_effort"] = JsonPrimitive(effort)
+    }
+    if (!support.supportsForcedToolChoice && (fields["tool_choice"] == JsonPrimitive("required") || fields["tool_choice"] is JsonObject))
+        fields["tool_choice"] = JsonPrimitive("auto")
+    return JsonObject(fields)
+}
+
+internal fun JsonObject.withCompatibleGemini4ResponsesOptions(params: TextGenerationParams): JsonObject {
+    if (!params.model.isGemini4Model()) return this
+    val reasoning = this["reasoning"] as? JsonObject
+    val requested = (reasoning?.get("effort") as? JsonPrimitive)?.contentOrNull
+    val effort = requested?.takeIf { it in params.model.gemini4ThinkingLevels() }
+        ?: params.reasoningLevel.effort.takeIf { it in params.model.gemini4ThinkingLevels() }
+        ?: params.model.gemini4DefaultThinking()
+    return JsonObject(filterKeys { it !in setOf("temperature", "top_p", "top_k", "n", "presence_penalty",
+        "frequency_penalty", "cachedContent", "cached_content", "reasoning_effort") } +
+        ("reasoning" to JsonObject(reasoning.orEmpty() + ("effort" to JsonPrimitive(effort)))))
+}

@@ -46,7 +46,7 @@ class ModernVendorRequestTest {
         for (id in listOf("MiniMax-M3.1-Flash", "glm-5.3", "glm-5.3-flash", "kimi-k3.1-pro")) {
             val body = request(Model(modelId = id), ReasoningLevel.OFF)
             assertEquals("low", body["reasoning_effort"]!!.jsonPrimitive.content)
-            assertEquals(1_000_000, inferContextWindowTokens(id))
+            assertEquals(if (id.startsWith("kimi")) 1_048_576 else 1_000_000, inferContextWindowTokens(id))
         }
     }
 

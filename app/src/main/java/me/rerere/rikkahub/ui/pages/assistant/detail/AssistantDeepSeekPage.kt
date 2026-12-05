@@ -16,6 +16,7 @@ import me.rerere.rikkahub.ui.components.ui.LargeFlexibleTopAppBar
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +35,8 @@ import me.rerere.ai.provider.DeepSeekImageDetail
 import me.rerere.ai.provider.DeepSeekOptionalToggle
 import me.rerere.ai.provider.DeepSeekResponseFormat
 import me.rerere.ai.provider.DeepSeekToolChoice
+import me.rerere.ai.provider.DeepSeekExperimentalMode
+import me.rerere.ai.provider.providers.openai.supportsDeepSeekFim
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.parameterModelId
 import me.rerere.ai.provider.providers.openai.isOfficialDeepSeekHost
@@ -100,6 +103,9 @@ fun AssistantDeepSeekPage(id: String) {
             isAnthropic = isAnthropic,
             route = route,
             supportsVision = support.supportsVision,
+            betaEnabled = enabled && officialEndpoint && openAIProvider != null && !isResponses,
+            supportsFim = model?.supportsDeepSeekFim() == true,
+            thinkingEnabled = assistant.reasoningLevel.isEnabled,
             unavailableMessage = unavailableMessage,
             onUpdate = vm::update,
         )
@@ -115,6 +121,9 @@ private fun AssistantDeepSeekContent(
     isAnthropic: Boolean,
     route: ParameterRequestRoute?,
     supportsVision: Boolean,
+    betaEnabled: Boolean,
+    supportsFim: Boolean,
+    thinkingEnabled: Boolean,
     unavailableMessage: String?,
     onUpdate: (Assistant) -> Unit,
 ) {
@@ -154,6 +163,54 @@ private fun AssistantDeepSeekContent(
             modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("实验性参数（Beta）", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                    Text(if (betaEnabled) "启用后，本次请求使用 DeepSeek 官方 Beta 接口。配置只影响此助手，默认保持普通对话。"
+                        else "Beta 功能仅适用于 DeepSeek 官方端点的 Chat Completions 协议；其他协议与第三方端点保留普通请求。")
+                    FormItem(label = { Text("补全方式（实验性）") }) {
+                        Select(options = DeepSeekExperimentalMode.entries.filter { it != DeepSeekExperimentalMode.FIM || supportsFim },
+                            selectedOption = options.experimentalMode,
+                            onOptionSelected = { mode -> update { it.copy(experimentalMode = mode) } }, enabled = betaEnabled,
+                            optionToString = { when (it) { DeepSeekExperimentalMode.CHAT -> "普通对话"; DeepSeekExperimentalMode.PREFIX -> "前缀续写（Beta）"; DeepSeekExperimentalMode.FIM -> "FIM 中间补全（Beta）" } },
+                            modifier = Modifier.fillMaxWidth())
+                    }
+                    if (options.experimentalMode == DeepSeekExperimentalMode.FIM) {
+                        Text("FIM 只发送最新用户消息中的文字作为 prompt，不带系统提示、历史消息、媒体或工具。当前官方型号为 deepseek-flash / deepseek-v4-pro，回复显示服务端返回的补全文本。")
+                        if (!supportsFim) ParameterWarningText("当前型号不支持 FIM，请切回普通对话或选择官方支持的型号。")
+                        OutlinedTextField(value = options.fimSuffix, onValueChange = { value -> update { it.copy(fimSuffix = value) } },
+                            label = { Text("补全后缀 suffix（可选）") }, enabled = betaEnabled && supportsFim,
+                            supportingText = { Text("保留原始空格与换行；模型补全最新用户文字与此后缀之间的内容。") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                        FormItem(label = { Text("回显 prompt（echo，实验性）") }, description = { Text("开启后同时返回 prompt；不能与后缀或 logprobs 一起使用。") }) {
+                            Switch(checked = options.fimEcho, onCheckedChange = { value -> update { it.copy(fimEcho = value) } }, enabled = betaEnabled && supportsFim)
+                        }
+                        DeepSeekIntegerItem(title = "FIM logprobs（可选）", description = "返回 0–20 个候选 Token 的对数概率。与聊天 logprobs 的布尔值独立。",
+                            warning = "概率数据可在请求日志中查看，正文仅展示文字。", value = options.fimLogProbs,
+                            enabled = betaEnabled && supportsFim, onValueChange = { value -> update { it.copy(fimLogProbs = value) } })
+                        DeepSeekStopSequencesItem(values = options.stopSequences, enabled = betaEnabled && supportsFim,
+                            onValueChange = { value -> update { it.copy(stopSequences = value) } })
+                        if (options.fimEcho && (options.fimSuffix.isNotEmpty() || options.fimLogProbs != null))
+                            ParameterWarningText("echo 与 suffix / logprobs 冲突，请关闭 echo 或清空后两项；冲突请求不会发送。")
+                    } else {
+                        FormItem(label = { Text("严格工具调用 strict（实验性）") }, description = {
+                            Text("为本轮全部函数启用严格 Schema。含可选字段或不支持约束时整组回退为普通调用，保持 ask_user 等工具原有语义；不会自动把可选参数改成必填。")
+                        }) {
+                            Switch(checked = options.strictToolCalls, onCheckedChange = { value -> update { it.copy(strictToolCalls = value) } }, enabled = betaEnabled)
+                        }
+                        if (options.experimentalMode == DeepSeekExperimentalMode.PREFIX) {
+                            OutlinedTextField(value = options.assistantPrefix, onValueChange = { value -> update { it.copy(assistantPrefix = value) } },
+                                label = { Text("回复前缀（实验性）") }, enabled = betaEnabled,
+                                supportingText = { Text("在完整上下文末尾加入 assistant 前缀。已有末尾 assistant 消息时续写该消息，不覆盖历史。") },
+                                minLines = 3, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(value = options.reasoningPrefix, onValueChange = { value -> update { it.copy(reasoningPrefix = value) } },
+                                label = { Text("思考前缀 reasoning_content（可选）") }, enabled = betaEnabled && thinkingEnabled,
+                                supportingText = { Text("仅用于新加的前缀消息，思考关闭时不发送；不会替换历史思考内容。") },
+                                minLines = 3, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+            if (!betaEnabled || options.experimentalMode != DeepSeekExperimentalMode.FIM) {
             Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
                 DeepSeekSelectItem(
                     title = stringResource(R.string.assistant_deepseek_tool_choice),
@@ -264,6 +321,7 @@ private fun AssistantDeepSeekContent(
                     label = { it.displayName() },
                     onSelected = { value -> update { it.copy(imageDetail = value) } },
                 )
+            }
             }
         }
     }

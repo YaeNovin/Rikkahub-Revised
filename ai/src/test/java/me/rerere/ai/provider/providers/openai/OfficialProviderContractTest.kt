@@ -93,7 +93,7 @@ class OfficialProviderContractTest {
 
     @Test fun `GLM Responses normalizes native effort output cap and tool choice`() {
         val setting = ProviderSetting.OpenAI(baseUrl = "https://open.bigmodel.cn/api/paas/v4", useResponseApi = true)
-        for ((level, expected) in listOf(ReasoningLevel.OFF to "none", ReasoningLevel.LOW to "high", ReasoningLevel.MAX to "max")) {
+        for ((level, expected) in listOf(ReasoningLevel.OFF to "low", ReasoningLevel.LOW to "low", ReasoningLevel.MAX to "max")) {
             val body = ResponseAPI(OkHttpClient()).buildRequestBody(setting, listOf(UIMessage.user("hello")),
                 TextGenerationParams(model("glm-5.3"), tools = listOf(tool), reasoningLevel = level, maxTokens = 1_000_000,
                     openAIOptions = OpenAIGenerationOptions(toolChoice = OpenAIToolChoice.REQUIRED)), false)

@@ -39,6 +39,7 @@ import me.rerere.ai.provider.officialChatVendor
 import me.rerere.ai.provider.OfficialChatVendor
 import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.modernVendorModel
+import me.rerere.ai.provider.hunyuanModel
 import me.rerere.ai.provider.isMiniMaxM3
 import me.rerere.ai.provider.supportsFunctionCalling
 import me.rerere.ai.provider.ModelAbility
@@ -178,13 +179,13 @@ class ChatCompletionsAPI(
             )
 
         val request = Request.Builder()
-            .url("${providerSetting.baseUrl}${providerSetting.chatCompletionsPath}")
+            .url(providerSetting.deepSeekCompletionUrl(params))
             .tag(
                 ProviderRequestDiagnostics::class.java,
                 requestBody.openAIRequestDiagnostics(
                     providerSetting = providerSetting,
                     operation = ProviderRequestOperation.TEXT_GENERATION,
-                    api = "chat_completions",
+                    api = if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) "fim_completions" else "chat_completions",
                     requestId = params.requestId,
                 ),
             )
@@ -214,7 +215,13 @@ class ChatCompletionsAPI(
         val model = bodyJson["model"]?.jsonPrimitive?.contentOrNull ?: ""
         val choice = bodyJson["choices"]?.jsonArray?.get(0)?.jsonObject ?: error("choices is null")
 
-        val message = choice["message"]?.jsonObject ?: throw Exception("message is null")
+        val rawMessage = if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) {
+            buildJsonObject { put("role", "assistant"); put("content", choice["text"]?.jsonPrimitive?.contentOrNull.orEmpty()) }
+        } else choice["message"]?.jsonObject ?: throw Exception("message is null")
+        val prefix = providerSetting.deepSeekDisplayPrefix(params, messages, requestBody)
+        val returnedText = rawMessage["content"]?.jsonPrimitiveOrNull?.contentOrNull.orEmpty()
+        val message = if (prefix.isEmpty() || returnedText.isEmpty() || returnedText.startsWith(prefix)) rawMessage
+            else JsonObject(rawMessage + ("content" to JsonPrimitive(prefix + returnedText)))
         val finishReason = choice["finish_reason"]
             ?.jsonPrimitive
             ?.content
@@ -243,13 +250,13 @@ class ChatCompletionsAPI(
         )
 
         val request = Request.Builder()
-            .url("${providerSetting.baseUrl}${providerSetting.chatCompletionsPath}")
+            .url(providerSetting.deepSeekCompletionUrl(params))
             .tag(
                 ProviderRequestDiagnostics::class.java,
                 requestBody.openAIRequestDiagnostics(
                     providerSetting = providerSetting,
                     operation = ProviderRequestOperation.STREAM_TEXT,
-                    api = "chat_completions",
+                    api = if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) "fim_completions" else "chat_completions",
                     requestId = params.requestId,
                 ),
             )
@@ -265,7 +272,10 @@ class ChatCompletionsAPI(
         // just for debugging response body
         // Raw network content is not written to stdout.
 
-        val decoder = ChatCompletionsStreamDecoder()
+        val decoder = ChatCompletionsStreamDecoder(
+            fim = providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM,
+            textPrefix = providerSetting.deepSeekDisplayPrefix(params, messages, requestBody),
+        )
 
         fun sendChunks(chunks: Iterable<StreamChunk>) {
             chunks.forEach { chunk ->
@@ -339,6 +349,10 @@ class ChatCompletionsAPI(
         providerSetting: ProviderSetting.OpenAI,
         stream: Boolean = false,
     ): JsonObject {
+        if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) {
+            providerSetting.deepSeekCompletionUrl(params) // Validate the route before replacing the body.
+            return buildDeepSeekFimRequest(messages, params, stream)
+        }
         val host = providerSetting.baseUrl.toHttpUrl().host
         val isOpenRouter = host == "openrouter.ai"
         val parameterModelId = params.model.parameterModelId()
@@ -357,7 +371,8 @@ class ChatCompletionsAPI(
                 buildMessages(
                     messages = messages,
                     includeHistoryReasoning = providerSetting.includeHistoryReasoning ||
-                        officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MIMO,
+                        officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MIMO ||
+                        (me.rerere.ai.provider.isTencentTokenHub(providerSetting.baseUrl) && params.model.hunyuanModel() != null),
                     includeOpenRouterReasoningDetails = isOpenRouter,
                     supportInputModalities = params.model.inputModalities,
                     deepSeekImageDetail = params.deepSeekImageDetail(),
@@ -710,6 +725,7 @@ class ChatCompletionsAPI(
             }
         }.mergeCustomBody(params.customBody).withModernVendorOptions(params, "chat").withMiniMaxOptions(params, "chat")
             .withNewOfficialModelOptions(params, host, responses = false)
+            .withCompatibleCurrentClaudeOptions(params, responses = false)
             .withOfficialChatContract(providerSetting, params, responses = false).let { body ->
             if (params.model.isGemini4Model()) {
                 val level = resolveReasoningLevelSupport(params.model, providerSetting).coerce(params.reasoningLevel)
@@ -718,7 +734,7 @@ class ChatCompletionsAPI(
                 if (host == "openrouter.ai") JsonObject(filtered + ("reasoning" to buildJsonObject { put("effort", effort) }))
                 else JsonObject(filtered + ("reasoning_effort" to JsonPrimitive(effort)))
             } else body
-        }
+        }.withDeepSeekExperimentalOptions(providerSetting, params)
     }
 
     private fun isModelAllowTemperature(params: TextGenerationParams): Boolean {
@@ -974,7 +990,7 @@ class ChatCompletionsAPI(
                             }
 
                             is UIMessagePart.Video -> if (qwenVideoInput) {
-                                val videoUrl = if (part.url.startsWith("https://") || part.url.startsWith("http://") || part.url.startsWith("data:")) part.url
+                                val videoUrl = if (part.url.startsWith("https://") || part.url.startsWith("http://") || part.url.startsWith("data:") || part.url.startsWith("mm_file://")) part.url
                                     else part.encodeBase64().getOrThrow().base64
                                 add(buildJsonObject {
                                     put("type", "video_url")

@@ -16,6 +16,11 @@ data class ClaudeModelParameterSupport(
     val supportsSamplingParameters: Boolean,
     val supportsStructuredOutput: Boolean,
     val supportsForcedToolChoice: Boolean,
+    val supportsFastMode: Boolean = false,
+    val supportsBetweenTools: Boolean = false,
+    val supportsBindingControls: Boolean = false,
+    val defaultEffort: String? = null,
+    val maximumOutputTokens: Int? = null,
 )
 
 fun resolveClaudeModelParameterSupport(modelId: String): ClaudeModelParameterSupport {
@@ -34,7 +39,7 @@ fun resolveClaudeModelParameterSupport(modelId: String): ClaudeModelParameterSup
             version == ClaudeVersion(4, 1) ||
             version == ClaudeVersion(4, 5) ||
             version?.atLeast(4, 6) == true
-        "haiku" -> version == ClaudeVersion(4, 5)
+        "haiku" -> version == ClaudeVersion(4, 5) || version == ClaudeVersion(5, 5)
         else -> false
     }
     val supportsAdaptiveThinking = available && (
@@ -45,14 +50,17 @@ fun resolveClaudeModelParameterSupport(modelId: String): ClaudeModelParameterSup
     val supportsManualThinking = available && !supportsAdaptiveThinking
     val is47OrLater = version?.atLeast(4, 7) == true
     val isVersion5OrLater = version?.major?.let { it >= 5 } == true
+    val is55 = version == ClaudeVersion(5, 5) && family in setOf("opus", "sonnet", "haiku")
+    val is52 = version == ClaudeVersion(5, 2) && family in setOf("fable", "mythos")
     val supportsEffort = available && (
         supportsAdaptiveThinking ||
             (family == "opus" && version == ClaudeVersion(4, 5))
         )
     val supportsXHighEffort = available && when (family) {
-        "fable" -> isVersion5OrLater
+        "fable", "mythos" -> isVersion5OrLater
         "opus" -> isVersion5OrLater || is47OrLater
         "sonnet" -> isVersion5OrLater
+        "haiku" -> version == ClaudeVersion(5, 5)
         else -> false
     }
 
@@ -60,22 +68,31 @@ fun resolveClaudeModelParameterSupport(modelId: String): ClaudeModelParameterSup
         available = available,
         supportsAdaptiveThinking = supportsAdaptiveThinking,
         requiresAdaptiveThinking = supportsAdaptiveThinking &&
-            family == "fable" && version?.major == 5,
+            ((family in setOf("fable", "mythos") && version?.major == 5) || (family == "opus" && is55)),
         supportsManualThinking = supportsManualThinking,
         supportsEffort = supportsEffort,
         supportsXHighEffort = supportsXHighEffort,
         supportsMaxEffort = supportsAdaptiveThinking,
         supportsServiceTier = supportsAdaptiveThinking && !(
-            (family == "opus" || family == "sonnet") && isVersion5OrLater
+            ((family == "opus" || family == "sonnet" || family == "haiku") && isVersion5OrLater) || is52
             ),
         supportsInferenceGeo = supportsAdaptiveThinking,
         supportsSamplingParameters = available && version == ClaudeVersion(4, 6),
         supportsStructuredOutput = available,
         supportsForcedToolChoice = available && !(
-            (family == "fable" || family == "mythos") && version == ClaudeVersion(5, 1)
+            ((family == "fable" || family == "mythos") && version?.atLeast(5, 1) == true) ||
+                (family in setOf("opus", "sonnet") && is55)
             ),
+        supportsFastMode = is52 || (family == "opus" && is55),
+        supportsBetweenTools = family == "sonnet" && is55,
+        supportsBindingControls = is55 || is52,
+        defaultEffort = if (is55 && family in setOf("opus", "haiku")) "medium" else "high".takeIf { supportsEffort },
+        maximumOutputTokens = 128_000.takeIf { is55 || is52 },
     )
 }
+
+fun isClaudeHaiku55(modelId: String): Boolean = parseClaudeModel(modelId.normalizedClaudeModelId())
+    ?.let { it.family == "haiku" && it.version == ClaudeVersion(5, 5) } == true
 
 internal fun resolveAnthropicReasoningEffort(
     modelId: String,

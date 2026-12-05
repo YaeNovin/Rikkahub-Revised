@@ -215,6 +215,7 @@ data class TextGenerationParams(
     val geminiOptions: GeminiGenerationOptions = GeminiGenerationOptions(),
     val claudeOptions: ClaudeGenerationOptions = ClaudeGenerationOptions(),
     val miniMaxOptions: MiniMaxGenerationOptions = MiniMaxGenerationOptions(),
+    val hunyuanOptions: HunyuanGenerationOptions = HunyuanGenerationOptions(),
     val customHeaders: List<CustomHeader> = emptyList(),
     val customBody: List<CustomBody> = emptyList(),
     val requestId: String? = null,
@@ -231,7 +232,17 @@ data class ClaudeGenerationOptions(
     val thinkingDisplay: ClaudeThinkingDisplay = ClaudeThinkingDisplay.SUMMARIZED,
     val responseFormat: ClaudeResponseFormat = ClaudeResponseFormat.AUTO,
     val responseJsonSchema: String = "",
+    val speed: ClaudeSpeed = ClaudeSpeed.DEFAULT,
+    val thinkingMode: ClaudeThinkingMode = ClaudeThinkingMode.AUTO,
+    val prefixMismatch: ClaudePrefixMismatch = ClaudePrefixMismatch.DEFAULT,
 )
+
+@Serializable
+enum class ClaudeSpeed(val apiValue: String?) { DEFAULT(null), STANDARD("standard"), FAST("fast") }
+@Serializable
+enum class ClaudeThinkingMode { AUTO, ADAPTIVE, BETWEEN_TOOLS }
+@Serializable
+enum class ClaudePrefixMismatch(val apiValue: String?) { DEFAULT(null), ERROR("error"), DROP_BLOCK("drop_block") }
 
 @Serializable
 enum class ClaudeServiceTier(val apiValue: String?) {
@@ -375,7 +386,17 @@ data class DeepSeekGenerationOptions(
     val topLogProbs: Int? = null,
     val userId: String = "",
     val imageDetail: DeepSeekImageDetail = DeepSeekImageDetail.AUTO,
+    val experimentalMode: DeepSeekExperimentalMode = DeepSeekExperimentalMode.CHAT,
+    val strictToolCalls: Boolean = false,
+    val assistantPrefix: String = "",
+    val reasoningPrefix: String = "",
+    val fimSuffix: String = "",
+    val fimEcho: Boolean = false,
+    val fimLogProbs: Int? = null,
 )
+
+@Serializable
+enum class DeepSeekExperimentalMode { CHAT, PREFIX, FIM }
 
 @Serializable
 enum class DeepSeekOptionalToggle(val apiValue: Boolean?) {
@@ -425,7 +446,12 @@ data class OpenAIGenerationOptions(
     val frequencyPenalty: Float? = null,
     val seed: Long? = null,
     val stopSequences: List<String> = emptyList(),
+    val glmPreservedThinking: VendorOptionalToggle = VendorOptionalToggle.AUTO,
+    val glmToolStream: VendorOptionalToggle = VendorOptionalToggle.AUTO,
 )
+
+@Serializable
+enum class VendorOptionalToggle(val apiValue: Boolean?) { AUTO(null), ENABLED(true), DISABLED(false) }
 
 @Serializable
 enum class OpenAIResponseFormat(val apiValue: String?) { AUTO(null), TEXT("text"), JSON_OBJECT("json_object"), JSON_SCHEMA("json_schema") }
@@ -492,6 +518,7 @@ data class GeminiGenerationOptions(
     val includeThoughts: Boolean = true,
     val codeExecution: Boolean = false,
     val toolChoice: GeminiToolChoice = GeminiToolChoice.AUTO,
+    val allowedFunctionNames: List<String> = emptyList(),
     val topK: Int? = null,
     val mediaResolution: GeminiMediaResolution = GeminiMediaResolution.AUTO,
     val seed: Int? = null,

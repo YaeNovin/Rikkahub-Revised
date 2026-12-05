@@ -67,6 +67,8 @@ fun AssistantDetailPage(id: String) {
     val selectedProvider = selectedModel?.findProvider(providers)
     val inferredFamily = selectedModel?.inferParameterFamily()
     val modelParameterEntry = when (selectedModel?.resolveParameterFamily(selectedProvider)) {
+        ModelParameterFamily.HUNYUAN -> Triple(Screen.AssistantHunyuan(id),
+            R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.MINIMAX -> Triple(Screen.AssistantMiniMax(id),
             R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.CLAUDE -> Triple(
@@ -172,7 +174,11 @@ fun AssistantDetailPage(id: String) {
                         modifier = Modifier.alpha(if (modelParameterEntry.first != null) 1f else 0.38f),
                         leadingContent = { Icon(HugeIcons.Sparkles, null) },
                         supportingContent = { Text(stringResource(modelParameterEntry.third)) },
-                        headlineContent = { Text(if (inferredFamily == ModelParameterFamily.MINIMAX) "MiniMax 参数" else stringResource(modelParameterEntry.second)) },
+                        headlineContent = { Text(when (inferredFamily) {
+                            ModelParameterFamily.MINIMAX -> "MiniMax 参数"
+                            ModelParameterFamily.HUNYUAN -> "混元参数"
+                            else -> stringResource(modelParameterEntry.second)
+                        }) },
                         trailingContent = { Icon(HugeIcons.ArrowRight01, null) },
                     )
                     if (showGeminiToolsSettings(selectedModel)) {

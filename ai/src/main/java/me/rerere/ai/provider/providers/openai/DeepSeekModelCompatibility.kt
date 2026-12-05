@@ -15,7 +15,7 @@ fun resolveDeepSeekModelParameterSupport(modelId: String): DeepSeekModelParamete
         DEEPSEEK_NON_CHAT_MARKERS.none(normalized::contains)
     return DeepSeekModelParameterSupport(
         available = available,
-        supportsVision = normalized in DEEPSEEK_VISION_MODELS,
+        supportsVision = DEEPSEEK_VISION_MODELS.any { normalized == it || normalized.startsWith("$it-") },
         supportsReasoningEffort = normalized.startsWith("deepseek-v4") || normalized == "deepseek-flash",
     )
 }

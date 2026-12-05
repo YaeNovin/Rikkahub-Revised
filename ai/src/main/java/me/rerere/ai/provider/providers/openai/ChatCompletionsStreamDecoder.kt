@@ -29,7 +29,7 @@ import me.rerere.common.http.jsonObjectOrNull
 import me.rerere.common.http.jsonPrimitiveOrNull
 import kotlin.time.Clock
 
-internal class ChatCompletionsStreamDecoder : StreamChunkDecoder {
+internal class ChatCompletionsStreamDecoder(private val fim: Boolean = false, private val textPrefix: String = "") : StreamChunkDecoder {
     private val streamState = ChatCompletionsStreamState()
     private val toolIdsByIndex = mutableMapOf<Int, String>()
     private val reasoningDetailsByIndex = linkedMapOf<Int, JsonObject>()
@@ -37,6 +37,8 @@ internal class ChatCompletionsStreamDecoder : StreamChunkDecoder {
     private var responseModel: String? = null
     private var finishReason: String? = null
     private var finished = false
+    private var prefixAdded = false
+    private val pendingPrefix = StringBuilder()
 
     override fun accept(event: SseEvent): DecodeResult {
         if (finished) return DecodeResult(completed = true)
@@ -50,7 +52,9 @@ internal class ChatCompletionsStreamDecoder : StreamChunkDecoder {
                 responseModel = payload["model"]?.jsonPrimitive?.contentOrNull ?: responseModel
 
                 payload["choices"]?.jsonArray?.firstOrNull()?.jsonObject?.let { choice ->
-                    (choice["delta"]?.jsonObject ?: choice["message"]?.jsonObject)?.let { message ->
+                    (if (fim) buildJsonObject {
+                        put("role", "assistant"); put("content", choice["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
+                    } else choice["delta"]?.jsonObject ?: choice["message"]?.jsonObject)?.let { message ->
                         val messageWithoutTools = JsonObject(message.filterKeys { it != "tool_calls" })
                         addAll(streamState.append(parseMessage(messageWithoutTools), responseId))
 
@@ -94,14 +98,30 @@ internal class ChatCompletionsStreamDecoder : StreamChunkDecoder {
     private fun finish(): List<StreamChunk> {
         if (finished) return emptyList()
         finished = true
-        return streamState.finish(finishReason, responseId, responseModel)
+        return buildList {
+            if (pendingPrefix.isNotEmpty() && !prefixAdded) {
+                addAll(streamState.append(UIMessage.assistant(completePrefix("", final = true)), responseId))
+            }
+            addAll(streamState.finish(finishReason, responseId, responseModel))
+        }
+    }
+
+    private fun completePrefix(delta: String, final: Boolean = false): String {
+        if (textPrefix.isEmpty() || prefixAdded) return delta
+        if (delta.isEmpty() && !final) return ""
+        pendingPrefix.append(delta)
+        val pending = pendingPrefix.toString()
+        if (!final && pending.length < textPrefix.length && textPrefix.startsWith(pending)) return ""
+        prefixAdded = true
+        return if (pending.startsWith(textPrefix)) pending else textPrefix + pending
     }
 
     private fun parseMessage(payload: JsonObject): UIMessage {
         val role = MessageRole.valueOf(
             payload["role"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: "ASSISTANT"
         )
-        val content = payload["content"]?.jsonPrimitiveOrNull?.contentOrNull ?: ""
+        val rawContent = payload["content"]?.jsonPrimitiveOrNull?.contentOrNull ?: ""
+        val content = completePrefix(rawContent)
         val reasoning = payload["reasoning_content"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: payload["reasoning"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: payload["content"]?.takeIf { it is JsonArray }?.let { array ->

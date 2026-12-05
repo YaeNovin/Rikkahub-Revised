@@ -53,7 +53,7 @@ import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.resolveParameterFamily
 import me.rerere.ai.provider.parameterModelId
 import me.rerere.ai.provider.providers.google.isGemini4Model
-import me.rerere.ai.provider.providers.google.isGeminiHydrogen
+import me.rerere.ai.provider.providers.google.supportsGemini4XHigh
 import me.rerere.ai.provider.providers.google.gemini4DefaultThinking
 import me.rerere.ai.provider.providers.google.isGeminiModel
 import me.rerere.rikkahub.ui.context.LocalNavController
@@ -135,7 +135,7 @@ fun AssistantGeminiPage(id: String) {
             unavailableMessage = unavailableMessage,
             onUpdate = vm::update,
             isArgon = isArgon,
-            hydrogen = model.isGeminiHydrogen(),
+            hydrogen = model.supportsGemini4XHigh(),
             defaultThinking = model.gemini4DefaultThinking(),
             supportsTopK = !isGemini3 && !isArgon,
         )
@@ -209,7 +209,7 @@ internal fun AssistantGeminiContent(
                         Text(stringResource(R.string.assistant_gemini_38_thinking_desc))
                     }
                     if (isArgon) {
-                        Text("Gemini 4 ${if (hydrogen) "Hydrogen 支持 low / medium / high / xhigh" else "支持 low / medium / high"}，默认 $defaultThinking。采样参数与显式缓存不发送；原生接口可自动续写长输出，总预算由输出 Token 上限控制。输入、思考和输出共享 1,048,576 Token。")
+                        Text("当前 Gemini 4 模型${if (hydrogen) "支持 low / medium / high / xhigh" else "支持 low / medium / high"}，默认 $defaultThinking。采样参数与显式缓存不发送；原生接口可自动续写长输出，总预算由输出 Token 上限控制。输入、思考和输出共享 1,048,576 Token。")
                     }
                 },
             )
@@ -251,6 +251,16 @@ internal fun AssistantGeminiContent(
                         Select(options = me.rerere.ai.provider.GeminiToolChoice.entries, selectedOption = options.toolChoice,
                             onOptionSelected = { value -> update { it.copy(toolChoice = value) } },
                             optionToString = { it.name }, enabled = enabled, modifier = Modifier.fillMaxWidth())
+                    }
+                    if (!interactions) {
+                        var names by remember(assistant.id, options.allowedFunctionNames) { mutableStateOf(options.allowedFunctionNames.joinToString(", ")) }
+                        OutlinedTextField(value = names, onValueChange = { value ->
+                            names = value
+                            update { it.copy(allowedFunctionNames = value.split(',', '，', '\n').map(String::trim).filter(String::isNotEmpty).distinct()) }
+                        }, label = { Text("允许调用的函数名称") },
+                            supportingText = { Text("用逗号分隔；仅在 ANY / VALIDATED 时生效，并与本轮实际提供的工具取交集。留空允许全部工具。") },
+                            enabled = enabled && options.toolChoice in setOf(me.rerere.ai.provider.GeminiToolChoice.ANY, me.rerere.ai.provider.GeminiToolChoice.VALIDATED),
+                            modifier = Modifier.fillMaxWidth().padding(12.dp))
                     }
                     if (supportsTopK && !interactions) OptionalIntItem(
                         title = "Top K", description = "限制采样候选数量，留空使用供应商默认值。", warning = "仅向支持的原生模型发送。",

@@ -13,6 +13,7 @@ enum class ModelParameterFamily {
     DEEPSEEK,
     GROK,
     MINIMAX,
+    HUNYUAN,
 }
 
 /**
@@ -31,6 +32,7 @@ internal fun inferModelParameterFamily(identifier: String): ModelParameterFamily
         QWEN_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.QWEN
         GROK_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.GROK
         MINIMAX_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.MINIMAX
+        HUNYUAN_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.HUNYUAN
         OPENAI_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.OPENAI
         else -> null
     }
@@ -57,7 +59,8 @@ fun Model.supportsReasoningCapability(): Boolean {
 /** Resolves a usable parameter page, falling back to the provider's native wire protocol. */
 fun Model.resolveParameterFamily(provider: ProviderSetting?): ModelParameterFamily? {
     val inferred = inferParameterFamily()
-    if (inferred != null && provider.supportsParameterFamily(inferred)) return inferred
+    val hasParameterPage = inferred != ModelParameterFamily.HUNYUAN || hunyuanModel() != null
+    if (inferred != null && hasParameterPage && provider.supportsParameterFamily(inferred)) return inferred
 
     return when (provider) {
         is ProviderSetting.OpenAI -> ModelParameterFamily.OPENAI
@@ -77,6 +80,7 @@ fun ProviderSetting?.supportsParameterFamily(family: ModelParameterFamily): Bool
     ModelParameterFamily.CLAUDE -> this is ProviderSetting.Claude || this is ProviderSetting.OpenAI
     ModelParameterFamily.DEEPSEEK -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
     ModelParameterFamily.MINIMAX -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
+    ModelParameterFamily.HUNYUAN -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
 }
 
 private val CLAUDE_FAMILY = Regex("(?:^|[^a-z0-9])(?:claude(?:[-._]?\\d)?|anthropic)(?:[^a-z0-9]|$)")
@@ -85,11 +89,13 @@ private val DEEPSEEK_FAMILY = Regex("(?:^|[^a-z0-9])deepseek(?:[-._]?[rv]?\\d)?(
 private val QWEN_FAMILY = Regex("(?:^|[^a-z0-9])(?:qwen(?:[-._]?\\d)?|qwq|qvq)(?:[^a-z0-9]|$)")
 private val GROK_FAMILY = Regex("(?:^|[^a-z0-9])grok(?:[-._]?\\d)?(?:[^a-z0-9]|$)")
 private val MINIMAX_FAMILY = Regex("(?:^|[^a-z0-9])minimax(?:[^a-z0-9]|$)")
+private val HUNYUAN_FAMILY = Regex("(?:^|[^a-z0-9])(?:hunyuan|hy-?[34]|hy-mt[23])(?:[^a-z0-9]|$)|混元")
 private val OPENAI_FAMILY = Regex("(?:^|[^a-z0-9])(?:gpt(?:[-._]?\\d)?|chatgpt|o[1345](?:[-._]?\\d)?)(?:[^a-z0-9]|$)")
 
 /** Normalizes compact aliases frequently returned by compatible model catalogs. */
 internal fun String.normalizeCompactVendorModelId(): String =
     lowercase()
+        .replace(Regex("^minimax(?=m\\d)"), "minimax-")
         .replace(Regex("^(?:千问|通义千问)[- ]?(\\d)"), "qwen$1")
         .replace(Regex("^(gpt|chatgpt|gemini|grok)(?=\\d)"), "$1-")
         .replace(

@@ -9,7 +9,7 @@ import me.rerere.ai.provider.providers.openai.isAlibabaModelStudioHost
 import me.rerere.ai.provider.providers.openai.resolveGrokModelParameterSupport
 import me.rerere.ai.provider.providers.openai.resolveOpenAIReasoningLevels
 import me.rerere.ai.provider.providers.openai.isOfficialOpenAIHost
-import me.rerere.ai.provider.providers.google.isGeminiHydrogen
+import me.rerere.ai.provider.providers.google.supportsGemini4XHigh
 import me.rerere.ai.provider.providers.google.isGemini4Model
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -52,20 +52,31 @@ fun resolveReasoningLevelSupport(
     model: Model,
     provider: ProviderSetting?,
 ): ReasoningLevelSupport {
+    model.stepModelSupport()?.let { return ReasoningLevelSupport(it.efforts, modelSpecific = true,
+        compatibleEndpoint = provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude) }
+    if ((provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude) && model.hunyuanModel() != null) {
+        return ReasoningLevelSupport(
+            levels = if (model.hunyuanModel() == HunyuanModel.TRANSLATION) listOf(ReasoningLevel.AUTO)
+            else if (model.hunyuanModel() == HunyuanModel.HY3)
+                listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.LOW, ReasoningLevel.HIGH)
+            else listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.HIGH),
+            modelSpecific = true, compatibleEndpoint = true,
+        )
+    }
     if (provider is ProviderSetting.OpenAI && provider.useResponseApi &&
-        officialChatVendor(provider.baseUrl) == OfficialChatVendor.GLM)
+        officialChatVendor(provider.baseUrl) == OfficialChatVendor.GLM && model.modernVendorModel() != ModernVendorModel.GLM_53)
         return ReasoningLevelSupport(listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.HIGH, ReasoningLevel.MAX),
             modelSpecific = true, compatibleEndpoint = false)
     if (model.isMiMo26()) return ReasoningLevelSupport(
         levels = listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO), modelSpecific = true,
         compatibleEndpoint = provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude,
     )
-    if (provider is ProviderSetting.OpenAI && !provider.useResponseApi && model.isGemini4Model())
+    if (provider is ProviderSetting.OpenAI && model.isGemini4Model())
         return resolveGoogleReasoningLevelSupport(model).copy(compatibleEndpoint = true)
     if (provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude) {
         model.modernVendorReasoningLevels()?.let { levels ->
             return ReasoningLevelSupport(
-                levels = if (provider is ProviderSetting.Claude && model.modernVendorModel() != ModernVendorModel.MINIMAX_M31)
+                levels = if (provider is ProviderSetting.Claude && !model.requiresMiniMaxAdaptiveThinking() && model.modernVendorModel() != ModernVendorModel.GLM_53)
                     listOf(ReasoningLevel.AUTO) else levels,
                 modelSpecific = true, compatibleEndpoint = true)
         }
@@ -82,7 +93,7 @@ fun resolveReasoningLevelSupport(
 private fun resolveGoogleReasoningLevelSupport(model: Model): ReasoningLevelSupport {
     val id = model.normalizedReasoningModelId()
     val levels = when {
-        model.isGeminiHydrogen() -> listOf(ReasoningLevel.AUTO, ReasoningLevel.LOW,
+        model.supportsGemini4XHigh() -> listOf(ReasoningLevel.AUTO, ReasoningLevel.LOW,
             ReasoningLevel.MEDIUM, ReasoningLevel.HIGH, ReasoningLevel.XHIGH)
         id.startsWith("gemini-4-") || id.startsWith("gemini-3-7-flash") || id.startsWith("gemini-3-8-flash") -> listOf(
             ReasoningLevel.AUTO,
@@ -91,7 +102,8 @@ private fun resolveGoogleReasoningLevelSupport(model: Model): ReasoningLevelSupp
             ReasoningLevel.HIGH,
         )
 
-        id.startsWith("gemini-3-5-flash") || id.startsWith("gemini-3-flash") -> listOf(
+        id.startsWith("gemini-3-5-flash") || id.startsWith("gemini-3-6-flash") ||
+            id.startsWith("gemini-3-1-flash-lite") || id.startsWith("gemini-3-flash") -> listOf(
             ReasoningLevel.AUTO,
             ReasoningLevel.MINIMAL,
             ReasoningLevel.LOW,
@@ -158,7 +170,7 @@ private fun resolveClaudeReasoningLevelSupport(model: Model): ReasoningLevelSupp
         )
     }
     val levels = buildList {
-        add(ReasoningLevel.OFF)
+        if (!support.requiresAdaptiveThinking) add(ReasoningLevel.OFF)
         add(ReasoningLevel.AUTO)
         add(ReasoningLevel.LOW)
         add(ReasoningLevel.MEDIUM)
@@ -342,6 +354,7 @@ private fun resolveCompatibleReasoningLevelSupport(model: Model): ReasoningLevel
         ModelParameterFamily.DEEPSEEK -> resolveDeepSeekModelReasoningLevels(normalized)
         ModelParameterFamily.GROK -> enabledEffortLevels(ReasoningLevel.HIGH)
         ModelParameterFamily.MINIMAX -> model.modernVendorReasoningLevels() ?: listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
+        ModelParameterFamily.HUNYUAN -> listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
         null -> enabledEffortLevels(ReasoningLevel.HIGH)
     }
     return ReasoningLevelSupport(

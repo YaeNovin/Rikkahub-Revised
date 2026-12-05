@@ -816,6 +816,7 @@ class GenerationHandler(
                 search = effectiveGoogleSearchOptions(assistant, model, provider, settings.mcpServers)) else assistant.geminiOptions,
             claudeOptions = assistant.claudeOptions,
             miniMaxOptions = assistant.miniMaxOptions,
+            hunyuanOptions = assistant.hunyuanOptions,
             customHeaders = buildList {
                 addAll(assistant.customHeaders)
                 addAll(model.customHeaders)

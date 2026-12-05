@@ -1,0 +1,29 @@
+{
+  "package": "@lobehub/icons-static-svg",
+  "version": "1.107.0",
+  "source": "https://registry.npmjs.org/@lobehub/icons-static-svg/-/icons-static-svg-1.107.0.tgz",
+  "integrity": "sha512-eCcev8PGmtOMm67S/bzLHM/XH9XOMbdv5PW8h2gfpT7O81DbD+dz+91+I5P9YPS1HdLXViXFsHZH/jUBBvJNcA==",
+  "license": "MIT",
+  "files": {
+    "tencent-color.svg": {
+      "path": "package/icons/tencent-color.svg",
+      "sha256": "7c370ad4b75e3f30d0fa7da71f90466a0ee95a887189479aa9df414079b50eb6",
+      "size": 277
+    },
+    "kling-color.svg": {
+      "path": "package/icons/kling-color.svg",
+      "sha256": "a8aa4def0eb1c3ca0f0528597d28fa495249aa710aa403d3c571c47c81c6150c",
+      "size": 2245
+    },
+    "bailian-color.svg": {
+      "path": "package/icons/bailian-color.svg",
+      "sha256": "5cc26dc961b2ecd0912f4e023c8ce745bcc52ac45b1c4baeadd7201f6b60de25",
+      "size": 1353
+    },
+    "LobeHub-LICENSE.txt": {
+      "sha256": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a",
+      "size": 1064
+    }
+  },
+  "licenseSource": "https://raw.githubusercontent.com/lobehub/lobe-icons/979a584b5e04a0354532c3ec296092ce57d9a9c9/LICENSE"
+}

@@ -35,6 +35,7 @@ import me.rerere.ai.provider.resolveMediaInputSupport
 import me.rerere.ai.provider.RESPONSES_MEDIA_MAX_REQUEST_BYTES
 import me.rerere.ai.provider.withModernVendorOptions
 import me.rerere.ai.provider.openAIAuthentication
+import me.rerere.ai.provider.withMiniMaxOptions
 import me.rerere.ai.provider.responsesUrl
 import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.officialChatVendor
@@ -433,9 +434,12 @@ class ResponseAPI(
                 }
             }
         }.mergeCustomBody(params.customBody).withModernVendorOptions(params, "responses")
+            .withMiniMaxOptions(params, "responses")
             .withNewOfficialModelOptions(params, host, responses = true)
             .withOfficialChatContract(providerSetting, params, responses = true)
             .withNewOfficialModelOptions(params, host, responses = true)
+            .withCompatibleCurrentClaudeOptions(params, responses = true)
+            .withCompatibleGemini4ResponsesOptions(params)
     }
 
     internal fun buildMessages(

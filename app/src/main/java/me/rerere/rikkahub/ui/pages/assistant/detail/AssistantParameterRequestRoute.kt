@@ -8,6 +8,7 @@ import me.rerere.ai.provider.ProviderRequestChannel
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.officialChatVendor
 import me.rerere.ai.provider.OfficialChatVendor
+import me.rerere.ai.provider.isTencentTokenHub
 import me.rerere.ai.provider.providers.openai.isAlibabaModelStudioHost
 import me.rerere.ai.provider.providers.openai.isOfficialDeepSeekHost
 import me.rerere.ai.provider.providers.openai.resolveDeepSeekModelParameterSupport
@@ -39,6 +40,7 @@ internal enum class ParameterEndpoint {
     KIMI,
     MIMO,
     GLM,
+    HUNYUAN,
     THIRD_PARTY,
 }
 
@@ -72,7 +74,7 @@ internal fun ProviderSetting.parameterRequestRoute(
         OfficialChatVendor.GLM -> ParameterEndpoint.GLM
         else -> null
     }
-    val endpoint = endpointOverride ?: nativeEndpoint ?: when (this) {
+    val endpoint = endpointOverride ?: ParameterEndpoint.HUNYUAN.takeIf { isTencentTokenHub(requestBaseUrl) } ?: nativeEndpoint ?: when (this) {
         is ProviderSetting.OpenAI -> when (openAIRequestChannel()) {
             ProviderRequestChannel.OPENAI_API -> ParameterEndpoint.OPENAI
             ProviderRequestChannel.XAI_API -> ParameterEndpoint.XAI
@@ -144,6 +146,7 @@ private fun ParameterEndpoint.displayName(): String = when (this) {
     ParameterEndpoint.KIMI -> "Kimi 官方接口"
     ParameterEndpoint.MIMO -> "MiMo 官方接口"
     ParameterEndpoint.GLM -> "GLM 官方接口"
+    ParameterEndpoint.HUNYUAN -> "腾讯 TokenHub 官方接口"
     else -> stringResource(
     when (this) {
         ParameterEndpoint.OPENAI -> R.string.assistant_parameter_endpoint_openai

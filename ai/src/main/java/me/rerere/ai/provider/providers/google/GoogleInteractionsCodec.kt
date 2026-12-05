@@ -141,9 +141,10 @@ internal fun buildGoogleInteractionsRequest(
                 else resolveReasoningLevelSupport(params.model, ProviderSetting.Google()).coerce(params.reasoningLevel)
             if (level != ReasoningLevel.AUTO && params.model.supportsReasoningCapability()) {
                 put("thinking_level", when (level) {
-                    ReasoningLevel.XHIGH, ReasoningLevel.MAX -> if (params.model.isGeminiHydrogen()) "xhigh" else "high"
+                    ReasoningLevel.XHIGH, ReasoningLevel.MAX -> if (params.model.supportsGemini4XHigh()) "xhigh" else "high"
                     ReasoningLevel.HIGH -> "high"
                     ReasoningLevel.MEDIUM -> "medium"
+                    ReasoningLevel.MINIMAL -> "minimal"
                     else -> "low"
                 })
             }

@@ -24,7 +24,6 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
     val family = params.model.inferParameterFamily()
     val genericOptions = family == null || family == ModelParameterFamily.OPENAI
     if (vendor in setOf(OfficialChatVendor.MIMO, OfficialChatVendor.KIMI, OfficialChatVendor.GLM)) fields.remove("service_tier")
-    if (vendor in setOf(OfficialChatVendor.MIMO, OfficialChatVendor.KIMI, OfficialChatVendor.GLM)) fields.remove("service_tier")
     if (genericOptions && options.responseFormat != OpenAIResponseFormat.AUTO) {
         require(options.responseFormat in supportedOpenAIResponseFormats(setting, params.model)) {
             "当前供应商未声明支持此输出格式，请使用 JSON 对象或默认输出。"
@@ -92,10 +91,24 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
         (fields[limitKey] as? JsonPrimitive)?.intOrNull?.let { fields[limitKey] = JsonPrimitive(it.coerceIn(1, 131_072)) }
         listOf("parallel_tool_calls", "verbosity", "service_tier", "thinking_budget", "seed").forEach(fields::remove)
     }
-    if (vendor == OfficialChatVendor.MINIMAX && params.model.isMiniMaxM3() && !responses) {
+    if (vendor == OfficialChatVendor.MINIMAX && params.model.isMiniMaxMultimodal() && !responses) {
+        if (fields["tool_choice"] == JsonPrimitive("none")) fields.remove("tools")
         // The native API does not document these OpenAI-only fields.
         listOf("parallel_tool_calls", "tool_choice", "response_format", "frequency_penalty", "presence_penalty", "stop", "seed").forEach(fields::remove)
-        (fields["max_completion_tokens"] as? JsonPrimitive)?.intOrNull?.let { fields["max_completion_tokens"] = JsonPrimitive(it.coerceIn(1, 524_288)) }
+        val cap = if (params.model.modernVendorModel() == ModernVendorModel.MINIMAX_M4) 262_144 else 524_288
+        (fields["max_tokens"] as? JsonPrimitive)?.intOrNull?.let {
+            if ("max_completion_tokens" !in fields) fields["max_completion_tokens"] = JsonPrimitive(it)
+            fields.remove("max_tokens")
+        }
+        (fields["max_completion_tokens"] as? JsonPrimitive)?.intOrNull?.let { fields["max_completion_tokens"] = JsonPrimitive(it.coerceIn(1, cap)) }
+    }
+    if (vendor == OfficialChatVendor.MINIMAX && params.model.isMiniMaxMultimodal() && responses) {
+        listOf("store", "previous_response_id", "conversation", "parallel_tool_calls", "truncation",
+            "service_tier", "safety_identifier", "include").forEach(fields::remove)
+        (fields["reasoning"] as? JsonObject)?.let { fields["reasoning"] = JsonObject(it.filterKeys { key -> key == "effort" }) }
+        (fields["max_output_tokens"] as? JsonPrimitive)?.intOrNull?.let {
+            fields["max_output_tokens"] = JsonPrimitive(it.coerceIn(1, if (params.model.modernVendorModel() == ModernVendorModel.MINIMAX_M4) 262_144 else 524_288))
+        }
     }
     if (vendor == OfficialChatVendor.DEEPSEEK && !responses) {
         val enabled = ((fields["thinking"] as? JsonObject)?.get("type") as? JsonPrimitive)?.contentOrNull
@@ -118,20 +131,31 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
             it in setOf(JsonPrimitive("web_search_call.results"), JsonPrimitive("web_search_call.action.sources"))
         }) }
     }
+    if (vendor == OfficialChatVendor.GLM && !responses) {
+        options.glmPreservedThinking.apiValue?.let { preserve ->
+            fields["thinking"] = JsonObject((fields["thinking"] as? JsonObject).orEmpty() +
+                ("clear_thinking" to JsonPrimitive(!preserve)))
+        }
+        if (fields["stream"] == JsonPrimitive(true)) options.glmToolStream.apiValue?.let { fields["tool_stream"] = JsonPrimitive(it) }
+        else fields.remove("tool_stream")
+    }
     if (vendor == OfficialChatVendor.GLM && responses) {
+        val forced = params.model.modernVendorModel() == ModernVendorModel.GLM_53
         val effort = ((fields["reasoning"] as? JsonObject)?.get("effort") as? JsonPrimitive)?.contentOrNull
         val normalized = when (effort) {
-            "none", "minimal" -> "none"
-            "low", "medium", "high" -> "high"
+            "none", "minimal" -> if (forced) "low" else "none"
+            "low" -> if (forced) "low" else "high"
+            "medium", "high" -> "high"
             "xhigh", "max" -> "max"
             else -> when (params.reasoningLevel) {
-                ReasoningLevel.OFF, ReasoningLevel.MINIMAL -> "none"
+                ReasoningLevel.OFF, ReasoningLevel.MINIMAL -> if (forced) "low" else "none"
                 ReasoningLevel.AUTO -> null
                 ReasoningLevel.LOW, ReasoningLevel.MEDIUM, ReasoningLevel.HIGH -> "high"
                 else -> "max"
             }
         }
         fields.remove("reasoning")
+        fields.remove("tool_stream")
         normalized?.let { fields["reasoning"] = buildJsonObject { put("effort", it) } }
         (fields["max_output_tokens"] as? JsonPrimitive)?.intOrNull?.let { fields["max_output_tokens"] = JsonPrimitive(it.coerceIn(1, 131_072)) }
         if (fields["tool_choice"] == JsonPrimitive("required") || fields["tool_choice"] is JsonObject) fields["tool_choice"] = JsonPrimitive("auto")
@@ -139,7 +163,8 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
         if (fields.containsKey("temperature")) fields.remove("top_p")
         else (fields["top_p"] as? JsonPrimitive)?.floatOrNull?.let { fields["top_p"] = JsonPrimitive(it.coerceIn(.01f, 1f)) }
     }
-    return if (vendor != OfficialChatVendor.OTHER) JsonObject(fields).ensureJsonModeInstruction(responses) else JsonObject(fields)
+    val body = if (vendor != OfficialChatVendor.OTHER) JsonObject(fields).ensureJsonModeInstruction(responses) else JsonObject(fields)
+    return body.withHunyuanOptions(params, setting.baseUrl, if (responses) "responses" else "chat")
 }
 
 private fun JsonObject.ensureJsonModeInstruction(responses: Boolean): JsonObject {

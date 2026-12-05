@@ -66,6 +66,22 @@ internal fun JsonObject.openAIRequestDiagnostics(
         }
     }
     (this["tools"] as? JsonArray)?.let { parameters["tools.count"] = it.size.toString() }
+    (this["tools"] as? JsonArray)?.let { tools ->
+        parameters["tools.strict.count"] = tools.count { value ->
+            ((value as? JsonObject)?.get("function") as? JsonObject)?.get("strict") == JsonPrimitive(true)
+        }.toString()
+    }
+    ((this["messages"] as? JsonArray)?.lastOrNull() as? JsonObject)?.let { last ->
+        if (last["prefix"] == JsonPrimitive(true)) {
+            parameters["deepseek.prefix"] = "true"
+            if (last.containsKey("reasoning_content")) parameters["deepseek.reasoningPrefix"] = "configured"
+        }
+    }
+    if (api == "fim_completions") {
+        parameters["deepseek.experimental"] = "fim"
+        if (containsKey("suffix")) parameters["suffix"] = "configured"
+        (this["echo"] as? JsonPrimitive)?.contentOrNull?.let { parameters["echo"] = it }
+    }
 
     return ProviderRequestDiagnostics(
         provider = providerSetting.name.ifBlank { "OpenAI" },

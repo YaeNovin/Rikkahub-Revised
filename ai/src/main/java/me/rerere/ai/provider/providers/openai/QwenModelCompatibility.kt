@@ -25,7 +25,7 @@ fun resolveQwenModelParameterSupport(modelId: String): QwenModelParameterSupport
 }
 
 fun isQwen4Max(modelId: String): Boolean =
-    modelId.normalizedQwenModelId().let { !it.contains("preview") && Regex("^qwen-?4[.-]max(?:[-.]|$)").containsMatchIn(it) }
+    modelId.normalizedQwenModelId().let { Regex("^qwen-?4[.-]max(?:[-.]|$)").containsMatchIn(it) }
 
 fun isAlibabaModelStudioHost(host: String): Boolean {
     val normalized = host.trim().lowercase()

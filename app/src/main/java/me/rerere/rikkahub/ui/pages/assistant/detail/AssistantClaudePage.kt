@@ -30,6 +30,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.ai.provider.ClaudeGenerationOptions
+import me.rerere.ai.provider.ClaudeSpeed
+import me.rerere.ai.provider.ClaudeThinkingMode
+import me.rerere.ai.provider.ClaudePrefixMismatch
+import me.rerere.ai.provider.ReasoningLevelSupport
+import me.rerere.ai.provider.resolveReasoningLevelSupport
+import me.rerere.rikkahub.ui.components.ai.ReasoningButton
 import me.rerere.ai.provider.ClaudeInferenceGeo
 import me.rerere.ai.provider.ClaudeParallelToolCalls
 import me.rerere.ai.provider.ClaudeResponseFormat
@@ -106,7 +112,11 @@ fun AssistantClaudePage(id: String) {
             supportsInferenceGeo = nativeProtocol && support.supportsInferenceGeo,
             supportsSampling = nativeProtocol && support.supportsSamplingParameters,
             supportsStructuredOutput = if (nativeProtocol) support.supportsStructuredOutput else enabled,
-            supportsForcedToolChoice = !nativeProtocol || support.supportsForcedToolChoice,
+            supportsForcedToolChoice = support.supportsForcedToolChoice,
+            reasoningSupport = model?.let { resolveReasoningLevelSupport(it, selectedProvider) } ?: ReasoningLevelSupport.ALL,
+            supportsFastMode = nativeProtocol && route?.endpoint == ParameterEndpoint.ANTHROPIC && support.supportsFastMode,
+            supportsBetweenTools = nativeProtocol && support.supportsBetweenTools,
+            supportsBindingControls = nativeProtocol && route?.endpoint == ParameterEndpoint.ANTHROPIC && support.supportsBindingControls,
             route = route,
             openAICompatible = openAIChatCompatible,
             unavailableMessage = unavailableMessage,
@@ -127,6 +137,10 @@ private fun AssistantClaudeContent(
     supportsSampling: Boolean,
     supportsStructuredOutput: Boolean,
     supportsForcedToolChoice: Boolean,
+    reasoningSupport: ReasoningLevelSupport,
+    supportsFastMode: Boolean,
+    supportsBetweenTools: Boolean,
+    supportsBindingControls: Boolean,
     route: ParameterRequestRoute?,
     openAICompatible: Boolean,
     unavailableMessage: String?,
@@ -172,6 +186,28 @@ private fun AssistantClaudeContent(
             modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (isReasoningModel) Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
+                FormItem(modifier = Modifier.padding(12.dp), label = { Text("思考深度") },
+                    description = { Text("自动采用当前模型的默认档位；只提供该型号支持的深度。") }) {
+                    ReasoningButton(reasoningLevel = reasoningSupport.coerce(assistant.reasoningLevel), availableLevels = reasoningSupport.levels,
+                        onUpdateReasoningLevel = { onUpdate(assistant.copy(reasoningLevel = it)) })
+                }
+            }
+            if (supportsFastMode || supportsBetweenTools || supportsBindingControls) Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
+                if (supportsFastMode) FormItem(modifier = Modifier.padding(12.dp), label = { Text("生成速度") },
+                    description = { Text("Fast 使用官方快速推理通道，费用高于标准模式。默认不指定。") }) {
+                    Select(ClaudeSpeed.entries, options.speed, { value -> update { it.copy(speed = value) } }, optionToString = { it.name }, enabled = enabled)
+                }
+                if (supportsBetweenTools) FormItem(modifier = Modifier.padding(12.dp), label = { Text("思考方式") },
+                    description = { Text("BETWEEN_TOOLS 关闭回答前思考，保留工具间进度；xhigh / max 时自动采用 ADAPTIVE。") }) {
+                    Select(ClaudeThinkingMode.entries, options.thinkingMode, { value -> update { it.copy(thinkingMode = value) } }, optionToString = { it.name }, enabled = enabled)
+                }
+                if (supportsBindingControls) FormItem(modifier = Modifier.padding(12.dp), label = { Text("历史思考前缀不匹配时") },
+                    description = { Text("默认遵循官方规则。DROP_BLOCK 允许服务端丢弃不匹配的思考块后继续，可能增加重新思考的费用；不会修改本地历史。") }) {
+                    Select(ClaudePrefixMismatch.entries, options.prefixMismatch, { value -> update { it.copy(prefixMismatch = value) } },
+                        optionToString = { when (it) { ClaudePrefixMismatch.DEFAULT -> "供应商默认"; ClaudePrefixMismatch.ERROR -> "返回错误"; ClaudePrefixMismatch.DROP_BLOCK -> "丢弃不匹配块并继续" } }, enabled = enabled)
+                }
+            }
             Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
                 ClaudeSelectItem(
                     title = stringResource(R.string.assistant_claude_service_tier),

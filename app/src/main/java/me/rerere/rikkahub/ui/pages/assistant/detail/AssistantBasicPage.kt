@@ -63,7 +63,9 @@ import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.ai.provider.resolveReasoningLevelSupport
 import me.rerere.ai.provider.providers.google.isGemini4Model
-import me.rerere.ai.provider.isMiniMaxM3
+import me.rerere.ai.provider.providers.google.hasStrictGeminiFlashSampling
+import me.rerere.ai.provider.providers.claude.isClaudeHaiku55
+import me.rerere.ai.provider.isMiniMaxMultimodal
 import me.rerere.ai.provider.ReasoningLevelSupport
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
@@ -153,8 +155,14 @@ internal fun AssistantBasicContent(
 ) {
     val settings = LocalSettings.current
     val selectedModel = providers.findModelById(assistant.chatModelId ?: settings.chatModelId)
-    val usesArgon = selectedModel?.isGemini4Model() == true || selectedModel?.isMiniMaxM3() == true
-    val fixedSamplingModel = if (selectedModel?.isMiniMaxM3() == true) "MiniMax M3 系列" else "Gemini 4"
+    val usesArgon = selectedModel?.isGemini4Model() == true || selectedModel?.hasStrictGeminiFlashSampling() == true || selectedModel?.isMiniMaxMultimodal() == true ||
+        selectedModel?.let { me.rerere.ai.provider.providers.claude.resolveClaudeModelParameterSupport(it.parameterModelId()).maximumOutputTokens != null } == true
+    val fixedSamplingModel = when {
+        selectedModel?.isMiniMaxMultimodal() == true -> "MiniMax M3/M4 系列"
+        selectedModel?.isGemini4Model() == true -> "Gemini 4"
+        selectedModel?.hasStrictGeminiFlashSampling() == true -> "当前 Gemini Flash 模型"
+        else -> "当前 Claude 模型"
+    }
     val reasoningSupport = selectedModel?.let { resolveReasoningLevelSupport(it, it.findProvider(providers)) }
         ?: ReasoningLevelSupport.ALL
     val globalBackgroundOverridesChat = settings.isGlobalBackgroundAppliedToChat()

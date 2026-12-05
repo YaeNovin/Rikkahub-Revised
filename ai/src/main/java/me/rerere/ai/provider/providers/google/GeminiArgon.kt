@@ -10,11 +10,12 @@ import me.rerere.ai.provider.parameterModelId
 fun isGeminiArgon(modelId: String): Boolean = ModelRegistry.GEMINI_4_ARGON.match(modelId)
 
 fun Model.isGeminiHydrogen(): Boolean = ModelRegistry.GEMINI_4_HYDROGEN.match(parameterModelId())
-fun Model.gemini4DefaultThinking(): String = if (isGeminiHydrogen() ||
+fun Model.supportsGemini4XHigh(): Boolean = isGeminiHydrogen() || ModelRegistry.GEMINI_4_NEON.match(parameterModelId())
+fun Model.gemini4DefaultThinking(): String = if (supportsGemini4XHigh() ||
     parameterModelId().lowercase().contains("carbon-cyber-permissive")) "high" else "medium"
 
 fun Model.gemini4ThinkingLevels(): Set<String> =
-    if (isGeminiHydrogen()) setOf("low", "medium", "high", "xhigh") else setOf("low", "medium", "high")
+    if (supportsGemini4XHigh()) setOf("low", "medium", "high", "xhigh") else setOf("low", "medium", "high")
 
 /** Argon's sampling and explicit-cache settings are deprecated, even in custom bodies. */
 internal fun normalizeArgonRequest(body: JsonObject, model: Model = Model(modelId = "gemini-4-argon")): JsonObject {

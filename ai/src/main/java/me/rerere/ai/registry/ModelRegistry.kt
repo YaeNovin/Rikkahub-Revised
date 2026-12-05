@@ -147,6 +147,26 @@ object ModelRegistry {
         toolReasoningAbility()
     }
 
+    val GEMINI_3_6_FLASH = defineModel {
+        tokens("gemini", "3", "6", "flash")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
+    val GEMINI_3_1_FLASH_LITE = defineModel {
+        tokens("gemini", "3", "1", "flash", "lite")
+        notTokens("image")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
+    val GEMINI_3_1_FLASH_LITE_IMAGE = defineModel {
+        tokens("gemini", "3", "1", "flash", "lite", "image")
+        visionInput()
+        imageOutput()
+        reasoningAbility()
+    }
+
     val GEMINI_3_7_FLASH = defineModel {
         tokens("gemini", "3", "7", "flash")
         visionInput()
@@ -180,7 +200,7 @@ object ModelRegistry {
 
     val GEMINI_3_5 = defineModel {
         tokens("gemini", "3", "5")
-        visionInput()
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
     }
 
@@ -202,23 +222,29 @@ object ModelRegistry {
 
     val GEMINI_4_ARGON = defineModel {
         tokens("gemini", "4", "argon")
-        visionInput()
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
     }
 
     val GEMINI_4_HYDROGEN = defineModel {
         tokens("gemini", "4", "hydrogen")
-        visionInput()
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
     }
 
     val GEMINI_4_CARBON = defineModel {
         tokens("gemini", "4", "carbon")
-        visionInput()
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
     }
 
-    val GEMINI_4_SERIES = defineGroup { add(GEMINI_4_ARGON, GEMINI_4_HYDROGEN, GEMINI_4_CARBON) }
+    val GEMINI_4_NEON = defineModel {
+        tokens("gemini", "4", "neon")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
+    val GEMINI_4_SERIES = defineGroup { add(GEMINI_4_ARGON, GEMINI_4_HYDROGEN, GEMINI_4_CARBON, GEMINI_4_NEON) }
 
     val GEMINI_3_SERIES = defineGroup {
         add(
@@ -226,6 +252,8 @@ object ModelRegistry {
             GEMINI_3_FLASH,
             GEMINI_3_7_FLASH,
             GEMINI_3_8_FLASH,
+            GEMINI_3_6_FLASH,
+            GEMINI_3_1_FLASH_LITE,
             GEMINI_3_1_PRO_PREVIEW,
             GEMINI_3_1_PRO_PREVIEW_CUSTOMTOOLS,
             GEMINI_3_PRO_IMAGE,
@@ -282,6 +310,24 @@ object ModelRegistry {
         toolReasoningAbility()
     }
 
+    private val CLAUDE_HAIKU_5_5 = defineModel {
+        tokens("claude", "haiku", "5", "5")
+        visionInput()
+        toolReasoningAbility()
+    }
+
+    private val CLAUDE_MYTHOS_5 = defineModel {
+        tokens("claude", "mythos", "5")
+        visionInput()
+        toolReasoningAbility()
+    }
+
+    private val CLAUDE_MYTHOS_PREVIEW = defineModel {
+        tokens("claude", "mythos", "preview")
+        visionInput()
+        toolReasoningAbility()
+    }
+
     val CLAUDE_SERIES = defineGroup {
         add(
             CLAUDE_SONNET_4_6,
@@ -291,6 +337,9 @@ object ModelRegistry {
             CLAUDE_SONNET_5,
             CLAUDE_OPUS_5,
             CLAUDE_FABLE_5,
+            CLAUDE_HAIKU_5_5,
+            CLAUDE_MYTHOS_5,
+            CLAUDE_MYTHOS_PREVIEW,
         )
     }
 
@@ -498,7 +547,7 @@ object ModelRegistry {
 
     private val STEP_3_7_FLASH = defineModel {
         tokens("step", "3", "7", "flash")
-        visionInput()
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
     }
 
@@ -542,6 +591,19 @@ object ModelRegistry {
         tokens("glm", "5", "3")
         toolReasoningAbility()
     }
+
+    private val GLM_5_4 = defineModel {
+        tokens("glm", "5", "4")
+        visionInput()
+        toolReasoningAbility()
+    }
+
+    private val STEP_5 = defineModel {
+        tokens("step", "5")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
 
     private val GLM_5_3_FLASH = defineModel {
         tokens("glm", "5", "3", "flash")
@@ -627,9 +689,31 @@ object ModelRegistry {
         toolReasoningAbility()
     }
 
-    private val HY3 = defineModel {
-        tokens("hy", "3")
+    private val MINIMAX_M4 = defineModel {
+        tokens("minimax", "m", "4")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
         toolReasoningAbility()
+    }
+
+    private val HY3 = defineModel {
+        tokens("hy|hunyuan|混元", "3")
+        toolReasoningAbility()
+    }
+
+    private val HY4 = defineModel {
+        tokens("hy|hunyuan|混元", "4")
+        notTokens("preview")
+        visionInput()
+        toolReasoningAbility()
+    }
+
+    private val HY4_PREVIEW = defineModel {
+        tokens("hy|hunyuan|混元", "4", "preview")
+        toolReasoningAbility()
+    }
+
+    private val HY_MT = defineModel {
+        tokens("hy|hunyuan", "mt", "2|3")
     }
 
     private val LONGCAT_2 = defineModel {
@@ -677,9 +761,13 @@ object ModelRegistry {
         GEMINI_3_PRO,
         GEMINI_3_7_FLASH,
         GEMINI_3_8_FLASH,
+        GEMINI_3_6_FLASH,
+        GEMINI_3_1_FLASH_LITE,
+        GEMINI_3_1_FLASH_LITE_IMAGE,
         GEMINI_4_ARGON,
         GEMINI_4_HYDROGEN,
         GEMINI_4_CARBON,
+        GEMINI_4_NEON,
         GEMINI_3_FLASH,
         GEMINI_3_1_PRO_PREVIEW,
         GEMINI_3_1_PRO_PREVIEW_CUSTOMTOOLS,
@@ -694,6 +782,9 @@ object ModelRegistry {
         CLAUDE_SONNET_5,
         CLAUDE_OPUS_5,
         CLAUDE_FABLE_5,
+        CLAUDE_HAIKU_5_5,
+        CLAUDE_MYTHOS_5,
+        CLAUDE_MYTHOS_PREVIEW,
         DEEPSEEK_V3_MODEL,
         DEEPSEEK_CHAT,
         DEEPSEEK_R1_MODEL,
@@ -737,6 +828,8 @@ object ModelRegistry {
         GLM_5_1,
         GLM_5_2,
         GLM_5_3,
+        GLM_5_4,
+        STEP_5,
         GLM_5_3_FLASH,
         GLM_5_3_FLASHX,
         KIMI_K2_7_CODE,
@@ -746,6 +839,7 @@ object ModelRegistry {
         MINIMAX_M2_5,
         MINIMAX_M2_7,
         MINIMAX_M3,
+        MINIMAX_M4,
         XIAOMI_MIMO_V2,
         XIAOMI_MIMO_V2_PRO,
         XIAOMI_MIMO_V2_5,
@@ -753,6 +847,9 @@ object ModelRegistry {
         XIAOMI_MIMO_V3,
         XIAOMI_MIMO_V3_PRO,
         HY3,
+        HY4,
+        HY4_PREVIEW,
+        HY_MT,
         LONGCAT_2,
         MUSE_SPARK,
         MUSE_GLIMMER,

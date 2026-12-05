@@ -1,0 +1,199 @@
+{
+  "checked_on": "2026-12-05",
+  "scope": "Current first-party chat families; protocol-specific request/UI coverage is documented separately.",
+  "models": [
+    {
+      "model_id": "gpt-6.2-astra",
+      "context_window_tokens": 1050000
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "context_window_tokens": 1050000
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "claude-mythos-5-2",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "gemini-4-carbon",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "gemini-4-hydrogen",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "gemini-3.6-flash",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "gemini-3.1-flash-lite",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "MiniMax-M4",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "MiniMax-M3.1-Flash",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "MiniMax-M3",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "deepseek-flash",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "qwen4-max",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "qwen3.8-max",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "qwen3.8-flash",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "hy4",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "hy4-flash",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "hy3",
+      "context_window_tokens": 256000
+    },
+    {
+      "model_id": "mimo-v2.6-pro",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "mimo-v2.6-flash",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "mimo-v2.6-pro-ultraspeed",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "glm-5.4",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "glm-5.3",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "glm-5.3-flash",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "glm-5.2",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "kimi-k3",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "kimi-k3.1-pro",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "kimi-k3.1-pro-highspeed",
+      "context_window_tokens": 1048576
+    },
+    {
+      "model_id": "grok-4.7",
+      "context_window_tokens": 500000
+    },
+    {
+      "model_id": "grok-4.3",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "step-5",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "step-5-preview",
+      "context_window_tokens": 1000000
+    },
+    {
+      "model_id": "step-3.7-flash",
+      "context_window_tokens": 256000
+    },
+    {
+      "model_id": "step-3.5-flash",
+      "context_window_tokens": 256000
+    },
+    {
+      "model_id": "doubao-seed-2-1-pro-260628",
+      "context_window_tokens": 256000
+    },
+    {
+      "model_id": "doubao-seed-2-0-mini-260428",
+      "context_window_tokens": 256000
+    }
+  ],
+  "source_test": "ai/src/test/java/me/rerere/ai/provider/providers/openai/ModelCoverageAuditTest.kt",
+  "not_live_provider_verification": true,
+  "validation": {
+    "jvm": {
+      "ai": {
+        "tests": 604,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "app": {
+        "tests": 1521,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "python_build_budget_tests": 9,
+    "build_log": "build/reports/qa-build/20261205-175815/attempt-1.log",
+    "build_log_sha256": "a1c01c8d3fd8e890b67ba90adc8d74980b12353a1bc49fe400275a6a154c07ba",
+    "gradle_heap_mib": 2048,
+    "workers": 1,
+    "offline": true
+  },
+  "source_test_sha256": "7be0f16d46f5810a88bbb56eb58362037e9e4cca61ece445a05e1fd7df6bfa95"
+}

@@ -273,7 +273,8 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             )
         }
 
-        val isGemini31Flash = modelId.startsWith("gemini-3.1-flash-image")
+        val isNanoBanana21 = modelId.startsWith("gemini-nano-banana-2.1")
+        val isGemini31Flash = modelId.startsWith("gemini-3.1-flash-image") || isNanoBanana21
         val isGemini31FlashLite = modelId.startsWith("gemini-3.1-flash-lite-image")
         val isGemini31Image = isGemini31Flash || isGemini31FlashLite
         val isGemini3Pro = modelId.startsWith("gemini-3-pro-image")
@@ -293,12 +294,13 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             supportsCustomSize = false,
             sizeRequestField = "aspect_ratio",
             supportedResolutionValues = when {
+                isNanoBanana21 -> GOOGLE_3_IMAGE_RESOLUTIONS
                 isGemini31FlashLite -> GOOGLE_31_LITE_IMAGE_RESOLUTIONS
                 isGemini31Flash -> GOOGLE_31_IMAGE_RESOLUTIONS
                 isGemini3 -> GOOGLE_3_IMAGE_RESOLUTIONS
                 else -> emptySet()
             },
-            supportedThinkingValues = if (isGemini31Image) {
+            supportedThinkingValues = if (isNanoBanana21) linkedSetOf("minimal", "medium", "high") else if (isGemini31Image) {
                 GOOGLE_31_IMAGE_THINKING_LEVELS
             } else {
                 emptySet()
@@ -1023,7 +1025,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
                                     ReasoningLevel.MINIMAL -> put("thinkingLevel", "minimal")
                                     ReasoningLevel.LOW -> put("thinkingLevel", "low")
                                     ReasoningLevel.MEDIUM -> put("thinkingLevel", "medium")
-                                    ReasoningLevel.XHIGH -> put("thinkingLevel", if (params.model.isGeminiHydrogen()) "xhigh" else "high")
+                                    ReasoningLevel.XHIGH -> put("thinkingLevel", if (params.model.supportsGemini4XHigh()) "xhigh" else "high")
                                     else -> put("thinkingLevel", "high") // HIGH, XHIGH, MAX
                                 }
                             } else {
@@ -1099,7 +1101,15 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
 
         if (clientToolsEnabled && params.geminiOptions.toolChoice != me.rerere.ai.provider.GeminiToolChoice.AUTO) {
             put("toolConfig", buildJsonObject {
-                put("functionCallingConfig", buildJsonObject { put("mode", params.geminiOptions.toolChoice.name) })
+                put("functionCallingConfig", buildJsonObject {
+                    put("mode", params.geminiOptions.toolChoice.name)
+                    if (params.geminiOptions.toolChoice in setOf(me.rerere.ai.provider.GeminiToolChoice.ANY, me.rerere.ai.provider.GeminiToolChoice.VALIDATED)) {
+                        val available = params.tools.map { it.name }.toSet()
+                        val names = params.geminiOptions.allowedFunctionNames.map(String::trim).filter { it in available }.distinct()
+                        if (names.isNotEmpty()) putJsonArray("allowedFunctionNames") { names.forEach { add(JsonPrimitive(it)) } }
+                        else if (params.geminiOptions.allowedFunctionNames.any(String::isNotBlank)) put("mode", "NONE")
+                    }
+                })
             })
         }
 
@@ -1122,7 +1132,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             }
         }
     }.mergeCustomBody(params.customBody).let {
-        if (params.model.isGemini4Model()) normalizeArgonRequest(it, params.model) else it
+        if (params.model.isGemini4Model()) normalizeArgonRequest(it, params.model) else it.withStableGeminiFlashContract(params.model)
     }.withGoogleToolContextCirculation()
 
     private fun commonRoleToGoogleRole(role: MessageRole): String {

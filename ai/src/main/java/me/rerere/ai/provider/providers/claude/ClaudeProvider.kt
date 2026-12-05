@@ -41,7 +41,7 @@ import me.rerere.ai.provider.withModernVendorOptions
 import me.rerere.ai.provider.messagesAuthentication
 import me.rerere.ai.provider.officialChatVendor
 import me.rerere.ai.provider.OfficialChatVendor
-import me.rerere.ai.provider.isMiniMaxM3
+import me.rerere.ai.provider.isMiniMaxMultimodal
 import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.withMiniMaxOptions
 import me.rerere.ai.provider.supportsFunctionCalling
@@ -53,6 +53,8 @@ import me.rerere.ai.provider.ProviderRequestDiagnostics
 import me.rerere.ai.provider.ProviderRequestOperation
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.parameterModelId
+import me.rerere.ai.provider.withHunyuanOptions
+import me.rerere.ai.provider.withHunyuanHeaders
 import me.rerere.ai.provider.supportsReasoningCapability
 import me.rerere.ai.provider.providerRequestFailure
 import me.rerere.ai.provider.TextGenerationResult
@@ -347,6 +349,8 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
             .messagesAuthentication(providerSetting.baseUrl, keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString()))
             .header("anthropic-version", providerSetting.resolvedAnthropicVersion())
             .configureReferHeaders(providerSetting.baseUrl)
+            .withClaudeModelHeaders(providerSetting, requestBody)
+            .withHunyuanHeaders(providerSetting.baseUrl, params)
             .build()
 
         Log.d(TAG, "generateText: model=${params.model.modelId}, messages=${messages.size}")
@@ -413,6 +417,8 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
             .header("anthropic-version", providerSetting.resolvedAnthropicVersion())
             .addHeader("Content-Type", "application/json")
             .configureReferHeaders(providerSetting.baseUrl)
+            .withClaudeModelHeaders(providerSetting, requestBody)
+            .withHunyuanHeaders(providerSetting.baseUrl, params)
             .build()
 
         Log.d(TAG, "streamText: model=${params.model.modelId}, messages=${messages.size}")
@@ -516,7 +522,7 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
             put(
                 "messages",
                 buildMessages(messages, providerSetting.promptCaching, providerSetting.promptCacheTtl,
-                    officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MINIMAX && params.model.isMiniMaxM3())
+                    officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MINIMAX && params.model.isMiniMaxMultimodal())
             )
             put("max_tokens", maxTokens)
 
@@ -673,7 +679,8 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
                 hasTools = toolDefinitions.isNotEmpty(),
             )
         }.mergeCustomBody(params.customBody).withModernVendorOptions(params, "anthropic").withMiniMaxOptions(params, "anthropic")
-            .withOfficialMessagesContract(providerSetting, params)
+            .withCurrentClaudeOptions(params, providerSetting.baseUrl).withOfficialMessagesContract(providerSetting, params)
+            .withHunyuanOptions(params, providerSetting.baseUrl, "anthropic")
     }
 
     private fun cacheControlEphemeral(promptCacheTtl: ClaudePromptCacheTtl) = buildJsonObject {

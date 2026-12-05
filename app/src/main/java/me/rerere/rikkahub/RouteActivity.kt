@@ -100,6 +100,7 @@ import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantDeepSeekPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantDetailPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantGeminiPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantMiniMaxPage
+import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantHunyuanPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantGeminiToolsPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantGrokPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantOpenAIPage
@@ -426,6 +427,7 @@ class RouteActivity : ComponentActivity() {
                                 AssistantGeminiPage(key.id)
                             }
                             entry<Screen.AssistantMiniMax> { key -> AssistantMiniMaxPage(key.id) }
+                            entry<Screen.AssistantHunyuan> { key -> AssistantHunyuanPage(key.id) }
                             entry<Screen.AssistantGeminiTools> { key ->
                                 AssistantGeminiToolsPage(key.id)
                             }
@@ -728,6 +730,8 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data class AssistantMiniMax(val id: String) : Screen
+    @Serializable
+    data class AssistantHunyuan(val id: String) : Screen
 
     @Serializable
     data class AssistantGeminiTools(val id: String) : Screen

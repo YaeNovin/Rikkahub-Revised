@@ -109,8 +109,13 @@ class ModelRegistryTest {
         assertFalse(ModelRegistry.CLAUDE_SERIES.match("claude-opus-4-5-20251101"))
         assertFalse(ModelRegistry.CLAUDE_SERIES.match("claude-haiku-4-5-20251001"))
         assertFalse(ModelRegistry.CLAUDE_SERIES.match("claude-3-7-sonnet-20250219"))
-        assertFalse(ModelRegistry.CLAUDE_SERIES.match("claude-mythos-5"))
-        assertFalse(ModelRegistry.CLAUDE_SERIES.match("claude-mythos-preview"))
+        assertTrue(ModelRegistry.CLAUDE_SERIES.match("claude-mythos-5"))
+        assertTrue(ModelRegistry.CLAUDE_SERIES.match("claude-mythos-5-2"))
+        assertTrue(ModelRegistry.CLAUDE_SERIES.match("claude-mythos-preview"))
+        assertEquals(
+            listOf(ModelAbility.TOOL, ModelAbility.REASONING),
+            ModelRegistry.MODEL_ABILITIES.getData("claude-mythos-5-2")
+        )
         assertEquals(
             listOf(Modality.TEXT, Modality.IMAGE),
             ModelRegistry.MODEL_INPUT_MODALITIES.getData("claude-sonnet-5")

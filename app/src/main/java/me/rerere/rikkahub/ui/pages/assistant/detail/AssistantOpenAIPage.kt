@@ -35,6 +35,7 @@ import me.rerere.ai.provider.OpenAIServiceTier
 import me.rerere.ai.provider.OpenAITextVerbosity
 import me.rerere.ai.provider.OpenAIToolChoice
 import me.rerere.ai.provider.OpenAIResponseFormat
+import me.rerere.ai.provider.VendorOptionalToggle
 import me.rerere.ai.provider.isMiMo26
 import me.rerere.ai.provider.officialChatVendor
 import me.rerere.ai.provider.OfficialChatVendor
@@ -123,6 +124,7 @@ fun AssistantOpenAIPage(id: String) {
                 !(isResponses && route?.endpoint in setOf(ParameterEndpoint.KIMI, ParameterEndpoint.GLM)),
             supportsRequiredTools = route?.endpoint != ParameterEndpoint.MIMO &&
                 !(isResponses && route?.endpoint == ParameterEndpoint.GLM),
+            glmControls = route?.endpoint == ParameterEndpoint.GLM && !isResponses,
         )
     }
 }
@@ -148,6 +150,7 @@ private fun AssistantOpenAIContent(
     supportsServiceTier: Boolean,
     supportsParallelTools: Boolean,
     supportsRequiredTools: Boolean,
+    glmControls: Boolean,
 ) {
     val options = assistant.openAIOptions
     val advancedEnabled = enabled && isResponses
@@ -196,6 +199,22 @@ private fun AssistantOpenAIContent(
         ) {
             OpenAIOutputSettings(options = options, formats = responseFormats, enabled = enabled,
                 mimo = mimo, chat = !isResponses, update = ::update)
+            if (glmControls) Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
+                fun label(value: VendorOptionalToggle) = when (value) {
+                    VendorOptionalToggle.AUTO -> "供应商默认"
+                    VendorOptionalToggle.ENABLED -> "开启"
+                    VendorOptionalToggle.DISABLED -> "关闭"
+                }
+                OpenAISelectItem(title = "保留历史思考", description = "控制 thinking.clear_thinking；保留时将原始思考内容回传给模型。",
+                    warning = "保留思考会增加上下文用量；默认行为由当前型号和接口决定。",
+                    options = VendorOptionalToggle.entries, selected = options.glmPreservedThinking, enabled = enabled,
+                    label = { label(it) }, onSelected = { value -> update { it.copy(glmPreservedThinking = value) } })
+                HorizontalDivider()
+                OpenAISelectItem(title = "流式工具参数", description = "控制 tool_stream，仅在流式 Chat Completions 请求中发送。",
+                    warning = "Responses 协议使用自己的工具流事件，不复用此字段。",
+                    options = VendorOptionalToggle.entries, selected = options.glmToolStream, enabled = enabled,
+                    label = { label(it) }, onSelected = { value -> update { it.copy(glmToolStream = value) } })
+            }
             Card(colors = CustomColors.cardColorsOnSurfaceContainer) {
                 OpenAISelectItem(
                     title = stringResource(R.string.assistant_openai_verbosity),

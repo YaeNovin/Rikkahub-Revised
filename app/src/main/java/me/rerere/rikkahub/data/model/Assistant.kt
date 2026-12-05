@@ -55,6 +55,7 @@ data class Assistant(
     val geminiOptions: GeminiGenerationOptions = GeminiGenerationOptions(),
     val claudeOptions: ClaudeGenerationOptions = ClaudeGenerationOptions(),
     val miniMaxOptions: me.rerere.ai.provider.MiniMaxGenerationOptions = me.rerere.ai.provider.MiniMaxGenerationOptions(),
+    val hunyuanOptions: me.rerere.ai.provider.HunyuanGenerationOptions = me.rerere.ai.provider.HunyuanGenerationOptions(),
     val customHeaders: List<CustomHeader> = emptyList(),
     val customBodies: List<CustomBody> = emptyList(),
     val mcpServers: Set<Uuid> = emptySet(),

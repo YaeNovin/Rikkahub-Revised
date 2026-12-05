@@ -80,7 +80,7 @@ internal fun JsonObject.contextWindowTokensOrNull(
     modelId: String,
     protocol: ModelDiscoveryProtocol,
 ): Int? = contextWindowTokensOrNull() ?: when (protocol) {
-    ModelDiscoveryProtocol.OPENAI -> knownModernVendorContext(modelId) ?: knownOpenAIContextWindowTokens(modelId)
+    ModelDiscoveryProtocol.OPENAI -> knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: knownOpenAIContextWindowTokens(modelId)
         ?: knownGoogleContextWindowTokens(modelId)
         ?: knownAnthropicContextWindowTokens(modelId)
         ?: (1_000_000.takeIf { Model(modelId = modelId).isMiMo26() })
@@ -88,7 +88,7 @@ internal fun JsonObject.contextWindowTokensOrNull(
         ?: knownDeepSeekContextWindowTokens(modelId)
         ?: knownDoubaoContextWindowTokens(modelId)
     ModelDiscoveryProtocol.GOOGLE -> knownGoogleContextWindowTokens(modelId)
-    ModelDiscoveryProtocol.ANTHROPIC -> knownModernVendorContext(modelId) ?: knownAnthropicContextWindowTokens(modelId)
+    ModelDiscoveryProtocol.ANTHROPIC -> knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: knownAnthropicContextWindowTokens(modelId)
 }
 
 /** Fills missing capacities without replacing values configured by the user. */
@@ -109,7 +109,7 @@ fun mergeDiscoveredContextWindows(
 
 /** Returns a conservative known capacity for manual model configuration. */
 fun inferContextWindowTokens(modelId: String): Int? =
-    knownModernVendorContext(modelId) ?: (if (isDecisionModelId(modelId)) 65_536 else null)
+    knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: (if (isDecisionModelId(modelId)) 65_536 else null)
         ?: knownOpenAIContextWindowTokens(modelId)
         ?: knownGoogleContextWindowTokens(modelId)
         ?: knownAnthropicContextWindowTokens(modelId)
@@ -168,6 +168,7 @@ private fun knownGoogleContextWindowTokens(modelId: String): Int? {
     return when {
         id.startsWith("gemini-3.8-flash") -> 1_048_576
         id.startsWith("gemini-3.1-flash-image") -> 131_072
+        id.startsWith("gemini-3.1-flash-lite-image") || id.startsWith("gemini-nano-banana-") -> 131_072
         id.startsWith("gemini-3-pro-image") -> 65_536
         id.startsWith("gemini-2.5-flash-image") -> 65_536
         id.startsWith("gemini-1.5-pro") -> 2_097_152
@@ -182,6 +183,7 @@ private fun knownAnthropicContextWindowTokens(modelId: String): Int? {
     val tokens = id.split(MODEL_ID_SEPARATOR).filter(String::isNotEmpty)
     return when {
         tokens.matchesClaudeFamilyVersion("opus", major = "5") ||
+            tokens.matchesClaudeFamilyVersion("haiku", major = "5", minor = setOf("5")) ||
             tokens.matchesClaudeFamilyVersion("sonnet", major = "5") ||
             tokens.matchesClaudeFamilyVersion("fable", major = "5") ||
             tokens.matchesClaudeFamilyVersion("mythos", major = "5") ||
@@ -213,7 +215,7 @@ private fun knownQwenContextWindowTokens(modelId: String): Int? {
             id.startsWith("qwen3-coder-30b") -> 256_000
         id.startsWith("qwen3-max") -> 256_000
         QWEN_3_OPEN_SOURCE.matchesPrefix(id) -> 256_000
-        id.startsWith("qwen2.5-") -> 1_000_000
+        id.startsWith("qwen2.5-") -> 32_768 // Base deployment config; extended/hosted metadata overrides this.
         id.startsWith("qwen-plus-character") -> 32_000
         id.startsWith("qwen-flash-character") -> 8_000
         id == "qwen-plus" || id.startsWith("qwen-plus-") -> 1_000_000
@@ -231,8 +233,8 @@ private fun knownQwenContextWindowTokens(modelId: String): Int? {
 private fun knownDeepSeekContextWindowTokens(modelId: String): Int? {
     val id = modelId.normalizedModelId()
     return when {
-        id == "deepseek-flash" -> 1_000_000
-        id.startsWith("deepseek-v4") -> 1_000_000
+        id == "deepseek-flash" -> 1_048_576
+        id.startsWith("deepseek-v4") -> 1_048_576
         id.startsWith("deepseek-v3") -> 128_000
         id.startsWith("deepseek-r1") || id == "deepseek-chat" || id == "deepseek-reasoner" -> 128_000
         else -> null
@@ -249,9 +251,21 @@ private fun knownDoubaoContextWindowTokens(modelId: String): Int? {
         id.startsWith("doubao-seed-code") -> 256_000
         id.startsWith("doubao-seed-1-6") || id.startsWith("doubao-seed-1.6") -> 256_000
         id.startsWith("doubao-seed-1-8") || id.startsWith("doubao-seed-1.8") -> 256_000
-        id.startsWith("doubao-seed-2-1") || id.startsWith("doubao-seed-2.1") -> 256_000
+        id.startsWith("doubao-seed-2-1") || id.startsWith("doubao-seed-2.1") ||
+            id.startsWith("doubao-seed-2-0") || id.startsWith("doubao-seed-2.0") -> 256_000
         id.startsWith("ark-code") -> 256_000
         id.startsWith("doubao-1-5-vision-pro") || id.startsWith("doubao-1.5-vision-pro") -> 128_000
+        else -> null
+    }
+}
+
+private fun knownAdditionalContext(modelId: String): Int? {
+    val id = modelId.normalizedModelId()
+    return when {
+        Regex("^grok-4[.-]7(?:[.-]|$)").containsMatchIn(id) -> 500_000
+        Regex("^grok-4[.-]3(?:[.-]|$)").containsMatchIn(id) -> 1_000_000
+        Regex("^glm-5[.-]2(?:[.-]|$)").containsMatchIn(id) -> 1_000_000
+        Regex("^kimi-k2(?:[.-]|$)").containsMatchIn(id) -> 262_144
         else -> null
     }
 }

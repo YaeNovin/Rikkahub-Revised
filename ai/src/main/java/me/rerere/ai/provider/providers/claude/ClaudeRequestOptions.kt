@@ -15,8 +15,12 @@ import me.rerere.ai.provider.ProviderRequestDiagnostics
 import me.rerere.ai.provider.ProviderRequestOperation
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.TextGenerationParams
+import me.rerere.ai.provider.parameterModelId
 import me.rerere.ai.provider.parseOutputSchema
 import me.rerere.ai.provider.closedOutputSchema
+import me.rerere.ai.provider.ClaudeThinkingMode
+import me.rerere.ai.provider.ClaudePrefixMismatch
+import okhttp3.Request
 import me.rerere.ai.util.json
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -173,7 +177,8 @@ private fun buildClaudeToolChoice(
     val disableParallel = options.parallelToolCalls.disableParallelToolUse
     val requestedType = options.toolChoice.apiValue
     val type = when {
-        requestedType == "any" && (!support.supportsForcedToolChoice || params.reasoningLevel.isEnabled) -> "auto"
+        requestedType == "any" && (!support.supportsForcedToolChoice ||
+            params.reasoningLevel.isEnabled && !isClaudeHaiku55(params.model.parameterModelId())) -> "auto"
         requestedType != null -> requestedType
         disableParallel != null -> "auto"
         else -> return null
@@ -192,3 +197,67 @@ private fun List<String>.normalizedClaudeStopSequences(): List<String> =
     map(String::trim).filter(String::isNotEmpty).distinct().take(4)
 
 private const val ANTHROPIC_API_HOST = "api.anthropic.com"
+
+/** Revalidate after custom JSON merges: old Haiku budgets/sampling cause HTTP 400. */
+internal fun JsonObject.withCurrentClaudeOptions(params: TextGenerationParams, baseUrl: String): JsonObject {
+    val support = resolveClaudeModelParameterSupport(params.model.parameterModelId())
+    val limit = support.maximumOutputTokens ?: return this
+    val nativeEndpoint = runCatching { java.net.URI(baseUrl).host }.getOrNull() == ANTHROPIC_API_HOST
+    val fields = toMutableMap()
+    listOf("temperature", "top_p", "top_k", "service_tier").forEach(fields::remove)
+    (fields["max_tokens"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.let {
+        fields["max_tokens"] = JsonPrimitive(it.coerceIn(1, limit))
+    }
+    val old = fields["thinking"] as? JsonObject
+    val oldType = (old?.get("type") as? JsonPrimitive)?.contentOrNull
+    val disabled = oldType in setOf("disabled", "between_tools") ||
+        params.claudeOptions.thinkingMode == ClaudeThinkingMode.BETWEEN_TOOLS
+    val config = fields["output_config"] as? JsonObject
+    val requested = (config?.get("effort") as? JsonPrimitive)?.contentOrNull
+    val effort = requested?.takeIf { it in setOf("low", "medium", "high", "xhigh", "max") }
+        ?: support.defaultEffort
+    if (requested != null) {
+        fields["output_config"] = JsonObject(config.orEmpty() + ("effort" to JsonPrimitive(effort)))
+    }
+    val type = when {
+        support.requiresAdaptiveThinking || effort in setOf("xhigh", "max") ||
+            params.claudeOptions.thinkingMode == ClaudeThinkingMode.ADAPTIVE -> "adaptive"
+        disabled && support.supportsBetweenTools -> "between_tools"
+        disabled -> "disabled"
+        else -> "adaptive"
+    }
+    fields["thinking"] = buildJsonObject {
+        put("type", type)
+        if (type == "adaptive") {
+            (old?.get("display") as? JsonPrimitive)?.takeIf { it.contentOrNull in setOf("summarized", "omitted") }?.let { put("display", it) }
+            if (nativeEndpoint && support.supportsBindingControls) {
+                val configured = params.claudeOptions.prefixMismatch.apiValue
+                val original = old?.get("block_binding") as? JsonObject
+                val value = configured ?: (original?.get("prefix_mismatch_behavior") as? JsonPrimitive)?.contentOrNull
+                if (value in setOf("error", "drop_block")) put("block_binding", buildJsonObject { put("prefix_mismatch_behavior", value) })
+            }
+        }
+    }
+    val choice = fields["tool_choice"] as? JsonObject
+    if (!support.supportsForcedToolChoice && choice?.get("type") in setOf(JsonPrimitive("any"), JsonPrimitive("tool")))
+        fields["tool_choice"] = JsonObject(choice!!.filterKeys { it != "name" } + ("type" to JsonPrimitive("auto")))
+    if (support.supportsFastMode && nativeEndpoint) {
+        params.claudeOptions.speed.apiValue?.let { fields["speed"] = JsonPrimitive(it) }
+        if ((fields["speed"] as? JsonPrimitive)?.contentOrNull !in setOf("standard", "fast")) fields.remove("speed")
+    } else fields.remove("speed")
+    val messages = fields["messages"] as? JsonArray
+    if ((messages?.lastOrNull() as? JsonObject)?.get("role") == JsonPrimitive("assistant")) {
+        fields["messages"] = JsonArray(messages + buildJsonObject {
+            put("role", "user"); put("content", "Continue from the previous response without repeating it.")
+        })
+    }
+    return JsonObject(fields)
+}
+
+/** Add only the beta required by the selected option, retaining unrelated user headers. */
+internal fun Request.Builder.withClaudeModelHeaders(setting: ProviderSetting.Claude, body: JsonObject): Request.Builder {
+    if (runCatching { java.net.URI(setting.baseUrl).host }.getOrNull() != ANTHROPIC_API_HOST) return this
+    if ((body["thinking"] as? JsonObject)?.containsKey("block_binding") != true) return this
+    val values = build().headers.values("anthropic-beta").flatMap { it.split(',') }.map(String::trim).filter(String::isNotEmpty)
+    return header("anthropic-beta", (values + "thinking-binding-controls-2026-08-01").distinct().joinToString(","))
+}
