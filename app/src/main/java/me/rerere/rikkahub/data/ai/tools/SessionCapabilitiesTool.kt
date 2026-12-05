@@ -26,6 +26,7 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
     searchCapabilities: JsonObject? = null,
     linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     meiRenderingEnabled: Boolean = true,
+    entertainmentRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
 ): List<Tool> {
     val registered = filterNot { it.name in RESERVED_CAPABILITY_TOOL_NAMES }.map { tool ->
@@ -36,6 +37,7 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
         assistant = assistant,
         linguisticRendering = linguisticRendering,
         meiRenderingEnabled = meiRenderingEnabled,
+        entertainmentRenderingEnabled = entertainmentRenderingEnabled,
         toolCallsAvailable = true,
         availableToolNames = { names },
         knowledgeBaseCapabilities = knowledgeBaseCapabilities,
@@ -44,7 +46,7 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
         speechCapabilities = speechCapabilities,
         category = category,
     ) }
-    return registered + createCategorizedCapabilitiesTools(snapshot, assistant, linguisticRendering, meiRenderingEnabled, registered.associateBy(Tool::name))
+    return registered + createCategorizedCapabilitiesTools(snapshot, assistant, linguisticRendering, meiRenderingEnabled, registered.associateBy(Tool::name), entertainmentRenderingEnabled)
 }
 
 data class KnowledgeBaseCapabilities(
@@ -74,6 +76,7 @@ internal fun createSessionCapabilitiesTool(
     searchCapabilities: JsonObject? = null,
     linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     meiRenderingEnabled: Boolean = true,
+    entertainmentRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
     category: CapabilityCategory? = null,
 ): Tool = Tool(
@@ -174,6 +177,7 @@ internal fun createSessionCapabilitiesTool(
                             put("music_renderers", buildJsonObject {
                                 put("abc", true); put("jianpu", true); put("musicxml", true); put("mei", meiRenderingEnabled)
                             })
+                            put("entertainment_renderers",entertainmentRenderingEnabled)
                             put("html_auto_render", false)
                             put("author_scripts_allowed", false)
                         }

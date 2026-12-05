@@ -14,7 +14,7 @@ internal data class RendererSpec(
 )
 
 internal object RendererCatalog {
-    const val version = 15
+    const val version = 16
     private const val curveNotes = " Shared curve layer: {type:curve,formula:hypotrochoid|epitrochoid|lissajous|harmonic,radius:80}. " +
         "Default formula hypotrochoid. Trochoids: fixed integer 1..24 (default 7), rolling integer 1..12 (default 3), " +
         "pen 0..2 (default .7, distance/rolling radius); hypotrochoid requires fixed>rolling. " +
@@ -25,7 +25,7 @@ internal object RendererCatalog {
         "generated closed paths fit within radius. Fixed app-owned formulas and sampling, no expression/script/samples fields; " +
         "<=24000 curve vertices after symmetry copies. " +
         "Example layer: {\"type\":\"curve\",\"formula\":\"hypotrochoid\",\"fixed\":7,\"rolling\":3,\"pen\":0.7,\"radius\":80}."
-    val entries = listOf(traceryRendererSpec) + scientificRendererSpecs + musicRendererSpecs + linguisticRendererSpecs + listOf(
+    val entries = entertainmentRendererSpecs + listOf(traceryRendererSpec) + scientificRendererSpecs + musicRendererSpecs + linguisticRendererSpecs + listOf(
         RendererSpec("inline_font", "Local prose fonts", "Controlled <span data-font=\"FONT_ID\">text</span>; no code fence",
             "普通正文，<span data-font=\"caveat\">A little handwritten note</span>，一段普通正文。",
             setOf("inline_font", "local_font", "local-font"), maxChars = 32768, notes = LocalFontStyles.modelGuidance),

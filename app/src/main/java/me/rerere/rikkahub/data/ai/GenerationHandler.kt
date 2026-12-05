@@ -80,6 +80,8 @@ import me.rerere.rikkahub.data.ai.tools.withSessionCapabilitiesTool
 import me.rerere.rikkahub.data.ai.tools.withRenderingTools
 import me.rerere.rikkahub.data.ai.tools.withTextGenerationTool
 import me.rerere.rikkahub.data.ai.tools.TextGenerationRuntime
+import me.rerere.rikkahub.data.ai.tools.EntertainmentRuntime
+import me.rerere.rikkahub.data.ai.tools.withEntertainmentTool
 import me.rerere.rikkahub.data.ai.tools.CHAT_IMAGE_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.INSPECT_GENERATED_IMAGE_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.withChatImageTools
@@ -128,6 +130,7 @@ class GenerationHandler(
     private val imageTools: ChatImageToolCoordinator,
 ) {
     private val textGenerationRuntime = TextGenerationRuntime(context)
+    private val entertainmentRuntime = EntertainmentRuntime(context)
 
     fun generateText(
         settings: Settings,
@@ -204,7 +207,9 @@ class GenerationHandler(
                 }
                 addAll(tools)
             }.withRenderingTools(enabled = model.supportsFunctionCalling(), linguistic = settings.displaySetting.linguisticRendering,
-                meiEnabled = settings.displaySetting.meiRenderingEnabled, traceryEnabled = assistant.creativeTextTools.tracery)
+                meiEnabled = settings.displaySetting.meiRenderingEnabled, traceryEnabled = assistant.creativeTextTools.tracery,
+                entertainmentEnabled = settings.displaySetting.entertainmentRenderingEnabled)
+                .withEntertainmentTool(enabled=model.supportsFunctionCalling(), kinds=assistant.entertainmentTools.enabledKinds(), calculate=entertainmentRuntime::calculate)
                 .withTextGenerationTool(enabled = model.supportsFunctionCalling(), enabledLibraries = assistant.creativeTextTools.enabledLibraries(),
                     generate = textGenerationRuntime::generate).withChatImageTools(
                 settings = settings,
@@ -230,6 +235,7 @@ class GenerationHandler(
                     },
                     linguisticRendering = settings.displaySetting.linguisticRendering,
                     meiRenderingEnabled = settings.displaySetting.meiRenderingEnabled,
+                    entertainmentRenderingEnabled = settings.displaySetting.entertainmentRenderingEnabled,
                     knowledgeBaseCapabilities = knowledgeBaseCapabilities,
                     searchCapabilities = searchAvailability(assistant, model, provider, settings.mcpServers).let {
                         kotlinx.serialization.json.buildJsonObject {

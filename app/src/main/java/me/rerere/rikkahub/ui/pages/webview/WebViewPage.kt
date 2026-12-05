@@ -100,6 +100,10 @@ private const val MUSIC_SCORE_SELECTOR = "meta[name=rikkahub-preview][content=mu
 private const val LINGUISTIC_SELECTOR = "meta[name=rikkahub-preview][content=linguistic-v1]"
 private const val SCIENTIFIC_SELECTOR = "meta[name=rikkahub-preview][content=scientific-v1]"
 private const val TRACERY_SELECTOR = "meta[name=rikkahub-preview][content=tracery-v1]"
+private const val ENTERTAINMENT_SELECTOR = "meta[name=rikkahub-preview][content=entertainment-v1]"
+
+internal fun isEntertainmentPreview(content: String): Boolean =
+    content.contains("entertainment-v1") && Jsoup.parse(content).head().selectFirst(ENTERTAINMENT_SELECTOR) != null
 
 internal fun isTraceryPreview(content: String): Boolean =
     content.contains("tracery-v1") && Jsoup.parse(content).head().selectFirst(TRACERY_SELECTOR) != null
@@ -110,6 +114,7 @@ internal fun isScientificPreview(content: String): Boolean =
 /** Text/score pages use WebView zoom. Image cameras and data engines own their scale. */
 internal fun previewUsesNativeZoom(content: String): Boolean = when {
     me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) || isScientificPreview(content) -> false
+    isEntertainmentPreview(content) -> Jsoup.parse(content).body().attr("data-entertainment-kind") != "astrology"
     isReadonlyTerminalPreview(content) || isTraceryPreview(content) || isLinguisticPreview(content) || isMusicScorePreview(content) -> true
     me.rerere.rikkahub.ui.components.richtext.isStaticHtmlPreview(content) -> Jsoup.parse(content).body().selectFirst("svg,canvas,img") == null
     else -> false
@@ -125,12 +130,17 @@ internal fun isMusicScorePreview(content: String): Boolean =
     content.contains("music-score") && Jsoup.parse(content).head().selectFirst(MUSIC_SCORE_SELECTOR) != null
 
 internal fun previewSupportsGlobalBackground(content: String): Boolean =
-    !isTraceryPreview(content) && !isScientificPreview(content) && !isReadonlyTerminalPreview(content) && !isMusicScorePreview(content) && (!me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) ||
+    !isEntertainmentPreview(content) && !isTraceryPreview(content) && !isScientificPreview(content) && !isReadonlyTerminalPreview(content) && !isMusicScorePreview(content) && (!me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(content) ||
         me.rerere.rikkahub.ui.components.richtext.isDecorativeGeometryPreview(content))
 
 internal fun prepareFullscreenPreviewHtml(content: String, useGlobalBackground: Boolean = false): String {
     if (content.isBlank()) return content
     val document = Jsoup.parse(content)
+    if (document.head().selectFirst(ENTERTAINMENT_SELECTOR) != null) {
+        document.outputSettings().prettyPrint(false)
+        document.body().attr("data-scientific-fullscreen", "true")
+        return document.outerHtml()
+    }
     if (document.head().selectFirst(TRACERY_SELECTOR) != null) {
         document.outputSettings().prettyPrint(false)
         document.body().attr("data-tracery-fullscreen", "true")
@@ -285,6 +295,7 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
     val preview = cached?.takeIf { it.first == contentId }?.second
     val selfManagedPreview = remember(url, preview) {
         url.isEmpty() && (isReadonlyTerminalPreview(preview?.getOrNull().orEmpty()) ||
+            isEntertainmentPreview(preview?.getOrNull().orEmpty()) ||
             isScientificPreview(preview?.getOrNull().orEmpty()) ||
             isTraceryPreview(preview?.getOrNull().orEmpty()) ||
             isLinguisticPreview(preview?.getOrNull().orEmpty()) ||
@@ -295,7 +306,8 @@ private fun WebViewPageContent(url: String, contentId: String, onClose: (() -> U
         url.isEmpty() && me.rerere.rikkahub.ui.components.richtext.isGeometryPreview(preview?.getOrNull().orEmpty())
     }
     val scientificPreview = remember(url, preview) {
-        url.isEmpty() && isScientificPreview(preview?.getOrNull().orEmpty())
+        url.isEmpty() && (isScientificPreview(preview?.getOrNull().orEmpty()) ||
+            isEntertainmentPreview(preview?.getOrNull().orEmpty()) && !previewUsesNativeZoom(preview?.getOrNull().orEmpty()))
     }
     val backgroundSupported = remember(url, preview) {
         url.isEmpty() && preview?.isSuccess == true && previewSupportsGlobalBackground(preview.getOrThrow())

@@ -93,6 +93,16 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                         }) })
                 }
             }
+            item(key = "entertainment-renderers") {
+                CardGroup(modifier=Modifier.padding(horizontal=8.dp)) {
+                    item(headlineContent={Text("占星 / 星座 / 八字渲染")},
+                        supportingContent={Text("离线显示；关闭后保留 JSON 源码并告知模型，助手的计算工具可分别开关")},
+                        trailingContent={Switch(checked=displaySetting.entertainmentRenderingEnabled,onCheckedChange={ enabled ->
+                            displaySetting=displaySetting.copy(entertainmentRenderingEnabled=enabled)
+                            vm.updateDisplaySetting { it.copy(entertainmentRenderingEnabled=enabled) }
+                        })})
+                }
+            }
             item(key = "linguistic-renderers") {
                 val linguistic = displaySetting.linguisticRendering
                 CardGroup(modifier = Modifier.padding(horizontal = 8.dp)) {

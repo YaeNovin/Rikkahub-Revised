@@ -219,13 +219,22 @@ private fun HighlightCodeBlockBody(
     val scienceId = remember(normalizedLanguage) { scientificRenderer(normalizedLanguage) }
     val canRenderScience = renderComplete && scienceId != null && code.length <= me.rerere.rikkahub.data.render.MAX_SCIENTIFIC_SOURCE_CHARS
     val canRenderTracery = renderComplete && isTraceryRenderer(normalizedLanguage) && code.length <= me.rerere.rikkahub.data.render.MAX_TRACERY_SOURCE_CHARS
+    val entertainmentId = remember(normalizedLanguage) { entertainmentRenderer(normalizedLanguage) }
+    val canRenderEntertainment = renderComplete && entertainmentId != null && settings.displaySetting.entertainmentRenderingEnabled && code.length <= me.rerere.rikkahub.data.render.MAX_ENTERTAINMENT_CHARS
     val linguisticForeground = rememberReadableTextSurface(richContent.container, androidx.compose.material3.LocalContentColor.current).foreground
     val linguisticBaseColors = MaterialTheme.colorScheme
     val linguisticColors = remember(linguisticBaseColors, linguisticForeground) {
         linguisticBaseColors.copy(onSurface = linguisticForeground, onSurfaceVariant = linguisticForeground)
     }
     val linguisticFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    val canShowVisualPreview = renderVisuals && (canRenderTracery || canRenderScience || canRenderLinguistic || canInlinePreview || canRenderMermaid || canRenderInteractive || canRenderTerminal || canRenderGeometry)
+    val canShowVisualPreview = renderVisuals && (canRenderEntertainment || canRenderTracery || canRenderScience || canRenderLinguistic || canInlinePreview || canRenderMermaid || canRenderInteractive || canRenderTerminal || canRenderGeometry)
+    // Native calendar work and HTML construction never run on the composition thread.
+    val entertainmentHtml by androidx.compose.runtime.produceState<String?>(null, code, normalizedLanguage, linguisticColors, linguisticFontScale, canRenderEntertainment && renderVisuals) {
+        value=null
+        if(canRenderEntertainment && renderVisuals) value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            buildEntertainmentRendererHtml(requireNotNull(entertainmentId),code,linguisticColors,linguisticFontScale)
+        }
+    }
     val badgeDocument = rememberMarkdownFenceBadges(code, renderVisuals && renderComplete && isMarkdownBadgeFence(normalizedLanguage))
     val canRenderBadges = badgeDocument?.badges?.isNotEmpty() == true
     val canTogglePreview = canShowVisualPreview || canRenderBadges
@@ -240,9 +249,12 @@ private fun HighlightCodeBlockBody(
         darkMode,
         linguisticColors,
         linguisticFontScale,
+        entertainmentHtml,
+        canRenderEntertainment,
     ) {
         when {
             !canShowVisualPreview -> null
+            canRenderEntertainment -> entertainmentHtml
             canRenderTracery -> buildTraceryRendererHtml(code, linguisticColors, linguisticFontScale)
             canRenderScience -> buildScientificRendererHtml(requireNotNull(scienceId), code, linguisticColors, renderErrorMessage, linguisticFontScale)
             canRenderLinguistic -> buildLinguisticRendererHtml(requireNotNull(linguisticId), code, linguisticColors, renderErrorMessage, linguisticFontScale)
@@ -326,6 +338,7 @@ private fun HighlightCodeBlockBody(
             }
             Column(Modifier.fillMaxWidth().padding(if (canRenderGeometry) 0.dp else 12.dp)) {
                 when {
+                    canRenderEntertainment -> if(fullScreenPreviewHtml != null) EntertainmentCodePreview(fullScreenPreviewHtml, onViewCreated={previewView=it})
                     canRenderScience -> ScientificCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })
                     canRenderTracery -> BoundedDataCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it }, maxHeight = 900.dp)
                     canRenderLinguistic -> LinguisticCodePreview(fullScreenPreviewHtml.orEmpty(), onViewCreated = { previewView = it })

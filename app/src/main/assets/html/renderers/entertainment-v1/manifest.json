@@ -1,0 +1,26 @@
+{
+  "astronomy": "https://github.com/cosinekitty/astronomy/tree/v2.1.19",
+  "astrochart": "https://www.npmjs.com/package/@astrodraw/astrochart/v/3.0.2",
+  "files": [
+    {
+      "path": "app/src/main/assets/html/renderers/entertainment-v1/astronomy-2.1.19.min.js",
+      "sha256": "f41139a87941ea017ab902b954c9389fa27ea72083d7fab4971756d7769d14e6",
+      "bytes": 116424
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/entertainment-v1/Astronomy-LICENSE",
+      "sha256": "31e913dcab32e6e5d0aa1b5f32ab350a6ab91b273f7f38d4de83b54ee644de41",
+      "bytes": 1291
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/entertainment-v1/astrochart-3.0.2.js",
+      "sha256": "6d8759b6592b77de5eee21fd57c65d6508f438840a010e0be407cd658e4564a2",
+      "bytes": 99421
+    },
+    {
+      "path": "app/src/main/assets/html/renderers/entertainment-v1/AstroChart-LICENSE",
+      "sha256": "1936050f11a59e600e63bbbaa2d1ed6e06cc4bd7a47db56a4c7e0f1724480d7e",
+      "bytes": 1097
+    }
+  ]
+}

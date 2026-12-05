@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "ianaVersion": "2026f",
+  "tzdataVersion": "2026.6",
+  "utcStart": -2240524800,
+  "utcEndExclusive": 4165516800,
+  "zones": 598,
+  "ruleGroups": 341,
+  "offsetTransitions": 36395,
+  "dataSha256": "3cb7a99168c6288cc10ce82813c39a7f2b0a23837162bc6fd8151e98aa730b57",
+  "bytes": 90306,
+  "decodedBytes": 449714,
+  "source": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+  "sourceSha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+  "ianaSource": "https://data.iana.org/time-zones/tzdata2026f.tar.gz",
+  "notes": "Finite transitions for 1899..2101 UTC, explicit TZif plus POSIX tail, including aliases; no leap-second scale conversion."
+}

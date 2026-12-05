@@ -30,7 +30,7 @@ internal fun missingToolDescription(name: String): String =
     "The provider declared tool $name without a purpose description. Inspect its current parameter schema and use only documented operations; do not infer capabilities or side effects from the name."
 
 private fun rendererCategory(renderer: RendererSpec): CapabilityCategory = when (renderer.id) {
-    "tracery" -> CapabilityCategory.ENTERTAINMENT
+    "tracery", in me.rerere.rikkahub.data.render.entertainmentRendererIds -> CapabilityCategory.ENTERTAINMENT
     in linguisticRendererIds + setOf("annotated_text", "inline_font", "markdown", "latex", "code", "diff", "terminal") -> CapabilityCategory.TEXT
     else -> CapabilityCategory.IMAGE
 }
@@ -40,6 +40,7 @@ internal fun categorizedToolNames(names: List<String>, category: CapabilityCateg
         in CAPABILITY_QUERY_TOOL_NAMES -> name == category.queryTool
         CHAT_IMAGE_TOOL_NAME, INSPECT_GENERATED_IMAGE_TOOL_NAME -> category == CapabilityCategory.IMAGE
         GENERATE_TEXT_TOOL_NAME -> category == CapabilityCategory.ENTERTAINMENT
+        CALCULATE_ENTERTAINMENT_TOOL_NAME -> category == CapabilityCategory.ENTERTAINMENT
         LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME -> category == CapabilityCategory.IMAGE ||
             category == CapabilityCategory.TEXT || category == CapabilityCategory.ENTERTAINMENT && traceryEnabled
         else -> category == CapabilityCategory.OTHER
@@ -53,12 +54,13 @@ internal fun createCategorizedCapabilitiesTools(
     linguistic: LinguisticRenderingSettings,
     meiEnabled: Boolean,
     registeredTools: Map<String, Tool>,
+    entertainmentEnabled: Boolean = true,
 ): List<Tool> = CapabilityCategory.entries.map { category ->
     val querySnapshot = snapshot(category)
     val queryDescription = when (category) {
         CapabilityCategory.IMAGE -> "Query current image generation, inspection and visual renderers, including charts, maps and scores. Optional renderer selects format details. Does not generate images or change settings."
         CapabilityCategory.TEXT -> "Query current text and linguistic renderers: Markdown/GFM, formulas, Ruby, IPA, glosses, syntax trees, code and terminal text. Optional renderer selects format details. Display support is not text analysis or speech synthesis."
-        CapabilityCategory.ENTERTAINMENT -> "Query current offline creative text libraries and Tracery preview. Returns JSON ordered by tool, libraries, each library's parameters, then other rules. Optional library selects langgen, tracery or lexicon. Disabled libraries cannot be invoked."
+        CapabilityCategory.ENTERTAINMENT -> "Query current offline text libraries, astrology, Bazi and seeded daily zodiac cards. JSON contracts list each tool, libraries, parameters and other rules. Optional library selects langgen, tracery or lexicon; optional renderer selects an entertainment renderer. Disabled tools cannot be invoked."
         CapabilityCategory.OTHER -> "Query current search, speech, memory, knowledge retrieval, interactive questions, chat suggestions, workspace and other tool names. Optional detail flags expand question or suggestion schemas. Does not execute those tools or change settings."
     }
     Tool(
@@ -69,10 +71,13 @@ internal fun createCategorizedCapabilitiesTools(
                 CapabilityCategory.IMAGE, CapabilityCategory.TEXT -> put("renderer", buildJsonObject {
                     put("type", "string"); put("description", "Optional renderer id/alias in this category, for format limits and an example.")
                 })
-                CapabilityCategory.ENTERTAINMENT -> put("library", buildJsonObject {
+                CapabilityCategory.ENTERTAINMENT -> {
+                    put("renderer",buildJsonObject { put("type","string");put("description","Optional entertainment renderer id for its JSON input schema and example.") })
+                    put("library", buildJsonObject {
                     put("type", "string"); put("enum", JsonArray(CREATIVE_TEXT_LIBRARY_IDS.map(::JsonPrimitive)))
                     put("description", "Optional library to inspect; disabled libraries return no invocation parameters.")
-                })
+                    })
+                }
                 CapabilityCategory.OTHER -> {
                     put("include_ask_user_details", buildJsonObject { put("type", "boolean"); put("description", "Include question field rules and examples; default false.") })
                     put("include_suggestion_details", buildJsonObject { put("type", "boolean"); put("description", "Include suggestion fields and local draft form examples; default false.") })
@@ -92,7 +97,7 @@ internal fun createCategorizedCapabilitiesTools(
             val fields = input as? JsonObject ?: error("Expected a JSON object")
             val allowed = when (category) {
                 CapabilityCategory.IMAGE, CapabilityCategory.TEXT -> setOf("renderer")
-                CapabilityCategory.ENTERTAINMENT -> setOf("library")
+                CapabilityCategory.ENTERTAINMENT -> setOf("library","renderer")
                 CapabilityCategory.OTHER -> setOf("include_ask_user_details", "include_suggestion_details")
             }
             require(fields.keys.all { it in allowed }) { "Unknown parameter for ${category.id} discovery" }
@@ -115,6 +120,7 @@ internal fun createCategorizedCapabilitiesTools(
                 require(it is JsonPrimitive && it.isString && it.content in CREATIVE_TEXT_LIBRARY_IDS) { "Unknown library" }
                 it.content
             }
+            require(selectedLibrary==null || selectedRenderer==null) { "Choose library or renderer, not both" }
             val payload = buildJsonObject {
                 put("snapshot_scope", "current_request")
                 put("category", category.id)
@@ -141,10 +147,13 @@ internal fun createCategorizedCapabilitiesTools(
                     }
                     CapabilityCategory.TEXT -> Unit
                 }
+                if(category==CapabilityCategory.ENTERTAINMENT && selectedLibrary==null) put("calculators", me.rerere.rikkahub.data.render.entertainmentManifest(
+                    if(available && CALCULATE_ENTERTAINMENT_TOOL_NAME in names) assistant.entertainmentTools.enabledKinds() else emptySet()))
                 if (category != CapabilityCategory.OTHER) put("rendering", buildJsonObject {
-                    val renderers = selectedRenderer?.let(::listOf) ?: RendererCatalog.entries.filter { rendererCategory(it) == category }
+                    val renderers = selectedRenderer?.let(::listOf) ?: RendererCatalog.entries.filter { rendererCategory(it) == category && (selectedLibrary==null || it.id==selectedLibrary) }
                     fun enabled(renderer: RendererSpec) = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) &&
-                        (renderer.id != "tracery" || assistant.creativeTextTools.tracery)
+                        (renderer.id != "tracery" || assistant.creativeTextTools.tracery) &&
+                        (renderer.id !in me.rerere.rikkahub.data.render.entertainmentRendererIds || entertainmentEnabled)
                     val anyEnabled = renderingAvailable && renderers.any(::enabled)
                     put("enabled", anyEnabled)
                     if (renderingAvailable) {
@@ -162,6 +171,7 @@ internal fun createCategorizedCapabilitiesTools(
                                     put("description", "Display ${renderer.title} using ${renderer.format}.")
                                     if (!enabled) put("status", "disabled_by_user")
                                     if (selectedRenderer != null && enabled) {
+                                        if(renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds) put("input_schema",me.rerere.rikkahub.data.render.entertainmentInputSchema(renderer.id))
                                         put("aliases", JsonArray(renderer.aliases.map(::JsonPrimitive)))
                                         put("max_source_chars", renderer.maxChars)
                                         put("example", renderer.example); put("notes", renderer.notes)
@@ -171,7 +181,7 @@ internal fun createCategorizedCapabilitiesTools(
                         })
                     }
                 })
-                val listed = categorizedToolNames(names, category, assistant.creativeTextTools.tracery)
+                val listed = categorizedToolNames(names, category, assistant.creativeTextTools.tracery || entertainmentEnabled)
                 put("availableTools", JsonArray(listed.map(::JsonPrimitive)))
                 put("tools", buildJsonArray {
                     listed.forEach { name -> add(buildJsonObject {

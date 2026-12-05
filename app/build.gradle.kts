@@ -12,7 +12,7 @@ import groovy.json.JsonSlurper
 // Test builds remain identifiable across installs without changing the release version.
 val buildTimestamp = ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
     .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
-val releaseVersionName = "2.4.8-revised.17"
+val releaseVersionName = "2.4.8-revised.18"
 val testVersionName = "$releaseVersionName-dev-$buildTimestamp"
 // Opt-in isolated target for device rendering benchmarks; never replaces an
 // existing user's debug/QA app or changes the normal release package IDs.
@@ -65,7 +65,7 @@ android {
         applicationId = "me.rerere.rikkahub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 193
+        versionCode = 194
         versionName = releaseVersionName
         buildConfigField("String", "SOURCE_REPOSITORY_URL", sourceRepositoryUrl.asBuildConfigString())
         buildConfigField("String", "SOURCE_LICENSE_URL", sourceLicenseUrl.asBuildConfigString())
@@ -378,6 +378,10 @@ dependencies {
     implementation(libs.lucide.icons)
     // Bundled to avoid a non-reproducible JitPack build during QA/offline builds.
     implementation(files(bundledHugeIcons))
+    implementation(files(rootProject.file("third_party/tyme4kt/tyme4kt-jvm-1.5.2.jar").also {
+        check(MessageDigest.getInstance("SHA-256").digest(it.readBytes()).joinToString("") { b -> "%02x".format(b) } ==
+            "ed920ecf112009aec7e46116062115ce80ec6324fafaad257f64a36cbd91063b") { "Tyme checksum mismatch" }
+    }))
 
     // image viewer
     implementation(libs.image.viewer)

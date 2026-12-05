@@ -1348,6 +1348,7 @@ data class DisplaySetting(
     val enableAutoScroll: Boolean = true,
     val enableLatexRendering: Boolean = true,
     val meiRenderingEnabled: Boolean = true,
+    val entertainmentRenderingEnabled: Boolean = true,
     val linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     val showHexColorSwatches: Boolean = true,
     val highlightQuotedText: Boolean = true,

@@ -245,6 +245,21 @@ private fun AssistantLocalToolContent(
         }
         Text("娱乐文字工具", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         CardGroup {
+            listOf("astrology" to "离线占星轮盘", "bazi" to "八字详细排盘", "zodiac_daily" to "每日星座趣味卡").forEach { (id,title) ->
+                item(
+                    headlineContent = { Text(title) },
+                    supportingContent = { Text("本地娱乐计算；时间与规则可核对，不联网推测个人信息。") },
+                    trailingContent = { Switch(modifier = Modifier.testTag("entertainment-tool-$id"),
+                        checked = id in assistant.entertainmentTools.enabledKinds(), onCheckedChange = { enabled ->
+                            val tools=assistant.entertainmentTools
+                            onUpdate(assistant.copy(entertainmentTools=when(id) {
+                                "astrology" -> tools.copy(astrology=enabled)
+                                "bazi" -> tools.copy(bazi=enabled)
+                                else -> tools.copy(zodiacDaily=enabled)
+                            }))
+                        }) },
+                )
+            }
             item(
                 headlineContent = { Text("langgen 名称与词语") },
                 supportingContent = { Text("离线生成名称、词语和短语，可复现同一批结果。") },

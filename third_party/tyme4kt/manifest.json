@@ -1,0 +1,12 @@
+{
+  "version": "1.5.2",
+  "source": "https://repo.maven.apache.org/maven2/cn/6tail/tyme4kt-jvm/1.5.2/",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "third_party/tyme4kt/tyme4kt-jvm-1.5.2.jar",
+      "sha256": "ed920ecf112009aec7e46116062115ce80ec6324fafaad257f64a36cbd91063b",
+      "bytes": 439895
+    }
+  ]
+}

@@ -39,6 +39,7 @@ class RendererInteractionTest {
                         })
                     ).toString() else spec.example
                     val html = when {
+                        spec.id in entertainmentRendererIds -> buildEntertainmentRendererHtml(spec.id,spec.example,colors)
                         spec.id == "tracery" -> buildTraceryRendererHtml(spec.example, colors)
                         spec.id in scientificRendererIds -> buildScientificRendererHtml(spec.id, spec.example, colors)
                         spec.id in linguisticRendererIds -> buildLinguisticRendererHtml(spec.id, spec.example, colors, "Rendering failed")

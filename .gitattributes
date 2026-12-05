@@ -50,6 +50,9 @@ app/src/release/generated/baselineProfiles/*.txt text eol=lf
 /app/src/main/assets/html/renderers/sky-v1/licenses/** whitespace=-trailing-space,cr-at-eol
 /app/src/main/assets/html/renderers/sky-v1/vendor/** whitespace=-trailing-space,cr-at-eol
 /app/src/main/assets/html/renderers/tracery-v1/** whitespace=-trailing-space,cr-at-eol
+/app/src/main/assets/html/renderers/entertainment-v1/** whitespace=cr-at-eol
+/third_party/tyme4kt/** whitespace=cr-at-eol
+/app/src/main/resources/timezones/** -text whitespace=cr-at-eol
 
 # Highlight fixtures compare literal tokens and require LF across checkouts.
 /highlight/src/test/resources/hljs/** text eol=lf

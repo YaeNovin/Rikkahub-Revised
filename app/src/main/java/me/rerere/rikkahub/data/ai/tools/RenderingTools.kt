@@ -27,6 +27,7 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
     if (isDeclarativeRenderer(renderer.id)) compileDeclarativeRenderSpec(renderer.id, source)
     if (renderer.id in linguisticRendererIds) compileLinguisticSpec(renderer.id, source)
     if (renderer.id in me.rerere.rikkahub.data.render.scientificRendererIds) me.rerere.rikkahub.data.render.compileScientificSpec(renderer.id, source)
+    if (renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds) me.rerere.rikkahub.data.render.compileEntertainmentSpec(renderer.id, source)
     if (renderer.id == "tracery") me.rerere.rikkahub.data.render.compileTracerySpec(source)
     if (renderer.id == "annotated_text") require(
         me.rerere.rikkahub.ui.components.richtext.protectAcademicProse(source) != source
@@ -48,11 +49,11 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
     return RenderRequest(renderer, source, language)
 }
 
-internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true): List<Tool> =
+internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true, entertainmentEnabled: Boolean = true): List<Tool> =
     filterNot { it.name in setOf(LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME) } +
-        if (enabled) createRenderingTools(linguistic, meiEnabled, traceryEnabled) else emptyList()
+        if (enabled) createRenderingTools(linguistic, meiEnabled, traceryEnabled, entertainmentEnabled) else emptyList()
 
-internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true): List<Tool> = listOf(
+internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true, entertainmentEnabled: Boolean = true): List<Tool> = listOf(
     Tool(
         name = LIST_RENDERERS_TOOL_NAME,
         description = "Look up Android renderer formats, aliases, limits and examples. Query get_image_capabilities, get_text_capabilities or get_entertainment_capabilities for current category availability. Pass renderer for format details; omit for a compact format catalog. Does not execute code or change settings.",
@@ -65,7 +66,7 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                     runCatching { Json.parseToJsonElement(text.text).jsonObject["catalog_version"]?.jsonPrimitive?.intOrNull == RendererCatalog.version }.getOrDefault(false)
                 } }
             val refresh = if (stale) "The current renderer catalog version is ${RendererCatalog.version}. Older list_renderers results may omit supported renderers; query list_renderers again before claiming a renderer is unavailable. " else ""
-            refresh + me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance + " " + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
+            (if(entertainmentEnabled) "Offline entertainment renderers astrology, bazi and zodiac_daily are available. Query get_entertainment_capabilities for calculation tools and list_renderers for strict JSON input; do not invent birth data. " else "Entertainment chart previews are disabled; use readable text. ") + refresh + me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance + " " + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
                 (if (traceryEnabled) "" else "Tracery tool generation is disabled for this assistant; do not invoke it. ") +
                 if ((linguisticRendererIds + "annotated_text").all(linguistic::enabled)) "" else "Current linguistic renderers: " + (linguisticRendererIds + "annotated_text").joinToString { "$it=${linguistic.enabled(it)}" } +
                 ". Use list_renderers for input schemas before render_content; false means disabled by the user, use readable plain text instead."
@@ -86,9 +87,10 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
                     (spec?.let(::listOf) ?: RendererCatalog.entries).forEach { renderer -> add(buildJsonObject {
                         put("id", renderer.id); put("name", renderer.title)
                         put("description", "Display ${renderer.title} using ${renderer.format}.")
-                        val enabled = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) && (renderer.id != "tracery" || traceryEnabled)
+                        val enabled = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) && (renderer.id != "tracery" || traceryEnabled) && (renderer.id !in me.rerere.rikkahub.data.render.entertainmentRendererIds || entertainmentEnabled)
                         put("enabled", enabled)
                         put("format", renderer.format); put("automatic_preview", renderer.automatic && enabled)
+                        if(enabled && renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds) put("input_schema",me.rerere.rikkahub.data.render.entertainmentInputSchema(renderer.id))
                         if (!enabled) put("status", "disabled_by_user")
                         if (spec != null && enabled) {
                             put("aliases", buildJsonArray { renderer.aliases.forEach(::add) })
@@ -120,7 +122,7 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
             val request = runCatching { parseRenderRequest(input) }
             listOf(UIMessagePart.Text(buildJsonObject {
                 request.fold(onSuccess = { value ->
-                    if (!linguistic.enabled(value.renderer.id) || value.renderer.id == "mei" && !meiEnabled) {
+                    if (!linguistic.enabled(value.renderer.id) || value.renderer.id == "mei" && !meiEnabled || value.renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds && !entertainmentEnabled) {
                         put("status", "error"); put("code", "renderer_disabled"); put("error", "Renderer disabled by user; use readable plain text")
                         return@fold
                     }
