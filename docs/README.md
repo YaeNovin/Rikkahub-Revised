@@ -34,10 +34,13 @@
 
 </details>
 
+- [离线占星、星座与八字](entertainment-rendering-20261205.md)、[渲染验证](entertainment-rendering-verification-20261205.md)、[固定时区规则](time-zone-rules-20261205.md)。
+
 ## 发行与归属
 
 | 版本 | 资料 |
 | --- | --- |
+| .18 | [更新说明](release-notes-2.4.8-revised.18.md) · [验证](release-verification-2.4.8-revised.18.md) |
 | .17 | [更新说明](release-notes-2.4.8-revised.17.md) · [验证](release-verification-2.4.8-revised.17.md) |
 | .16 | [更新说明](release-notes-2.4.8-revised.16.md) · [验证](release-verification-2.4.8-revised.16.md) |
 | .15 | [更新说明](release-notes-2.4.8-revised.15.md) · [验证](release-verification-2.4.8-revised.15.md) |

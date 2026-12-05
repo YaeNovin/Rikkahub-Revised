@@ -1,18 +1,32 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-04
+Notice date: 2026-12-05
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `2.4.8-revised.17`.
+`2.4.8-revised.1`; this source prepares `2.4.8-revised.18`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-05 正式版 2.4.8-revised.18 / Release 2.4.8-revised.18
+
+版本码 194，沿用正式应用 ID 与签名。接入离线占星、星座趣味卡与八字详细排盘，
+出生时间转换使用内置 IANA 2026f，明确处理重复/缺失时间；同时纳入自 `.17`
+之后已同步的工具开关、中文/日语局部字体及官方模型参数补齐。Desktop、Three.js
+和开发期缓存/设备证据继续排除。范围见[更新说明](release-notes-2.4.8-revised.18.md)
+和[验证记录](release-verification-2.4.8-revised.18.md)。
+
+Version code 194 retains the release identity and certificate. Adds offline
+entertainment charts with pinned civil-time rules, alongside tool discovery,
+regional local fonts and provider/model contract updates committed since `.17`.
+Bundled third-party originals, licenses, generated timezone data and reproduction
+scripts remain part of the corresponding public source.
 
 ## 2026-12-04 正式版 2.4.8-revised.17 / Release 2.4.8-revised.17
 

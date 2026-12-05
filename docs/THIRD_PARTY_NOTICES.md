@@ -1,5 +1,26 @@
 # Third-Party Notices
 
+## Offline entertainment and civil-time data (2026-12-05)
+
+- Tyme Kotlin/JVM **1.5.2**, MIT, by 6tail: the unmodified JAR is in
+  `third_party/tyme4kt/`; its license and SHA-256 manifest accompany it.
+  The APK also includes `html/renderers/entertainment-v1/Tyme-LICENSE`.
+- Astronomy Engine **2.1.19**, MIT, and `@astrodraw/astrochart` **3.0.2**, MIT:
+  unmodified browser distributions, original notices and file hashes are in
+  `html/renderers/entertainment-v1/`. App-owned calculator/presentation adapters
+  are separate; the chart library is not an ephemeris calculator.
+- Civil-time transitions are generated from PSF `tzdata` **2026.6**, containing
+  IANA **2026f**, for UTC 1899 through 2101 inclusive. The data file, source
+  archive hash, generation format and original Apache notices are packaged as
+  Java resources in `timezones/`. IANA source data is public domain; the tzdata
+  distribution's Apache notices remain included. The app-owned finite-table
+  generator is `scripts/prepare_time_zones.py`; no Python runtime is bundled.
+  Generation reads the pinned archive directly, not the build host's timezone
+  database. This scoped resolver does not replace Android's global time rules.
+
+See [entertainment rendering](entertainment-rendering-20261205.md) and
+[civil-time rules](time-zone-rules-20261205.md) for sources and limitations.
+
 This document covers third-party browser and text-generation assets copied into
 `app/src/main/assets/html/` and `app/src/main/assets/text-generators/`. These components are not relicensed as AGPL-3.0;
 their original license terms continue to apply. The referenced license files
