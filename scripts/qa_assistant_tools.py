@@ -19,6 +19,8 @@ TEST_PACKAGE = PACKAGE + '.test'
 TEST_CLASSES = ('me.rerere.rikkahub.AssistantToolsDeviceTest,'
                 'me.rerere.rikkahub.CreativeTextDeviceTest')
 EVIDENCE_DIRS = ('files/assistant-tools', 'files/creative-text')
+EXPECTED_TESTS = 5
+TEST_DESCRIPTION = 'Running settings, native engines, descriptions, history and candidate touch checks'
 
 
 def main() -> int:
@@ -119,13 +121,13 @@ def main() -> int:
     try:
         adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
         adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
-        print('Running settings, native engines, descriptions, history and candidate touch checks', flush=True)
+        print(TEST_DESCRIPTION, flush=True)
         result = adb('shell', 'am', 'instrument', '-w', '-r', '-e', 'class', TEST_CLASSES,
                      TEST_PACKAGE + '/androidx.test.runner.AndroidJUnitRunner', timeout=600)
         text = result.decode('utf-8', 'replace')
         (output / 'instrumentation.txt').write_text(text, encoding='utf-8')
         print(text, flush=True)
-        report['passed'] = ('OK (5 tests)' in text and 'FAILURES!!!' not in text
+        report['passed'] = (f'OK ({EXPECTED_TESTS} tests)' in text and 'FAILURES!!!' not in text
                             and 'INSTRUMENTATION_FAILED' not in text)
         archive_bytes = adb('exec-out', 'run-as', PACKAGE, 'tar', '-cf', '-', *EVIDENCE_DIRS)
         with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode='r:') as archive:

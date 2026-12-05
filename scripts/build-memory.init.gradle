@@ -1,0 +1,13 @@
+// Bound JVM test children in addition to the Gradle daemon. Keep smaller task limits.
+gradle.beforeProject { project ->
+    project.tasks.withType(Test).configureEach { task ->
+        def limit = (project.findProperty('rikkahub.testHeapMiB') ?: '384').toInteger()
+        def current = task.maxHeapSize
+        def matcher = current == null ? null : (current =~ /(?i)^(\d+)([mg])$/)
+        def currentMiB = matcher != null && matcher.matches() ?
+            matcher[0][1].toInteger() * (matcher[0][2].equalsIgnoreCase('g') ? 1024 : 1) : limit
+        task.maxHeapSize = "${Math.min(limit, currentMiB)}m"
+        task.maxParallelForks = 1
+        task.jvmArgs('-XX:MaxMetaspaceSize=256m', '-XX:ReservedCodeCacheSize=128m')
+    }
+}

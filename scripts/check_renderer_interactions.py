@@ -25,8 +25,7 @@ def main():
     if not args.skip_gradle:
         command = [sys.executable, str(ROOT / 'scripts/build_qa.py'), '--offline', '--max-attempts', '1',
             '--init-script', str(ROOT / 'scripts/scientific-qa.init.gradle'), '--', ':app:testReleaseUnitTest',
-            '--no-problems-report', '-Pkotlin.compiler.execution.strategy=in-process',
-            '-Dorg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=1280m -XX:ReservedCodeCacheSize=192m -Dfile.encoding=UTF-8']
+            '--no-problems-report']
         for test in TESTS:
             command.extend(['--tests', '*' + test])
         status = subprocess.call(command, cwd=ROOT, env=env)
