@@ -17,35 +17,25 @@
 可选引擎和参数随启用库收缩；即使模型沿用旧参数请求已关闭的库，也会在解析生成内容和进入运行时之前返回 `library_disabled`，不替换成其他库。
 关闭 Tracery 同时限制模型通过 `render_content` 提交 Tracery 预览；已保存消息的显示及用户手动预览不受此工具开关影响。
 
-## 四类查询
+## 分层查询
 
-| 查询接口 | 内容 |
-| --- | --- |
-| `get_image_capabilities` | 图片生成、图片查看、视觉图表、地图与曲谱等；可选 `renderer` 获取本类格式细节 |
-| `get_text_capabilities` | Markdown/GFM、公式、代码、Diff、只读终端及语言文学渲染；可选 `renderer` |
-| `get_entertainment_capabilities` | 当前启用的文字娱乐库、各自参数和 Tracery 预览；可选 `library=langgen/tracery/lexicon` |
-| `get_other_capabilities` | 搜索、语音、记忆、知识库、交互问答、聊天建议、工作区及其他已注册工具 |
+四类接口继续为 `get_image_capabilities`、`get_text_capabilities`、`get_entertainment_capabilities` 和 `get_other_capabilities`。
+空参数只返回小目录。`section=tools/renderers` 按页列举，默认 6 项、最大 12 项，使用 `next_offset` 继续。
+`tool` 返回参数名索引，配合 `parameter` 读取单个字段；明确设置 `section=parameters` 或 `section=usage` 才展开对应 Schema 或用法。
+`renderer` 获取一个格式；`library` 的参数、规则、展示约定通过 `section` 分开获取。
+“其他”通过 `feature` 选择单个功能，`details=true` 只展开这一项。
 
-未知或第三方 MCP 工具默认列入“其他”；不通过名字中的 image 等片段猜测权限和能力。
-各查询只返回本类功能与实际声明的工具；共享的格式查询/渲染入口可以属于多个相关类别。
-`availableTools` 保留工具名列表，`tools` 按相同顺序返回 `{ "name": "…", "description": "…" }`。
-说明复用当前工具声明，渲染器和文字库也分别提供用途说明。
-第三方工具没有提供说明时，明确标记用途资料缺失，要求查看其参数 Schema，不凭工具名猜测能力或副作用；
-原有非空说明、参数和执行行为不变。
-查询不执行生成、联网搜索、朗读或设置修改，也不会替代原有工具审批。
-
-`get_other_capabilities` 保留可选的 `include_ask_user_details` 和 `include_suggestion_details` 布尔参数。
-图片和文字类别不接收这些无关参数，娱乐类别也不混入其他工具的完整契约。
-
-`list_renderers` 继续负责格式、别名、示例和预算；分类查询用于决定本轮能用什么。
-关闭的格式可以显示禁用状态，但不返回其调用示例。
+字体使用 `get_font_parameters(id=具体ID)`；图片模型使用 `get_image_generation_parameters(group=组名或parameter=字段)`，两者的空请求均是精简索引。
+`list_renderers` 同样分页。查询不执行生成、搜索、朗读或修改设置，也不替代实际工具审批。
+分类按真实工具注册与当前配置决定，不凭工具名片段推断权限；缺少用途说明的第三方工具提示先查 Schema。
+完整调用格式和后台图片任务见[分层查询与后台图片](scoped-discovery-and-background-images-20261206.md)。
 
 ## 娱乐工具的 JSON 契约
 
 参数资料与真实工具声明由同一个构造函数产生。顺序为 **工具名称 → 工具说明 → 库及其说明 → 每库参数 → 其他规则**。
-初始提示提供精简 JSON，分类查询按需返回完整 JSON Schema，避免一开始注入所有说明。
+不再把精简 JSON 自动注入系统提示。分类目录只列出库与可用状态；模型选择 `library` 后按 `section=parameters/rules/presentation` 获取对应部分，或选择 `tool` 后按字段或分区查询。
 
-以下为仅启用 langgen 时的精简结构示例：
+以下为按需查询工具用法时、仅启用 langgen 的精简结构示例：
 
 ```json
 {
@@ -69,7 +59,7 @@
 }
 ```
 
-完整查询中的 `parameters` 包含 `type`、`description`、`properties`、`required` 和 `additionalProperties`。
+显式选择参数分区时，`parameters` 包含 `type`、`description`、`properties`、`required` 和 `additionalProperties`。
 工具、库、参数、数组元素和历史操作字段都有用途说明；精简契约保留说明和完整查询入口。
 `engine`、文化、名称类别和模式具有明确枚举；长度、数量、默认值及条件要求分别说明。
 Tracery 的 `grammar` 是必填；Lexiconlang 的 `kind=word` 要求 `meanings`，其他类别不得携带该字段。
@@ -85,14 +75,25 @@ langgen 续接仍要求相同种子和有序历史。各库的共享参数与专
 关闭的库不提供参数契约；全部关闭时移除生成工具，并报告娱乐生成未启用。
 固定版本与补丁范围见[文字生成](creative-text-in-chat.md)和[Lexiconlang](lexiconlang-integration.md)。
 
-## 历史与重试
+## 按需参数与历史（2026-12-06）
 
-四类查询和 `list_renderers` 的已执行结果，在每次发送及断线续作的请求副本中刷新。
-缓存键包含查询工具名与输入，因此不同类别使用同一个 `{}` 不会读到彼此的结果。
-待审批调用、已有生成结果、工具调用 ID、元数据和数据库历史不变，不重跑生成库。
+除 TTS 外，渲染、字体、娱乐库、技能目录、工作区和搜索能力的固定说明不再自动追加到系统提示。
+四类接口均接受可选 `tool`：默认仅返回用途与参数名，显式选择分区或字段后才展开具体资料，不执行实际工具，
+不读取审批状态来绕过权限。查询接口也可通过自己的 `tool` 名检查其当前 Schema。`tool`、`renderer`、`library`、`feature` 互斥；参数字段与分区只对对应选择器生效。
+目录查询不再返回所有字体或所有娱乐库的详细 Schema；使用 `renderer=inline_font`、具体 `renderer` 或 `library` 展开。
 
-旧 `get_session_capabilities` 不再注册为总览接口。历史结果在发送副本中替换为分类查询目录，
-避免过时的启用标志继续进入模型上下文。工具不可用或刷新失败时标记历史结果失效；取消正常向上传播。
+技能用 `use_skill({})` 查询启用目录，再提供 `name` 加载正文；只提供 `path` 会被拒绝。
+工作区用 `get_workspace_context({})` 获取当前目录、Rootfs/SAF 使用规则；实际权限仍由执行工具检查。
+
+发送和断线续作只处理请求副本，**不自动执行历史能力查询**。
+当前用户回合主动查询的结果保留；下一用户回合把旧目录替换为简短的 `historical_not_current` 标记，
+模型需要重新查询具体参数。技能目录同样处理，已经加载的技能正文继续保留。
+待审批调用、已有生成结果、工具调用 ID、元数据和数据库历史不变。
+旧 `get_session_capabilities` 不再注册，历史输出失效后由现有分类工具提供当前信息。
+
+TTS 的模型专属 JSON 契约仍自动注入。用户配置的系统提示、世界书、实际记忆、摘要与检索内容继续按原规则处理。
+协议要求的工具声明仍随请求发送；本轮减少的是重复系统资料和历史目录，不删除调用所需的工具定义。
+完整范围及验证见[按需参数链路](on-demand-tool-discovery-20261206.md)。
 
 ## 验证
 

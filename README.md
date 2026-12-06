@@ -49,7 +49,7 @@ Features depend on the model, protocol and preview surface. Science renderers di
 <details>
 <summary>📚 Release history and upstream baseline</summary>
 
-- [2.4.8-revised.18 release notes](docs/release-notes-2.4.8-revised.18.md) and [verification record](docs/release-verification-2.4.8-revised.18.md)
+- [2.4.8-revised.19 release notes](docs/release-notes-2.4.8-revised.19.md) and [verification record](docs/release-verification-2.4.8-revised.19.md)
 - [2.4.8-revised.17 release notes](docs/release-notes-2.4.8-revised.17.md) and [verification record](docs/release-verification-2.4.8-revised.17.md)
 - [2.4.8-revised.16 release notes](docs/release-notes-2.4.8-revised.16.md) and [verification record](docs/release-verification-2.4.8-revised.16.md)
 - [2.4.8-revised.15 release notes](docs/release-notes-2.4.8-revised.15.md) and [verification record](docs/release-verification-2.4.8-revised.15.md)

@@ -1,18 +1,33 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-05
+Notice date: 2026-12-07
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `2.4.8-revised.18`.
+`2.4.8-revised.1`; this source prepares `2.4.8-revised.19`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-07 正式版 2.4.8-revised.19 / Release 2.4.8-revised.19
+
+版本码 195，沿用正式应用 ID 与签名。将非语音工具的固定说明改为按需查询，
+分类目录支持分页、参数按组或字段读取；聊天图片工具根据实际图片模型开放固定选项，
+图片任务独立执行，支持本地状态等待、用户停止与中断恢复保护。局部字体查询使用 ID。
+本轮图片附件供应商对照属于研究，不作为已经启用的原图上传策略。
+Desktop、Three.js、下载的辅助技能、私密配置及本机测试材料继续排除。
+范围见[更新说明](release-notes-2.4.8-revised.19.md)与[验证记录](release-verification-2.4.8-revised.19.md)。
+
+Version code 195 retains the release identity and certificate. Adds scoped, on-demand
+tool discovery and model-specific image options, with independently owned image tasks,
+local progress observation, cancellation and interruption recovery. Image attachment
+research does not change the current upload policy. Local experiments and private
+build or device artifacts are excluded from the corresponding public source.
 
 ## 2026-12-05 正式版 2.4.8-revised.18 / Release 2.4.8-revised.18
 

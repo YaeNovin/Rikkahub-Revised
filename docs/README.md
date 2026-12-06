@@ -1,6 +1,6 @@
 # 文档索引
 
-更新：2026-12-05。本轮为[分批源码同步](source-sync-20261205.md)，不发布安装包。`2.4.8-revised.17` 的[发行说明](release-notes-2.4.8-revised.17.md)和[验证记录](release-verification-2.4.8-revised.17.md)保留其正式发布时的范围；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
+更新：2026-12-07。本轮准备 `2.4.8-revised.19`，范围见[发行说明](release-notes-2.4.8-revised.19.md)与[验证记录](release-verification-2.4.8-revised.19.md)；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
 
 ## 使用与开发
 
@@ -15,8 +15,8 @@
 | 图形与安全 | [WebView](webview-rendering.md)、[HTML 策略](rendering-tools-and-html-policy.md)、[数学与法阵](math-plot-and-sigil.md)、[纹样](procedural-patterns.md)、[特效预算](decorative-effects-and-performance.md)、[几何手势](geometry-background-and-gestures.md) |
 | 外观 | [文字配色](text-color-modes.md)、[液态玻璃](liquid-glass.md)、[背景与输入栏](background-composer-fixes.md)、[云母与聊天控件](mica-background-and-floating-chat-controls.md)、[代码原色](highlight-original-palette-and-comments.md) |
 | 模型与搜索 | [模型覆盖审阅](model-coverage-review-20261205.md)、[42 型号验证矩阵](model-coverage-matrix-20261205.json)、[模型名称识别](model-name-and-dark-text.md)、[模型协议](model-protocol-adaptation-20261118.md)、[官方供应商参数](official-provider-audit-20261118.md)、[自定义搜索](custom-search-service.md)、[Gemini 工具与豆包密钥](gemini-assistant-tools-and-doubao-keys.md) |
-| 图片、媒体与语音 | [图片参数](lingke-image26-shared-parameters.md)、[图片接口与决策模型](image-api-decision-model-and-prompt-fixes.md)、[视频配置](video-provider-setup.md)、[Gemini Responses 音视频](gemini-responses-media.md)、[语音服务](speech-services.md) |
-| 工具与世界书 | [分类能力查询与娱乐开关](assistant-tool-discovery.md)、[交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
+| 图片、媒体与语音 | [图片参数](lingke-image26-shared-parameters.md)、[图片接口与决策模型](image-api-decision-model-and-prompt-fixes.md)、[视频配置](video-provider-setup.md)、[Gemini Responses 音视频](gemini-responses-media.md)、[语音服务](speech-services.md)、[MiMo 音色设计现状与方向](mimo-voicedesign-review-20261207.md) |
+| 工具与世界书 | [分类能力查询与娱乐开关](assistant-tool-discovery.md)、[按需工具参数](on-demand-tool-discovery-20261206.md)、[分层查询与后台图片](scoped-discovery-and-background-images-20261206.md)、[交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
 | 日志 | [日志设计](logging-reliability.md)、[日志重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md) |
 | Web 界面 | [连接、独立设置、供应商与图片生成](webui.md)、[剩余同步范围](webui-remaining-sync-audit-2026-10-06.md) |
 
@@ -26,7 +26,7 @@
 以下是对应时点的代码审阅或提案，保留未完成事项；不表示当前全部功能已经实现。
 
 - [模块总览](module-review-and-roadmap-20261115.md)：[AI](ai-module-review-and-roadmap-20261115.md)、[日志](logging-review-and-roadmap-20261115.md)、[Material3/Web](material3-web-review-and-roadmap-20261116.md)、[Common/Search](common-search-review-and-roadmap-20261116.md)、[Speech/Workspace](speech-workspace-review-and-roadmap-20261116.md)、[其他模块](remaining-modules-review-and-roadmap-20261116.md)。
-- [记忆与分支机制](memory-branch-review-20261120.md)、[记忆首轮优化](memory-optimization-20261120.md)、[聊天链路](chat-stack-review-20261118.md)、[历史消息与附件上下文](conversation-request-context-audit-20261129.md)。
+- [记忆与分支机制](memory-branch-review-20261120.md)、[记忆首轮优化](memory-optimization-20261120.md)、[聊天链路](chat-stack-review-20261118.md)、[历史消息与附件上下文](conversation-request-context-audit-20261129.md)、[10 MB 图片与多图历史复核](attachment-image-context-audit-20261206.md)、[Gemini 原图与多图历史推演](gemini-original-image-hypothesis-20261206.md)、[其他供应商图片与上下文对照](provider-image-input-and-context-matrix-20261206.md)。
 - [Markdown/GFM 覆盖](markdown-gfm-rendering-audit-20261120.md)、[上游同步](markdown-upstream-sync-review-20261119.md)、[渲染路线](rendering-roadmap-20261120.md)、[分学科路线](subject-rendering-roadmap-20261120.md)、[学科讨论](subject-rendering-discussion-20261129.md)。
 - [长期方向](long-term-evolution-review-20261122.md)、[服务与功能目录](long-term-feature-and-service-catalog-20261122.md)、[符号与代码预览讨论](symbol-typography.md)、[命名语言与趣味文字本机验证](text-generators-evaluation-20261203.md)。
 - [开发基线实施](development-baseline-alignment-20261119.md)、[上游组件集成](upstream-component-migration.md)、[早期 Web 链路审阅](web-access-webui-review.md)。
@@ -40,6 +40,7 @@
 
 | 版本 | 资料 |
 | --- | --- |
+| .19 | [更新说明](release-notes-2.4.8-revised.19.md) · [验证](release-verification-2.4.8-revised.19.md) |
 | .18 | [更新说明](release-notes-2.4.8-revised.18.md) · [验证](release-verification-2.4.8-revised.18.md) |
 | .17 | [更新说明](release-notes-2.4.8-revised.17.md) · [验证](release-verification-2.4.8-revised.17.md) |
 | .16 | [更新说明](release-notes-2.4.8-revised.16.md) · [验证](release-verification-2.4.8-revised.16.md) |

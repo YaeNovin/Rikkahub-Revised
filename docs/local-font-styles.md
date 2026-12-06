@@ -43,13 +43,13 @@
 
 ## 模型如何发现
 
-渲染目录版本为 **15**，`inline_font`（别名 `local_font` / `local-font`）归入文字类：
+渲染目录版本为 **18**，`inline_font`（别名 `local_font` / `local-font`）归入文字类：
 
-- `get_text_capabilities` 的 `rendering.local_fonts.fonts` 返回具体字体清单。
-- `list_renderers(renderer="inline_font")` 返回相同的 JSON；包含 `syntax`、作用范围、`changes_global_settings: false`、`external_fonts: false` 和逐字体的 `id` / `name` / `version` / `description`。
+- `get_font_parameters` 返回字体 ID、版本、用途索引；提供 `id` 才展开一个字体的规则。`get_text_capabilities(section="fonts")` 也可获取该索引。
+- `list_renderers(renderer="inline_font")` 返回精简索引；具体字体语法与语言规则通过 `get_font_parameters(id="字体id")` 获取。索引包含 `changes_global_settings: false`、`external_fonts: false` 和逐字体的 `id` / `version` / `description`（字体选择仅使用 `id`）。
 - 工具提示只推荐实际可用的英文 ID，包含四款随包中文/日语字体，其他未安装候选仍不可选。
 - `render_content` 校验完整标记、可用 ID、语言与纯文本内容；普通字体类别、未知 ID 及代码围栏内标记不能当作可用字体。
-- 新增逐字体 `availability: installed`、`language_scope`、`lang_required`、`weights` 和 `limitations`；只从当前可用快照输出。PLANNED、禁用、缺失或完整性校验失败的资源不公布给模型。具体字体代码和 CSS 由 `local-fonts-manifest.json` 同源生成，构建会阻止版本漂移及坏文件。
+- 逐字体提供 `language_scope`、`shaping_locale`、`lang_required`、`example` 和 `limitations`，保留语言、字形和字符限制。只从当前可用快照输出，因此不逐项重复 `availability`；统一的 `glyph_source` 放在清单级。模型不能通过受控标记选择字重，不返回 `weights`。界面显示名与字重资源继续由 `local-fonts-manifest.json` 管理，构建核对其完整性与版本。
 
 ## 历史本机验证（2026-12-04）
 
