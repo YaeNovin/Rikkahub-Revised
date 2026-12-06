@@ -113,7 +113,7 @@ import me.rerere.rikkahub.data.ai.transformers.RegexOutputTransformer
 import me.rerere.rikkahub.data.ai.transformers.TemplateTransformer
 import me.rerere.rikkahub.data.ai.transformers.ThinkTagTransformer
 import me.rerere.rikkahub.data.ai.transformers.TimeReminderTransformer
-import me.rerere.rikkahub.data.ai.transformers.WorkspaceReminderTransformer
+import me.rerere.rikkahub.data.ai.tools.createWorkspaceContextTool
 import me.rerere.rikkahub.data.ai.transforms.KnowledgeRetrievalTransformer
 import me.rerere.rikkahub.data.ai.transforms.MemoryRetrievalTransformer
 import me.rerere.rikkahub.data.event.AppEvent
@@ -639,9 +639,6 @@ class ChatService(
     private val memoryRetrievalTransformer: MemoryRetrievalTransformer,
     private val generationKeepAlive: GenerationKeepAlive? = null,
 ) {
-    // workspace 系统提示注入 (依赖 workspaceRepository, 故在类内构造)
-    private val workspaceReminderTransformer = WorkspaceReminderTransformer(workspaceRepository)
-
     // 统一会话管理
     private val sessions = ConcurrentHashMap<Uuid, ConversationSession>()
     private val generationSettings = ConcurrentHashMap<Uuid, SettingsStore>()
@@ -917,10 +914,6 @@ class ChatService(
 
     fun sendMessage(conversationId: Uuid, content: List<UIMessagePart>, answer: Boolean = true, source: SettingsStore = settingsStore) {
         if (content.isEmptyInputMessage()) return
-        if (imageTools.isRunning(conversationId)) {
-            addError(IllegalStateException("图片生成期间请先编辑草稿，等待完成或停止当前任务后再发送"), conversationId)
-            return
-        }
 
         val session = getOrCreateSession(conversationId)
         val message = UIMessage(role = MessageRole.USER, parts = content.toList())
@@ -998,10 +991,6 @@ class ChatService(
         generationTrigger: LorebookGenerationTrigger = LorebookGenerationTrigger.REGENERATE,
         source: SettingsStore = settingsStore,
     ) {
-        if (imageTools.isRunning(conversationId)) {
-            addError(IllegalStateException("请先等待生图完成，或明确停止当前任务后再重新生成"), conversationId)
-            return
-        }
         val session = getOrCreateSession(conversationId)
         val previousJob = session.getJob()
         previousJob?.cancel()
@@ -1048,7 +1037,6 @@ class ChatService(
     }
 
     fun continueAtMessage(conversationId: Uuid, message: UIMessage) {
-        if (imageTools.isRunning(conversationId)) return
         val session = getOrCreateSession(conversationId)
         session.getJob()?.cancel()
 
@@ -1080,7 +1068,6 @@ class ChatService(
 
     /** Generate an impersonation turn without adding a user message. */
     fun impersonate(conversationId: Uuid) {
-        if (imageTools.isRunning(conversationId)) return
         val session = getOrCreateSession(conversationId)
         session.getJob()?.cancel()
         val job = appScope.launch {
@@ -1096,6 +1083,12 @@ class ChatService(
     }
 
     // ---- 处理工具调用审批 ----
+
+    suspend fun cancelImageTool(conversationId: Uuid, taskId: String) {
+        try { imageTools.cancelTask(taskId, conversationId) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { addError(error, conversationId) }
+    }
 
     fun rememberImageToolDefaults(conversationId: Uuid, options: me.rerere.rikkahub.data.model.ImageGenerationRequestState) {
         imageTools.rememberDefaults(conversationId, options)
@@ -1123,7 +1116,6 @@ class ChatService(
     /** Only this UI-confirmation entry can bind edited parameters to an approved image task. */
     fun confirmImageTool(conversationId: Uuid, toolCallId: String, taskId: String, modelId: Uuid,
                          options: me.rerere.rikkahub.data.model.ImageGenerationRequestState) {
-        if (imageTools.isRunning(conversationId)) return
         val session = getOrCreateSession(conversationId)
         val previous = session.getJob()
         val job = appScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
@@ -1156,7 +1148,6 @@ class ChatService(
         answer: String? = null,
         cancelled: Boolean = false,
     ) {
-        if (imageTools.isRunning(conversationId)) return
         val session = getOrCreateSession(conversationId)
         session.getJob()?.cancel()
 
@@ -1191,7 +1182,6 @@ class ChatService(
         cancelled: Boolean = false,
         source: SettingsStore = settingsStore,
     ): ToolApprovalResult {
-        if (imageTools.isRunning(conversationId)) return ToolApprovalResult.ALREADY_HANDLED
         val previous = getOrCreateSession(conversationId).getJob()
         previous?.cancel()
         previous?.join()
@@ -1611,7 +1601,6 @@ class ChatService(
                 inputTransformers = buildList {
                     addAll(inputTransformers)
                     add(templateTransformer)
-                    add(workspaceReminderTransformer)
                     add(knowledgeRetrievalTransformer)
                     add(memoryRetrievalTransformer)
                 },
@@ -1623,6 +1612,10 @@ class ChatService(
                     addAll(localTools.getTools(assistant.localTools))
                     if (assistant.enableRecentChatsReference) {
                         addAll(createConversationTools(conversationRepo, assistant.id))
+                    }
+                    assistant.workspaceId?.let { workspaceId ->
+                        add(createWorkspaceContextTool(workspaceId.toString(), workspaceRepository,
+                            conversation.workspaceCwd, conversation.workspaceFileOperationMode))
                     }
                     addAll(createWorkspaceToolsIfReady(assistant.workspaceId?.toString(), conversation.workspaceCwd))
                     val localCommandTools = if (

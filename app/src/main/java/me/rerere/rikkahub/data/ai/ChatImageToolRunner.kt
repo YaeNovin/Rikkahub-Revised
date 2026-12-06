@@ -19,8 +19,8 @@ internal class ChatImageToolRunner(private val dao: ChatImageToolTaskDAO) {
         generate: suspend (saveImage: suspend (String) -> Unit) -> Unit,
     ): ChatImageToolTaskEntity = locks.getOrPut(id) { Mutex() }.withLock {
         val initial = requireNotNull(dao.get(id)) { "原对话或生图任务已删除" }
-        if (initial.status != "approved") return@withLock initial
-        if (dao.transition(id, listOf("approved"), "running", null, System.currentTimeMillis()) == 0) {
+        if (initial.status !in setOf("approved", "queued")) return@withLock initial
+        if (dao.transition(id, listOf(initial.status), "running", null, System.currentTimeMillis()) == 0) {
             return@withLock requireNotNull(dao.get(id))
         }
         val images = JsonInstant.decodeFromString<List<String>>(initial.imagesJson).toMutableList()

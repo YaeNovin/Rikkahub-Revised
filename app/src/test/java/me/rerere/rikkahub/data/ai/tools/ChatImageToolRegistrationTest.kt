@@ -20,7 +20,8 @@ class ChatImageToolRegistrationTest {
     private val provider = ProviderSetting.OpenAI(models = listOf(image))
     private val settings = Settings(providers = listOf(provider), imageGenerationModelId = image.id)
     private val assistant = Assistant(enableImageGenerationTool = true)
-    private val supported = ImageGenerationConstraints(supportsGeneration = true, supportsEdit = false, supportsPartialImages = false)
+    private val supported = ImageGenerationConstraints(supportsGeneration = true, supportsEdit = false, supportsPartialImages = false,
+        supportedSizes = setOf("auto", "1024x1024"))
 
     private fun register(
         settings: Settings = this.settings,
@@ -34,12 +35,15 @@ class ChatImageToolRegistrationTest {
 
     @Test fun `configured image model uses standard tool schema and task bound execution`() = runBlocking {
         val tools = register()
-        assertEquals(setOf(CHAT_IMAGE_TOOL_NAME, INSPECT_GENERATED_IMAGE_TOOL_NAME, AskUserProtocol.TOOL_NAME), tools.map { it.name }.toSet())
+        assertEquals(setOf(CHAT_IMAGE_TOOL_NAME, INSPECT_GENERATED_IMAGE_TOOL_NAME, IMAGE_PARAMETERS_TOOL_NAME, IMAGE_STATUS_TOOL_NAME, AskUserProtocol.TOOL_NAME), tools.map { it.name }.toSet())
         val generate = tools.single { it.name == CHAT_IMAGE_TOOL_NAME }
         assertEquals("generate_image", generate.name) // Stable persisted call name; do not add plural aliases.
         val schema = generate.parameters() as InputSchema.Obj
         assertEquals(listOf("prompt"), schema.required)
-        assertEquals(setOf("prompt"), schema.properties.keys)
+        assertEquals(setOf("prompt", "configuration_id", "wait_for_completion", "allow_background_completion"), schema.properties.keys)
+        tools.single { it.name == IMAGE_PARAMETERS_TOOL_NAME }.execute(buildJsonObject { put("group", "composition") })
+        val expanded = generate.parameters() as InputSchema.Obj
+        assertTrue(setOf("size", "count").all { it in expanded.properties })
         assertEquals("12000", schema.properties.getValue("prompt").jsonObject.getValue("maxLength").jsonPrimitive.content)
         val input = buildJsonObject { put("prompt", "bird") }
         assertTrue(generate.needsApproval(input))
@@ -53,6 +57,28 @@ class ChatImageToolRegistrationTest {
         assertTrue(register(settings.copy(imageGenerationModelId = Uuid.random())).isEmpty())
         assertTrue(register(settings.copy(providers = emptyList())).isEmpty())
         assertTrue(register(settings.copy(imageGenerationModelId = Uuid.random(), imageGenerationPageModelId = image.id)).isEmpty())
+    }
+
+    @Test fun `status supports local probes bounded waits and strict timeout validation`() = runBlocking {
+        val calls = mutableListOf<Triple<String, Boolean, Int>>()
+        val status = emptyList<Tool>().withChatImageTools(settings, assistant, visionChat, true,
+            constraintsFor = { _, _ -> supported }, inspect = { emptyList() },
+            status = { id, wait, timeout -> calls += Triple(id, wait, timeout); listOf(UIMessagePart.Text("local status")) })
+            .single { it.name == IMAGE_STATUS_TOOL_NAME }
+        status.execute(buildJsonObject { put("task_id", "owned") })
+        status.execute(buildJsonObject { put("task_id", "owned"); put("wait_for_completion", true); put("wait_timeout_seconds", 60) })
+        assertEquals(listOf(Triple("owned", false, 30), Triple("owned", true, 60)), calls)
+        val invalid = listOf(
+            """{"task_id":""}""",
+            """{"task_id":"owned","wait_for_completion":"true"}""",
+            """{"task_id":"owned","wait_timeout_seconds":1}""",
+            """{"task_id":"owned","wait_for_completion":true,"wait_timeout_seconds":0}""",
+            """{"task_id":"owned","wait_for_completion":true,"wait_timeout_seconds":61}""",
+            """{"task_id":"owned","wait_for_completion":true,"wait_timeout_seconds":"30"}""",
+            """{"task_id":"owned","wait_for_completion":true,"wait_timeout_seconds":1.5}""",
+        )
+        for (input in invalid) assertTrue(input, runCatching { status.execute(Json.parseToJsonElement(input)) }.isFailure)
+        assertEquals(2, calls.size)
     }
 
     @Test fun `disabled provider wrong model type and unsupported generation hide the tools`() {
@@ -89,7 +115,7 @@ class ChatImageToolRegistrationTest {
 
     @Test fun `non vision model receives generation and clarification but no inspection declaration`() {
         val tools = register(model = visionChat.copy(inputModalities = listOf(Modality.TEXT)))
-        assertEquals(setOf(CHAT_IMAGE_TOOL_NAME, AskUserProtocol.TOOL_NAME), tools.map { it.name }.toSet())
+        assertEquals(setOf(CHAT_IMAGE_TOOL_NAME, IMAGE_PARAMETERS_TOOL_NAME, IMAGE_STATUS_TOOL_NAME, AskUserProtocol.TOOL_NAME), tools.map { it.name }.toSet())
         assertFalse(tools.joinToString { it.description }.contains(INSPECT_GENERATED_IMAGE_TOOL_NAME))
     }
 

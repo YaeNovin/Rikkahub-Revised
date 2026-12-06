@@ -9,6 +9,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatImageToolRunnerTest {
+    @Test fun `queued work is claimed once and survives an independent text turn ending`() = runBlocking {
+        val store = Store(task("queued"))
+        val runner = ChatImageToolRunner(store)
+        var submissions = 0
+        val saved = runner.run("task") { save -> submissions++; save("file:///saved.png") }
+        assertEquals("succeeded", saved.status)
+        assertEquals("succeeded", runner.run("task") { submissions++ }.status)
+        assertEquals(1, submissions)
+    }
+
     private fun task(status: String = "approved") = ChatImageToolTaskEntity(
         "task", "conversation", "message", "source", "call", "hash", "original", "proposal", "{}",
         status = status, createdAt = 0, updatedAt = 0)
@@ -99,7 +109,7 @@ class ChatImageToolRunnerTest {
             if (row.id != id || row.status != "running") return 0
             row = row.copy(imagesJson = images); return 1
         }
-        override suspend fun recoverInterrupted(now: Long) { if (row.status == "running") row = row.copy(status = "unknown") }
+        override suspend fun recoverInterrupted(now: Long) { if (row.status in setOf("running", "queued")) row = row.copy(status = "unknown") }
         override suspend fun expirePending(conversationId: String, now: Long) { if (row.status == "pending") row = row.copy(status = "expired") }
     }
 }

@@ -19,11 +19,24 @@ import java.util.UUID
 const val CHAT_IMAGE_TOOL_NAME = "generate_image"
 const val INSPECT_GENERATED_IMAGE_TOOL_NAME = "inspect_generated_image"
 const val CHAT_IMAGE_TOOL_TASK_KEY = "image_generation_task_id"
-const val CHAT_IMAGE_TOOL_MAX_IMAGES = 4
+private const val IMAGE_PREPARATION_ERROR_KEY = "image_generation_preparation_error"
 const val CHAT_IMAGE_TOOL_APPROVAL_TTL = 60 * 60 * 1000L
 
 internal fun imageToolPendingMetadata(original: JsonObject?, taskId: String) =
     JsonObject(original.orEmpty() + (CHAT_IMAGE_TOOL_TASK_KEY to JsonPrimitive(taskId)))
+
+/** Parameter validation is not a user denial. Return it through the regular
+ * execution-result path so the model can correct an unsubmitted proposal. */
+internal fun imageToolPreparationFailure(tool: me.rerere.ai.ui.UIMessagePart.Tool, error: Exception) = tool.copy(
+    metadata = JsonObject(tool.metadata.orEmpty() + (IMAGE_PREPARATION_ERROR_KEY to buildJsonObject {
+        put("status", "invalid_request"); put("submitted", false)
+        put("error", (error.message ?: "无法创建图片任务").take(500))
+        put("help", "Query get_image_generation_parameters for the current configuration and supported fields. Existing tasks must not be resubmitted.")
+    })),
+)
+
+internal fun imageToolPreparationResult(tool: me.rerere.ai.ui.UIMessagePart.Tool): List<me.rerere.ai.ui.UIMessagePart>? =
+    (tool.metadata?.get(IMAGE_PREPARATION_ERROR_KEY) as? JsonObject)?.let { listOf(me.rerere.ai.ui.UIMessagePart.Text(it.toString())) }
 
 @Serializable
 data class ChatImageToolRequest(
@@ -34,6 +47,8 @@ data class ChatImageToolRequest(
     val routeHash: String,
     val options: ImageGenerationRequestState,
     val automatic: Boolean = false,
+    val waitForCompletion: Boolean = false,
+    val allowBackgroundCompletion: Boolean = false,
 )
 
 fun imageToolTaskId(conversationId: String, messageId: String, callId: String): String =
@@ -41,15 +56,6 @@ fun imageToolTaskId(conversationId: String, messageId: String, callId: String): 
 
 fun imageToolHash(value: String): String = MessageDigest.getInstance("SHA-256")
     .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-
-fun imageToolProposedPrompt(input: String): String {
-    val arguments = JsonInstant.parseToJsonElement(input).jsonObject
-    require(arguments.keys == setOf("prompt")) { "模型只能提供提示词；模型、尺寸、数量和高级参数必须由用户设置" }
-    val value = arguments["prompt"]?.jsonPrimitive
-        ?.takeIf { it.isString }?.contentOrNull.orEmpty().trim()
-    require(value.isNotBlank() && value.length <= 12_000) { "图片提示词须为 1–12000 个字符" }
-    return value
-}
 
 internal fun validImageToolSize(value: String, constraints: ImageGenerationConstraints): Boolean {
     if (!constraints.supportsSize || value == "auto" || value in constraints.supportedSizes.orEmpty()) return true
@@ -67,20 +73,17 @@ internal fun validImageToolSize(value: String, constraints: ImageGenerationConst
     return true
 }
 
-fun ImageGenerationConstraints.forChatImageTool() = copy(
-    maxOutputImages = maxOutputImages.coerceIn(1, CHAT_IMAGE_TOOL_MAX_IMAGES),
-    sequentialImageMax = sequentialImageMax?.coerceAtMost(CHAT_IMAGE_TOOL_MAX_IMAGES),
-)
+fun ImageGenerationConstraints.forChatImageTool() = copy(maxOutputImages = maxOutputImages.coerceAtLeast(1))
 
-fun chatImageToolDefinition(automatic: Boolean = false, inspectionAvailable: Boolean = false) = Tool(
+internal fun chatImageToolDefinition(automatic: Boolean = false, inspectionAvailable: Boolean = false, contract: ChatImageParameters? = null) = Tool(
     name = CHAT_IMAGE_TOOL_NAME,
-    description = (if (automatic) "Generate images using the user's configured image model and manual settings when useful for the current request. Autonomous invocation is enabled. "
-        else "Generate images using the user's configured image model and manual settings; the app requires confirmation. ") +
-        "Supply only a visual prompt. The user controls model, count, size and advanced parameters; ask_user cannot change them. Clarify ambiguous intent with ask_user first, wait for its answer, and never batch both calls. Rejection is not permission. At most one request per user turn; never automatically retry failed/uncertain generation. Wait for the result and continue answering; images are displayed by the app. Exclude unrelated private chat and system prompts. " +
+    description = (if (automatic) "Generate images with the configured image model; autonomous invocation is enabled. "
+        else "Generate images with the configured image model; user confirmation is required. ") +
+        "Write the visual prompt yourself. Query get_image_generation_parameters for supported options and configuration_id before overriding defaults. Omitted options retain user defaults. Generation runs independently: continue answering other parts, but do not finish this response while images are queued or running. Use get_image_generation_status to check progress; wait_for_completion=true waits without repeated polling. The app also waits before allowing the response to finish. Set allow_background_completion=true ONLY if the user explicitly asked in advance to finish the reply without waiting for images. Never infer that permission or cancel images yourself. One request per user turn; never retry failed/uncertain paid work. Clarification with ask_user must finish first. Exclude unrelated private history and system prompts. " +
         (if (inspectionAvailable) "Optionally call inspect_generated_image with the returned task_id before describing visual details."
         else "The result is text-only for this model; do not claim to see image content."),
     parameters = {
-        InputSchema.Obj(buildJsonObject {
+        contract?.schema() ?: InputSchema.Obj(buildJsonObject {
             put("prompt", buildJsonObject {
                 put("type", "string"); put("description", "Visual prompt; no model or generation parameters")
                 put("minLength", 1); put("maxLength", 12_000)

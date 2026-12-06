@@ -30,7 +30,7 @@ interface ChatImageToolTaskDAO {
     @Query("UPDATE chat_image_tool_task SET imagesJson = :images, updatedAt = :now WHERE id = :id AND status = 'running'")
     suspend fun saveImages(id: String, images: String, now: Long): Int
 
-    @Query("UPDATE chat_image_tool_task SET status = 'unknown', error = '应用中断，生成结果未知；不会自动重新生成', updatedAt = :now WHERE status = 'running'")
+    @Query("UPDATE chat_image_tool_task SET status = 'unknown', error = '应用中断，生成结果未知；不会自动重新生成', updatedAt = :now WHERE status IN ('running', 'queued')")
     suspend fun recoverInterrupted(now: Long)
 
     @Query("UPDATE chat_image_tool_task SET status = 'expired', updatedAt = :now WHERE conversationId = :conversationId AND status = 'pending'")

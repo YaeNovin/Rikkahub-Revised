@@ -872,10 +872,6 @@ private fun ChatPageContent(
                         ))
                     },
                     onSendClick = {
-                        if (vm.isImageToolRunning()) {
-                            toaster.show("图片生成中，草稿已保留；可等待完成或停止当前任务", type = ToastType.Info)
-                            return@ChatInput
-                        }
                         if (currentChatModel == null) {
                             toaster.show(selectModelRequired, type = ToastType.Error)
                             return@ChatInput
@@ -971,7 +967,7 @@ private fun ChatPageContent(
                 if (contentKey.stage == ConversationContentStage.READY) {
                     CompositionLocalProvider(me.rerere.rikkahub.ui.components.message.LocalChatImageToolActions provides
                         me.rerere.rikkahub.ui.components.message.ChatImageToolActions(
-                            conversation.id, vm::confirmImageTool, vm::stopGeneration, vm::resumeImageTool,
+                            conversation.id, vm::confirmImageTool, vm::stopImageTool, vm::resumeImageTool,
                             modelId = chatImageModel?.id,
                             options = inputState.imageGenerationSettings,
                             openSettings = { showChatImageDialog = true },

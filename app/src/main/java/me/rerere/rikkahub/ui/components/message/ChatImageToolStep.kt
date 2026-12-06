@@ -35,7 +35,7 @@ import kotlin.uuid.Uuid
 class ChatImageToolActions(
     val conversationId: Uuid,
     val confirm: (callId: String, taskId: String, modelId: Uuid, options: ImageGenerationRequestState) -> Unit,
-    val stop: () -> Unit,
+    val stop: (String) -> Unit,
     val resume: (messageId: String) -> Unit,
     val modelId: Uuid?,
     val options: ImageGenerationRequestState,
@@ -74,12 +74,14 @@ fun ChainOfThoughtScope.ChatImageToolStep(
     var submitting by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val pending = task.status == "pending" && tool.isPending
-    val model = settings.findModelById(actions?.modelId ?: runCatching { Uuid.parse(request.modelId) }.getOrNull())
+    val initialManual = remember(task.id) { actions?.modelId to actions?.options }
+    val manualChanged = actions != null && (actions.modelId to actions.options) != initialManual
+    val model = settings.findModelById(if (manualChanged) actions?.modelId else runCatching { Uuid.parse(request.modelId) }.getOrNull())
     val provider = model?.findProvider(settings.providers)
     val constraints = remember(provider, model) {
         if (provider != null && model != null) providers.imageGenerationConstraints(provider, model).forChatImageTool() else null
     }
-    val options = (actions?.options ?: request.options).copy(prompt = prompt).let {
+    val options = (if (manualChanged) actions?.options ?: request.options else request.options).copy(prompt = prompt).let {
         if (constraints != null) it.constrained(constraints) else it
     }
     LaunchedEffect(task.status, loading) { if (pending && !loading) submitting = false }
@@ -87,6 +89,7 @@ fun ChainOfThoughtScope.ChatImageToolStep(
     val title = when (task.status) {
         "pending" -> "确认生成图片"
         "approved" -> "已确认，等待执行"
+        "queued" -> "图片任务排队中"
         "running" -> "图片生成中"
         "succeeded" -> "图片已生成"
         "partial" -> "已保存部分图片"
@@ -117,9 +120,11 @@ fun ChainOfThoughtScope.ChatImageToolStep(
                     OutlinedTextField(value = prompt, onValueChange = {
                         promptMode = "custom"; prompt = it
                     }, label = { Text("实际发送给图片模型的提示词") }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 8)
-                    Text("${options.count} 张 · ${options.size}" + (options.quality?.let { " · $it" } ?: ""))
+                    Text("${options.count} 张 · ${options.size}" + (options.resolution?.let { " · $it" } ?: "") + (options.quality?.let { " · $it" } ?: ""))
                     TextButton(onClick = { actions?.openSettings?.invoke() }, enabled = actions != null) { Text("打开手动生图参数设置") }
                     Text("确认后将固定本次参数，可能产生图片生成费用。不会发送整段聊天历史或世界书。",
+                        style = MaterialTheme.typography.bodySmall)
+                    if (request.allowBackgroundCompletion) Text("本次请求允许文字回答先结束，图片在后台继续生成。",
                         style = MaterialTheme.typography.bodySmall)
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,14 +140,15 @@ fun ChainOfThoughtScope.ChatImageToolStep(
                     }
                 } else {
                     Text("${request.modelName} · ${request.providerName}", style = MaterialTheme.typography.labelMedium)
-                    if (request.automatic) Text("模型自行调用 · 使用用户手动参数", style = MaterialTheme.typography.labelSmall)
+                    if (request.automatic) Text("模型自行调用 · 使用本次生成参数", style = MaterialTheme.typography.labelSmall)
                     TextButton(onClick = { showSnapshot = true }) { Text("查看本次提示词与参数") }
-                    if (task.status in setOf("approved", "running")) {
+                    if (task.status in setOf("approved", "queued", "running")) {
                         if (task.status == "running") ImageGenerationSkeleton()
                         Text(if (task.status == "approved") "请求已确认；若还有其他待回答的问题，完成后开始生成。"
-                            else "本轮回复将在图片返回后继续。可以切换对话或编辑草稿；停止等待不保证供应商停止计费。",
+                            else if (request.allowBackgroundCompletion) "本次允许文字回答先结束，图片继续在后台生成。"
+                            else "图片正在生成；模型可查询进度，完成前本轮回答保持等待。停止文字回答不会停止图片任务。",
                             style = MaterialTheme.typography.bodySmall)
-                        if (loading && actions != null) TextButton(onClick = actions.stop) { Text("停止等待") }
+                        if (task.status in setOf("queued", "running") && actions != null) TextButton(onClick = { actions.stop(task.id) }) { Text("停止图片任务") }
                         if (!loading && task.status == "approved" && onToolCancel != null) {
                             TextButton(onClick = { onToolCancel(tool.toolCallId, "用户取消尚未执行的生图任务") }) { Text("取消生图") }
                         }

@@ -378,7 +378,7 @@ class ChatVM(
         return candidateSendGate.send(selection,
             available = _conversationLoadState.value == ConversationLoadState.Ready &&
                 settingsStore.settingsFlow.value.getCurrentChatModel() != null &&
-                !inputState.isEditing() && !isImageToolRunning() && !chatService.isConversationGenerating(_conversationId),
+                !inputState.isEditing() && !chatService.isConversationGenerating(_conversationId),
         ) { text -> handleMessageSend(listOf(UIMessagePart.Text(text))) }
     }
 
@@ -576,6 +576,10 @@ class ChatVM(
             reason = reason,
             cancelled = true,
         )
+    }
+
+    fun stopImageTool(taskId: String) {
+        viewModelScope.launch { chatService.cancelImageTool(_conversationId, taskId) }
     }
 
     fun stopGeneration() {

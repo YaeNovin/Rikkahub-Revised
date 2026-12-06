@@ -14,6 +14,18 @@ import org.junit.Test
 import kotlin.uuid.Uuid
 
 class ChatImageToolContractTest {
+    @Test fun `invalid model proposals produce a correction result instead of a fake user denial`() {
+        val original = UIMessagePart.Tool("call", CHAT_IMAGE_TOOL_NAME, "{}", metadata = kotlinx.serialization.json.buildJsonObject {
+            put("thoughtSignature", kotlinx.serialization.json.JsonPrimitive("preserved"))
+        })
+        val failed = imageToolPreparationFailure(original, IllegalArgumentException("Unsupported resolution"))
+        assertEquals(original.approvalState, failed.approvalState)
+        assertEquals(original.metadata?.get("thoughtSignature"), failed.metadata?.get("thoughtSignature"))
+        assertFalse(failed.isExecuted)
+        val output = imageToolPreparationResult(failed)!!.single() as UIMessagePart.Text
+        assertTrue(output.text.contains("invalid_request")); assertTrue(output.text.contains("\"submitted\":false"))
+        assertNull(imageToolPreparationResult(original))
+    }
     @Test fun `adding a trusted task id preserves provider tool replay metadata`() {
         val original = JsonInstant.parseToJsonElement("""{"thoughtSignature":"opaque-signature","functionCallId":"provider-call","image_generation_task_id":"untrusted"}""") as kotlinx.serialization.json.JsonObject
         val updated = imageToolPendingMetadata(original, "trusted-task")
@@ -54,14 +66,10 @@ class ChatImageToolContractTest {
     }
 
     @Test fun `invalid proposals and dimensions are rejected before submission`() {
-        assertTrue(runCatching { imageToolProposedPrompt("""{"prompt":123}""") }.isFailure)
-        assertTrue(runCatching { imageToolProposedPrompt("""{"prompt":" "}""") }.isFailure)
-        assertTrue(runCatching { imageToolProposedPrompt("""{"prompt":"bird","count":4}""") }.isFailure)
-        assertTrue(runCatching { imageToolProposedPrompt("""{"prompt":"bird","model":"other","size":"2048x2048"}""") }.isFailure)
         val constraints = ImageGenerationConstraints(true, false, false, maxOutputImages = 10, sequentialImageMax = 15,
             customSizeMultiple = 16, customSizeMinPixels = 512L * 512, customSizeMaxPixels = 2048L * 2048)
-        assertEquals(4, constraints.forChatImageTool().maxOutputImages)
-        assertEquals(4, constraints.forChatImageTool().sequentialImageMax)
+        assertEquals(10, constraints.forChatImageTool().maxOutputImages)
+        assertEquals(15, constraints.forChatImageTool().sequentialImageMax)
         assertTrue(validImageToolSize("1024x1024", constraints))
         assertFalse(validImageToolSize("0x1024", constraints))
         assertFalse(validImageToolSize("1025x1024", constraints))
@@ -109,10 +117,11 @@ class ChatImageToolContractTest {
         assertFalse(continuation.imageToolContextFor(Model()).last().getTools().single().output.any { it is UIMessagePart.Image })
     }
 
-    @Test fun `automatic mode has no model writable parameter fields and defaults off`() {
+    @Test fun `automatic mode remains opt in and image options use the selected model contract`() {
         assertFalse(me.rerere.rikkahub.data.model.Assistant().autoApproveImageGeneration)
-        val schema = chatImageToolDefinition(true).parameters() as me.rerere.ai.core.InputSchema.Obj
-        assertEquals(setOf("prompt"), schema.properties.keys)
+        val schema = chatImageToolDefinition(true, contract = ChatImageParameters(Model(), ImageGenerationConstraints(true, false, false,
+            maxOutputImages = 8, supportedSizes = setOf("auto", "1024x1024")), "configuration")).parameters() as me.rerere.ai.core.InputSchema.Obj
+        assertTrue(setOf("prompt", "size", "count", "configuration_id", "wait_for_completion").all { it in schema.properties })
         assertEquals(listOf("prompt"), schema.required)
         val legacy = ChatImageToolRequest("m", "p", "model", "provider", "hash", ImageGenerationRequestState())
         assertFalse(JsonInstant.decodeFromString<ChatImageToolRequest>(JsonInstant.encodeToString(legacy)).automatic)
@@ -126,7 +135,7 @@ class ChatImageToolContractTest {
         val message = UIMessage.assistant("").copy(parts = listOf(tool))
         val task = ChatImageToolTaskEntity("task", conversationId.toString(), message.id.toString(), "source",
             tool.toolCallId, imageToolHash(tool.input), "original", "bird", "{}", createdAt = 0, updatedAt = 0)
-        validateImageInspection(task, conversationId, listOf(message))
+        validateImageInspection(task, conversationId, listOf(message, UIMessage.user("A follow-up while images are generating"), UIMessage.assistant("More text")))
         assertTrue(runCatching { validateImageInspection(task, Uuid.random(), listOf(message)) }.isFailure)
         assertTrue(runCatching { validateImageInspection(task, conversationId, emptyList()) }.isFailure)
         assertTrue(runCatching { validateImageInspection(task, conversationId, listOf(message.copy(parts = listOf(tool.copy(input = "{}"))))) }.isFailure)

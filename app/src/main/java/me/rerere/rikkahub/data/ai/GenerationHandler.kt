@@ -1,7 +1,6 @@
 package me.rerere.rikkahub.data.ai
 
 import me.rerere.ai.provider.parameterModelId
-import me.rerere.rikkahub.data.model.memoryCapabilityMode
 import me.rerere.rikkahub.data.ai.context.makeRequestContextSnapshot
 import me.rerere.rikkahub.data.ai.context.withRequestContext
 import me.rerere.rikkahub.data.ai.context.contextHistoryFingerprint
@@ -165,6 +164,7 @@ class GenerationHandler(
         val providerImpl = providerManager.getProviderByType(provider)
 
         var messages: List<UIMessage> = messages
+        val imageParameterAccess = me.rerere.rikkahub.data.ai.tools.ImageParameterAccess(messages)
         suspend fun checkpoint() {
             emitImageToolCheckpoint(messages)
         }
@@ -184,6 +184,7 @@ class GenerationHandler(
         )
 
         var needsInterruptedResponseContinuation = resumeInterruptedResponse
+        var imageCompletionNotice: String? = null
         for (stepIndex in 0 until maxSteps) {
             Log.i(TAG, "streamText: start step #$stepIndex (${model.id})")
 
@@ -218,6 +219,8 @@ class GenerationHandler(
                 hasConversation = conversationId != null,
                 constraintsFor = providerManager::imageGenerationConstraints,
                 inspect = { id -> imageTools.inspect(id, requireNotNull(conversationId)) },
+                status = { id, wait, timeout -> imageTools.status(id, requireNotNull(conversationId), wait, timeout) },
+                parameterAccess = imageParameterAccess,
             )
             val availableSearch = searchAvailability(assistant, model, provider, settings.mcpServers)
             val mcpSearchTools = settings.mcpServers.anySearchToolNames(assistant.mcpServers, registeredTools.map { it.name }.toSet())
@@ -227,6 +230,8 @@ class GenerationHandler(
             val toolsInternal = if (toolCallsAvailable) {
                 registeredTools.withSessionCapabilitiesTool(
                     assistant = assistant,
+                    model = model,
+                    messages = messages,
                     speechCapabilities = registeredTools.firstOrNull { it.name == "text_to_speech" }?.let { speech ->
                         // Read the captured tool snapshot, not mutable provider settings.
                         runCatching {
@@ -251,9 +256,6 @@ class GenerationHandler(
                 )
             } else {
                 emptyList()
-            }
-            val nonToolCapabilityPrompt = if (toolCallsAvailable) "" else {
-                buildNonToolCapabilityPrompt(assistant, registeredTools, knowledgeBaseCapabilities)
             }
 
             // Check if we have tool calls ready to continue after user interaction.
@@ -331,12 +333,13 @@ class GenerationHandler(
                     onPromptInjectionEvaluation = onPromptInjectionEvaluation,
                     workspaceCwd = workspaceCwd,
                     workspaceFileOperationMode = workspaceFileOperationMode,
-                    nonToolCapabilityPrompt = nonToolCapabilityPrompt,
                     rollingContextSummary = rollingContextSummary,
                     resumeInterruptedResponse = needsInterruptedResponseContinuation,
                     contextScopeKey = contextScopeKey,
+                    imageCompletionNotice = imageCompletionNotice,
                 )
                 needsInterruptedResponseContinuation = false
+                imageCompletionNotice = null
                 messages = messages.withKnowledgeCitations(requestCitations)
                 val generatedTools = messages.last().getTools().filter { !it.isExecuted }
                 messages = messages.onGenerationFinish(
@@ -347,8 +350,7 @@ class GenerationHandler(
                     settings = settings
                 )
                 messages = messages.slice(0 until messages.lastIndex) + messages.last().copy(
-                    finishedAt = Clock.System.now()
-                        .toLocalDateTime(TimeZone.currentSystemDefault()),
+                    finishedAt = null,
                     interrupted = false,
                     requestContext = messages.last().requestContext?.copy(responseFingerprint = contextHistoryFingerprint(listOf(messages.last()))),
                 )
@@ -364,7 +366,31 @@ class GenerationHandler(
                 emit(GenerationChunk.Messages(messages))
 
                 if (generatedTools.isEmpty()) {
-                    // no tool calls, break
+                    val previousStatus = processingStatus.value
+                    val update = try {
+                        conversationId?.let { id ->
+                            imageTools.beforeFinishing(id, messages) {
+                                processingStatus.value = "等待图片生成完成…"
+                                checkpoint()
+                            }
+                        }
+                    } finally {
+                        processingStatus.value = previousStatus
+                    }
+                    if (update != null) {
+                        messages = messages.withImageCompletion(update)
+                        checkpoint()
+                        // A short, request-local event accompanies the refreshed real tool result.
+                        // It is not a user turn and does not persist new prompt parameters.
+                        imageCompletionNotice = "Image task ${update.taskId} has reached its final saved status. " +
+                            "Its existing tool result has been refreshed. Continue this response based on that result; " +
+                            "do not repeat earlier text, resubmit generation, or claim to see images without inspection."
+                        continue
+                    }
+                    messages = messages.dropLast(1) + messages.last().copy(
+                        finishedAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()),
+                    )
+                    emit(GenerationChunk.Messages(messages))
                     break
                 }
 
@@ -393,6 +419,11 @@ class GenerationHandler(
                         tool.toolName == CHAT_IMAGE_TOOL_NAME && toolDef != null && parsedToolInput != null &&
                             tool.approvalState is ToolApprovalState.Auto -> {
                             try {
+                                val declared = toolDef.parameters() as? me.rerere.ai.core.InputSchema.Obj
+                                require(parsedToolInput is kotlinx.serialization.json.JsonObject &&
+                                    parsedToolInput.keys.all { it in declared?.properties.orEmpty() }) {
+                                    "请先调用 get_image_generation_parameters 查询本次需要修改的参数组或字段"
+                                }
                                 if (shouldDeferImageForQuestions(generatedTools)) {
                                     return@map tool.copy(output = listOf(UIMessagePart.Text(
                                         "Image generation deferred: wait for ask_user answers, then formulate the prompt in a NEW generate_image call. No image request was submitted or charged."
@@ -410,7 +441,7 @@ class GenerationHandler(
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (error: Exception) {
-                                tool.copy(approvalState = ToolApprovalState.Denied(error.message ?: "无法创建生图任务"))
+                                me.rerere.rikkahub.data.ai.tools.imageToolPreparationFailure(tool, error)
                             }
                         }
                         // A malformed ask_user call from an older/persisted turn must not remain
@@ -515,7 +546,7 @@ class GenerationHandler(
                                     buildJsonObject {
                                         put("error", "Invalid ask_user request: ${requestError.message.orEmpty()}")
                                         put("status", "invalid_request")
-                                        put("help", "Use get_other_capabilities(include_ask_user_details=true) for supported fields and examples.")
+                                        put("help", "Use get_other_capabilities(feature=ask_user, details=true) for supported fields and examples.")
                                     }.toString()
                                 )
                             )
@@ -598,7 +629,8 @@ class GenerationHandler(
                             val result = if (tool.toolName == CHAT_IMAGE_TOOL_NAME) {
                                 // Recovery must still deliver saved results if the user disabled
                                 // image tools meanwhile. The coordinator rechecks paid authorization.
-                                imageTools.execute(requireNotNull(conversationId), messages.last().id, tool)
+                                me.rerere.rikkahub.data.ai.tools.imageToolPreparationResult(tool)
+                                    ?: imageTools.execute(requireNotNull(conversationId), messages.last().id, tool)
                             } else {
                                 val toolDef = toolsInternal.find { it.name == tool.toolName }
                                     ?: error("Tool ${tool.toolName} not found")
@@ -691,14 +723,17 @@ class GenerationHandler(
         onPromptInjectionEvaluation: ((PromptInjectionEvaluation) -> Unit)? = null,
         workspaceCwd: String? = null,
         workspaceFileOperationMode: WorkspaceFileOperationMode = WorkspaceFileOperationMode.TOOLS,
-        nonToolCapabilityPrompt: String = "",
         rollingContextSummary: String? = null,
         resumeInterruptedResponse: Boolean = false,
         contextScopeKey: String? = null,
         generationTrigger: LorebookGenerationTrigger = LorebookGenerationTrigger.NORMAL,
+        imageCompletionNotice: String? = null,
     ): List<UIMessageAnnotation.KnowledgeCitation> {
         val imageInspectionAvailable = tools.any { it.name == INSPECT_GENERATED_IMAGE_TOOL_NAME }
         val capabilityTools = tools.filter { it.name in CURRENT_CAPABILITY_TOOL_NAMES }
+        // Lorebooks and reconnect transforms may insert synthetic USER messages.
+        // Anchor discovery lifetime to the real user turn before transformations.
+        val currentUserMessageId = messages.lastOrNull { it.role == MessageRole.USER }?.id
         val internalMessages = buildList {
             val system = buildString {
                 val effectiveSystemPrompt =
@@ -709,26 +744,6 @@ class GenerationHandler(
                     }
                 if (effectiveSystemPrompt.isNotBlank()) {
                     append(effectiveSystemPrompt)
-                }
-                if (nonToolCapabilityPrompt.isNotBlank()) {
-                    appendLine()
-                    append(nonToolCapabilityPrompt)
-                }
-                appendLine()
-                append("Android music previews: ABC, numbered notation and MusicXML; MEI enabled=${settings.displaySetting.meiRenderingEnabled}. Scores support pagination and whole-score PDF. Query list_renderers for limits and format. Android linguistic previews (settings for this request): ")
-                append(me.rerere.rikkahub.data.render.linguisticRendererIds.joinToString { id ->
-                    "$id=${settings.displaySetting.linguisticRendering.enabled(id)}"
-                })
-                append(". For enabled formats use list_renderers then render_content when available. Dedicated fenced blocks also work. Disabled formats must use readable plain text. These are display tools, not automatic linguistic analysis or audio synthesis.")
-                append(" Inline pronunciation needs no fences: use <ruby>base<rt>reading</rt></ruby> or <ipa>transcription</ipa> (shown /…/). Use \\(…\\) or dollar delimiters for math and \\ce{…} for chemical notation. Literary vertical/apparatus enabled=${settings.displaySetting.linguisticRendering.literary}; query annotated_text for its restricted tags and unfenced syntax-tree format. Preserve original archaic kana and symbols; do not invent readings.")
-                appendLine()
-                append(searchAvailability(assistant, model, provider, settings.mcpServers).let {
-                    it.copy(external = it.external && tools.any { tool -> tool.name == "search_web" }).prompt()
-                })
-                val mcpSearchTools = settings.mcpServers.anySearchToolNames(assistant.mcpServers, tools.map { it.name }.toSet())
-                if (mcpSearchTools.isNotEmpty()) {
-                    appendLine()
-                    append("Live web search is available through the declared AnySearch MCP tools: ${mcpSearchTools.joinToString()}. Use their discovered JSON schemas. Cite only actual results and report tool failures accurately.")
                 }
                 if (!rollingContextSummary.isNullOrBlank()) {
                     appendLine()
@@ -749,13 +764,14 @@ class GenerationHandler(
                         )
                     )
                 }
-                // 工具prompt
-                tools.forEach { tool ->
-                    val guidance = tool.systemPrompt(model, messages)
-                    if (guidance.isNotBlank()) {
-                        appendLine()
-                        append(guidance)
-                    }
+                val speechGuidance = automaticToolGuidance(tools, model, messages)
+                if (speechGuidance.isNotBlank()) {
+                    appendLine()
+                    append(speechGuidance)
+                }
+                imageCompletionNotice?.let {
+                    appendLine()
+                    append(it)
                 }
             }
             if (system.isNotBlank()) add(UIMessage.system(prompt = system))
@@ -793,7 +809,7 @@ class GenerationHandler(
         } else {
             internalMessages
         }
-        ).imageToolContextFor(model, imageInspectionAvailable).withCurrentCapabilityTools(capabilityTools)
+        ).imageToolContextFor(model, imageInspectionAvailable).withCurrentCapabilityTools(capabilityTools, currentUserMessageId)
         val requestCitations = initialProviderMessages.currentRequestKnowledgeCitations()
             .plus(
                 messages.lastOrNull()
@@ -1052,7 +1068,7 @@ class GenerationHandler(
 
                     streamRecoveryCount++
                     providerMessages = continuationMessages.imageToolContextFor(model, imageInspectionAvailable)
-                        .withCurrentCapabilityTools(capabilityTools)
+                        .withCurrentCapabilityTools(capabilityTools, currentUserMessageId)
                 }
             }
         } finally {
@@ -1178,30 +1194,6 @@ class GenerationHandler(
 
     private fun kotlinx.serialization.json.JsonObject.string(name: String): String? =
         this[name]?.jsonPrimitive?.contentOrNull
-
-    private fun buildNonToolCapabilityPrompt(
-        assistant: Assistant,
-        registeredTools: List<Tool>,
-        knowledgeBaseCapabilities: KnowledgeBaseCapabilities,
-    ): String {
-        val memoryMode = assistant.memoryCapabilityMode()
-        return buildString {
-            appendLine("<session_capabilities>")
-            appendLine("Function tool calls are unavailable because the active chat model does not have tool calling enabled. Do not claim that a tool was called.")
-            appendLine("Memory mode: $memoryMode")
-            val knowledgeBaseMode = when {
-                knowledgeBaseCapabilities.boundCount == 0 -> "ui_management_only"
-                knowledgeBaseCapabilities.enabledCount == 0 -> "disabled_by_user"
-                knowledgeBaseCapabilities.ragEnabledCount > 0 -> "background_silent_retrieval"
-                else -> "tool_only_but_unavailable_to_this_model"
-            }
-            appendLine("Knowledge base mode: $knowledgeBaseMode.")
-            if (registeredTools.isNotEmpty()) {
-                appendLine("Configured app tools (${registeredTools.joinToString { it.name }}) are not sent in this request.")
-            }
-            append("</session_capabilities>")
-        }
-    }
 
     private fun maybeTruncateToolOutput(
         toolCallId: String,

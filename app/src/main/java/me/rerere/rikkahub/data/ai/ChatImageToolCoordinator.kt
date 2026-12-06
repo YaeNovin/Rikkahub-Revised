@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.data.ai
 
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
@@ -31,12 +33,16 @@ class ChatImageToolCoordinator(
     private val providers: ProviderManager,
     private val conversations: me.rerere.rikkahub.data.repository.ConversationRepository,
     private val settingsStore: me.rerere.rikkahub.data.datastore.SettingsStore,
+    appScope: CoroutineScope,
 ) {
     private val runner = ChatImageToolRunner(dao)
     private val initialization = Mutex()
     private var recovered = false
     private val defaults = ConcurrentHashMap<Uuid, ImageGenerationRequestState>()
-    private val running = ConcurrentHashMap.newKeySet<Uuid>()
+    private val tasks = ImageTaskDispatcher(appScope)
+    private val completionGuard = ImageTurnCompletionGuard(::get) { id, conversationId ->
+        status(id, conversationId, waitForCompletion = true, waitTimeoutSeconds = null)
+    }
     private val executionOwners = ConcurrentHashMap.newKeySet<Uuid>()
 
     private suspend fun initialize() = initialization.withLock {
@@ -44,7 +50,7 @@ class ChatImageToolCoordinator(
     }
 
     fun rememberDefaults(conversationId: Uuid, options: ImageGenerationRequestState) { defaults[conversationId] = options }
-    fun isRunning(conversationId: Uuid) = conversationId in running
+    fun isRunning(conversationId: Uuid) = tasks.isRunning(conversationId.toString())
     fun hasExecutionHistory(conversationId: Uuid) = conversationId in executionOwners
     fun observe(id: String) = flow { initialize(); emitAll(dao.observe(id)) }
     suspend fun get(id: String): ChatImageToolTaskEntity? { initialize(); return dao.get(id) }
@@ -64,13 +70,18 @@ class ChatImageToolCoordinator(
         require(dao.findForTurn(conversationId.toString(), sourceMessageId.toString()) == null) {
             "本轮已经提出过生图任务。请使用已有任务；如需再次生图，请用户发送新的请求。"
         }
-        val prompt = imageToolProposedPrompt(tool.input)
         val model = settings.resolveChatImageModel() ?: error("请先配置可用的图片模型")
         val provider = requireNotNull(model.findProvider(settings.providers))
         val constraints = providers.imageGenerationConstraints(provider, model).forChatImageTool()
         require(constraints.supportsGeneration) { "所选模型不支持生图" }
-        val options = (defaults[conversationId] ?: ImageGenerationRequestState()).copy(prompt = prompt).constrained(constraints)
-        val request = makeRequest(settings, model.id, options, confirming = false)
+        val contract = ChatImageParameters(model, constraints, imageConfigurationId(provider, model, constraints))
+        val input = JsonInstant.parseToJsonElement(tool.input)
+        val options = contract.options(input, defaults[conversationId] ?: ImageGenerationRequestState())
+        val prompt = options.prompt
+        val wait = (input as JsonObject)["wait_for_completion"]?.jsonPrimitive?.booleanOrNull == true
+        val allowBackground = input["allow_background_completion"]?.jsonPrimitive?.booleanOrNull == true
+        val request = makeRequest(settings, model.id, options, confirming = false).copy(
+            waitForCompletion = wait, allowBackgroundCompletion = allowBackground)
         val now = System.currentTimeMillis()
         val task = ChatImageToolTaskEntity(id, conversationId.toString(), messageId.toString(), sourceMessageId.toString(),
             tool.toolCallId, imageToolHash(tool.input), originalPrompt, prompt, JsonInstant.encodeToString(request),
@@ -102,7 +113,9 @@ class ChatImageToolCoordinator(
         val task = requireNotNull(get(id)) { "任务已不存在" }
         validateImageToolBinding(task, conversationId, messageId, tool)
         require(System.currentTimeMillis() - task.createdAt < CHAT_IMAGE_TOOL_APPROVAL_TTL) { "确认已过期，请取消后重新发起请求" }
-        val request = JsonInstant.encodeToString(makeRequest(settings, modelId, options))
+        val original = JsonInstant.decodeFromString<ChatImageToolRequest>(task.requestJson)
+        val request = JsonInstant.encodeToString(makeRequest(settings, modelId, options).copy(
+            waitForCompletion = original.waitForCompletion, allowBackgroundCompletion = original.allowBackgroundCompletion))
         if (task.status == "approved") return task.requestJson == request
         return dao.approve(id, request, System.currentTimeMillis()) == 1
     }
@@ -112,15 +125,16 @@ class ChatImageToolCoordinator(
         return runCatching { validateImageToolBinding(task, conversationId, messageId, tool) }.isSuccess && task.status == "approved"
     }
 
-    /** The persisted request, not model arguments or ask_user answers, is the authority. */
+    /** Validate the captured model proposal before granting enabled autonomous execution. */
     suspend fun approveAutomatically(task: ChatImageToolTaskEntity): Boolean {
-        if (!defaults.containsKey(Uuid.parse(task.conversationId))) return false
         val settings = settingsStore.settingsFlowRaw.first()
         val conversation = conversations.getConversationById(Uuid.parse(task.conversationId)) ?: return false
         val assistant = settings.assistants.find { it.id == conversation.assistantId } ?: return false
         if (!assistant.enableImageGenerationTool || !assistant.autoApproveImageGeneration) return false
         val snapshot = JsonInstant.decodeFromString<ChatImageToolRequest>(task.requestJson)
-        val validated = runCatching { makeRequest(settings, Uuid.parse(snapshot.modelId), snapshot.options) }.getOrNull()
+        if (settings.resolveChatImageModel()?.id?.toString() != snapshot.modelId) return false
+        val validated = runCatching { makeRequest(settings, Uuid.parse(snapshot.modelId), snapshot.options).copy(
+            waitForCompletion = snapshot.waitForCompletion, allowBackgroundCompletion = snapshot.allowBackgroundCompletion) }.getOrNull()
         if (validated != snapshot) return false
         return dao.approve(task.id, JsonInstant.encodeToString(snapshot.copy(automatic = true)), System.currentTimeMillis()) == 1
     }
@@ -130,7 +144,7 @@ class ChatImageToolCoordinator(
         val conversation = requireNotNull(conversations.getConversationById(conversationId))
         validateImageInspection(task, conversationId, conversation.currentMessages)
         val urls = JsonInstant.decodeFromString<List<String>>(task.imagesJson)
-        require(urls.isNotEmpty() && task.status in setOf("succeeded", "partial", "unknown")) { "尚无已保存的图片" }
+        require(urls.isNotEmpty() && task.status in setOf("succeeded", "partial", "unknown", "running")) { "尚无已保存的图片" }
         return listOf(UIMessagePart.Text("Saved images from task ${task.id}; inspect only as needed.")) + urls.map { UIMessagePart.Image(it) }
     }
 
@@ -144,23 +158,22 @@ class ChatImageToolCoordinator(
         val id = imageToolTaskId(conversationId.toString(), messageId.toString(), tool.toolCallId)
         val task = requireNotNull(get(id)) { "生图任务未确认" }
         validateImageToolBinding(task, conversationId, messageId, tool)
-        if (task.status != "approved") {
-            return resultParts(if (task.status == "running" && isRunning(conversationId)) {
-                runner.run(id) { error("已有任务正在执行") }
-            } else task)
-        }
+        if (task.status != "approved") return resultParts(task)
         require(tool.approvalState is me.rerere.ai.ui.ToolApprovalState.Approved) { "生图请求未获批准" }
         val request = JsonInstant.decodeFromString<ChatImageToolRequest>(task.requestJson)
         val settings = settingsStore.settingsFlowRaw.first()
         if (request.automatic) {
             val conversation = conversations.getConversationById(conversationId)
             val assistant = settings.assistants.find { it.id == conversation?.assistantId }
-            if (assistant?.enableImageGenerationTool != true || !assistant.autoApproveImageGeneration) {
+            if (assistant?.enableImageGenerationTool != true || !assistant.autoApproveImageGeneration ||
+                settings.resolveChatImageModel()?.id?.toString() != request.modelId) {
                 dao.transition(id, listOf("approved"), "cancelled", "用户已关闭模型自行生图", System.currentTimeMillis())
                 return resultParts(requireNotNull(dao.get(id)))
             }
         }
-        val current = runCatching { makeRequest(settings, Uuid.parse(request.modelId), request.options).copy(automatic = request.automatic) }.getOrNull()
+        val current = runCatching { makeRequest(settings, Uuid.parse(request.modelId), request.options).copy(
+            automatic = request.automatic, waitForCompletion = request.waitForCompletion,
+            allowBackgroundCompletion = request.allowBackgroundCompletion) }.getOrNull()
         if (current != request) {
             dao.transition(id, listOf("approved"), "failed", "模型或供应商配置已变化，请重新确认新的生成请求", System.currentTimeMillis())
             return resultParts(requireNotNull(dao.get(id)))
@@ -169,39 +182,72 @@ class ChatImageToolCoordinator(
             JsonInstant.encodeToString(requireNotNull(settings.findModelById(Uuid.parse(request.modelId)))))
         val provider = JsonInstant.decodeFromString<ProviderSetting>(
             JsonInstant.encodeToString(requireNotNull(model.findProvider(settings.providers))))
-        executionOwners += conversationId
-        running += conversationId
-        try {
-            val result = runner.run(id) { save ->
-                checkOwner(task)
-                imageService.generate(provider, request.options.toParams(model)) { image ->
-                    checkOwner(task)
-                    save(image.url)
+        // Claim before the background launch. A process restart treats queued/running
+        // work as uncertain and never silently submits it again.
+        withContext(NonCancellable) {
+            if (dao.transition(id, listOf("approved"), "queued", null, System.currentTimeMillis()) == 0) null
+            else {
+                executionOwners += conversationId
+                tasks.submit(id, conversationId.toString()) {
+                    runner.run(id) { save ->
+                        checkOwner(task)
+                        imageService.generate(provider, request.options.toParams(model)) { image ->
+                            checkOwner(task)
+                            save(image.url)
+                        }
+                    }
                 }
             }
-            return resultParts(result)
-        } finally { running -= conversationId }
+        } ?: return resultParts(requireNotNull(dao.get(id)))
+        return if (request.waitForCompletion) status(id, conversationId, waitForCompletion = true, waitTimeoutSeconds = null)
+            else resultParts(requireNotNull(dao.get(id)))
+    }
+
+    /** Status and waiting cannot submit or cancel a paid task. */
+    suspend fun status(id: String, conversationId: Uuid, waitForCompletion: Boolean = false, waitTimeoutSeconds: Int? = 30): List<UIMessagePart> {
+        require(waitTimeoutSeconds == null || waitTimeoutSeconds in 1..60)
+        var task = requireNotNull(get(id)) { "图片任务不存在" }
+        suspend fun validate() {
+            val conversation = requireNotNull(conversations.getConversationById(conversationId))
+            validateImageInspection(task, conversationId, conversation.currentMessages)
+        }
+        validate()
+        var waitTimedOut = false
+        if (waitForCompletion && task.status in runningImageTaskStatuses) {
+            waitTimedOut = !waitForImageTaskCompletion(dao.observe(id), waitTimeoutSeconds?.times(1000L))
+            task = requireNotNull(get(id)) { "图片任务已删除" }
+            validate()
+        }
+        val result = resultParts(task)
+        return if (!waitTimedOut || task.status !in runningImageTaskStatuses) result else result.map { part ->
+            if (part is UIMessagePart.Text) UIMessagePart.Text(JsonObject(
+                JsonInstant.parseToJsonElement(part.text).jsonObject + ("wait_timed_out" to JsonPrimitive(true))).toString())
+            else part
+        }
+    }
+
+    internal suspend fun beforeFinishing(conversationId: Uuid, messages: List<me.rerere.ai.ui.UIMessage>, onWaiting: suspend () -> Unit) =
+        completionGuard.beforeFinish(conversationId, messages, onWaiting)
+
+    /** Explicit user action; text-generation cancellation does not call this. */
+    suspend fun cancelTask(id: String, conversationId: Uuid) {
+        val task = requireNotNull(get(id))
+        val conversation = requireNotNull(conversations.getConversationById(conversationId))
+        validateImageInspection(task, conversationId, conversation.currentMessages)
+        withContext(NonCancellable) {
+            dao.transition(id, listOf("queued", "approved"), "cancelled", "用户停止图片任务", System.currentTimeMillis())
+            tasks.cancel(id)
+        }
     }
 
     private suspend fun checkOwner(task: ChatImageToolTaskEntity) {
         val conversation = conversations.getConversationById(Uuid.parse(task.conversationId))
-        val owner = conversation?.currentMessages?.lastOrNull()
-        if (owner == null || owner.id.toString() != task.messageId || owner.getTools().none {
-                it.toolCallId == task.toolCallId && imageToolHash(it.input) == task.inputHash
-            }) throw ImageToolOwnerChanged()
+        if (conversation == null || runCatching {
+                validateImageInspection(task, Uuid.parse(task.conversationId), conversation.currentMessages)
+            }.isFailure) throw ImageToolOwnerChanged()
     }
 
-    private fun resultParts(task: ChatImageToolTaskEntity): List<UIMessagePart> {
-        val images = JsonInstant.decodeFromString<List<String>>(task.imagesJson)
-        return listOf(UIMessagePart.Text(buildJsonObject {
-            put("status", task.status)
-            put("image_count", images.size)
-            put("task_id", task.id)
-            put("instruction", if (images.isNotEmpty()) "Images were saved and displayed. Continue answering. Describe visual details only after inspecting actual image input with an available tool. Do not generate again to retry this reply."
-                else "No completed image is available. Explain the status. Do not automatically call generate_image again; an uncertain request may already have been billed.")
-            task.error?.let { put("error", it) }
-        }.toString())) + images.map { UIMessagePart.Image(it) }
-    }
+    private fun resultParts(task: ChatImageToolTaskEntity): List<UIMessagePart> = imageTaskResult(task)
 
     private fun routeHash(provider: ProviderSetting, model: me.rerere.ai.provider.Model) =
         imageToolHash(JsonInstant.encodeToString(provider) + JsonInstant.encodeToString(model))
