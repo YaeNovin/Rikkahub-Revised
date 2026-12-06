@@ -69,7 +69,7 @@ class LinguisticRenderSpecTest {
     @Test fun disabledRenderersAreDiscoveredAndRejectedAndOldPreferencesWork() = runBlocking {
         val settings=LinguisticRenderingSettings(ipa=false,dependency=false)
         val tools=createRenderingTools(settings)
-        val catalog=Json.parseToJsonElement((tools.first().execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject
+        val catalog=Json.parseToJsonElement((tools.first().execute(buildJsonObject { put("renderer", "ipa") }).single() as UIMessagePart.Text).text).jsonObject
         val ipa=catalog["renderers"]!!.jsonArray.single { it.jsonObject["id"]==JsonPrimitive("ipa") }.jsonObject
         assertEquals(JsonPrimitive(false),ipa["enabled"])
         val result=tools.last().execute(buildJsonObject { put("renderer","ipa");put("source",linguisticRendererSpecs.first().example) })

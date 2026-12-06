@@ -17,7 +17,7 @@ internal const val RENDER_CONTENT_TOOL_NAME = "render_content"
 internal data class RenderRequest(val renderer: RendererSpec, val source: String, val language: String)
 
 internal fun parseRenderRequest(input: JsonElement): RenderRequest {
-    val fields = input as? JsonObject ?: error("Expected an object")
+    val fields = toolArguments(input, setOf("renderer", "source", "language"))
     fun text(name: String): String? = (fields[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
     val renderer = RendererCatalog.find(text("renderer") ?: error("renderer must be a string"))
         ?: error("Unknown renderer; call list_renderers")
@@ -44,65 +44,65 @@ internal fun parseRenderRequest(input: JsonElement): RenderRequest {
         }
     }
     if (renderer.id in setOf("musicxml", "mei")) me.rerere.rikkahub.data.render.ScoreDocuments.parseXml(source, renderer.id)
+    fields["language"]?.let { require(it is JsonPrimitive && it.isString) { "language must be a string" } }
+    require("language" !in fields || renderer.id == "code") { "language is only supported by the code renderer" }
     val language = text("language") ?: "plaintext"
     require(language.length <= 64 && language.all { it.isLetterOrDigit() || it in "_+-.#" }) { "Invalid code language" }
     return RenderRequest(renderer, source, language)
 }
 
 internal fun List<Tool>.withRenderingTools(enabled: Boolean, linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true, entertainmentEnabled: Boolean = true): List<Tool> =
-    filterNot { it.name in setOf(LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME) } +
+    filterNot { it.name in setOf(LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME, FONT_PARAMETERS_TOOL_NAME) } +
         if (enabled) createRenderingTools(linguistic, meiEnabled, traceryEnabled, entertainmentEnabled) else emptyList()
 
 internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), meiEnabled: Boolean = true, traceryEnabled: Boolean = true, entertainmentEnabled: Boolean = true): List<Tool> = listOf(
     Tool(
         name = LIST_RENDERERS_TOOL_NAME,
-        description = "Look up Android renderer formats, aliases, limits and examples. Query get_image_capabilities, get_text_capabilities or get_entertainment_capabilities for current category availability. Pass renderer for format details; omit for a compact format catalog. Does not execute code or change settings.",
+        description = "Look up Android renderer formats, aliases, limits and examples. Query get_image_capabilities, get_text_capabilities or get_entertainment_capabilities for current category availability. Pass renderer for format details; omit for a paged format catalog (default 6, max 12). Does not execute code or change settings.",
         parameters = { InputSchema.Obj(buildJsonObject {
-            put("renderer", buildJsonObject { put("type", "string"); put("description", "Optional renderer id/alias; omit for compact catalog.") })
+            put("renderer", buildJsonObject { put("type", "string"); put("description", "Optional renderer id/alias; use alone for details.") })
+            put("offset", buildJsonObject { put("type", "integer"); put("minimum", 0); put("description", "Directory offset; default 0.") })
+            put("limit", buildJsonObject { put("type", "integer"); put("minimum", 1); put("maximum", 12); put("description", "Page size; default 6.") })
         }) },
-        systemPrompt = { _, messages ->
-            val stale = messages.flatMap { it.getTools() }.filter { it.toolName == LIST_RENDERERS_TOOL_NAME && it.isExecuted }
-                .any { tool -> tool.output.filterIsInstance<UIMessagePart.Text>().none { text ->
-                    runCatching { Json.parseToJsonElement(text.text).jsonObject["catalog_version"]?.jsonPrimitive?.intOrNull == RendererCatalog.version }.getOrDefault(false)
-                } }
-            val refresh = if (stale) "The current renderer catalog version is ${RendererCatalog.version}. Older list_renderers results may omit supported renderers; query list_renderers again before claiming a renderer is unavailable. " else ""
-            (if(entertainmentEnabled) "Offline entertainment renderers astrology, bazi and zodiac_daily are available. Query get_entertainment_capabilities for calculation tools and list_renderers for strict JSON input; do not invent birth data. " else "Entertainment chart previews are disabled; use readable text. ") + refresh + me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance + " " + (if (meiEnabled) "" else "MEI preview is disabled by the user; use readable plain text. ") +
-                (if (traceryEnabled) "" else "Tracery tool generation is disabled for this assistant; do not invoke it. ") +
-                if ((linguisticRendererIds + "annotated_text").all(linguistic::enabled)) "" else "Current linguistic renderers: " + (linguisticRendererIds + "annotated_text").joinToString { "$it=${linguistic.enabled(it)}" } +
-                ". Use list_renderers for input schemas before render_content; false means disabled by the user, use readable plain text instead."
-        },
         execute = { input ->
-            val field = (input as? JsonObject)?.get("renderer")
-            val name = (field as? JsonPrimitive)?.takeIf { it.isString }?.content
-            val spec = name?.let(RendererCatalog::find)
-            val payload = if (field != null && spec == null) {
-                buildJsonObject { put("status", "error"); put("error", "Unknown renderer; omit renderer to list the catalog") }
-            } else buildJsonObject {
-                put("platform", "android_chat")
-                put("catalog_version", RendererCatalog.version)
-                put("snapshot_scope", "current_request")
-                if (spec == null || spec.id == "inline_font") put("local_fonts", me.rerere.rikkahub.data.render.LocalFontStyles.capabilities())
-                put("render_tool", RENDER_CONTENT_TOOL_NAME)
-                put("renderers", buildJsonArray {
-                    (spec?.let(::listOf) ?: RendererCatalog.entries).forEach { renderer -> add(buildJsonObject {
-                        put("id", renderer.id); put("name", renderer.title)
-                        put("description", "Display ${renderer.title} using ${renderer.format}.")
-                        val enabled = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) && (renderer.id != "tracery" || traceryEnabled) && (renderer.id !in me.rerere.rikkahub.data.render.entertainmentRendererIds || entertainmentEnabled)
-                        put("enabled", enabled)
-                        put("format", renderer.format); put("automatic_preview", renderer.automatic && enabled)
-                        if(enabled && renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds) put("input_schema",me.rerere.rikkahub.data.render.entertainmentInputSchema(renderer.id))
-                        if (!enabled) put("status", "disabled_by_user")
-                        if (spec != null && enabled) {
-                            put("aliases", buildJsonArray { renderer.aliases.forEach(::add) })
-                            put("max_source_chars", renderer.maxChars)
-                            put("example", renderer.example); put("notes", renderer.notes)
+            val payload = try {
+                val fields = toolArguments(input, setOf("renderer", "offset", "limit"))
+                val name = fields["renderer"]?.let {
+                    require(it is JsonPrimitive && it.isString) { "renderer must be a string" }
+                    it.content
+                }
+                val spec = name?.let { RendererCatalog.find(it) ?: error("Unknown renderer; omit renderer to list the catalog") }
+                fun integer(key: String, default: Int) = fields[key]?.let {
+                    require(it is JsonPrimitive && !it.isString && it.intOrNull != null) { "$key must be integer" }; it.int
+                } ?: default
+                val offset = integer("offset", 0); val limit = integer("limit", 6)
+                require(offset >= 0 && limit in 1..12) { "Invalid page bounds" }
+                require(spec == null || fields.size == 1) { "Use renderer alone" }
+                buildJsonObject {
+                    put("platform", "android_chat")
+                    put("catalog_version", RendererCatalog.version)
+                    put("snapshot_scope", "current_request")
+                    if (spec?.id == "inline_font" && linguistic.enabled("inline_font")) put("local_fonts", fontParameterIndex())
+                    put("render_tool", RENDER_CONTENT_TOOL_NAME)
+                    if (spec == null) {
+                        put("total", RendererCatalog.entries.size)
+                        if (offset.toLong() + limit < RendererCatalog.entries.size) put("next_offset", offset + limit)
+                    }
+                    put("renderers", buildJsonArray {
+                        (spec?.let(::listOf) ?: RendererCatalog.entries.drop(offset).take(limit)).forEach { renderer ->
+                            add(rendererCapability(renderer, rendererEnabled(renderer, linguistic, meiEnabled, traceryEnabled, entertainmentEnabled), spec != null))
                         }
-                    }) }
-                })
+                    })
+                }
+            } catch (error: IllegalArgumentException) {
+                buildJsonObject { put("status", "error"); put("error", error.message ?: "Invalid renderer query") }
+            } catch (error: IllegalStateException) {
+                buildJsonObject { put("status", "error"); put("error", error.message ?: "Invalid renderer query") }
             }
             listOf(UIMessagePart.Text(payload.toString()))
         },
     ),
+    fontParametersTool(),
     Tool(
         name = RENDER_CONTENT_TOOL_NAME,
         description = "Submit a visual/text artifact for Android chat display using an existing renderer. Call list_renderers for formats. Do not wrap source in code fences. This is not code execution or image generation; acceptance is not proof of successful device rendering. HTML stays source-only until the user opens a static preview.",
@@ -113,19 +113,17 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
         }, required = listOf("renderer", "source")) },
         execute = { input ->
             val rendererName = ((input as? JsonObject)?.get("renderer") as? JsonPrimitive)?.takeIf { it.isString }?.content
-            if (!traceryEnabled && rendererName?.let(RendererCatalog::find)?.id == "tracery") {
+            if (rendererName?.let(RendererCatalog::find)?.let {
+                    !rendererEnabled(it, linguistic, meiEnabled, traceryEnabled, entertainmentEnabled)
+                } == true) {
                 return@Tool listOf(UIMessagePart.Text(buildJsonObject {
                     put("status", "error"); put("code", "renderer_disabled")
-                    put("error", "Tracery tool generation is disabled for this assistant; use readable plain text.")
+                    put("error", "Renderer disabled by user; use readable plain text.")
                 }.toString()))
             }
             val request = runCatching { parseRenderRequest(input) }
             listOf(UIMessagePart.Text(buildJsonObject {
                 request.fold(onSuccess = { value ->
-                    if (!linguistic.enabled(value.renderer.id) || value.renderer.id == "mei" && !meiEnabled || value.renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds && !entertainmentEnabled) {
-                        put("status", "error"); put("code", "renderer_disabled"); put("error", "Renderer disabled by user; use readable plain text")
-                        return@fold
-                    }
                     put("status", "accepted"); put("renderer", value.renderer.id)
                     put("display", if (value.renderer.automatic) "chat_preview" else "manual_static_preview")
                     put("source_chars", value.source.length)
@@ -135,3 +133,12 @@ internal fun createRenderingTools(linguistic: LinguisticRenderingSettings = Ling
         },
     ),
 )
+
+/** Detailed display rules are returned only after a model selects a format. */
+internal fun rendererUsageGuidance(renderer: RendererSpec): String = when (renderer.id) {
+    "inline_font" -> "" // Already present in format notes; avoid duplicating the same contract.
+    "annotated_text", "ruby", "ipa" -> "Inline pronunciation needs no fences: use <ruby>base<rt>reading</rt></ruby> or <ipa>transcription</ipa> (shown /…/). Preserve archaic kana and symbols; do not invent readings. Use only the restricted markup in the format notes. This is display, not linguistic analysis or speech synthesis."
+    "latex" -> "Render only explicit formula spans using LaTeX delimiters. Keep adjacent prose outside formulas; use \\ce{…} for chemistry."
+    "abc", "jianpu", "musicxml", "mei" -> "Scores support pagination and whole-score PDF export. Follow the selected format's limits and example."
+    else -> ""
+}

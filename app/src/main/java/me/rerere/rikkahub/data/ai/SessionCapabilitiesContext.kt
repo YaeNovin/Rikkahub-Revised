@@ -1,78 +1,63 @@
 package me.rerere.rikkahub.data.ai
 
-import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.Json
+import me.rerere.ai.core.MessageRole
 import me.rerere.ai.core.Tool
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
-import me.rerere.rikkahub.data.ai.tools.SESSION_CAPABILITIES_TOOL_NAME
-import me.rerere.rikkahub.data.ai.tools.CURRENT_CAPABILITY_TOOL_NAMES
-import me.rerere.rikkahub.data.ai.tools.RESERVED_CAPABILITY_TOOL_NAMES
-import me.rerere.rikkahub.data.ai.tools.CapabilityCategory
+import me.rerere.rikkahub.data.ai.tools.*
+import kotlin.uuid.Uuid
 
-/** Refresh only the app's read-only capability query in the request copy.
- * Persisted history, IDs, approvals, image tasks and other tool outputs stay intact.
- * Run after message transforms, including on stream recovery, so old snapshots
- * cannot reappear when the user enables/disables a feature between turns. */
-internal suspend fun List<UIMessage>.withCurrentSessionCapabilities(
+internal fun List<UIMessage>.withCurrentSessionCapabilities(
     capabilityTool: Tool?,
+    currentUserMessageId: Uuid? = lastOrNull { it.role == MessageRole.USER }?.id,
 ): List<UIMessage> {
     require(capabilityTool == null || capabilityTool.name == SESSION_CAPABILITIES_TOOL_NAME)
-    return refreshCapabilityQueries(listOfNotNull(capabilityTool).associateBy(Tool::name), setOf(SESSION_CAPABILITIES_TOOL_NAME))
+    return compactCapabilityQueries(setOfNotNull(capabilityTool?.name), setOf(SESSION_CAPABILITIES_TOOL_NAME), currentUserMessageId)
 }
 
-internal suspend fun List<UIMessage>.withCurrentCapabilityTools(capabilityTools: List<Tool>): List<UIMessage> {
+internal fun List<UIMessage>.withCurrentCapabilityTools(
+    capabilityTools: List<Tool>,
+    currentUserMessageId: Uuid? = lastOrNull { it.role == MessageRole.USER }?.id,
+): List<UIMessage> {
     require(capabilityTools.all { it.name in CURRENT_CAPABILITY_TOOL_NAMES })
     require(capabilityTools.map(Tool::name).distinct().size == capabilityTools.size)
-    return refreshCapabilityQueries(capabilityTools.associateBy(Tool::name), RESERVED_CAPABILITY_TOOL_NAMES + CURRENT_CAPABILITY_TOOL_NAMES)
+    return compactCapabilityQueries(capabilityTools.map(Tool::name).toSet(), RESERVED_CAPABILITY_TOOL_NAMES + CURRENT_CAPABILITY_TOOL_NAMES, currentUserMessageId)
 }
 
-private suspend fun List<UIMessage>.refreshCapabilityQueries(
-    tools: Map<String, Tool>,
-    refreshNames: Set<String>,
+/** Prepare only the outgoing copy, including on reconnect. Never execute a query
+ * implicitly. Keep explicitly obtained results in the current user turn; old
+ * catalogs become small markers so a model must query for current parameters.
+ * Pending calls, approvals, call IDs, opaque metadata and real task results survive. */
+private fun List<UIMessage>.compactCapabilityQueries(
+    available: Set<String>, queryNames: Set<String>, currentUserMessageId: Uuid?,
 ): List<UIMessage> {
-    if (none { message -> message.getTools().any { it.toolName in refreshNames && it.isExecuted } }) return this
-
-    fun unavailable(reason: String) = listOf(UIMessagePart.Text(buildJsonObject {
-        put("snapshot_scope", "historical_not_current")
-        put("status", "unavailable")
-        put("reason", reason)
-        put("instruction", "Do not infer current feature availability from this historical query or earlier assistant statements. Use current tool declarations; query again if discovery is available.")
-    }.toString()))
-
-    val snapshots = mutableMapOf<Pair<String, String>, List<UIMessagePart>>()
-    return map { message ->
+    val userTurn = indexOfLast { it.id == currentUserMessageId && it.role == MessageRole.USER }
+    var changed = false
+    val result = mapIndexed { index, message ->
         val parts = message.parts.map { part ->
-            if (part !is UIMessagePart.Tool || part.toolName !in refreshNames || !part.isExecuted) part
+            val staleImageParameters = part is UIMessagePart.Tool && part.toolName == IMAGE_PARAMETERS_TOOL_NAME &&
+                part.output.filterIsInstance<UIMessagePart.Text>().any { text ->
+                    val payload = runCatching { Json.parseToJsonElement(text.text) as? JsonObject }.getOrNull()
+                    payload != null && ("parameters" in payload || "groups" in payload) && !payload.isCurrentImageParameterResult()
+                }
+            if (part !is UIMessagePart.Tool || part.toolName !in queryNames || !part.isExecuted ||
+                part.toolName == SKILL_TOOL_NAME && runCatching { (part.inputAsJson() as? JsonObject)?.isEmpty() != true }.getOrDefault(true) ||
+                userTurn >= 0 && index > userTurn && part.toolName in available && !staleImageParameters) part
             else {
-                val key = part.toolName to part.input
-                val capabilityTool = tools[part.toolName]
-                val output = snapshots[key] ?: (if (part.toolName == SESSION_CAPABILITIES_TOOL_NAME &&
-                    capabilityTool == null && tools.isNotEmpty()) {
-                    listOf(UIMessagePart.Text(buildJsonObject {
-                        put("snapshot_scope", "current_request")
-                        put("status", "replaced_by_category_queries")
-                        put("query_tools", buildJsonObject {
-                            CapabilityCategory.entries.filter { it.queryTool in tools }.forEach { put(it.id, it.queryTool) }
-                        })
-                        put("instruction", "The aggregate query was replaced. Query the matching category for current capabilities; do not reuse old enabled flags.")
-                    }.toString()))
-                } else if (capabilityTool == null) {
-                    unavailable("Capability discovery is not available in this request.")
-                } else {
-                    try {
-                        capabilityTool.execute(part.inputAsJson())
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        // Never silently send stale enabled/disabled flags on refresh failure.
-                        unavailable("The current capability snapshot could not be refreshed.")
-                    }
-                }).also { snapshots[key] = it }
+                val output = listOf(UIMessagePart.Text(buildJsonObject {
+                    put("snapshot_scope", "historical_not_current")
+                    put("status", if (part.toolName in available) "query_again" else "unavailable")
+                    if (part.toolName in available) put("query_tool", part.toolName)
+                    put("instruction", "Use current tool declarations. Call the matching discovery tool to obtain current parameters; historical availability is not authoritative.")
+                }.toString()))
                 if (output == part.output) part else part.copy(output = output)
             }
         }
-        if (parts == message.parts) message else message.copy(parts = parts)
+        if (parts == message.parts) message else message.copy(parts = parts).also { changed = true }
     }
+    return if (changed) result else this
 }

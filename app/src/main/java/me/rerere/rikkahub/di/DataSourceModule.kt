@@ -327,7 +327,7 @@ val dataSourceModule = module {
 
     single { ChatImageGenerationService(providerManager = get(), filesManager = get(), generationKeepAlive = get()) }
     single { get<AppDatabase>().chatImageToolTaskDao() }
-    single { me.rerere.rikkahub.data.ai.ChatImageToolCoordinator(get(), get(), get(), get(), get()) }
+    single { me.rerere.rikkahub.data.ai.ChatImageToolCoordinator(get(), get(), get(), get(), get(), get<me.rerere.rikkahub.AppScope>()) }
 
     single {
         WebDavSync(

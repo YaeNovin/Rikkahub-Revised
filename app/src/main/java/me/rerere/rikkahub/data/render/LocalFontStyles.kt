@@ -63,19 +63,17 @@ object LocalFontStyles {
         put("changes_global_settings", false)
         put("unknown_font", "inherit_surrounding_font")
         put("external_fonts", false)
+        put("glyph_source", "bundled_original_font")
         put("fonts", buildJsonArray { registry.available.forEach { style -> add(buildJsonObject {
-            put("id", style.id); put("name", style.title); put("version", style.version); put("description", style.description)
-            put("availability", "installed")
+            put("id", style.id); put("version", style.version); put("description", style.description)
             put("language_scope", style.languageScope)
             put("shaping_locale", style.shapingLocale)
-            put("glyph_source", "bundled_original_font")
             put("lang_required", style.languageScope != "unrestricted")
             put("example", when (style.languageScope) {
                 "zh" -> "<span data-font=\"${style.id}\" lang=\"${if (style == LocalFontStyle.WENKAI_TC) "zh-Hant" else "zh-Hans"}\">${if (style == LocalFontStyle.WENKAI_TC) "一段中文書寫。" else "一段中文书写。"}</span>"
                 "ja" -> "<span data-font=\"${style.id}\" lang=\"ja\">日本語の文章。</span>"
                 else -> "<span data-font=\"${style.id}\">A handwritten note</span>"
             })
-            put("weights", buildJsonObject { put("min", style.weightMin); put("max", style.weightMax) })
             put("limitations", buildJsonArray { style.limitations.forEach { add(it) } })
         }) } })
     }
@@ -88,5 +86,5 @@ object LocalFontStyles {
         "The selected CJK font fixes its regional glyphs; lang cannot override the face. Do not pair GB with zh-Hant/TW/HK or TC with zh-Hans/CN/SG. " +
         "Unsupported glyphs or IVS cancel the whole CJK font span. Prefer ordinary prose characters; keep rare historic glyphs and unverified variants outside it. Do not convert source characters to similar ones. " +
         "Select whole words or phrases; do not split a combining cluster, joined syllable or bind rune across font markers. " +
-        "Query get_text_capabilities or list_renderers(renderer=inline_font) for each available font's description and version."
+        "Query get_font_parameters for available IDs, then pass id for one font’s full rules."
 }

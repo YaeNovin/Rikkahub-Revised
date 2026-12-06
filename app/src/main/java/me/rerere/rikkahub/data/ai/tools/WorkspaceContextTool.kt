@@ -1,31 +1,35 @@
-package me.rerere.rikkahub.data.ai.transformers
+package me.rerere.rikkahub.data.ai.tools
 
 import android.os.Build
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import me.rerere.ai.core.InputSchema
+import me.rerere.ai.core.Tool
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
 import me.rerere.rikkahub.data.model.WorkspaceFileOperationMode
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.workspace.WorkspaceShellStatus
 
-/**
- * Workspace 系统提示注入转换器
- *
- * 当助手绑定了一个 shell 已就绪的 workspace 时, 在系统提示词中追加一段引导,
- * 让模型了解 workspace 环境与 workspace_* 工具的使用方式。
- */
-class WorkspaceReminderTransformer(
-    private val workspaceRepository: WorkspaceRepository,
-) : InputMessageTransformer {
-    override suspend fun transform(
-        ctx: TransformerContext,
-        messages: List<UIMessage>,
-    ): List<UIMessage> {
-        val workspaceId = ctx.assistant.workspaceId?.toString() ?: return messages
-        val workspace = workspaceRepository.getById(workspaceId) ?: return messages
+internal const val WORKSPACE_CONTEXT_TOOL_NAME = "get_workspace_context"
+
+/** Resolve paths and access guidance only after an explicit model query. */
+internal fun createWorkspaceContextTool(
+    workspaceId: String,
+    workspaceRepository: WorkspaceRepository,
+    cwd: String?,
+    fileOperationMode: WorkspaceFileOperationMode,
+): Tool = Tool(
+    name = WORKSPACE_CONTEXT_TOOL_NAME,
+    description = "Query the current workspace, working directory, access policy and Rootfs/Android folder usage rules before workspace operations. Read-only; does not grant access or execute commands.",
+    parameters = { InputSchema.Obj(buildJsonObject {}) },
+    execute = { input ->
+        require(input is JsonObject && input.isEmpty()) { "Expected an empty object" }
+        val workspace = workspaceRepository.getById(workspaceId)
+            ?: return@Tool listOf(UIMessagePart.Text("Workspace no longer available."))
         val shellReady = workspace.shellStatus == WorkspaceShellStatus.READY.name
-        val localCwd = ctx.workspaceCwd?.takeIf { it.startsWith("saf:") }
+        val localCwd = cwd?.takeIf { it.startsWith("saf:") }
         val localCwdIsRoot = localCwd?.removePrefix("saf:")
             ?.substringAfter('/', missingDelimiterValue = "")
             ?.isBlank() == true
@@ -35,34 +39,29 @@ class WorkspaceReminderTransformer(
         val localGrant = localGrants.firstOrNull { it.id == localGrantId }
         val accessPolicy = workspaceRepository.getAccessPolicy(workspaceId)
         val localCommandMode =
-            ctx.workspaceFileOperationMode == WorkspaceFileOperationMode.COMMANDS &&
+            fileOperationMode == WorkspaceFileOperationMode.COMMANDS &&
                 localCwdIsRoot &&
                 localGrant?.canRead == true &&
                 localGrant.canWrite &&
                 accessPolicy.shellEnabled &&
                 !accessPolicy.readOnly
-        if (!shellReady && !localDirectoriesAvailable) return messages
+        if (!shellReady && !localDirectoriesAvailable) return@Tool listOf(UIMessagePart.Text("Workspace has no ready Shell or authorized local directories."))
 
         val prompt = buildWorkspacePrompt(
             workspace = workspace,
-            cwd = ctx.workspaceCwd,
+            cwd = cwd,
             includeShell = shellReady && localCwd == null,
             includeLocalDirectories = localDirectoriesAvailable,
             localCwd = localCwd,
             localCommandMode = localCommandMode,
         )
 
-        // 追加到第一条 system 消息; 若不存在则插入一条
-        val systemIndex = messages.indexOfFirst { it.role == MessageRole.SYSTEM }
-        return if (systemIndex >= 0) {
-            messages.toMutableList().apply {
-                this[systemIndex] = this[systemIndex].appendText("\n\n$prompt")
-            }
-        } else {
-            listOf(UIMessage.system(prompt)) + messages
-        }
-    }
-}
+        listOf(UIMessagePart.Text(buildJsonObject {
+            put("snapshot_scope", "current_request")
+            put("guidance", prompt)
+        }.toString()))
+    },
+)
 
 private fun buildWorkspacePrompt(
     workspace: WorkspaceEntity,
@@ -130,16 +129,4 @@ private fun androidShellCompatibilityNote(): String {
         else ->
             "- Android 9 and older still enforce app sandbox and SELinux rules. The host shell is Toybox and PRoot does not grant real root; use the workspace Rootfs for GNU/Linux tools."
     }
-}
-
-private fun UIMessage.appendText(extra: String): UIMessage {
-    val updatedParts = parts.toMutableList()
-    val firstTextIndex = updatedParts.indexOfFirst { it is UIMessagePart.Text }
-    if (firstTextIndex >= 0) {
-        val text = updatedParts[firstTextIndex] as UIMessagePart.Text
-        updatedParts[firstTextIndex] = text.copy(text = text.text + extra)
-    } else {
-        updatedParts.add(UIMessagePart.Text(extra))
-    }
-    return copy(parts = updatedParts)
 }

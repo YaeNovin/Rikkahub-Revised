@@ -2,173 +2,177 @@ package me.rerere.rikkahub.data.ai.tools
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
-import me.rerere.ai.core.Tool
+import me.rerere.ai.core.*
+import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.UIMessagePart
-import me.rerere.rikkahub.data.model.Assistant
-import me.rerere.rikkahub.data.model.CreativeTextToolSettings
+import me.rerere.rikkahub.data.model.*
 import me.rerere.rikkahub.data.render.RendererCatalog
 import org.junit.Assert.*
 import org.junit.Test
 
 class CategorizedCapabilitiesToolsTest {
-    @Test fun `local font styles are in text discovery and do not change global settings`() = runBlocking {
-        val result = tools().query(TEXT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "inline_font") })["rendering"]!!.jsonObject
-        assertEquals("inline_font", result["renderers"]!!.jsonArray.single().jsonObject["id"]!!.jsonPrimitive.content)
-        assertFalse(result["local_fonts"]!!.jsonObject["changes_global_settings"]!!.jsonPrimitive.boolean)
-        assertFalse("local_fonts" in tools().query(IMAGE_CAPABILITIES_TOOL_NAME)["rendering"]!!.jsonObject)
-    }
-    private fun stub(name: String) = Tool(name, "test", execute = { error("Discovery must not execute $name") })
-    private fun tools(config: CreativeTextToolSettings = CreativeTextToolSettings(), suggestions: ((Boolean) -> JsonObject)? = null): List<Tool> {
-        val assistant = Assistant(enableImageGenerationTool = true, creativeTextTools = config)
-        return listOf(stub(CHAT_IMAGE_TOOL_NAME), stub(INSPECT_GENERATED_IMAGE_TOOL_NAME), stub("ask_user"),
-            stub("search_web"), stub("mcp__custom__lookup"))
+    private fun stub(name: String) = Tool(name, "Purpose of $name", execute = { error("Discovery cannot execute $name") })
+    private fun tools(config: CreativeTextToolSettings = CreativeTextToolSettings(), suggestions: ((Boolean) -> JsonObject)? = null) =
+        listOf(stub(CHAT_IMAGE_TOOL_NAME), stub(INSPECT_GENERATED_IMAGE_TOOL_NAME), stub("ask_user"), stub("search_web"), stub("mcp__fixture__lookup"))
             .withRenderingTools(true, traceryEnabled = config.tracery)
-            .withTextGenerationTool(true, config.enabledLibraries()) { error("Discovery must not generate text") }
-            .withSessionCapabilitiesTool(assistant, suggestionCapabilities = suggestions)
-    }
+            .withTextGenerationTool(true, config.enabledLibraries()) { error("No generation during discovery") }
+            .withSessionCapabilitiesTool(Assistant(creativeTextTools = config), suggestionCapabilities = suggestions)
     private suspend fun List<Tool>.query(name: String, input: JsonObject = buildJsonObject {}) =
         Json.parseToJsonElement((single { it.name == name }.execute(input).single() as UIMessagePart.Text).text).jsonObject
+    private suspend fun List<Tool>.directory(query: String, section: String): List<JsonObject> {
+        var offset = 0; val result = mutableListOf<JsonObject>()
+        do {
+            val response = this.query(query, buildJsonObject { put("section", section); put("offset", offset); put("limit", 3) })
+            val page = if (section == "renderers") response.getValue("rendering").jsonObject else response
+            assertTrue(page.getValue(section).jsonArray.size <= 3)
+            result += page.getValue(section).jsonArray.map { it.jsonObject }
+            offset = page["next_offset"]?.jsonPrimitive?.int ?: -1
+        } while (offset >= 0)
+        return result
+    }
 
-    @Test fun `registration declares four canonical category queries and no aggregate`() = runBlocking {
-        val original = tools()
-        val stale = RESERVED_CAPABILITY_TOOL_NAMES.map(::stub)
-        val current = (original + stale).withSessionCapabilitiesTool(Assistant())
-        assertFalse(current.any { it.name == SESSION_CAPABILITIES_TOOL_NAME })
+    @Test fun `default queries are small indexes and declare four canonical category tools`() = runBlocking {
+        val current = tools()
         assertEquals(4, current.count { it.name in CAPABILITY_QUERY_TOOL_NAMES })
-        assertEquals(current.size, current.map { it.name }.distinct().size)
+        assertFalse(current.any { it.name == SESSION_CAPABILITIES_TOOL_NAME })
         CapabilityCategory.entries.forEach { category ->
-            assertEquals(category.id, current.query(category.queryTool)["category"]!!.jsonPrimitive.content)
+            val index = current.query(category.queryTool)
+            assertEquals(category.id, index["category"]!!.jsonPrimitive.content)
+            assertTrue(index.toString().length < 800)
+            assertFalse(index.keys.any { it in setOf("rendering", "tools", "speech", "creative_text", "parameters") })
         }
     }
 
-    @Test fun `category responses contain only matching features and actual tool names`() = runBlocking {
+    @Test fun `paged directories cover actual declarations and every renderer once`() = runBlocking {
         val current = tools()
-        val image = current.query(IMAGE_CAPABILITIES_TOOL_NAME)
-        val text = current.query(TEXT_CAPABILITIES_TOOL_NAME)
-        val funText = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)
-        val other = current.query(OTHER_CAPABILITIES_TOOL_NAME)
-        assertTrue("image_generation" in image)
-        assertFalse("speech" in image || "creative_text" in image || "memory" in image)
-        assertFalse("image_generation" in text || "creative_text" in text)
-        assertTrue("creative_text" in funText)
-        assertFalse("image_generation" in funText || "speech" in funText)
-        assertTrue("ask_user" in other && "speech" in other && "memory" in other)
-        assertFalse("rendering" in other || "creative_text" in other)
-        val allNames = current.map { it.name }.toSet()
-        val listed = listOf(image, text, funText, other).flatMap { it["availableTools"]!!.jsonArray.map { name -> name.jsonPrimitive.content } }.toSet()
-        assertEquals(allNames, listed)
-        assertTrue(other["availableTools"]!!.jsonArray.any { it.jsonPrimitive.content == "mcp__custom__lookup" })
-        assertFalse(image["availableTools"]!!.toString().contains("lookup"))
+        val names = CapabilityCategory.entries.flatMap { category -> current.directory(category.queryTool, "tools").map { it["name"]!!.jsonPrimitive.content } }.toSet()
+        assertEquals(current.map { it.name }.toSet(), names)
+        val formats = CapabilityCategory.entries.filterNot { it == CapabilityCategory.OTHER }.flatMap {
+            current.directory(it.queryTool, "renderers").map { item -> item["id"]!!.jsonPrimitive.content }
+        }
+        assertEquals(RendererCatalog.entries.map { it.id }.toSet(), formats.toSet())
+        assertEquals(formats.size, formats.distinct().size)
+        assertFalse(current.directory(IMAGE_CAPABILITIES_TOOL_NAME, "tools").any { it["name"]!!.jsonPrimitive.content.contains("lookup") })
     }
 
-    @Test fun `renderer catalogs partition all formats and detail lookup respects categories`() = runBlocking {
-        val current = tools()
-        val all = listOf(IMAGE_CAPABILITIES_TOOL_NAME, TEXT_CAPABILITIES_TOOL_NAME, ENTERTAINMENT_CAPABILITIES_TOOL_NAME)
-            .flatMap { query -> current.query(query)["rendering"]!!.jsonObject["renderers"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content } }
-        assertEquals(RendererCatalog.entries.map { it.id }.toSet(), all.toSet())
-        assertEquals(all.size, all.distinct().size)
-        val textQuery = current.query(TEXT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "furigana") })
-        val details = textQuery.getValue("rendering").jsonObject["renderers"]!!.jsonArray.single().jsonObject
-        assertTrue("example" in details)
-        assertTrue(runCatching { current.query(IMAGE_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "furigana") }) }.isFailure)
+    @Test fun `tool lookup returns names first and schema or usage only when explicitly selected`() = runBlocking {
+        var reads = 0
+        val schema = InputSchema.Obj(buildJsonObject { put("query", buildJsonObject { put("type", "string") }) }, listOf("query"))
+        val target = Tool("mcp__fixture__lookup", "Look up fixture data", parameters = { schema },
+            systemPrompt = { model, _ -> reads++; "Usage for ${model.modelId}" }, needsApproval = { error("No approval") }, execute = { error("No execution") })
+        val current = listOf(target).withSessionCapabilitiesTool(Assistant(), model = Model(modelId = "request-model"))
+        val index = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", target.name) })
+        assertTrue("required" in index && "optional" in index); assertFalse("parameters" in index || "usage" in index); assertEquals(0, reads)
+        val field = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", target.name); put("parameter", "query") })
+        assertEquals(schema.properties["query"], field["schema"]); assertTrue(field["required"]!!.jsonPrimitive.boolean)
+        val parameters = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", target.name); put("section", "parameters") })
+        assertEquals(schema.properties, parameters["parameters"]!!.jsonObject["properties"])
+        val usage = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", target.name); put("section", "usage") })
+        assertEquals("Usage for request-model", usage["usage"]!!.jsonPrimitive.content); assertEquals(1, reads)
+        assertFalse(current.query(IMAGE_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", target.name) })["available"]!!.jsonPrimitive.boolean)
     }
 
-    @Test fun `unrelated queries do not build suggestion details and other flags are strict`() = runBlocking {
+    @Test fun `self inspection returns the current schema without recursive calls`() = runBlocking {
+        val current = tools()
+        CapabilityCategory.entries.forEach { category ->
+            val own = current.single { it.name == category.queryTool }
+            val response = current.query(category.queryTool, buildJsonObject { put("tool", own.name); put("section", "parameters") })
+            assertEquals((own.parameters() as InputSchema.Obj).properties, response["parameters"]!!.jsonObject["properties"])
+        }
+    }
+
+    @Test fun `specific feature query never expands or evaluates other features`() = runBlocking {
         var calls = 0
         val current = tools(suggestions = { details -> calls++; buildJsonObject { put("details", details) } })
-        current.query(IMAGE_CAPABILITIES_TOOL_NAME)
-        current.query(TEXT_CAPABILITIES_TOOL_NAME)
-        current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)
-        assertEquals(0, calls)
-        val other = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("include_suggestion_details", true) })
-        assertEquals(1, calls)
-        assertTrue(other["chat_suggestions"]!!.jsonObject["details"]!!.jsonPrimitive.boolean)
-        assertTrue(runCatching { current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("include_suggestion_details", "true") }) }.isFailure)
-        assertTrue(runCatching { current.query(TEXT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("include_suggestion_details", true) }) }.isFailure)
+        current.query(OTHER_CAPABILITIES_TOOL_NAME)
+        val memory = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("feature", "memory") })
+        assertTrue("memory" in memory); assertFalse("speech" in memory || "chat_suggestions" in memory); assertEquals(0, calls)
+        val suggestions = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("feature", "chat_suggestions"); put("details", true) })
+        assertEquals(1, calls); assertTrue(suggestions["chat_suggestions"]!!.jsonObject["details"]!!.jsonPrimitive.boolean)
     }
 
-    @Test fun `entertainment manifest has ordered JSON and library-specific executable schemas`() = runBlocking {
-        val contract = tools().query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)["creative_text"]!!.jsonObject["contract"]!!.jsonObject
-        assertEquals(listOf("tool", "description", "libraries", "other"), contract.keys.toList())
-        assertEquals(GENERATE_TEXT_TOOL_NAME, contract["tool"]!!.jsonPrimitive.content)
-        val libraries = contract["libraries"]!!.jsonObject
-        assertEquals(CREATIVE_TEXT_LIBRARY_IDS, libraries.keys)
-        libraries.forEach { (id, value) ->
-            val schema = value.jsonObject["parameters"]!!.jsonObject
-            assertEquals(creativeTextParameters(setOf(id)).properties, schema["properties"])
-            val expected = listOf("engine", "seed", "purpose") + if (id == "tracery") listOf("grammar") else emptyList()
-            assertEquals(expected, schema["required"]!!.jsonArray.map { it.jsonPrimitive.content })
+    @Test fun `library index rules presentation and individual parameter schema are separate`() = runBlocking {
+        val current = tools()
+        for (library in CREATIVE_TEXT_LIBRARY_IDS) {
+            val index = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", library) })["creative_text"]!!.jsonObject
+            assertFalse(index.keys.any { it in setOf("parameters", "contract", "rules", "presentation") })
+            val parameter = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", library); put("parameter", "seed") })["creative_text"]!!.jsonObject
+            assertEquals(creativeTextParameters(setOf(library)).properties["seed"], parameter["schema"])
+            val schema = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", library); put("section", "parameters") })["creative_text"]!!.jsonObject["parameters"]!!.jsonObject
+            assertEquals(creativeTextParameters(setOf(library)).properties, schema["properties"])
+            val presentation = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", library); put("section", "presentation") })
+            assertTrue(presentation.toString().contains("immediately sends")); assertFalse(presentation.toString().contains("properties"))
         }
-        assertFalse("culture" in libraries["langgen"]!!.jsonObject["parameters"]!!.jsonObject["properties"]!!.jsonObject)
-        assertFalse("history" in libraries["lexicon"]!!.jsonObject["parameters"]!!.jsonObject["properties"]!!.jsonObject)
     }
 
-    @Test fun `all toggle combinations affect registration schemas prompts and discovery`() = runBlocking {
+    @Test fun `all library toggles control actual tools and query schemas`() = runBlocking {
         for (mask in 0..7) {
             val config = CreativeTextToolSettings(mask and 1 != 0, mask and 2 != 0, mask and 4 != 0)
             val current = tools(config)
-            val result = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)["creative_text"]!!.jsonObject
-            assertEquals(config.enabledLibraries().isNotEmpty(), result["enabled"]!!.jsonPrimitive.boolean)
             assertEquals(config.enabledLibraries().isNotEmpty(), current.any { it.name == GENERATE_TEXT_TOOL_NAME })
-            CREATIVE_TEXT_LIBRARY_IDS.forEach { id ->
-                assertEquals(id in config.enabledLibraries(), result["libraries"]!!.jsonObject[id]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
+            for (id in CREATIVE_TEXT_LIBRARY_IDS) {
+                val selected = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", id); put("section", "parameters") })["creative_text"]!!.jsonObject
+                assertEquals(id in config.enabledLibraries(), selected["enabled"]!!.jsonPrimitive.boolean)
+                assertEquals(id in config.enabledLibraries(), "parameters" in selected)
             }
-            if (config.enabledLibraries().isNotEmpty()) {
-                val contract = result["contract"]!!.jsonObject
-                assertEquals(config.enabledLibraries(), contract["libraries"]!!.jsonObject.keys)
-                val generator = current.single { it.name == GENERATE_TEXT_TOOL_NAME }
-                val prompt = Json.parseToJsonElement(generator.systemPrompt(me.rerere.ai.provider.Model(), emptyList())).jsonObject
-                assertEquals(config.enabledLibraries(), prompt["libraries"]!!.jsonObject.keys)
-            } else assertFalse("contract" in result)
         }
     }
 
-    @Test fun `a disabled selected library has no schema and cannot bypass the switch via rendering`() = runBlocking {
+    @Test fun `disabled library cannot bypass settings through a renderer`() = runBlocking {
         val current = tools(CreativeTextToolSettings(tracery = false))
-        val query = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("library", "tracery") })
-        val capability = query["creative_text"]!!.jsonObject
-        assertFalse(capability["enabled"]!!.jsonPrimitive.boolean)
-        assertFalse("contract" in capability)
-        assertFalse(query["rendering"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
-        val rejected = current.query(RENDER_CONTENT_TOOL_NAME, buildJsonObject {
-            put("renderer", "tracery"); put("source", "deliberately invalid grammar")
-        })
+        val rejected = current.query(RENDER_CONTENT_TOOL_NAME, buildJsonObject { put("renderer", "tracery"); put("source", "bad grammar") })
         assertEquals("renderer_disabled", rejected["code"]!!.jsonPrimitive.content)
-        val list = current.query(LIST_RENDERERS_TOOL_NAME, buildJsonObject { put("renderer", "tracery") })
-        assertFalse(list["renderers"]!!.jsonArray.single().jsonObject["enabled"]!!.jsonPrimitive.boolean)
+        val format = current.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "tracery") })["rendering"]!!.jsonObject
+        assertFalse(format["enabled"]!!.jsonPrimitive.boolean)
+        assertFalse("example" in format["renderers"]!!.jsonArray.single().jsonObject)
     }
 
-    @Test fun `JSON descriptions explain tool library and all nested parameter fields`() = runBlocking {
-        val contract = tools().query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)["creative_text"]!!.jsonObject["contract"]!!.jsonObject
-        assertEquals(CREATIVE_TEXT_TOOL_DESCRIPTION, contract["description"]!!.jsonPrimitive.content)
-        fun described(schema: JsonObject) {
-            assertTrue(schema["description"]!!.jsonPrimitive.content.isNotBlank())
-            (schema["properties"] as? JsonObject)?.values?.forEach { described(it.jsonObject) }
-            (schema["items"] as? JsonObject)?.let(::described)
+    @Test fun `one renderer uses the same contract in both discovery routes`() = runBlocking {
+        val current = tools()
+        for ((query, id) in listOf(TEXT_CAPABILITIES_TOOL_NAME to "inline_font", IMAGE_CAPABILITIES_TOOL_NAME to "svg", ENTERTAINMENT_CAPABILITIES_TOOL_NAME to "bazi")) {
+            val selected = current.query(query, buildJsonObject { put("renderer", id) })
+            val direct = current.query(LIST_RENDERERS_TOOL_NAME, buildJsonObject { put("renderer", id) })
+            assertEquals(direct["renderers"], selected["rendering"]!!.jsonObject["renderers"])
+            assertFalse(selected.keys.any { it in setOf("tools", "calculators", "creative_text") })
         }
-        contract["libraries"]!!.jsonObject.forEach { (id, value) ->
-            assertEquals(creativeTextLibraryDescription(id), value.jsonObject["description"]!!.jsonPrimitive.content)
-            described(value.jsonObject["parameters"]!!.jsonObject)
-        }
-        val compact = creativeTextToolManifest(setOf("langgen"), includeParameters = false)
-        assertTrue(compact["libraries"]!!.jsonObject["langgen"]!!.jsonObject["parameters"]!!.jsonObject["description"]!!.jsonPrimitive.content.isNotBlank())
     }
 
-    @Test fun `category tool descriptions mirror declarations and blank provider text gets an explicit fallback`() = runBlocking {
-        val original = Tool("mcp__example__opaque", "   ", execute = { error("Must not run") })
-        val documented = Tool("mcp__example__documented", "Look up a supplied fixture identifier.", execute = { error("Must not run") })
-        val current = (tools() + original + documented).withSessionCapabilitiesTool(Assistant())
-        val query = current.query(OTHER_CAPABILITIES_TOOL_NAME)
-        val entries = query["tools"]!!.jsonArray.map { it.jsonObject }
-        assertEquals(query["availableTools"]!!.jsonArray.map { it.jsonPrimitive.content }, entries.map { it["name"]!!.jsonPrimitive.content })
-        entries.forEach { entry ->
-            val tool = current.single { it.name == entry["name"]!!.jsonPrimitive.content }
-            assertEquals(tool.description, entry["description"]!!.jsonPrimitive.content)
-            assertTrue(tool.description.isNotBlank())
-        }
-        assertEquals("   ", original.description)
-        assertEquals(documented.description, current.single { it.name == documented.name }.description)
-        assertTrue(current.single { it.name == original.name }.description.contains("without a purpose description"))
-        assertFalse(query.toString().contains("api_key"))
+    @Test fun `fonts are indexed separately and only one font expands glyph rules`() = runBlocking {
+        val current = tools()
+        val index = current.query(FONT_PARAMETERS_TOOL_NAME)
+        assertTrue(index["fonts"]!!.jsonArray.size > 1); assertFalse(index.toString().contains("glyph_policy"))
+        val single = current.query(FONT_PARAMETERS_TOOL_NAME, buildJsonObject { put("id", "klee-one") })
+        assertEquals("klee-one", single["fonts"]!!.jsonArray.single().jsonObject["id"]!!.jsonPrimitive.content)
+        assertTrue("glyph_policy" in single); assertFalse(single["fonts"]!!.jsonArray.single().jsonObject.containsKey("name"))
+        assertFalse(current.query(FONT_PARAMETERS_TOOL_NAME, buildJsonObject { put("id", "not-installed") })["enabled"]!!.jsonPrimitive.boolean)
+    }
+
+    @Test fun `invalid selectors and unbounded pages are rejected`() = runBlocking {
+        val current = tools()
+        val invalid = listOf(buildJsonObject { put("tool", "ask_user"); put("renderer", "svg") }, buildJsonObject { put("limit", 13); put("section", "tools") },
+            buildJsonObject { put("parameter", "seed") }, buildJsonObject { put("feature", "memory"); put("details", "true") },
+            buildJsonObject { put("renderer", "svg"); put("offset", 0) }, buildJsonObject { put("unknown", true) })
+        for (args in invalid) assertTrue(runCatching { current.query(OTHER_CAPABILITIES_TOOL_NAME, args) }.isFailure)
+        assertTrue(runCatching { current.query(TEXT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("renderer", "svg") }) }.isFailure)
+    }
+
+    @Test fun `TTS directory is small while explicit speech details preserve the full contract`() = runBlocking {
+        val provider = me.rerere.tts.provider.TTSProviderSetting.MiniMax(model = "speech-2.8-turbo")
+        val speech = me.rerere.rikkahub.data.ai.tools.local.createTextToSpeechTool(provider, { provider }) { _, _ -> error("No playback") }
+        val contract = Json.parseToJsonElement(speech.systemPrompt(Model(), emptyList())).jsonObject
+        val current = listOf(speech).withSessionCapabilitiesTool(Assistant(), speechCapabilities = contract)
+        val small = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("feature", "speech") })["speech"]!!.jsonObject
+        assertEquals(setOf("enabled", "tool", "provider", "model"), small.keys)
+        val full = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("feature", "speech"); put("details", true) })
+        assertEquals(contract, full["speech"])
+    }
+
+    @Test fun `blank MCP descriptions get a useful fallback without changing known definitions`() = runBlocking {
+        val opaque = Tool("mcp__fixture__opaque", " ", execute = { error("No execution") })
+        val current = (tools() + opaque).withSessionCapabilitiesTool(Assistant())
+        val declared = current.single { it.name == opaque.name }
+        assertTrue(declared.description.contains("without a purpose description")); assertEquals(" ", opaque.description)
+        val details = current.query(OTHER_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", opaque.name) })
+        assertEquals(declared.description, details["description"]!!.jsonPrimitive.content)
     }
 }

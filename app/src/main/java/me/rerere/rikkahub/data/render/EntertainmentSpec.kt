@@ -50,14 +50,15 @@ internal fun entertainmentInputSchema(kind:String):JsonObject=buildJsonObject {
     })
 }
 
-internal fun entertainmentManifest(kinds:Set<String>):JsonObject=buildJsonObject {
+internal fun entertainmentManifest(kinds:Set<String>, includeParameters: Boolean = true):JsonObject=buildJsonObject {
     put("tool","calculate_entertainment")
     put("description","Offline entertainment calculation and reproducible charts; no prediction, network, personal-data inference or settings changes.")
     put("libraries",buildJsonArray { entertainmentRendererSpecs.forEach { spec -> add(buildJsonObject {
-        put("id",spec.id);put("name",spec.title);put("description",spec.notes);put("enabled",spec.id in kinds)
+        put("id",spec.id);put("description",if (includeParameters) spec.notes else "Offline ${spec.title}; select renderer=${spec.id} for input details.");put("enabled",spec.id in kinds)
         put("engine",when(spec.id){"bazi"->"Tyme1.5.2";"astrology"->"Astronomy Engine2.1.19 + AstroChart3.0.2";else->"Tracery2.8.4 / daily-grammar-v1"})
-        if(spec.id in kinds) { put("parameters",entertainmentInputSchema(spec.id));put("example",Json.parseToJsonElement(spec.example)) }
-        else put("status","disabled_by_user_or_unavailable")
+        if(spec.id in kinds) {
+            if (includeParameters) { put("parameters",entertainmentInputSchema(spec.id));put("example",Json.parseToJsonElement(spec.example)) }
+        } else put("status","disabled_by_user_or_unavailable")
     }) } })
     put("other",buildJsonObject { put("time_zone_data", "Bundled IANA ${BundledTimeZones.version}; civil input1900..2100; no platform fallback; gaps rejected, overlaps require matching offset."); put("source_format","Pass renderer and JSON-string source; preserve returned source unchanged in a matching Markdown fence.");put("snapshot_scope","current_request");put("personal_data","Ask for missing information. Results contain only this request; not injected globally.") })
 }

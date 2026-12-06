@@ -2,6 +2,7 @@ package me.rerere.rikkahub.data.ai.tools
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -16,6 +17,24 @@ import org.junit.Test
 import kotlin.uuid.Uuid
 
 class SessionCapabilitiesToolTest {
+    @Test fun `search discovery uses current declared and native tools rather than the assistant toggle alone`() = runBlocking {
+        for ((names, native, enabled) in listOf(
+            Triple(emptyList<String>(), false, false),
+            Triple(listOf("search_web"), false, true),
+            Triple(emptyList<String>(), true, true),
+        )) {
+            val tool = createSessionCapabilitiesTool(
+                assistant = Assistant(enableWebSearch = !enabled),
+                toolCallsAvailable = true,
+                availableToolNames = { names },
+                searchCapabilities = buildJsonObject { put("native", native) },
+            )
+            val payload = Json.parseToJsonElement((tool.execute(buildJsonObject {}).single() as UIMessagePart.Text).text).jsonObject
+            assertEquals(enabled, payload["features"]!!.jsonObject["webSearch"]!!.jsonPrimitive.boolean)
+            assertEquals(native, payload["search"]!!.jsonObject["native"]!!.jsonPrimitive.boolean)
+        }
+    }
+
     @Test fun `MCP search is reported as live web search without the legacy search_web wrapper`() = runBlocking {
         val tool = createSessionCapabilitiesTool(Assistant(), true, { listOf("mcp__AnySearch__search") },
             searchCapabilities = buildJsonObject { put("external", true); put("native", false) })
@@ -70,7 +89,7 @@ class SessionCapabilitiesToolTest {
             val image = Json.parseToJsonElement(output.text).jsonObject.getValue("image_generation").jsonObject
             assertEquals(CHAT_IMAGE_TOOL_NAME, image.getValue("tool").jsonPrimitive.content)
             assertEquals((!automatic).toString(), image.getValue("requires_user_confirmation").jsonPrimitive.content)
-            assertEquals("true", image.getValue("parameters_selected_by_user").jsonPrimitive.content)
+            assertEquals("true", image.getValue("model_can_override_parameters").jsonPrimitive.content)
             assertEquals("false", image.getValue("ask_user_changes_parameters").jsonPrimitive.content)
             assertEquals("on_demand", image.getValue("inspection").jsonPrimitive.content)
         }

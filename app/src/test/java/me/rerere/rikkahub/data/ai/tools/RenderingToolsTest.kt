@@ -12,6 +12,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RenderingToolsTest {
+    @Test fun `format query rejects nonobjects unknown and wrong typed selectors instead of dumping the catalog`() = runBlocking {
+        val query = createRenderingTools().first()
+        for (input in listOf(JsonNull, JsonPrimitive("svg"), buildJsonArray { add("svg") },
+            buildJsonObject { put("render", "svg") }, buildJsonObject { put("renderer", 42) })) {
+            val result = Json.parseToJsonElement((query.execute(input).single() as UIMessagePart.Text).text).jsonObject
+            assertEquals("error", result["status"]!!.jsonPrimitive.content)
+            assertFalse("renderers" in result)
+        }
+        val renderer = createRenderingTools().last()
+        for (input in listOf(buildJsonObject { put("renderer", "svg"); put("source", "<svg/>"); put("language", "xml") },
+            buildJsonObject { put("renderer", "code"); put("source", "print(1)"); put("language", 42) })) {
+            assertEquals("error", renderer.query(input)["status"]!!.jsonPrimitive.content)
+        }
+    }
+
+    @Test fun `disabled formats are rejected before source compilation`() = runBlocking {
+        val disabled = createRenderingTools(meiEnabled = false).last()
+        val result = disabled.query(buildJsonObject { put("renderer", "mei"); put("source", "not valid XML") })
+        assertEquals("renderer_disabled", result["code"]!!.jsonPrimitive.content)
+    }
+
     @Test fun `literary prose is discoverable bounded and respects its setting`() = runBlocking {
         val tools = createRenderingTools()
         val details = tools.first().query(buildJsonObject { put("renderer", "annotated_text") })
@@ -71,16 +92,15 @@ class RenderingToolsTest {
         assertEquals("error", rejectedPattern["status"]!!.jsonPrimitive.content)
     }
 
-    @Test fun `old catalog queries cannot silently hide new renderers from discovery guidance`() = runBlocking {
+    @Test fun `fonts and display rules are obtained by explicit format selection only`() = runBlocking {
         val list = createRenderingTools().first()
-        val model = me.rerere.ai.provider.Model()
-        assertTrue(list.systemPrompt(model, emptyList()).contains(me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance))
-        assertFalse(list.systemPrompt(model, emptyList()).contains("query list_renderers again"))
-        val old = me.rerere.ai.ui.UIMessage.assistant("").copy(parts = listOf(UIMessagePart.Tool("old", LIST_RENDERERS_TOOL_NAME, "{}",
-            listOf(UIMessagePart.Text("""{"renderers":[]}""")))))
-        assertTrue(list.systemPrompt(model, listOf(old)).contains("query list_renderers again"))
-        val current = old.copy(parts = listOf(old.getTools().single().copy(output = list.execute(buildJsonObject {}))))
-        assertFalse(list.systemPrompt(model, listOf(current)).contains("query list_renderers again"))
+        assertEquals("", list.systemPrompt(me.rerere.ai.provider.Model(), emptyList()))
+        assertFalse("local_fonts" in list.query())
+        val font = list.query(buildJsonObject { put("renderer", "inline_font") })
+        assertTrue("local_fonts" in font)
+        assertTrue(font["renderers"]!!.jsonArray.single().jsonObject["notes"]!!.jsonPrimitive.content.contains(FONT_PARAMETERS_TOOL_NAME))
+        val selected = createRenderingTools().single { it.name == FONT_PARAMETERS_TOOL_NAME }.query(buildJsonObject { put("id", "caveat") })
+        assertEquals(me.rerere.rikkahub.data.render.LocalFontStyles.modelGuidance, selected["usage"]!!.jsonPrimitive.content)
     }
     private suspend fun Tool.query(input: JsonObject = buildJsonObject {}) =
         Json.parseToJsonElement((execute(input).single() as UIMessagePart.Text).text).jsonObject
@@ -100,7 +120,15 @@ class RenderingToolsTest {
     @Test fun `compact list and targeted details are requested on demand`() = runBlocking {
         val tool = createRenderingTools().first()
         val catalog = tool.query()["renderers"]!!.jsonArray
-        assertEquals(RendererCatalog.entries.size, catalog.size)
+        assertTrue(catalog.size <= 6)
+        val all = mutableListOf<String>()
+        var offset = 0
+        do {
+            val page = tool.query(buildJsonObject { put("offset", offset); put("limit", 4) })
+            all += page["renderers"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content }
+            offset = page["next_offset"]?.jsonPrimitive?.int ?: -1
+        } while (offset >= 0)
+        assertEquals(RendererCatalog.entries.map { it.id }, all)
         assertTrue(catalog.all { "example" !in it.jsonObject })
         val details = tool.query(buildJsonObject { put("renderer", "xterm") })["renderers"]!!.jsonArray.single().jsonObject
         assertEquals("terminal", details["id"]!!.jsonPrimitive.content)
@@ -111,7 +139,7 @@ class RenderingToolsTest {
     @Test fun `model tool registration and capability listing use the same enabled names`() = runBlocking {
         for (enabled in listOf(true, false)) {
             val tools = emptyList<Tool>().withRenderingTools(enabled).withRenderingTools(enabled)
-            assertEquals(if (enabled) 2 else 0, tools.size)
+            assertEquals(if (enabled) 3 else 0, tools.size)
             val capabilities = createSessionCapabilitiesTool(Assistant(), enabled, { tools.map { it.name } }).query()
             assertEquals(enabled, capabilities["rendering"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
             assertEquals(tools.map { it.name }.sorted(), capabilities["availableTools"]!!.jsonArray.map { it.jsonPrimitive.content })
@@ -122,12 +150,15 @@ class RenderingToolsTest {
     @Test fun `HTML submission never grants automatic rendering or script privileges and does not echo source`() = runBlocking {
         val source = "<script>alert('xss')</script>"
         val result = createRenderingTools().last().query(buildJsonObject {
-            put("renderer", "html"); put("source", source); put("allow_scripts", true)
+            put("renderer", "html"); put("source", source)
         })
         assertEquals("accepted", result["status"]!!.jsonPrimitive.content)
         assertEquals("manual_static_preview", result["display"]!!.jsonPrimitive.content)
         assertFalse(result["runtime_verified"]!!.jsonPrimitive.boolean)
         assertFalse(result.toString().contains(source))
+        assertEquals("error", createRenderingTools().last().query(buildJsonObject {
+            put("renderer", "html"); put("source", source); put("allow_scripts", true)
+        })["status"]!!.jsonPrimitive.content)
     }
 
     @Test fun `invalid empty oversized and wrong typed inputs fail without creating an artifact`() = runBlocking {

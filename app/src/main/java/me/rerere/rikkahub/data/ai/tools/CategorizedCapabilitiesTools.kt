@@ -23,11 +23,11 @@ internal enum class CapabilityCategory(val id: String, val queryTool: String) {
 }
 
 internal val CAPABILITY_QUERY_TOOL_NAMES = CapabilityCategory.entries.map { it.queryTool }.toSet()
-internal val CURRENT_CAPABILITY_TOOL_NAMES = CAPABILITY_QUERY_TOOL_NAMES + LIST_RENDERERS_TOOL_NAME
+internal val CURRENT_CAPABILITY_TOOL_NAMES = CAPABILITY_QUERY_TOOL_NAMES + setOf(LIST_RENDERERS_TOOL_NAME, WORKSPACE_CONTEXT_TOOL_NAME, SKILL_TOOL_NAME, IMAGE_PARAMETERS_TOOL_NAME, FONT_PARAMETERS_TOOL_NAME)
 internal val RESERVED_CAPABILITY_TOOL_NAMES = CAPABILITY_QUERY_TOOL_NAMES + SESSION_CAPABILITIES_TOOL_NAME
 
-internal fun missingToolDescription(name: String): String =
-    "The provider declared tool $name without a purpose description. Inspect its current parameter schema and use only documented operations; do not infer capabilities or side effects from the name."
+internal fun missingToolDescription(): String =
+    "Declared without a purpose description; inspect its schema before use. Do not infer capabilities or side effects."
 
 private fun rendererCategory(renderer: RendererSpec): CapabilityCategory = when (renderer.id) {
     "tracery", in me.rerere.rikkahub.data.render.entertainmentRendererIds -> CapabilityCategory.ENTERTAINMENT
@@ -38,7 +38,8 @@ private fun rendererCategory(renderer: RendererSpec): CapabilityCategory = when 
 internal fun categorizedToolNames(names: List<String>, category: CapabilityCategory, traceryEnabled: Boolean): List<String> =
     names.filter { name -> when (name) {
         in CAPABILITY_QUERY_TOOL_NAMES -> name == category.queryTool
-        CHAT_IMAGE_TOOL_NAME, INSPECT_GENERATED_IMAGE_TOOL_NAME -> category == CapabilityCategory.IMAGE
+        CHAT_IMAGE_TOOL_NAME, INSPECT_GENERATED_IMAGE_TOOL_NAME, IMAGE_PARAMETERS_TOOL_NAME, IMAGE_STATUS_TOOL_NAME -> category == CapabilityCategory.IMAGE
+        FONT_PARAMETERS_TOOL_NAME -> category == CapabilityCategory.TEXT
         GENERATE_TEXT_TOOL_NAME -> category == CapabilityCategory.ENTERTAINMENT
         CALCULATE_ENTERTAINMENT_TOOL_NAME -> category == CapabilityCategory.ENTERTAINMENT
         LIST_RENDERERS_TOOL_NAME, RENDER_CONTENT_TOOL_NAME -> category == CapabilityCategory.IMAGE ||
@@ -46,151 +47,216 @@ internal fun categorizedToolNames(names: List<String>, category: CapabilityCateg
         else -> category == CapabilityCategory.OTHER
     } }.distinct().sorted()
 
-/** Category queries share the same request snapshot, but return only their own
- * feature groups and tool names. The legacy aggregate is not declared to models. */
+/** Small indexes by default. Every large contract needs an explicit section,
+ * group or field selector; one discovery call cannot expand other categories. */
 internal fun createCategorizedCapabilitiesTools(
-    snapshot: (CapabilityCategory) -> Tool,
+    snapshot: (CapabilityCategory, String?) -> Tool,
     assistant: Assistant,
     linguistic: LinguisticRenderingSettings,
     meiEnabled: Boolean,
     registeredTools: Map<String, Tool>,
     entertainmentEnabled: Boolean = true,
+    usageFor: (Tool) -> String = { "" },
 ): List<Tool> = CapabilityCategory.entries.map { category ->
-    val querySnapshot = snapshot(category)
-    val queryDescription = when (category) {
-        CapabilityCategory.IMAGE -> "Query current image generation, inspection and visual renderers, including charts, maps and scores. Optional renderer selects format details. Does not generate images or change settings."
-        CapabilityCategory.TEXT -> "Query current text and linguistic renderers: Markdown/GFM, formulas, Ruby, IPA, glosses, syntax trees, code and terminal text. Optional renderer selects format details. Display support is not text analysis or speech synthesis."
-        CapabilityCategory.ENTERTAINMENT -> "Query current offline text libraries, astrology, Bazi and seeded daily zodiac cards. JSON contracts list each tool, libraries, parameters and other rules. Optional library selects langgen, tracery or lexicon; optional renderer selects an entertainment renderer. Disabled tools cannot be invoked."
-        CapabilityCategory.OTHER -> "Query current search, speech, memory, knowledge retrieval, interactive questions, chat suggestions, workspace and other tool names. Optional detail flags expand question or suggestion schemas. Does not execute those tools or change settings."
-    }
-    Tool(
+    val description = "Discover ${category.id} capabilities. Default: small section index. Select section for a paged directory, tool for a parameter-name index, parameter for one field, or section=parameters/usage for explicit tool details. " +
+        when (category) {
+            CapabilityCategory.IMAGE -> "Use get_image_generation_parameters for current image-model options."
+            CapabilityCategory.TEXT -> "Use get_font_parameters for one font's rules."
+            CapabilityCategory.ENTERTAINMENT -> "Select library then section=parameters/rules/presentation; renderer selects one format."
+            CapabilityCategory.OTHER -> "Select feature for one feature's state; details=true expands only that feature."
+        }
+    lateinit var query: Tool
+    query = Tool(
         name = category.queryTool,
-        description = queryDescription,
+        description = description,
         parameters = { InputSchema.Obj(buildJsonObject {
-            when (category) {
-                CapabilityCategory.IMAGE, CapabilityCategory.TEXT -> put("renderer", buildJsonObject {
-                    put("type", "string"); put("description", "Optional renderer id/alias in this category, for format limits and an example.")
-                })
-                CapabilityCategory.ENTERTAINMENT -> {
-                    put("renderer",buildJsonObject { put("type","string");put("description","Optional entertainment renderer id for its JSON input schema and example.") })
-                    put("library", buildJsonObject {
-                    put("type", "string"); put("enum", JsonArray(CREATIVE_TEXT_LIBRARY_IDS.map(::JsonPrimitive)))
-                    put("description", "Optional library to inspect; disabled libraries return no invocation parameters.")
-                    })
-                }
-                CapabilityCategory.OTHER -> {
-                    put("include_ask_user_details", buildJsonObject { put("type", "boolean"); put("description", "Include question field rules and examples; default false.") })
-                    put("include_suggestion_details", buildJsonObject { put("type", "boolean"); put("description", "Include suggestion fields and local draft form examples; default false.") })
-                }
+            fun string(key: String, text: String) = put(key, buildJsonObject { put("type", "string"); put("description", text) })
+            string("section", "Optional section from the index; defaults to overview.")
+            string("tool", "Optional currently declared tool in this category; cannot combine with other selectors.")
+            string("parameter", "Optional field name for selected tool/library; returns only that field.")
+            put("offset", buildJsonObject { put("type", "integer"); put("minimum", 0); put("description", "Directory offset; default 0.") })
+            put("limit", buildJsonObject { put("type", "integer"); put("minimum", 1); put("maximum", 12); put("description", "Directory page size; default 6, maximum 12.") })
+            if (category != CapabilityCategory.OTHER) string("renderer", "Optional renderer ID/alias for one format; use alone.")
+            if (category == CapabilityCategory.ENTERTAINMENT) string("library", "Optional enabled library: langgen, tracery or lexicon.")
+            if (category == CapabilityCategory.OTHER) {
+                string("feature", "One feature from the index, e.g. search, memory, knowledgeBase, ask_user or chat_suggestions.")
+                put("details", buildJsonObject { put("type", "boolean"); put("description", "Expand only the selected feature; default false.") })
             }
         }) },
-        systemPrompt = { _, messages ->
-            if (messages.any { message -> message.getTools().any { it.isExecuted && it.toolName in RESERVED_CAPABILITY_TOOL_NAMES } }) {
-                buildJsonObject {
-                    put("tool", category.queryTool)
-                    put("snapshot_scope", "current_request")
-                    put("instruction", "Use refreshed query results and current tool declarations. Earlier enabled/disabled statements may be outdated. A query does not enable tools or grant approval.")
-                }.toString()
-            } else ""
-        },
         execute = { input ->
-            val fields = input as? JsonObject ?: error("Expected a JSON object")
-            val allowed = when (category) {
-                CapabilityCategory.IMAGE, CapabilityCategory.TEXT -> setOf("renderer")
-                CapabilityCategory.ENTERTAINMENT -> setOf("library","renderer")
-                CapabilityCategory.OTHER -> setOf("include_ask_user_details", "include_suggestion_details")
+            val common = setOf("section", "tool", "parameter", "offset", "limit")
+            val extra = when (category) {
+                CapabilityCategory.OTHER -> setOf("feature", "details")
+                CapabilityCategory.ENTERTAINMENT -> setOf("renderer", "library")
+                else -> setOf("renderer")
             }
-            require(fields.keys.all { it in allowed }) { "Unknown parameter for ${category.id} discovery" }
-            if (category == CapabilityCategory.OTHER) fields.values.forEach {
-                require(it is JsonPrimitive && !it.isString && it.booleanOrNull != null) { "Detail flags must be boolean" }
+            val args = toolArguments(input, common + extra)
+            fun text(key: String): String? = args[key]?.let {
+                require(it is JsonPrimitive && it.isString && it.content.isNotBlank()) { "$key must be nonempty text" }; it.content
             }
-            val source = Json.parseToJsonElement((querySnapshot.execute(
-                if (category == CapabilityCategory.OTHER) input else buildJsonObject {}
-            ).single() as UIMessagePart.Text).text).jsonObject
-            val names = source.getValue("availableTools").jsonArray.map { it.jsonPrimitive.content }
-            val available = source.getValue("toolCallsAvailable").jsonPrimitive.boolean
-            val renderingAvailable = (source["rendering"] as? JsonObject)?.get("enabled")?.jsonPrimitive?.booleanOrNull == true
-            val libraries = if (available && GENERATE_TEXT_TOOL_NAME in names) assistant.creativeTextTools.enabledLibraries() else emptySet()
-            val selectedRenderer = fields["renderer"]?.let {
-                require(it is JsonPrimitive && it.isString) { "renderer must be text" }
-                RendererCatalog.find(it.content)?.takeIf { renderer -> rendererCategory(renderer) == category }
-                    ?: error("Renderer does not belong to this category")
+            fun integer(key: String, default: Int): Int = args[key]?.let {
+                require(it is JsonPrimitive && !it.isString && it.intOrNull != null) { "$key must be integer" }; it.int
+            } ?: default
+            val section = text("section") ?: "overview"
+            val selectedTool = text("tool"); val rendererName = text("renderer"); val library = text("library")
+            val feature = text("feature"); val parameter = text("parameter")
+            require(listOfNotNull(selectedTool, rendererName, library, feature).size <= 1) { "Select only one tool, renderer, library or feature" }
+            val offset = integer("offset", 0); val limit = integer("limit", 6)
+            require(offset >= 0 && limit in 1..12) { "Invalid page bounds" }
+            val paged = "offset" in args || "limit" in args
+            require(!paged || selectedTool == null && rendererName == null && library == null && feature == null && section in setOf("tools", "renderers", "libraries", "calculators")) { "Pagination applies only to directories" }
+            require(parameter == null || selectedTool != null || library != null) { "parameter requires tool or library" }
+            val details = args["details"]?.let {
+                require(it is JsonPrimitive && !it.isString && it.booleanOrNull != null) { "details must be boolean" }; it.boolean
+            } ?: false
+            require("details" !in args || feature != null) { "details requires feature" }
+            fun payload(block: JsonObjectBuilder.() -> Unit): List<UIMessagePart> = listOf(UIMessagePart.Text(buildJsonObject {
+                put("snapshot_scope", "current_request"); put("category", category.id); block()
+            }.toString()))
+            fun JsonObjectBuilder.page(key: String, values: List<JsonElement>) {
+                put(key, JsonArray(values.drop(offset).take(limit))); put("total", values.size)
+                if (offset.toLong() + limit < values.size) put("next_offset", offset + limit)
             }
-            val selectedLibrary = fields["library"]?.let {
-                require(it is JsonPrimitive && it.isString && it.content in CREATIVE_TEXT_LIBRARY_IDS) { "Unknown library" }
-                it.content
-            }
-            require(selectedLibrary==null || selectedRenderer==null) { "Choose library or renderer, not both" }
-            val payload = buildJsonObject {
-                put("snapshot_scope", "current_request")
-                put("category", category.id)
-                put("query_tool", category.queryTool)
-                put("toolCallsAvailable", available)
-                when (category) {
-                    CapabilityCategory.IMAGE -> put("image_generation", source.getValue("image_generation"))
-                    CapabilityCategory.ENTERTAINMENT -> put("creative_text", buildJsonObject {
-                        put("enabled", if (selectedLibrary == null) libraries.isNotEmpty() else selectedLibrary in libraries)
-                        put("libraries", buildJsonObject {
-                            CREATIVE_TEXT_LIBRARY_IDS.filter { selectedLibrary == null || selectedLibrary == it }.forEach {
-                                put(it, buildJsonObject {
-                                    put("description", creativeTextLibraryDescription(it))
-                                    put("enabled", it in libraries)
-                                })
+            val listed = categorizedToolNames(registeredTools.keys.toList() + query.name, category, assistant.creativeTextTools.tracery || entertainmentEnabled)
+            if (selectedTool != null) {
+                require(section in setOf("overview", "parameters", "usage") && (parameter == null || section != "usage")) { "Invalid tool section" }
+                val target = if (selectedTool == query.name) query else registeredTools[selectedTool]?.takeIf { it.name in listed }
+                return@Tool payload {
+                    put("tool", selectedTool); put("available", target != null)
+                    if (target == null) put("status", "not_declared_in_category") else {
+                        val schema = target.parameters() as? InputSchema.Obj
+                        when {
+                            parameter != null -> {
+                                require(schema != null && parameter in schema.properties) { "Unknown tool parameter" }
+                                put("parameter", parameter); put("schema", schema.properties.getValue(parameter))
+                                put("required", parameter in schema.required.orEmpty())
                             }
-                        })
-                        val inspected = libraries.filter { selectedLibrary == null || selectedLibrary == it }.toSet()
-                        if (inspected.isNotEmpty()) put("contract", creativeTextToolManifest(inspected))
-                        if (selectedLibrary != null && selectedLibrary !in libraries) put("status", "disabled_by_user_or_unavailable")
-                    })
-                    CapabilityCategory.OTHER -> listOf("search", "speech", "chat_suggestions", "ask_user", "memory", "knowledgeBase", "features").forEach { key ->
-                        source[key]?.let { put(key, it) }
-                    }
-                    CapabilityCategory.TEXT -> Unit
-                }
-                if(category==CapabilityCategory.ENTERTAINMENT && selectedLibrary==null) put("calculators", me.rerere.rikkahub.data.render.entertainmentManifest(
-                    if(available && CALCULATE_ENTERTAINMENT_TOOL_NAME in names) assistant.entertainmentTools.enabledKinds() else emptySet()))
-                if (category != CapabilityCategory.OTHER) put("rendering", buildJsonObject {
-                    val renderers = selectedRenderer?.let(::listOf) ?: RendererCatalog.entries.filter { rendererCategory(it) == category && (selectedLibrary==null || it.id==selectedLibrary) }
-                    fun enabled(renderer: RendererSpec) = linguistic.enabled(renderer.id) && (renderer.id != "mei" || meiEnabled) &&
-                        (renderer.id != "tracery" || assistant.creativeTextTools.tracery) &&
-                        (renderer.id !in me.rerere.rikkahub.data.render.entertainmentRendererIds || entertainmentEnabled)
-                    val anyEnabled = renderingAvailable && renderers.any(::enabled)
-                    put("enabled", anyEnabled)
-                    if (renderingAvailable) {
-                        put("catalog_version", RendererCatalog.version)
-                        if (category == CapabilityCategory.TEXT) put("local_fonts", me.rerere.rikkahub.data.render.LocalFontStyles.capabilities())
-                        if (anyEnabled) {
-                            put("format_query_tool", LIST_RENDERERS_TOOL_NAME)
-                            put("render_tool", RENDER_CONTENT_TOOL_NAME)
+                            section == "parameters" -> put("parameters", buildJsonObject {
+                                put("type", "object"); put("properties", schema?.properties ?: buildJsonObject {})
+                                schema?.required?.let { put("required", JsonArray(it.map(::JsonPrimitive))) }
+                            })
+                            section == "usage" -> {
+                                val usage = usageFor(target)
+                                put("usage", if (usage.isBlank()) JsonPrimitive(target.description) else runCatching { Json.parseToJsonElement(usage) }.getOrElse { JsonPrimitive(usage) })
+                            }
+                            else -> {
+                                put("description", target.description)
+                                put("required", JsonArray(schema?.required.orEmpty().map(::JsonPrimitive)))
+                                put("optional", JsonArray(schema?.properties.orEmpty().keys.filterNot { it in schema?.required.orEmpty() }.map(::JsonPrimitive)))
+                                put("sections", JsonArray(listOf("parameters", "usage").map(::JsonPrimitive)))
+                            }
                         }
-                        put("renderers", buildJsonArray {
-                            renderers.forEach { renderer ->
-                                val enabled = enabled(renderer)
-                                add(buildJsonObject {
-                                    put("id", renderer.id); put("enabled", enabled); put("format", renderer.format)
-                                    put("description", "Display ${renderer.title} using ${renderer.format}.")
-                                    if (!enabled) put("status", "disabled_by_user")
-                                    if (selectedRenderer != null && enabled) {
-                                        if(renderer.id in me.rerere.rikkahub.data.render.entertainmentRendererIds) put("input_schema",me.rerere.rikkahub.data.render.entertainmentInputSchema(renderer.id))
-                                        put("aliases", JsonArray(renderer.aliases.map(::JsonPrimitive)))
-                                        put("max_source_chars", renderer.maxChars)
-                                        put("example", renderer.example); put("notes", renderer.notes)
-                                    }
+                    }
+                }
+            }
+            val renderingAvailable = LIST_RENDERERS_TOOL_NAME in registeredTools && RENDER_CONTENT_TOOL_NAME in registeredTools
+            fun enabled(renderer: RendererSpec) = rendererEnabled(renderer, linguistic, meiEnabled, assistant.creativeTextTools.tracery, entertainmentEnabled)
+            val renderers = RendererCatalog.entries.filter { rendererCategory(it) == category }
+            if (rendererName != null) {
+                require(section == "overview") { "renderer supplies its own format details" }
+                val renderer = RendererCatalog.find(rendererName)?.takeIf { rendererCategory(it) == category } ?: error("Renderer does not belong to this category")
+                return@Tool payload {
+                    put("rendering", buildJsonObject {
+                        put("enabled", renderingAvailable && enabled(renderer))
+                        if (renderingAvailable) {
+                            put("catalog_version", RendererCatalog.version); put("render_tool", RENDER_CONTENT_TOOL_NAME)
+                            put("renderers", JsonArray(listOf(rendererCapability(renderer, enabled(renderer), true))))
+                            if (renderer.id == "inline_font" && enabled(renderer)) put("local_fonts", fontParameterIndex())
+                        }
+                    })
+                }
+            }
+            if (library != null) {
+                require(category == CapabilityCategory.ENTERTAINMENT && library in CREATIVE_TEXT_LIBRARY_IDS) { "Unknown library" }
+                require(section in setOf("overview", "parameters", "rules", "presentation") && (parameter == null || section in setOf("overview", "parameters"))) { "Invalid library section" }
+                val available = GENERATE_TEXT_TOOL_NAME in registeredTools && library in assistant.creativeTextTools.enabledLibraries()
+                return@Tool payload {
+                    put("creative_text", buildJsonObject {
+                        put("library", library); put("enabled", available)
+                        if (!available) put("status", "disabled_by_user_or_unavailable") else {
+                            val schema = creativeTextParameters(setOf(library))
+                            when {
+                                parameter != null -> {
+                                    require(parameter in schema.properties) { "Unknown library parameter" }
+                                    put("parameter", parameter); put("schema", schema.properties.getValue(parameter))
+                                    put("required", parameter in schema.required.orEmpty())
+                                }
+                                section == "parameters" -> put("parameters", buildJsonObject {
+                                    put("type", "object"); put("properties", schema.properties)
+                                    put("required", JsonArray(schema.required.orEmpty().map(::JsonPrimitive))); put("additionalProperties", false)
                                 })
+                                section == "rules" || section == "presentation" -> {
+                                    val other = creativeTextToolManifest(setOf(library), includeParameters = false).getValue("other").jsonObject
+                                    if (section == "presentation") put("presentation", other.getValue("presentation"))
+                                    else put("rules", JsonObject(other - "presentation"))
+                                }
+                                else -> {
+                                    put("description", creativeTextLibraryDescription(library))
+                                    put("required", JsonArray(schema.required.orEmpty().map(::JsonPrimitive)))
+                                    put("optional", JsonArray(schema.properties.keys.filterNot { it in schema.required.orEmpty() }.map(::JsonPrimitive)))
+                                    put("sections", JsonArray(listOf("parameters", "rules", "presentation").map(::JsonPrimitive)))
+                                }
                             }
+                        }
+                    })
+                }
+            }
+            val featureNames = listOf("search", "speech", "memory", "knowledgeBase", "ask_user", "chat_suggestions", "workspace", "skills")
+            if (feature != null) {
+                require(category == CapabilityCategory.OTHER && feature in featureNames && section == "overview") { "Unknown feature" }
+                val source = Json.parseToJsonElement((snapshot(category, feature).execute(buildJsonObject {
+                    if (feature == "ask_user" && details) put("include_ask_user_details", true)
+                    if (feature == "chat_suggestions" && details) put("include_suggestion_details", true)
+                }).single() as UIMessagePart.Text).text).jsonObject
+                return@Tool payload {
+                    val value = when (feature) {
+                        "workspace" -> buildJsonObject { put("bound", assistant.workspaceId != null); put("query_tool", WORKSPACE_CONTEXT_TOOL_NAME) }
+                        "skills" -> buildJsonObject { put("enabled", assistant.enabledSkills.isNotEmpty()); put("query_tool", SKILL_TOOL_NAME) }
+                        else -> source[feature] ?: buildJsonObject { put("enabled", false) }
+                    }
+                    put(feature, if (feature == "speech" && !details && value is JsonObject) JsonObject(value.filterKeys { it in setOf("enabled", "tool", "provider", "model") }) else value)
+                }
+            }
+            val sections = when (category) {
+                CapabilityCategory.IMAGE -> listOf("image_generation", "renderers", "tools")
+                CapabilityCategory.TEXT -> listOf("fonts", "renderers", "tools")
+                CapabilityCategory.ENTERTAINMENT -> listOf("libraries", "calculators", "renderers", "tools")
+                CapabilityCategory.OTHER -> listOf("tools")
+            }
+            require(section == "overview" || section in sections) { "Unknown directory section" }
+            val imageState = if (section == "image_generation") Json.parseToJsonElement(
+                (snapshot(category, "image_generation").execute(buildJsonObject {}).single() as UIMessagePart.Text).text
+            ).jsonObject.getValue("image_generation") else null
+            payload {
+                when (section) {
+                    "tools" -> page("tools", listed.map { name -> buildJsonObject {
+                        put("name", name); put("description", if (name == query.name) description else registeredTools.getValue(name).description)
+                    } })
+                    "renderers" -> {
+                        put("rendering", buildJsonObject {
+                            put("enabled", renderingAvailable)
+                            if (renderingAvailable) { put("catalog_version", RendererCatalog.version); page("renderers", renderers.map { rendererCapability(it, enabled(it), false) }) }
                         })
                     }
-                })
-                val listed = categorizedToolNames(names, category, assistant.creativeTextTools.tracery || entertainmentEnabled)
-                put("availableTools", JsonArray(listed.map(::JsonPrimitive)))
-                put("tools", buildJsonArray {
-                    listed.forEach { name -> add(buildJsonObject {
-                        put("name", name)
-                        put("description", if (name == category.queryTool) queryDescription else registeredTools[name]?.description?.takeIf { it.isNotBlank() } ?: missingToolDescription(name))
-                    }) }
-                })
+                    "fonts" -> put("fonts", if (renderingAvailable) fontParameterIndex() else buildJsonObject { put("enabled", false) })
+                    "libraries" -> page("libraries", CREATIVE_TEXT_LIBRARY_IDS.map { id -> buildJsonObject {
+                        put("id", id); put("enabled", GENERATE_TEXT_TOOL_NAME in registeredTools && id in assistant.creativeTextTools.enabledLibraries()); put("description", creativeTextLibraryDescription(id))
+                    } })
+                    "calculators" -> {
+                        val kinds = if (CALCULATE_ENTERTAINMENT_TOOL_NAME in registeredTools) assistant.entertainmentTools.enabledKinds() else emptySet()
+                        page("calculators", me.rerere.rikkahub.data.render.entertainmentManifest(kinds, includeParameters = false).getValue("libraries").jsonArray)
+                    }
+                    "image_generation" -> {
+                        put("image_generation", requireNotNull(imageState))
+                    }
+                    else -> {
+                        put("sections", JsonArray(sections.map(::JsonPrimitive))); put("tool_count", listed.size)
+                        if (category == CapabilityCategory.OTHER) put("features", JsonArray(featureNames.map(::JsonPrimitive)))
+                        if (category == CapabilityCategory.IMAGE && IMAGE_PARAMETERS_TOOL_NAME in registeredTools) put("parameters_query_tool", IMAGE_PARAMETERS_TOOL_NAME)
+                    }
+                }
             }
-            listOf(UIMessagePart.Text(payload.toString()))
         },
     )
+    query
 }

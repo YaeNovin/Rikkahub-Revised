@@ -69,7 +69,7 @@ def main() -> int:
         def certificate(path: Path) -> str:
             result = subprocess.run([str(signers[-1]), 'verify', '--print-certs', str(path)],
                                     capture_output=True, text=True, encoding='utf-8', errors='replace', env=env, check=True)
-            certs = set(re.findall(r'(?:Signer #\d+|V\d+ Signer):? certificate SHA-256 digest: ([0-9a-fA-F]+)', result.stdout))
+            certs = set(re.findall(r'(?:Signer #\d+|V\d+(?:\.\d+)? Signer):? certificate SHA-256 digest: ([0-9a-fA-F]+)', result.stdout))
             if len(certs) != 1:
                 raise RuntimeError('Expected one APK signing certificate')
             return next(iter(certs)).lower()

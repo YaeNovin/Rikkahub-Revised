@@ -14,7 +14,7 @@ internal data class RendererSpec(
 )
 
 internal object RendererCatalog {
-    const val version = 16
+    const val version = 18
     private const val curveNotes = " Shared curve layer: {type:curve,formula:hypotrochoid|epitrochoid|lissajous|harmonic,radius:80}. " +
         "Default formula hypotrochoid. Trochoids: fixed integer 1..24 (default 7), rolling integer 1..12 (default 3), " +
         "pen 0..2 (default .7, distance/rolling radius); hypotrochoid requires fixed>rolling. " +

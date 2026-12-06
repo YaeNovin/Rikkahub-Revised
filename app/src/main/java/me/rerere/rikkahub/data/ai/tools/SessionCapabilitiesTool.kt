@@ -12,6 +12,8 @@ import kotlinx.serialization.json.booleanOrNull
 import me.rerere.ai.ui.AskUserContract
 import me.rerere.ai.core.InputSchema
 import me.rerere.ai.core.Tool
+import me.rerere.ai.provider.Model
+import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.model.Assistant
 
@@ -28,12 +30,14 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
     meiRenderingEnabled: Boolean = true,
     entertainmentRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
+    model: Model = Model(),
+    messages: List<UIMessage> = emptyList(),
 ): List<Tool> {
     val registered = filterNot { it.name in RESERVED_CAPABILITY_TOOL_NAMES }.map { tool ->
-        if (tool.description.isNotBlank()) tool else tool.copy(description = missingToolDescription(tool.name))
+        if (tool.description.isNotBlank()) tool else tool.copy(description = missingToolDescription())
     }
     val names = registered.map(Tool::name) + CAPABILITY_QUERY_TOOL_NAMES
-    val snapshot: (CapabilityCategory) -> Tool = { category -> createSessionCapabilitiesTool(
+    val snapshot: (CapabilityCategory, String?) -> Tool = { category, feature -> createSessionCapabilitiesTool(
         assistant = assistant,
         linguisticRendering = linguisticRendering,
         meiRenderingEnabled = meiRenderingEnabled,
@@ -45,8 +49,9 @@ internal fun List<Tool>.withSessionCapabilitiesTool(
         searchCapabilities = searchCapabilities,
         speechCapabilities = speechCapabilities,
         category = category,
+        featureFilter = feature,
     ) }
-    return registered + createCategorizedCapabilitiesTools(snapshot, assistant, linguisticRendering, meiRenderingEnabled, registered.associateBy(Tool::name), entertainmentRenderingEnabled)
+    return registered + createCategorizedCapabilitiesTools(snapshot, assistant, linguisticRendering, meiRenderingEnabled, registered.associateBy(Tool::name), entertainmentRenderingEnabled, usageFor = { it.systemPrompt(model, messages) })
 }
 
 data class KnowledgeBaseCapabilities(
@@ -79,6 +84,7 @@ internal fun createSessionCapabilitiesTool(
     entertainmentRenderingEnabled: Boolean = true,
     speechCapabilities: JsonObject? = null,
     category: CapabilityCategory? = null,
+    featureFilter: String? = null,
 ): Tool = Tool(
     name = SESSION_CAPABILITIES_TOOL_NAME,
     description = "Inspect the active assistant session's non-sensitive feature flags, retrieval modes, chat suggestion configuration and available tool names. Use include_suggestion_details=true for suggestion fields, draft actions and local form rules. This query cannot create suggestion cards or change settings.",
@@ -86,13 +92,6 @@ internal fun createSessionCapabilitiesTool(
         put("include_ask_user_details", buildJsonObject { put("type", "boolean"); put("description", "Include ask_user field rules and examples; default false.") })
         put("include_suggestion_details", buildJsonObject { put("type", "boolean"); put("description", "Include chat suggestion output fields, limits and local draft-form examples; default false.") })
     }) },
-    systemPrompt = { _, messages ->
-        if (messages.any { message -> message.getTools().any { it.toolName == SESSION_CAPABILITIES_TOOL_NAME && it.isExecuted } }) {
-            "Session capability results marked snapshot_scope=current_request are refreshed for this request. " +
-                "Use these results and the current tool declarations as the source of truth; earlier assistant statements about enabled/disabled features may be outdated. " +
-                "A capability query does not change settings or grant tool approval."
-        } else ""
-    },
     execute = { input ->
         val names = if (toolCallsAvailable) availableToolNames().distinct().sorted() else emptyList()
         val details = ((input as? JsonObject)?.get("include_ask_user_details") as? JsonPrimitive)?.booleanOrNull == true
@@ -109,18 +108,18 @@ internal fun createSessionCapabilitiesTool(
                 buildJsonObject {
                     put("snapshot_scope", "current_request")
                     put("toolCallsAvailable", toolCallsAvailable)
-                    if (category == null || category == CapabilityCategory.OTHER) searchCapabilities?.let { put("search", it) }
-                    if (category == null || category == CapabilityCategory.OTHER) put("speech", buildJsonObject {
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "search")) searchCapabilities?.let { put("search", it) }
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "speech")) put("speech", buildJsonObject {
                         val enabled = toolCallsAvailable && "text_to_speech" in names &&
                             (speechCapabilities?.get("enabled") as? JsonPrimitive)?.booleanOrNull == true
                         if (enabled) speechCapabilities.forEach { (key, value) -> put(key, value) }
                         put("enabled", enabled)
                     })
-                    if (category == null || category == CapabilityCategory.OTHER) suggestionCapabilities?.let { capabilities ->
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "chat_suggestions")) suggestionCapabilities?.let { capabilities ->
                         val includeDetails = ((input as? JsonObject)?.get("include_suggestion_details") as? JsonPrimitive)?.booleanOrNull == true
                         put("chat_suggestions", capabilities(includeDetails))
                     }
-                    if (category == null || category == CapabilityCategory.OTHER) put("ask_user", buildJsonObject {
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "ask_user")) put("ask_user", buildJsonObject {
                         val enabled = toolCallsAvailable && "ask_user" in names
                         put("enabled", enabled)
                         if (enabled) AskUserContract.capabilities(details).forEach { (key, value) -> put(key, value) }
@@ -137,17 +136,19 @@ internal fun createSessionCapabilitiesTool(
                             put("inspection", if (INSPECT_GENERATED_IMAGE_TOOL_NAME in names) "on_demand" else "unavailable")
                             put("ask_user_changes_parameters", false)
                             put("max_requests_per_user_turn", 1)
-                            put("max_images_per_request", CHAT_IMAGE_TOOL_MAX_IMAGES)
-                            put("parameters_selected_by_user", true)
+                            put("model_can_override_parameters", true)
+                            put("parameters_query_tool", IMAGE_PARAMETERS_TOOL_NAME)
+                            put("status_tool", IMAGE_STATUS_TOOL_NAME)
+                            put("execution_mode", "background_by_default")
                         }
                     })
-                    if (category == null || category == CapabilityCategory.OTHER) put("memory", buildJsonObject {
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "memory")) put("memory", buildJsonObject {
                         put("enabled", assistant.enableMemory || assistant.enableMemoryRag)
                         put("mode", memoryMode)
                         put("episodicEnabled", assistant.enableMemory && assistant.enableEpisodicMemory)
                         put("usesGlobalMemory", assistant.enableMemory && assistant.useGlobalMemory)
                     })
-                    if (category == null || category == CapabilityCategory.OTHER) put("knowledgeBase", buildJsonObject {
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "knowledgeBase")) put("knowledgeBase", buildJsonObject {
                         put("enabled", knowledgeEnabled)
                         put("boundCount", knowledgeBaseCapabilities.boundCount)
                         put("enabledCount", knowledgeBaseCapabilities.enabledCount)
@@ -156,7 +157,7 @@ internal fun createSessionCapabilitiesTool(
                         put("sourceCardsEnabled", knowledgeEnabled)
                         put("sourceTextAppended", false)
                     })
-                    if (category == null || category == CapabilityCategory.OTHER) put("features", buildJsonObject {
+                    if ((category == null || category == CapabilityCategory.OTHER) && (featureFilter == null || featureFilter == "features")) put("features", buildJsonObject {
                         put("recentChatsReference", assistant.enableRecentChatsReference)
                         put("webSearch", "search_web" in names ||
                             (searchCapabilities?.get("external") as? JsonPrimitive)?.booleanOrNull == true ||

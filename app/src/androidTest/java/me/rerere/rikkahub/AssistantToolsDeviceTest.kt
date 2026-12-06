@@ -7,6 +7,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.unit.Density
@@ -65,6 +67,7 @@ class AssistantToolsDeviceTest {
         store = host.get()
         original = withTimeout(15000) { store.settingsFlow.first { !it.init } }
         store.update { it.copy(assistants = it.assistants + fixture) }
+        withTimeout(15000) { store.settingsFlowRaw.first { settings -> settings.assistants.any { it.id == fixture.id } } }
         compose.runOnUiThread { host.setContent {
             val settings by store.settingsFlow.collectAsState()
             val density = LocalDensity.current
@@ -88,7 +91,10 @@ class AssistantToolsDeviceTest {
         if (::store.isInitialized && ::original.isInitialized) store.update { it.copy(assistants = original.assistants) }
     }
 
-    private fun current() = store.settingsFlow.value.assistants.single { it.id == fixture.id }
+    private suspend fun current() = withTimeout(10000) {
+        store.settingsFlowRaw.first { settings -> settings.assistants.any { it.id == fixture.id } }
+            .assistants.single { it.id == fixture.id }
+    }
     private fun switch(id: String) = compose.onNodeWithTag("creative-tool-$id")
     private fun screenshot(name: String) {
         compose.waitForIdle()
@@ -97,10 +103,19 @@ class AssistantToolsDeviceTest {
         try { File(out, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         finally { bitmap.recycle() }
     }
-    private fun toggle(id: String, enabled: Boolean) {
+    private suspend fun toggle(id: String, enabled: Boolean) {
         switch(id).performScrollTo().assertIsDisplayed()
         if ((id in current().creativeTextTools.enabledLibraries()) != enabled) switch(id).performClick()
-        compose.waitUntil(10000) { (id in current().creativeTextTools.enabledLibraries()) == enabled }
+        withTimeout(10000) { store.settingsFlowRaw.first { settings ->
+            settings.assistants.singleOrNull { it.id == fixture.id }?.creativeTextTools?.enabledLibraries()
+                ?.let { (id in it) == enabled } == true
+        } }
+        compose.waitUntil(10000) {
+            store.settingsFlow.value.assistants.singleOrNull { it.id == fixture.id }
+                ?.creativeTextTools?.enabledLibraries()?.let { (id in it) == enabled } == true &&
+                switch(id).fetchSemanticsNode().config[SemanticsProperties.ToggleableState] ==
+                if (enabled) ToggleableState.On else ToggleableState.Off
+        }
         if (enabled) switch(id).assertIsOn() else switch(id).assertIsOff()
     }
     private fun manifest(assistant: Assistant, runtime: TextGenerationRuntime): List<Tool> =
@@ -119,12 +134,12 @@ class AssistantToolsDeviceTest {
             screenshot(if (night) "settings-dark-large" else "settings-light")
             for (id in CREATIVE_TEXT_LIBRARY_IDS) toggle(id, false)
             assertFalse(manifest(current(), runtime).any { it.name == GENERATE_TEXT_TOOL_NAME })
-            val disabled = manifest(current(), runtime).query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)
-            assertFalse(disabled["creative_text"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
+            val disabled = manifest(current(), runtime).query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("section", "libraries") })
+            assertTrue(disabled["libraries"]!!.jsonArray.all { !it.jsonObject["enabled"]!!.jsonPrimitive.boolean })
             for (id in CREATIVE_TEXT_LIBRARY_IDS) {
                 toggle(id, true)
                 val tools = manifest(current(), runtime)
-                val contract = tools.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)["creative_text"]!!.jsonObject["contract"]!!.jsonObject
+                val contract = tools.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", GENERATE_TEXT_TOOL_NAME); put("section", "usage") })["usage"]!!.jsonObject
                 assertEquals(setOf(id), contract["libraries"]!!.jsonObject.keys)
                 assertTrue(contract["libraries"]!!.jsonObject[id]!!.jsonObject["description"]!!.jsonPrimitive.content.isNotBlank())
                 val persisted = withTimeout(10000) { store.settingsFlowRaw.first { settings ->
@@ -144,19 +159,20 @@ class AssistantToolsDeviceTest {
         assertEquals(original.assistants, store.settingsFlow.value.assistants.filterNot { it.id == fixture.id })
     }
 
-    @Test fun nativeToolsExposeDescriptionsGenerateAndRefreshWithoutProviderCalls() = runBlocking {
+    @Test fun nativeToolsExposeDescriptionsGenerateAndExpireCatalogsWithoutProviderCalls() = runBlocking {
         val runtime = TextGenerationRuntime(context)
         val tools = manifest(current(), runtime)
         assertEquals(4, tools.count { it.name in CAPABILITY_QUERY_TOOL_NAMES })
         val queries = buildList {
             for (name in CAPABILITY_QUERY_TOOL_NAMES) {
                 val tool = tools.single { it.name == name }
-                val result = tools.query(name)
-                result["tools"]!!.jsonArray.forEach { assertTrue(it.jsonObject["description"]!!.jsonPrimitive.content.isNotBlank()) }
-                add(UIMessagePart.Tool(name, name, "{}", tool.execute(buildJsonObject {})))
+                val args = buildJsonObject { put("section", if (name == ENTERTAINMENT_CAPABILITIES_TOOL_NAME) "libraries" else "tools") }
+                val result = tools.query(name, args)
+                if (name != ENTERTAINMENT_CAPABILITIES_TOOL_NAME) result["tools"]!!.jsonArray.forEach { assertTrue(it.jsonObject["description"]!!.jsonPrimitive.content.isNotBlank()) }
+                add(UIMessagePart.Tool(name, name, args.toString(), tool.execute(args)))
             }
         }
-        val contract = tools.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME)["creative_text"]!!.jsonObject["contract"]!!.jsonObject
+        val contract = tools.query(ENTERTAINMENT_CAPABILITIES_TOOL_NAME, buildJsonObject { put("tool", GENERATE_TEXT_TOOL_NAME); put("section", "usage") })["usage"]!!.jsonObject
         assertEquals(listOf("tool", "description", "libraries", "other"), contract.keys.toList())
         for (id in CREATIVE_TEXT_LIBRARY_IDS) {
             val arguments = buildJsonObject {
@@ -176,9 +192,10 @@ class AssistantToolsDeviceTest {
             .filter { it.name in CURRENT_CAPABILITY_TOOL_NAMES })
         val refreshed = current.single().getTools().single { it.toolName == ENTERTAINMENT_CAPABILITIES_TOOL_NAME }
         val payload = Json.parseToJsonElement((refreshed.output.single() as UIMessagePart.Text).text).jsonObject
-        assertFalse(payload["creative_text"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
+        assertEquals("query_again", payload["status"]!!.jsonPrimitive.content)
+        assertFalse("creative_text" in payload)
         assertTrue(Json.parseToJsonElement((queries.single { it.toolName == ENTERTAINMENT_CAPABILITIES_TOOL_NAME }.output.single() as UIMessagePart.Text).text)
-            .jsonObject["creative_text"]!!.jsonObject["enabled"]!!.jsonPrimitive.boolean)
+            .jsonObject["libraries"]!!.jsonArray.any { it.jsonObject["enabled"]!!.jsonPrimitive.boolean })
         File(context.filesDir, "assistant-tools").apply { mkdirs() }.resolve("contracts.json").writeText(contract.toString())
     }
 }

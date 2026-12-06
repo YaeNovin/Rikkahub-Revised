@@ -126,7 +126,8 @@ class LocalFontStylesTest {
         assertEquals("2.000", fonts.first().jsonObject["version"]!!.jsonPrimitive.content)
         assertTrue(fonts.first().jsonObject["description"]!!.jsonPrimitive.content.contains("Latin"))
         assertFalse("styles" in contract)
-        assertTrue(query.systemPrompt(Model(), emptyList()).contains("never global settings"))
+        assertEquals("", query.systemPrompt(Model(), emptyList()))
+        assertTrue(data["renderers"]!!.jsonArray.single().jsonObject["notes"]!!.jsonPrimitive.content.contains("never global settings"))
         assertTrue(runCatching { parseRenderRequest(buildJsonObject { put("renderer", "inline_font"); put("source", "```html\n<span data-font='mono'>literal</span>\n```") }) }.isFailure)
     }
 

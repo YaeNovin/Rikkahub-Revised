@@ -9,6 +9,22 @@ import java.io.File
 class LocalFontRegistryTest {
     private val assets = File("src/main/assets")
 
+    @Test fun `model font contracts use only concrete ids without redundant display or unselectable fields`() {
+        val contract = LocalFontStyles.capabilities(LocalFontRegistry.bundled())
+        assertEquals("bundled_original_font", contract["glyph_source"]!!.jsonPrimitive.content)
+        contract["fonts"]!!.jsonArray.forEach { item ->
+            val font = item.jsonObject
+            assertFalse(font.keys.any { it in setOf("name", "weights", "availability", "glyph_source") })
+            val style = LocalFontStyle.entries.single { it.id == font["id"]!!.jsonPrimitive.content }
+            assertEquals(style, LocalFontRegistry.bundled().resolve(font["id"]!!.jsonPrimitive.content))
+            assertEquals(style.description, font["description"]!!.jsonPrimitive.content)
+            assertEquals(style.shapingLocale, font["shaping_locale"]!!.jsonPrimitive.content)
+            assertEquals(style.languageScope != "unrestricted", font["lang_required"]!!.jsonPrimitive.boolean)
+            assertTrue(font["limitations"]!!.jsonArray.isNotEmpty())
+            assertTrue(font["example"]!!.jsonPrimitive.content.contains("data-font=\"${style.id}\""))
+        }
+    }
+
     @Test fun `generated catalog matches canonical metadata including chosen Chinese Regular files`() {
         val data = Json.parseToJsonElement(assets.resolve("html/renderers/local-fonts-manifest.json").readText()).jsonObject
         val fonts = data["fonts"]!!.jsonArray
