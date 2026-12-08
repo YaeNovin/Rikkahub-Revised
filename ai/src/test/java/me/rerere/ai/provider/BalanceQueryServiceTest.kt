@@ -60,7 +60,7 @@ class BalanceQueryServiceTest {
             val setting = ProviderSetting.OpenAI(baseUrl = "https://api.deepseek.com/v1", apiKey = "fixture",
                 balanceOption = BalanceOption(apiPath = "/user/balance", resultPath = "balance_infos[0].total_balance"))
             assertEquals("5 USD", service.query(setting))
-            assertEquals("7", service.query(setting.copy(balanceOption = setting.balanceOption.copy(apiPath = "/mine", resultPath = "custom"))))
+            assertEquals("7", service.query(setting.copy(balanceOption = setting.balanceOption.copy(queryType = BalanceQueryType.CUSTOM, apiPath = "/mine", resultPath = "custom"))))
             assertEquals(listOf("/user/balance", "/v1/mine"), paths)
         } finally { client.dispatcher.executorService.shutdownNow(); client.connectionPool.evictAll() }
     }
@@ -155,5 +155,62 @@ class BalanceQueryServiceTest {
             java.util.Locale.setDefault(java.util.Locale.FRANCE)
             assertEquals("1.2345", formatBalanceQuery(BalanceQueryType.CUSTOM, obj("""{"balance":1.2345}"""), "fixture.test", BalanceOption(resultPath = "balance")))
         } finally { java.util.Locale.setDefault(previous) }
+    }
+
+    @Test fun `model official templates are removed from selection but old serialized values remain readable`() {
+        val vendors = listOf(BalanceQueryType.DEEPSEEK, BalanceQueryType.MOONSHOT, BalanceQueryType.STEPFUN, BalanceQueryType.MIMO)
+        for (vendor in vendors) {
+            assertFalse(vendor in selectableBalanceQueries)
+            assertEquals(BalanceQueryType.AUTO, Json.decodeFromString<BalanceOption>("""{"queryType":"${vendor.name}"}""").queryType.balanceQuerySelection())
+        }
+        assertTrue(BalanceQueryType.CUSTOM in selectableBalanceQueries)
+        assertTrue(BalanceQueryType.NEWAPI_ACCOUNT in selectableBalanceQueries)
+        assertTrue(BalanceQueryType.OPENROUTER in selectableBalanceQueries)
+    }
+
+    @Test fun `Kimi automatic wallet follows domestic and international URLs despite stale manual vendor settings`() = runBlocking {
+        val sent = mutableListOf<Request>()
+        val client = client { request ->
+            sent += request
+            assertEquals("/v1/users/me/balance", request.url.encodedPath)
+            assertEquals("GET", request.method)
+            assertEquals("Bearer configured-key", request.header("Authorization"))
+            200 to """{"code":0,"status":true,"data":{"available_balance":49.58894,"voucher_balance":46.58893,"cash_balance":3.00001}}"""
+        }
+        try {
+            val service = BalanceQueryService(client)
+            val option = BalanceOption(queryType = BalanceQueryType.DEEPSEEK, method = "POST", apiPath = "/old",
+                resultPath = "absent", requestBody = "broken-json")
+            val a = ProviderSetting.Google(name = "Arbitrary name", baseUrl = "https://api.moonshot.cn/v1beta", apiKey = "configured-key",
+                gatewayType = GatewayType.SUB2API, balanceOption = option)
+            assertEquals("49.58894 CNY", service.query(a))
+            assertEquals("49.58894 USD", service.query(a.copy(baseUrl = "https://api.moonshot.ai/v1")))
+            assertEquals(listOf("api.moonshot.cn", "api.moonshot.ai"), sent.map { it.url.host })
+        } finally { client.dispatcher.executorService.shutdownNow(); client.connectionPool.evictAll() }
+    }
+
+    @Test fun `automatic official selection honors balance override URL and does not mutate provider settings`() = runBlocking {
+        val client = client { request ->
+            assertEquals("api.moonshot.ai", request.url.host)
+            assertEquals("/v1/users/me/balance", request.url.encodedPath)
+            assertEquals("Bearer query-key", request.header("Authorization"))
+            200 to """{"data":{"available_balance":5}}"""
+        }
+        try {
+            val setting = ProviderSetting.Claude(baseUrl = "https://chat.test/v1", apiKey = "chat-key",
+                balanceOption = BalanceOption(baseUrl = "https://api.moonshot.ai/v1", apiKey = "query-key"))
+            val before = setting.toString()
+            assertEquals("5 USD", BalanceQueryService(client).query(setting))
+            assertEquals(before, setting.toString())
+        } finally { client.dispatcher.executorService.shutdownNow(); client.connectionPool.evictAll() }
+    }
+
+    @Test fun `regional units match exact normalized official hosts without using generic TLD guesses`() {
+        val body = obj("""{"data":{"available_balance":3,"totalBalance":4}}""")
+        assertEquals("3 CNY", formatBalanceQuery(BalanceQueryType.MOONSHOT, body, "API.MOONSHOT.CN.", BalanceOption()))
+        assertEquals("3 USD", formatBalanceQuery(BalanceQueryType.MOONSHOT, body, "api.moonshot.ai", BalanceOption()))
+        assertEquals("4 credits", formatBalanceQuery(BalanceQueryType.SILICONFLOW, body, "proxy.cn", BalanceOption(unit = "credits")))
+        assertNull(detectBalanceQueryType("api.kimi.com")) // Kimi Code is a separate service, not a Moonshot wallet.
+        assertNull(detectBalanceQueryType("api.moonshot.cn.evil.test"))
     }
 }

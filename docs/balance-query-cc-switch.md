@@ -8,12 +8,16 @@
 
 | 方式 | 使用情景 |
 | --- | --- |
-| 自动识别 / 原有配置 | 官方域名模板、Sub2API / NewAPI / OneAPI；保留用户自定义的旧路径与表达式 |
-| 官方钱包模板 | DeepSeek、SiliconFlow、OpenRouter、Moonshot、StepFun、Novita AI、MiMo 按量账户 |
+| 自动识别 / 原有配置 | 按 Base URL 匹配官方模型供应商钱包、聚合平台及 Sub2API / NewAPI / OneAPI |
+| 聚合平台钱包模板 | SiliconFlow、OpenRouter、Novita AI；保留手动选择，以便兼容代理地址 |
 | NewAPI / OneAPI 账户令牌 | 查询控制台账户 quota；需账户访问令牌及用户 ID，与推理 API Key 不同 |
 | 自定义请求 | 私有部署、非标准认证、POST JSON、其他公开余额接口 |
 
-自动识别按实际 host 匹配，不使用模型名、供应商显示名称或 URL 路径内的关键词。已有默认官方余额配置按模板解释，用户改过的路径或表达式优先作为自定义请求，显式选择模板可覆盖它。手动选择的网关保持固定接口优先；选择自定义请求可绕过固定网关接口。
+自动识别按实际 host 匹配，不使用模型名、供应商显示名称或 URL 路径内的关键词。DeepSeek、Kimi / Moonshot、StepFun、MiMo 的官方选项已从下拉框移除，自动模式会显示已匹配的供应商，并隐藏无需配置的路径、请求方法、表达式等字段。旧备份中的这四种枚举值仍可读取，使用及编辑时按自动模式处理。
+
+自动模式识别到上述官方模型供应商后，其固定接口优先于遗留路径、表达式和网关类型，避免切换供应商后继续请求旧接口。其他地址保留已有自定义请求与网关的优先级。确需覆盖官方接口时，显式选择「自定义请求」。
+
+查询 Base URL 留空时匹配供应商 Base URL；单独填写时匹配查询地址，使用查询密钥，不更改聊天连接。仍需开启余额查询开关；本次没有增加后台定时轮询。
 
 ## 已实现的官方格式
 
@@ -22,12 +26,25 @@
 | DeepSeek | `/user/balance` | 各币种 total_balance；存在有余额的钱包时隐藏空钱包 |
 | SiliconFlow | `/v1/user/info` | totalBalance；国内 CNY / 国际 USD |
 | OpenRouter | `/api/v1/credits` | total_credits - total_usage，不把密钥消费上限当账户余额 |
-| Moonshot | `/v1/users/me/balance` | available_balance |
+| Kimi / Moonshot 开放平台 | `/v1/users/me/balance` | available_balance；国内 CNY / 国际 USD |
 | StepFun | `/v1/accounts` | balance，CNY |
 | Novita AI | `/v3/user/balance` | availableBalance / 10000，USD |
 | MiMo 按量 | `/v1/platform/balance` | total_available - frozen_balance，保留返回币种 |
 
 零或负余额不等于密钥失效；缺少有效金额、业务失败或未知结构不会伪造为 0。此处没有实现 CLI OAuth 官方订阅额度，也没有把 Coding Plan 与钱包余额混为一谈。未提供余额接口的供应商，需要由站点开放接口或配置其支持的查询方式，无法仅凭聊天 API Key 保证查询成功。
+
+### 自动匹配的模型官方地址
+
+| 模型供应商 | 精确匹配的主机名 |
+| --- | --- |
+| DeepSeek | `api.deepseek.com` |
+| Kimi / Moonshot | `api.moonshot.cn`、`api.moonshot.ai` |
+| StepFun | `api.stepfun.com`、`api.stepfun.ai` |
+| MiMo | `api.xiaomimimo.com` |
+
+主机名匹配会统一大小写和末尾点；Base URL 是否带 `/v1` 不影响官方接口选择。不会匹配 `api.moonshot.cn.example.com` 或路径中的官方域名文字。
+
+Kimi 国内与国际平台的账户、密钥独立，使用与地址对应的密钥。`api.kimi.com` 的 Kimi Code 不归入 Moonshot 钱包；套餐额度与预付费余额不能合并解释。MiniMax、智谱等本轮未获得可据以实现的公开钱包 API 说明，暂不根据第三方控制台接口或订阅额度接口猜测金额。
 
 ## 查询凭据与自定义请求
 
@@ -47,6 +64,12 @@ NewAPI 密钥额度接口仅在 HTTP 404 / 405 时回退 OneAPI Billing。公共
 设置页「测试余额查询」使用当前尚未保存的编辑值，并显示结果或分类错误。供应商上的余额文字可点击刷新；临时失败时标注上次成功值与「刷新失败」，鉴权失败仍显示错误，不将旧值冒充新结果。配置、查询账户或地址变化会隔离缓存。
 
 ## 参考与验证
+
+本轮通过 AnySearch、Tavily 交叉检索，核对 [Kimi 国内余额接口](https://platform.moonshot.cn/docs/api/balance.md)、[国际余额接口](https://platform.moonshot.ai/docs/api/balance.md)、[DeepSeek 余额接口](https://api-docs.deepseek.com/api/get-user-balance)、[StepFun 账户接口](https://platform.stepfun.com/docs/zh/api-reference/accounts/get)、[MiMo 余额接口](https://mimo.mi.com/docs/zh-CN/api/asset/balance-get)。OpenRouter 的 [Credits 接口](https://openrouter.ai/docs/api/api-reference/credits/get-credits) 要求管理密钥，可在独立查询密钥处填写，不应假定任意推理密钥都能查询账户余额。
+
+本轮自动匹配改动的本机验证：AI 665、app 1,584，共 2,249 项通过，同时完成设置页的 Kotlin 编译。新增覆盖下拉选项过滤、旧枚举反序列化、Kimi 双地区币种、旧请求与网关残留覆盖、独立查询连接及假冒主机名边界。日志：`build/reports/qa-build/20261208-140701/attempt-1.log`。本轮未新增真机验证，也未调用真实官方账户。
+
+以下为此前 CC Switch 扩展的验证记录：
 
 通过 AnySearch 与 Tavily 交叉检索并阅读 [CC Switch 用量查询文档](https://github.com/farion1231/cc-switch/blob/main/docs/user-manual/zh/2-providers/2.5-usage-query.md)、[官方余额服务](https://github.com/farion1231/cc-switch/blob/main/src-tauri/src/services/balance.rs)、[域名路由](https://github.com/farion1231/cc-switch/blob/main/src/config/balanceProviders.ts)。核对的余额服务源码 blob 为 `400d6c88df15c31bcf8cbcb39193c48861e029d8`。实现使用项目自身 Kotlin、HTTP 与表达式模块。
 

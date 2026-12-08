@@ -21,7 +21,7 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
         val option = setting.balanceOption
         val effective = setting.withBalanceConnection(option)
         val base = checkedBalanceUrl(effective.gatewayBaseUrl())
-        val configured = option.queryType
+        val configured = option.queryType.balanceQuerySelection()
         val automatic = detectBalanceQueryType(base.host)
         val legacyPreset = when (automatic) {
             BalanceQueryType.DEEPSEEK -> option.apiPath == "/user/balance" && option.resultPath == "balance_infos[0].total_balance"
@@ -32,12 +32,14 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
         }
         val hasCustomRequest = (!legacyPreset && (option.apiPath != "/credits" || option.resultPath != "data.total_usage")) ||
             option.method != "GET" || option.headers.isNotEmpty() || option.requestBody != "{}"
-        if (configured == BalanceQueryType.AUTO && effective.gatewayType !in setOf(GatewayType.AUTO, GatewayType.GENERIC)) {
+        if (configured == BalanceQueryType.AUTO && automatic?.isModelProviderBalance() != true && effective.gatewayType !in setOf(GatewayType.AUTO, GatewayType.GENERIC)) {
             gateways.fixedBalance(effective)?.let { return@withContext it }
         }
-        // Existing non-default expressions are intentional and remain usable on every protocol.
+        // AUTO follows official model-provider URLs; explicit CUSTOM keeps manual requests available.
+        // Non-standard legacy requests on other endpoints retain their previous behavior.
         val type = if (configured == BalanceQueryType.AUTO) {
-            if (hasCustomRequest) BalanceQueryType.CUSTOM else automatic ?: BalanceQueryType.AUTO
+            if (automatic?.isModelProviderBalance() == true) automatic
+            else if (hasCustomRequest) BalanceQueryType.CUSTOM else automatic ?: BalanceQueryType.AUTO
         } else configured
         if (type == BalanceQueryType.AUTO) {
             gateways.fixedBalance(effective)?.let { return@withContext it }
@@ -154,6 +156,7 @@ internal fun formatBalanceQuery(type: BalanceQueryType, body: JsonObject, host: 
         ?.takeIf { it.precision() <= 100 && kotlin.math.abs(it.scale().toLong()) <= 100 } ?: error("余额响应缺少有效的 $key 字段")
     fun show(value: BigDecimal, unit: String) = value.setScale(6, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + if (unit.isBlank()) "" else " $unit"
     val data = body["data"] as? JsonObject ?: body
+    val normalizedHost = host.lowercase().trimEnd('.')
     return when (type) {
         BalanceQueryType.DEEPSEEK, BalanceQueryType.MIMO -> {
             val rows = (body["balance_infos"] as? JsonArray)?.map { item ->
@@ -163,9 +166,13 @@ internal fun formatBalanceQuery(type: BalanceQueryType, body: JsonObject, host: 
             }?.takeIf { it.isNotEmpty() } ?: error("余额响应未提供钱包")
             rows.filter { it.first > BigDecimal.ZERO || rows.none { r -> r.first > BigDecimal.ZERO } }.joinToString(" · ") { show(it.first, it.second) }
         }
-        BalanceQueryType.SILICONFLOW -> show(data.amount("totalBalance"), if (host.endsWith(".cn")) "CNY" else if (host.endsWith(".com")) "USD" else option.unit)
+        BalanceQueryType.SILICONFLOW -> show(data.amount("totalBalance"), when (normalizedHost) {
+            "api.siliconflow.cn" -> "CNY"; "api.siliconflow.com" -> "USD"; else -> option.unit
+        })
         BalanceQueryType.OPENROUTER -> show(data.amount("total_credits") - data.amount("total_usage"), "USD")
-        BalanceQueryType.MOONSHOT -> show(data.amount("available_balance"), if (host.endsWith(".cn")) "CNY" else if (host.endsWith(".ai")) "USD" else option.unit)
+        BalanceQueryType.MOONSHOT -> show(data.amount("available_balance"), when (normalizedHost) {
+            "api.moonshot.cn" -> "CNY"; "api.moonshot.ai" -> "USD"; else -> option.unit
+        })
         BalanceQueryType.STEPFUN -> show(body.amount("balance"), "CNY")
         BalanceQueryType.NOVITA -> show(body.amount("availableBalance").divide(BigDecimal(10000)), "USD")
         BalanceQueryType.NEWAPI_ACCOUNT -> {

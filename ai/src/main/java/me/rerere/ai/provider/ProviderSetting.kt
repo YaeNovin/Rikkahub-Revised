@@ -12,6 +12,15 @@ enum class GatewayType { AUTO, GENERIC, SUB2API, NEWAPI, ONEAPI }
 @Serializable
 enum class BalanceQueryType { AUTO, CUSTOM, NEWAPI_ACCOUNT, DEEPSEEK, SILICONFLOW, OPENROUTER, MOONSHOT, STEPFUN, NOVITA, MIMO }
 
+/** Retain serialized vendor values for old backups, but vendor wallets are selected by URL. */
+fun BalanceQueryType.isModelProviderBalance(): Boolean = this in setOf(
+    BalanceQueryType.DEEPSEEK, BalanceQueryType.MOONSHOT, BalanceQueryType.STEPFUN, BalanceQueryType.MIMO,
+)
+
+fun BalanceQueryType.balanceQuerySelection(): BalanceQueryType = if (isModelProviderBalance()) BalanceQueryType.AUTO else this
+
+val selectableBalanceQueries: List<BalanceQueryType> = BalanceQueryType.entries.filterNot { it.isModelProviderBalance() }
+
 @Serializable
 data class BalanceOption(
     val enabled: Boolean = false, // 是否开启余额获取功能
