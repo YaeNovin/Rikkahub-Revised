@@ -8,7 +8,7 @@ if __name__ == '__main__':
     harness.TEST_PACKAGE = harness.PACKAGE + '.test'
     harness.TEST_CLASSES = 'me.rerere.rikkahub.EntertainmentDeviceTest'
     harness.EVIDENCE_DIRS = ('files/entertainment',)
-    harness.EXPECTED_TESTS = 4
+    harness.EXPECTED_TESTS = 6
     harness.TEST_DESCRIPTION = 'Checking native time/pillars, QuickJS calculators, assistant gates and themed offline cards/fullscreen'
     if '--output' not in sys.argv:
         sys.argv += ['--output', str(Path(__file__).resolve().parents[1] / 'build/entertainment-runtime/device')]

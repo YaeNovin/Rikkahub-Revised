@@ -3,6 +3,7 @@ package me.rerere.rikkahub
 import android.annotation.SuppressLint
 import android.os.SystemClock
 import android.webkit.*
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -93,6 +95,91 @@ class EntertainmentDeviceTest {
         out.resolve("native-calculations.json").writeText(results.toString(2))
     }
 
+    @Test fun baziFoundationOptionsBoundariesAndProviderRestoration()=runBlocking {
+        val runtime=EntertainmentRuntime(context)
+        val pillarsBefore=com.tyme.lunar.LunarHour.provider
+        val onsetBefore=com.tyme.eightchar.ChildLimit.provider
+        val rows=JSONArray()
+        for(method in baziOnsetMethods)for(boundary in listOf("zi23","midnight")) {
+            val source=BAZI_EXAMPLE.replace("\"version\":1","\"version\":1,\"compareOnset\":true,\"onsetMethod\":\"$method\"")
+                .replace("\"dayBoundary\":\"zi23\"","\"dayBoundary\":\"$boundary\"")
+            val start=SystemClock.elapsedRealtime();val result=runtime.calculate(compileEntertainmentSpec("bazi",source))
+            assertEquals("bazi-fixed08-v2",result["rulesetId"]!!.jsonPrimitive.content)
+            assertEquals(method,result["onset"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+            assertEquals(4,result["onsetComparison"]!!.jsonArray.size)
+            assertEquals(12,result["monthly"]!!.jsonArray.size)
+            assertEquals(3,result["minor"]!!.jsonArray.size)
+            assertTrue(result["relations"]!!.jsonArray.isNotEmpty())
+            assertTrue(result["elements"]!!.jsonObject.values.all {it.jsonObject.keys==setOf("木","火","土","金","水")})
+            rows.put(JSONObject().put("method",method).put("boundary",boundary).put("ms",SystemClock.elapsedRealtime()-start).put("result",JSONObject(result.toString())))
+        }
+        for((time,year)in listOf("2024-02-04T16:27:06" to "癸卯","2024-02-04T16:27:07" to "甲辰","2024-02-04T16:27:08" to "甲辰")) {
+            val result=runtime.calculate(compileEntertainmentSpec("bazi","""{"version":1,"localTime":"$time","timeZone":"+08:00"}"""))
+            assertEquals(year,result["pillars"]!!.jsonArray[0].jsonObject["value"]!!.jsonPrimitive.content)
+            rows.put(JSONObject().put("time",time).put("result",JSONObject(result.toString())))
+        }
+        assertSame(pillarsBefore,com.tyme.lunar.LunarHour.provider);assertSame(onsetBefore,com.tyme.eightchar.ChildLimit.provider)
+        out.resolve("bazi-foundation-calculations.json").writeText(rows.toString(2))
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Test fun baziFullscreenRelationsRespondToAndroidTouchAndStayReadable() {
+        val rows=JSONArray()
+        for(dark in listOf(false,true)) {
+            val source=BAZI_EXAMPLE.replace("\"version\":1","\"version\":1,\"compareOnset\":true")
+            val html=prepareFullscreenPreviewHtml(buildEntertainmentRendererHtml("bazi",source,if(dark)darkColorScheme() else lightColorScheme(),1.4f))
+            lateinit var view:WebView;var created=false
+            val external=java.util.Collections.synchronizedList(mutableListOf<String>())
+            val internalUris=java.util.Collections.synchronizedList(mutableListOf<String>())
+            compose.runOnUiThread {host.setContent {
+                key(dark){AndroidView(modifier=Modifier.fillMaxSize().safeDrawingPadding(),onRelease={it.destroy()},factory={ctx->WebView(ctx).apply {
+                    settings.javaScriptEnabled=true;settings.blockNetworkLoads=true;settings.allowFileAccess=false;settings.allowContentAccess=false
+                    webViewClient=object:WebViewClient(){override fun shouldInterceptRequest(v:WebView,r:WebResourceRequest):WebResourceResponse? {
+                        if(r.url.host!="rikkahub.local") {
+                            if(r.url.scheme in setOf("http","https")) external+=r.url.toString()
+                            else internalUris+=r.url.scheme+":"+r.url.host
+                        }
+                        return WebViewLocalAssets.intercept(ctx,r.url)
+                    }}
+                    view=this;created=true;loadDataWithBaseURL("https://rikkahub.local",html,"text/html","UTF-8",null)
+                }})}
+            }}
+            compose.waitUntil(15000){created};ready(view)
+            js(view,"document.querySelector('[data-bazi-section=relations]').open=true;document.querySelector('[data-bazi-section=relations] button').scrollIntoView({block:'center'});true")
+            Thread.sleep(250)
+            fun tapRelation() {
+                val coordinates=Json.parseToJsonElement(Json.parseToJsonElement(js(view,"JSON.stringify((()=>{const b=document.querySelector('[data-bazi-section=relations] button').getBoundingClientRect();return {x:(b.left+b.width/2)*document.documentElement.clientWidth/innerWidth,y:b.top+b.height/2,width:innerWidth}})())")).jsonPrimitive.content).jsonObject
+                val ratio=view.width/coordinates["width"]!!.jsonPrimitive.double
+                val x=(coordinates["x"]!!.jsonPrimitive.double*ratio).toFloat();val y=(coordinates["y"]!!.jsonPrimitive.double*ratio).toFloat()
+                assertTrue(x>0&&x<view.width&&y>0&&y<view.height)
+                instrumentation.runOnMainSync {
+                    val now=SystemClock.uptimeMillis()
+                    MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,x,y,0).also {view.dispatchTouchEvent(it);it.recycle()}
+                    MotionEvent.obtain(now,now+80,MotionEvent.ACTION_UP,x,y,0).also {view.dispatchTouchEvent(it);it.recycle()}
+                }
+                Thread.sleep(250)
+            }
+            tapRelation()
+            assertEquals("true",js(view,"document.querySelector('[data-bazi-section=relations] button').getAttribute('aria-pressed')==='true'"))
+            assertEquals("8",js(view,"document.querySelectorAll('.pillars .is-related').length"))
+            capture("bazi-relations-touch-$dark")
+            Thread.sleep(500);tapRelation();assertEquals("0",js(view,"document.querySelectorAll('.pillars .is-related').length"))
+            js(view,"document.querySelectorAll('details').forEach(x=>x.open=true);true")
+            assertEquals("12",js(view,"document.querySelectorAll('[data-bazi-section=monthly] tbody tr').length"))
+            assertEquals("3",js(view,"document.querySelectorAll('[data-bazi-section=minor] tbody tr').length"))
+            assertEquals("4",js(view,"document.querySelectorAll('[data-bazi-section=comparison] tbody tr').length"))
+            assertEquals("true",js(view,"document.documentElement.scrollWidth<=innerWidth+1"))
+            for(i in 0..5){instrumentation.runOnMainSync {view.flingScroll(0,if(i%2==0)12000 else -12000)};Thread.sleep(180)}
+            assertEquals("\"ready\"",js(view,"window.__rikkaRenderStatus"))
+            js(view,"document.querySelector('[data-bazi-section=terms]').scrollIntoView();true");Thread.sleep(200)
+            capture("bazi-terms-fullscreen-$dark")
+            out.resolve("bazi-request-probe-$dark.json").writeText(JSONObject().put("externalHttp",JSONArray(external)).put("nonHttpSchemes",JSONArray(internalUris)).toString(2))
+            assertTrue("Unexpected external HTTP requests: $external",external.isEmpty())
+            rows.put(JSONObject().put("dark",dark).put("scale",1.4).put("nativeTouch",true).put("externalRequests",external.size))
+        }
+        out.resolve("bazi-foundation-touch.json").writeText(rows.toString(2))
+    }
+
     @Test fun assistantSwitchesPersistAndGateEachCalculator()=runBlocking {
         val store:SettingsStore=host.get();val original=withTimeout(15000){store.settingsFlow.first {!it.init}}
         val fixture=Assistant(name="Synthetic entertainment QA",localTools=emptyList())
@@ -118,8 +205,8 @@ class EntertainmentDeviceTest {
                     .withEntertainmentTool(true,current.entertainmentTools.enabledKinds()){error("Discovery must not calculate")}
                     .withSessionCapabilitiesTool(current)
                 val manifest=Json.parseToJsonElement((tools.single {it.name==ENTERTAINMENT_CAPABILITIES_TOOL_NAME}
-                    .execute(buildJsonObject {}).single() as me.rerere.ai.ui.UIMessagePart.Text).text).jsonObject
-                val entry=manifest["calculators"]!!.jsonObject["libraries"]!!.jsonArray.map {it.jsonObject}.single {it["id"]!!.jsonPrimitive.content==kind}
+                    .execute(buildJsonObject {put("section","calculators")}).single() as me.rerere.ai.ui.UIMessagePart.Text).text).jsonObject
+                val entry=manifest["calculators"]!!.jsonArray.map {it.jsonObject}.single {it["id"]!!.jsonPrimitive.content==kind}
                 assertFalse(entry["enabled"]!!.jsonPrimitive.boolean);assertFalse("parameters" in entry)
                 toggle.assertIsOff();toggle.performClick()
                 compose.waitUntil(10000){toggle.fetchSemanticsNode().config[SemanticsProperties.ToggleableState]==ToggleableState.On}

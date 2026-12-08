@@ -13,6 +13,7 @@ async function main(){
    if(!p.startsWith(root+path.sep)||!fs.existsSync(p))return route.fulfill({status:404,body:'missing'});
    requests.push(u.pathname);return route.fulfill({contentType:p.endsWith('.html')?'text/html':'text/javascript',body:fs.readFileSync(p)});
   });
+  await context.setOffline(true);
   const page=await context.newPage();await page.goto('https://rikkahub.local/'+file);
   await page.waitForFunction(()=>['ready','error'].includes(window.__rikkaRenderStatus));
   assert.equal(await page.evaluate(()=>window.__rikkaRenderStatus),'ready',await page.locator('#render-error').textContent());
@@ -23,6 +24,19 @@ async function main(){
   function luminance(s){const v=s.match(/\d+/g).slice(0,3).map(x=>{const n=Number(x)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722;}
   const a=luminance(stats.fg),b=luminance(stats.bg),contrast=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);assert(contrast>=4.5);
   const before=await page.locator('#renderer').evaluate(n=>n.scrollHeight);await page.locator('details summary').first().click();const after=await page.locator('#renderer').evaluate(n=>n.scrollHeight);assert.notEqual(before,after);
+  if(kind==='bazi'){
+   assert.equal(await page.locator('.bazi-pillar-details section').count(),4);
+   const relation=page.locator('[data-bazi-section="relations"]');await relation.locator('summary').click();
+   const button=relation.getByRole('button').first();await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('.pillars .is-related').count(),8);await button.click();assert.equal(await page.locator('.pillars .is-related').count(),0);
+   for(const section of ['minor','monthly','terms'])await page.locator(`[data-bazi-section="${section}"] summary`).click();
+   assert.equal(await page.locator('[data-bazi-section="monthly"] tbody tr').count(),12);
+   assert.equal(await page.locator('[data-bazi-section="minor"] tbody tr').count(),3);
+   const compared=file.includes('compare');assert.equal(await page.locator('[data-bazi-section="comparison"]').count(),compared?1:0);
+   if(compared){await page.locator('[data-bazi-section="comparison"] summary').click();assert.equal(await page.locator('[data-bazi-section="comparison"] tbody tr').count(),4);}
+   assert.equal(await page.locator('th:not([scope="col"])').count(),0);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
   if(kind==='astrology'){
    assert.equal(await page.locator('.science-controls').isVisible(),false);
    assert.equal(await page.locator('.science-scene > svg').evaluate(n=>/NaN|Infinity/.test(n.outerHTML)),false);

@@ -105,6 +105,8 @@ class EntertainmentRenderingTest {
             assertEquals(s.id!="astrology",previewUsesNativeZoom(html))
             assertTrue(prepareFullscreenPreviewHtml(html).contains("data-scientific-fullscreen"))
             File(out,"${s.id}-$dark-$scale.html").writeText(html)
+            if(s.id=="bazi") File(out,"bazi-compare-$dark-$scale.html").writeText(
+                buildEntertainmentRendererHtml("bazi",s.example.replace("\"version\":1","\"version\":1,\"compareOnset\":true"),if(dark) darkColorScheme() else lightColorScheme(),scale))
         }
         val escaped=buildEntertainmentRendererHtml("zodiac_daily",ZODIAC_EXAMPLE.replace("\"version\":1","\"title\":\"</script><img src=x>\",\"version\":1"),lightColorScheme())
         assertFalse(escaped.contains("</script><img src=x>"))
