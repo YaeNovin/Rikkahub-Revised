@@ -76,3 +76,25 @@ Interactions 暂不提供 GenerateContent 的搜索时间范围、text/x.enum、
 - 安装包：`app/build/outputs/apk/qa/app-universal-qa.apk`，107,057,842 字节。
 - SHA-256：`80276f39a47695bfadc95b48a8a46c14693b6f2565bdc517199fa84b493d9d0e`。
 - 完整验证数据：`build/reports/model-protocol-adaptation-20261118/verification.json`；构建日志：同目录 `build.log`。
+
+## 2026-12-08：Google 工具调用上下文配对
+
+使用 AnySearch、Tavily 交叉核对 Google 官方[函数调用文档](https://aistudio.google.com/docs/function-calling.md?generate-content=true)、[签名规则](https://aistudio.google.com/docs/thought-signatures.md?generate-content=true)与 [FunctionCall / FunctionResponse 定义](https://ai.google.dev/api/generate-content)。调用返回 ID 时，结果必须使用该 ID、相同工具名，且每个调用恰好对应一个结果；并行结果可以按 ID 匹配。原始签名必须保留在其原部件上。
+
+检查与修正：
+
+- 流式工具部件合并原先用后续元数据整份覆盖前一份，可能丢失 `functionCallId`、`thoughtSignature` 和本地来源标记。工具 Start / Delta 与消息合并现在按字段合并，保留早期关联字段，更新当前分片提供的字段。
+- 兼容端把调用名称、ID、参数分开发送时，后续分片继承已确认的 Google ID；并行调用按 ID 或唯一的未完成工具名归属。多个同名待完成调用的分片缺少 ID 时明确停止，避免把参数猜给最后一个工具。同一响应的一个 ID 对应不同工具名时也停止。
+- GenerateContent 的已执行工具本来就以同一部件同时生成 `functionCall` 和 `functionResponse`，历史按整条 UI 消息裁剪、摘要，不单独留下半个工具结果。能力目录精简与图片历史处理只复制输出，保留工具 ID 和元数据。本轮保留这条原子配对链路。
+- Interactions 历史回放不再发送尚未执行、没有结果的工具调用；原始本地记录和审批状态保留。已执行调用仍完整回放，保留原始步骤 ID 与签名。
+- 在自定义请求正文合并**之后**校验最终 GenerateContent `contents` / Interactions `input`：孤立结果、缺少结果、同批重复 ID、重复结果、错误工具名或不对应的 ID 均在本地阻止发送。非流式模型响应出现同批重复 ID 时，在分发本地执行之前拒绝该响应。
+- 旧版 Gemini 的无 ID 调用继续按名称、顺序和数量配对，不把客户端工具 ID 伪装成 Google ID；不同已完成批次的同名或相同 ID 不被误当作同一批并行调用。
+
+此修正针对应用可控制的请求链路，不重写模型签名或猜测丢失的调用 ID，也不自动重发失败的工具操作。无法恢复的损坏历史、自定义正文或上游异常分片会得到明确的本地错误。网关继续转换请求后的行为和不同版本服务端的额外约束，需要真实供应商日志核验。
+
+验证：AI 模块 **639 项**、应用模块 **1,582 项** JVM 测试通过，0 失败、0 错误、0 跳过，包含主代码及测试代码编译。覆盖流式拆分与 ID / 签名保留、同名并行工具、结果乱序、上下文裁剪、未完成审批、取消历史、无 ID 兼容、原始 Interactions 步骤、损坏自定义正文在普通/流式请求发送前拦截，以及非流式重复 ID 不进入本地执行。原有 Interactions 流式测试已改为等待合成结果后验证完整回放，未执行调用仅验证其仍保留在本地。
+
+命令：`python scripts/build_qa.py :ai:testDebugUnitTest :app:testDebugUnitTest --offline --max-attempts 1 --heap-mib 1536`。完整日志：`build/reports/qa-build/20261208-120641/attempt-1.log`。`git diff --check` 与本地文档链接检查通过。本轮使用合成数据和请求拦截器，没有真实供应商调用、真机安装或 GitHub 推送。
+
+
+2026-12-08 后续：增加 Gemini 工具历史错误的请求副本回退，并接入 NewAPI / OneAPI 固定额度接口和稳定会话提示。细节见[工具历史恢复](tool-history-recovery.md)、[网关适配](newapi-oneapi-gateway.md)及[本机与 USB 真机验证](gateway-context-verification-20261208.md)。

@@ -37,7 +37,9 @@
 
 入口为“助手设置 → 本地工具 → 文字转语音”；供应商与型号仍在“设置 → 语音服务”选择。两个页面均展示实际语音型号及其支持的可选参数。说明文字沿用所在表面的文字颜色。
 
-`text_to_speech` 的工具定义、注入 system prompt 的 JSON，以及实际请求序列化均使用同一份型号能力。契约版本为 2，`parameters` 与其他工具一样使用完整 JSON Schema：`type=object`、`properties`、`required`，并标记 `snapshot_scope=current_request`。每次生成绑定当前设置快照，避免旧的惰性工具长期保留另一型号的说明。`get_other_capabilities` 中的 `speech` 也来自该快照；工具不可调用、未选供应商或协议不匹配时不会报告为已启用。
+`text_to_speech` 的工具描述、参数 Schema 和实际请求序列化均使用同一份型号能力。契约版本为 2，`parameters` 与其他工具一样使用完整 JSON Schema：`type=object`、`properties`、`required`；型号、标记用法与回退规则通过工具描述中的 JSON 提供，标记 `snapshot_scope=current_request`。描述不重复包含参数 Schema、必填列表或可选列表，也不再向 OpenAI `instructions` / system 消息、Google `systemInstruction` / `system_instruction`、Claude `system` 追加第二份 TTS 契约。用户自己编写的系统提示词保持原样。
+
+每次生成绑定当前设置快照，避免旧的惰性工具长期保留另一型号的说明。`get_other_capabilities` 中的 `speech` 也来自该快照；工具不可调用、未选供应商或协议不匹配时不会报告为已启用。显式查询完整用法仍可返回完整契约，该返回仅在模型主动查询后产生。
 
 | 应用工具参数 | 含义及发送规则 |
 | --- | --- |
@@ -52,7 +54,7 @@
 | `speaker_boost` | 可选的 ElevenLabs 音色增强布尔值；仅接口明确确认支持时开放，显式 `false` 仍会发送。 |
 | `text_format` | 可选，默认 `plain`。有意使用当前型号的控制标记时填 `provider_markup`；不支持标记的型号只声明 `plain`。 |
 
-模型不能通过该工具选择供应商、语音型号、音色、密钥或服务地址。能力 JSON 只包含服务类别、型号、参数定义、标记示例及回退规则，不包含密钥、地址、音色样本或用户的音色设计描述。相应的 JSON 形态如下，实际输出还包含当前型号支持的参数定义与策略：
+模型不能通过该工具选择供应商、语音型号、音色、密钥或服务地址。能力 JSON 只包含服务类别、型号、参数定义、标记示例及回退规则，不包含密钥、地址、音色样本或用户的音色设计描述。显式查询完整契约时的 JSON 形态如下；常规请求的工具描述省略其中的 `required_parameters`、`optional_parameters`、`parameters`，由工具自身的 Schema 提供这些约束：
 
 ```json
 {
