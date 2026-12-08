@@ -70,7 +70,8 @@ class StreamChunkHandler(private val model: Model? = null) {
         require(messages.isNotEmpty()) { "messages must not be empty" }
 
         val targetMessages = if (messages.last().role != MessageRole.ASSISTANT) {
-            messages + UIMessage(modelId = model?.id, role = MessageRole.ASSISTANT, parts = emptyList())
+            messages + UIMessage(modelId = model?.id, role = MessageRole.ASSISTANT, parts = emptyList(),
+                timestampZoneId = TimeZone.currentSystemDefault().id)
         } else {
             messages
         }
@@ -165,7 +166,7 @@ class StreamChunkHandler(private val model: Model? = null) {
                         val tool = get(index) as UIMessagePart.Tool
                         set(index, tool.copy(
                             toolName = chunk.toolName.ifBlank { tool.toolName },
-                            metadata = chunk.metadata ?: tool.metadata,
+                            metadata = mergeMetadata(tool.metadata, chunk.metadata),
                         ))
                     })
                 }
@@ -190,7 +191,7 @@ class StreamChunkHandler(private val model: Model? = null) {
                         set(index, tool.copy(
                             toolName = tool.toolName + chunk.toolNameDelta,
                             input = tool.input + chunk.inputDelta,
-                            metadata = chunk.metadata ?: tool.metadata,
+                            metadata = mergeMetadata(tool.metadata, chunk.metadata),
                         ))
                     })
                 }

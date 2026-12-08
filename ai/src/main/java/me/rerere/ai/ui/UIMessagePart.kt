@@ -220,7 +220,11 @@ sealed class UIMessagePart {
                 input = input + other.input,
                 output = output + other.output,
                 approvalState = approvalState,
-                metadata = if (other.metadata != null) other.metadata else metadata,
+                metadata = when {
+                    metadata == null -> other.metadata
+                    other.metadata == null -> metadata
+                    else -> JsonObject(metadata.orEmpty() + other.metadata.orEmpty())
+                },
             )
         }
     }

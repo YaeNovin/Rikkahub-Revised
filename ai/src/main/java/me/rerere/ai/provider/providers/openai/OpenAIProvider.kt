@@ -1,5 +1,11 @@
 package me.rerere.ai.provider.providers.openai
 
+import kotlinx.coroutines.flow.map
+import me.rerere.ai.provider.forProviderScope
+import me.rerere.ai.provider.requestSessionScope
+import me.rerere.ai.provider.withProviderScope
+import me.rerere.ai.provider.ToolHistoryRecovery
+
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -9,6 +15,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -86,7 +93,8 @@ private const val TAG = "OpenAIProvider"
 
 class OpenAIProvider(
     private val client: OkHttpClient,
-    private val context: Context? = null
+    private val context: Context? = null,
+    private val gateways: me.rerere.ai.provider.Sub2ApiGateway = me.rerere.ai.provider.Sub2ApiGateway(client),
 ) : Provider<ProviderSetting.OpenAI> {
     override val capabilities: Set<ProviderCapability> = setOf(
         ProviderCapability.BALANCE,
@@ -95,6 +103,7 @@ class OpenAIProvider(
     )
 
     private val keyRoulette = if (context != null) KeyRoulette.lru(context) else KeyRoulette.default()
+    private val toolRecovery = ToolHistoryRecovery()
 
     private val chatCompletionsAPI = ChatCompletionsAPI(client = client, keyRoulette = keyRoulette)
     private val responseAPI = ResponseAPI(client = client, keyRoulette = keyRoulette)
@@ -143,68 +152,36 @@ class OpenAIProvider(
             }
         }
 
-    override suspend fun getBalance(providerSetting: ProviderSetting.OpenAI): String = withContext(Dispatchers.IO) {
-        val key = keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())
-        val url = if (providerSetting.balanceOption.apiPath.startsWith("http")) {
-            providerSetting.balanceOption.apiPath
-        } else {
-            "${providerSetting.baseUrl}${providerSetting.balanceOption.apiPath}"
-        }
-        val request = Request.Builder()
-            .url(url)
-            .addHeader("Authorization", "Bearer $key")
-            .get()
-            .build()
-        val response = client.newCall(request).await()
-        if (!response.isSuccessful) {
-            error("Failed to get balance: ${response.code} ${response.body?.string()}")
-        }
-
-        val bodyStr = response.body.string()
-        val bodyJson = json.parseToJsonElement(bodyStr).jsonObject
-        val value = bodyJson.getByKey(providerSetting.balanceOption.resultPath)
-        val digitalValue = value.toFloatOrNull()
-        if(digitalValue != null) {
-            "%.2f".format(digitalValue)
-        } else {
-            value
-        }
-    }
+    override suspend fun getBalance(providerSetting: ProviderSetting.OpenAI): String =
+        me.rerere.ai.provider.BalanceQueryService(client, gateways).query(providerSetting)
 
     override suspend fun streamText(
         providerSetting: ProviderSetting.OpenAI,
         messages: List<UIMessage>,
         params: TextGenerationParams
-    ): Flow<StreamChunk> = if (providerSetting.shouldUseResponsesApi(params)) {
-        responseAPI.streamText(
-            providerSetting = providerSetting,
-            messages = messages,
-            params = params
-        )
-    } else {
-        chatCompletionsAPI.streamText(
-            providerSetting = providerSetting,
-            messages = messages,
-            params = params
-        )
-    }
+    ): Flow<StreamChunk> = toolRecovery.stream(providerSetting, messages, params) { messages, params -> kotlinx.coroutines.flow.flow {
+        val prepared = gateways.prepare(providerSetting, messages, params)
+        val setting = prepared?.let { providerSetting.copy(apiKey = it.apiKey, gatewayType = it.type) } ?: providerSetting
+        val options = prepared?.params ?: params
+        val scope = setting.requestSessionScope(options.model)
+        val history = messages.forProviderScope(scope)
+        emitAll((if (setting.shouldUseResponsesApi(options)) responseAPI.streamText(setting, history, options)
+            else chatCompletionsAPI.streamText(setting, history, options)).map { it.withProviderScope(scope) })
+    } }
 
     override suspend fun generateText(
         providerSetting: ProviderSetting.OpenAI,
         messages: List<UIMessage>,
         params: TextGenerationParams
-    ): TextGenerationResult = if (providerSetting.shouldUseResponsesApi(params)) {
-        responseAPI.generateText(
-            providerSetting = providerSetting,
-            messages = messages,
-            params = params
-        )
-    } else {
-        chatCompletionsAPI.generateText(
-            providerSetting = providerSetting,
-            messages = messages,
-            params = params
-        )
+    ): TextGenerationResult = toolRecovery.generate(providerSetting, messages, params) { messages, params ->
+        val prepared = gateways.prepare(providerSetting, messages, params)
+        val setting = prepared?.let { providerSetting.copy(apiKey = it.apiKey, gatewayType = it.type) } ?: providerSetting
+        val options = prepared?.params ?: params
+        val scope = setting.requestSessionScope(options.model)
+        val history = messages.forProviderScope(scope)
+        val result = if (setting.shouldUseResponsesApi(options)) responseAPI.generateText(setting, history, options)
+            else chatCompletionsAPI.generateText(setting, history, options)
+        result.copy(message = result.message.withProviderScope(scope))
     }
 
     override suspend fun generateEmbedding(

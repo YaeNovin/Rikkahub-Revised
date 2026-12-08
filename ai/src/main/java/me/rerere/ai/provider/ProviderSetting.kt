@@ -7,10 +7,26 @@ import kotlinx.serialization.Transient
 import kotlin.uuid.Uuid
 
 @Serializable
+enum class GatewayType { AUTO, GENERIC, SUB2API, NEWAPI, ONEAPI }
+
+@Serializable
+enum class BalanceQueryType { AUTO, CUSTOM, NEWAPI_ACCOUNT, DEEPSEEK, SILICONFLOW, OPENROUTER, MOONSHOT, STEPFUN, NOVITA, MIMO }
+
+@Serializable
 data class BalanceOption(
     val enabled: Boolean = false, // 是否开启余额获取功能
     val apiPath: String = "/credits", // 余额获取API路径
     val resultPath: String = "data.total_usage", // 余额获取JSON路径
+    val queryType: BalanceQueryType = BalanceQueryType.AUTO,
+    val baseUrl: String = "",
+    val apiKey: String = "",
+    val accessToken: String = "",
+    val userId: String = "",
+    val method: String = "GET",
+    val headers: List<CustomHeader> = emptyList(),
+    val requestBody: String = "{}",
+    val timeoutSeconds: Int = 10,
+    val unit: String = "",
 )
 
 @Serializable
@@ -29,6 +45,7 @@ sealed class ProviderSetting {
     abstract val name: String
     abstract val models: List<Model>
     abstract val balanceOption: BalanceOption
+    abstract val gatewayType: GatewayType
 
     abstract val builtIn: Boolean
     abstract val description: @Composable() () -> Unit
@@ -44,6 +61,7 @@ sealed class ProviderSetting {
         name: String = this.name,
         models: List<Model> = this.models,
         balanceOption: BalanceOption = this.balanceOption,
+        gatewayType: GatewayType = this.gatewayType,
         builtIn: Boolean = this.builtIn,
         description: @Composable (() -> Unit) = this.description,
         shortDescription: @Composable (() -> Unit) = this.shortDescription,
@@ -57,6 +75,7 @@ sealed class ProviderSetting {
         override var name: String = "OpenAI",
         override var models: List<Model> = emptyList(),
         override val balanceOption: BalanceOption = BalanceOption(),
+        override val gatewayType: GatewayType = GatewayType.AUTO,
         @Transient override val builtIn: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
@@ -95,6 +114,7 @@ sealed class ProviderSetting {
             name: String,
             models: List<Model>,
             balanceOption: BalanceOption,
+            gatewayType: GatewayType,
             builtIn: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
@@ -107,6 +127,7 @@ sealed class ProviderSetting {
                 builtIn = builtIn,
                 description = description,
                 balanceOption = balanceOption,
+                gatewayType = gatewayType,
                 shortDescription = shortDescription
             )
         }
@@ -120,6 +141,7 @@ sealed class ProviderSetting {
         override var name: String = "Google",
         override var models: List<Model> = emptyList(),
         override val balanceOption: BalanceOption = BalanceOption(),
+        override val gatewayType: GatewayType = GatewayType.AUTO,
         @Transient override val builtIn: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
@@ -161,6 +183,7 @@ sealed class ProviderSetting {
             name: String,
             models: List<Model>,
             balanceOption: BalanceOption,
+            gatewayType: GatewayType,
             builtIn: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
@@ -173,7 +196,8 @@ sealed class ProviderSetting {
                 builtIn = builtIn,
                 description = description,
                 shortDescription = shortDescription,
-                balanceOption = balanceOption
+                balanceOption = balanceOption,
+                gatewayType = gatewayType,
             )
         }
     }
@@ -186,6 +210,7 @@ sealed class ProviderSetting {
         override var name: String = "Claude",
         override var models: List<Model> = emptyList(),
         override val balanceOption: BalanceOption = BalanceOption(),
+        override val gatewayType: GatewayType = GatewayType.AUTO,
         @Transient override val builtIn: Boolean = false,
         @Transient override val description: @Composable (() -> Unit) = {},
         @Transient override val shortDescription: @Composable (() -> Unit) = {},
@@ -223,6 +248,7 @@ sealed class ProviderSetting {
             name: String,
             models: List<Model>,
             balanceOption: BalanceOption,
+            gatewayType: GatewayType,
             builtIn: Boolean,
             description: @Composable (() -> Unit),
             shortDescription: @Composable (() -> Unit),
@@ -233,6 +259,7 @@ sealed class ProviderSetting {
                 name = name,
                 models = models,
                 balanceOption = balanceOption,
+                gatewayType = gatewayType,
                 builtIn = builtIn,
                 description = description,
                 shortDescription = shortDescription,

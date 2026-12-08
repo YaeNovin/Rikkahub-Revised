@@ -37,11 +37,12 @@ internal class GoogleStreamDecoder(
     private var toolSequence = 0
     private val providerToolIds = mutableMapOf<String, String>()
     private val providerToolNames = mutableMapOf<String, String>()
+    private val localToolNames = mutableMapOf<String, String>()
+    private val awaitingToolArguments = linkedSetOf<String>()
     // Some Gemini-compatible relays split a function call across parts and omit `name` from
     // continuation parts. Keep the most recent nameless-provider call available for merging.
     private var lastToolCallId: String? = null
     private var lastToolName: String? = null
-    private var awaitingToolArguments = false
 
     override fun accept(event: SseEvent): DecodeResult {
         if (finished) return DecodeResult(completed = true)
@@ -116,30 +117,40 @@ internal class GoogleStreamDecoder(
                 runCatching { value.jsonPrimitive.contentOrNull }.getOrNull()
             }
                 ?.takeIf { it.isNotBlank() }
+            val pending = awaitingToolArguments.filter { explicitToolName == null || localToolNames[it] == explicitToolName }
+            require(functionCallId != null || pending.size <= 1) {
+                "Gemini 并行工具调用的后续分片缺少 ID，无法确定参数归属，已停止该响应。"
+            }
             val toolCallId = when {
                 functionCallId != null -> providerToolIds.getOrPut(functionCallId) {
                     "$responseId:tool-${++toolSequence}"
                 }
-                explicitToolName == null -> lastToolCallId
                 // Gemini/OpenAI-compatible relays may omit the provider call id on
                 // continuation parts. Reuse the open call while the name stays the same,
                 // otherwise its args would become a second, incomplete tool message.
-                lastToolCallId != null && lastToolName == explicitToolName && awaitingToolArguments -> lastToolCallId
+                pending.size == 1 -> pending.single()
+                explicitToolName == null -> lastToolCallId
                 else -> "$responseId:tool-${++toolSequence}"
             }
             val toolName = explicitToolName ?: if (functionCallId != null) {
                 providerToolNames[functionCallId]
             } else {
-                lastToolName
+                localToolNames[toolCallId] ?: lastToolName
             }
             // A nameless part without an earlier call is not actionable. Compatible relays have
             // been observed to emit an empty functionCall marker before the actual named part;
             // dropping that marker prevents a spurious empty ask_user invocation.
             if (toolCallId == null || toolName.isNullOrBlank()) return null
-            if (functionCallId != null) providerToolNames[functionCallId] = toolName
+            if (functionCallId != null) {
+                require(providerToolNames[functionCallId].let { it == null || it == toolName }) {
+                    "Gemini 在同一次响应中将同一调用 ID 用于不同工具，已停止该响应。"
+                }
+                providerToolNames[functionCallId] = toolName
+            }
             val argsElement = functionCall["args"] ?: functionCall["arguments"] ?: functionCall["input"] ?: functionCall["parameters"]
             val isEmptyArgs = argsElement == null || argsElement is JsonNull || (argsElement is JsonObject && argsElement.isEmpty())
-            awaitingToolArguments = functionCallId == null && isEmptyArgs
+            if (isEmptyArgs) awaitingToolArguments += toolCallId else awaitingToolArguments -= toolCallId
+            localToolNames[toolCallId] = toolName
             lastToolCallId = toolCallId
             lastToolName = toolName
             UIMessagePart.Tool(
@@ -160,7 +171,7 @@ internal class GoogleStreamDecoder(
                 output = emptyList(),
                 metadata = GoogleThoughtMetadata(
                     thoughtSignature = part["thoughtSignature"]?.jsonPrimitive?.contentOrNull,
-                    functionCallId = functionCallId,
+                    functionCallId = functionCallId ?: providerToolIds.entries.firstOrNull { it.value == toolCallId }?.key,
                 ).toMetadata(),
             )
         }

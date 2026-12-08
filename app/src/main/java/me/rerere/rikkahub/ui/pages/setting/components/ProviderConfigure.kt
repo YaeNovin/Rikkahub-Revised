@@ -34,6 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.dokar.sonner.ToastType
 import me.rerere.ai.provider.ClaudePromptCacheTtl
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.GatewayType
+import me.rerere.ai.provider.ProviderManager
+import me.rerere.ai.provider.balanceCacheIdentity
+import androidx.compose.runtime.LaunchedEffect
+import org.koin.compose.koinInject
+import me.rerere.rikkahub.ui.components.ui.Select
 import me.rerere.ai.provider.ResponsesMediaMode
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.service.formatUserFacingError
@@ -87,6 +93,7 @@ fun ProviderConfigure(
             is ProviderSetting.Google -> ProviderConfigureGoogle(provider, onEdit)
             is ProviderSetting.Claude -> ProviderConfigureClaude(provider, onEdit)
         }
+        ProviderGatewayOption(provider, onEdit)
     }
 }
 
@@ -114,24 +121,55 @@ fun ProviderSetting.convertTo(type: KClass<out ProviderSetting>): ProviderSettin
     return when (type) {
         ProviderSetting.OpenAI::class -> ProviderSetting.OpenAI(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
-            balanceOption = this.balanceOption, builtIn = this.builtIn,
+            balanceOption = this.balanceOption, gatewayType = this.gatewayType, builtIn = this.builtIn,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )
         ProviderSetting.Google::class -> ProviderSetting.Google(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
-            balanceOption = this.balanceOption, builtIn = this.builtIn,
+            balanceOption = this.balanceOption, gatewayType = this.gatewayType, builtIn = this.builtIn,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )
         ProviderSetting.Claude::class -> ProviderSetting.Claude(
             id = this.id, enabled = this.enabled, name = this.name, models = this.models,
-            balanceOption = this.balanceOption, builtIn = this.builtIn,
+            balanceOption = this.balanceOption, gatewayType = this.gatewayType, builtIn = this.builtIn,
             description = this.description, shortDescription = this.shortDescription,
             apiKey = apiKey, baseUrl = convertedBaseUrl
         )
         else -> error("Unsupported provider type: $type")
     }
+}
+
+@Composable
+private fun ProviderGatewayOption(provider: ProviderSetting, onEdit: (ProviderSetting) -> Unit) {
+    val manager = koinInject<ProviderManager>()
+    var detected by remember(provider.balanceCacheIdentity()) { mutableStateOf<GatewayType?>(null) }
+    LaunchedEffect(provider.balanceCacheIdentity()) {
+        kotlinx.coroutines.delay(700)
+        detected = manager.gateways.resolve(provider)
+    }
+    Text("网关适配", style = MaterialTheme.typography.labelMedium)
+    Select(
+        options = GatewayType.entries, selectedOption = provider.gatewayType,
+        onOptionSelected = { onEdit(provider.copyProvider(gatewayType = it)) },
+        optionToString = { when (it) {
+            GatewayType.AUTO -> "自动识别"
+            GatewayType.GENERIC -> "通用兼容"
+            GatewayType.SUB2API -> "Sub2API"
+            GatewayType.NEWAPI -> "NewAPI"
+            GatewayType.ONEAPI -> "OneAPI / Billing 兼容"
+        } },
+    )
+    Text(
+        when {
+            detected == GatewayType.SUB2API -> "Sub2API：使用当前填写的 API 密钥，启用 Gemini 会话适配；余额使用固定接口。切换供应商或密钥后分别处理。"
+            detected == GatewayType.NEWAPI -> "NewAPI：查询当前密钥额度；Gemini 使用稳定会话标识与工具顺序，渠道亲和需站点配置。"
+            detected == GatewayType.ONEAPI -> "OneAPI / Billing 兼容：自动计算站点展示额度；Gemini 缓存依赖上游渠道，旧版可能不提供缓存统计。"
+            provider.gatewayType == GatewayType.AUTO && detected == null -> "正在按 Base URL 检查网关…"
+            else -> "未识别到受支持的网关时保留原有配置；自建站点可手动选择。"
+        }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 internal fun ProviderSetting.defaultBaseUrlForReset(): String {

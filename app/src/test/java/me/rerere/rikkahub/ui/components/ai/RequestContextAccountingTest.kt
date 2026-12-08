@@ -3,12 +3,28 @@ package me.rerere.rikkahub.ui.components.ai
 import me.rerere.ai.core.TokenUsage
 import me.rerere.ai.core.Tool
 import me.rerere.ai.provider.Model
+import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.ui.*
 import me.rerere.rikkahub.data.ai.context.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class RequestContextAccountingTest {
+    @Test fun `provider endpoint credential protocol and model overrides invalidate calibration scope`() {
+        val model = Model(modelId = "gemini-2.5-flash")
+        val provider = ProviderSetting.OpenAI(apiKey = "key-a", baseUrl = "https://a.test/v1", models = listOf(model))
+        val conversation = me.rerere.rikkahub.data.model.Conversation(assistantId = kotlin.uuid.Uuid.random(), messageNodes = emptyList())
+        val settings = me.rerere.rikkahub.data.datastore.Settings(providers = listOf(provider))
+        val original = requestContextScopeKey(conversation, settings, model)
+        for (changed in listOf(provider.copy(apiKey = "key-b"), provider.copy(baseUrl = "https://b.test/v1"),
+            provider.copy(useResponseApi = true), provider.copy(id = kotlin.uuid.Uuid.random()))) {
+            assertNotEquals(original, requestContextScopeKey(conversation, settings.copy(providers = listOf(changed)), model))
+        }
+        val overridden = model.copy(providerOverwrite = provider.copy(apiKey = "override-key"))
+        assertNotEquals(original, requestContextScopeKey(conversation, settings, overridden))
+        assertEquals(original, requestContextScopeKey(conversation, settings, model))
+    }
+
     @Test fun `compression and message template changes invalidate request scope`() {
         val assistant = me.rerere.rikkahub.data.model.Assistant()
         val conversation = me.rerere.rikkahub.data.model.Conversation(assistantId = assistant.id, messageNodes = emptyList())
@@ -17,6 +33,7 @@ class RequestContextAccountingTest {
         val before = requestContextScopeKey(conversation, settings, model)
         assertNotEquals(before, requestContextScopeKey(conversation, settings.copy(assistants = listOf(assistant.copy(enableRollingContextCompression = false))), model))
         assertNotEquals(before, requestContextScopeKey(conversation, settings.copy(assistants = listOf(assistant.copy(messageTemplate = "changed"))), model))
+        assertNotEquals(before, requestContextScopeKey(conversation, settings.copy(assistants = listOf(assistant.copy(enableTimeReminder = true))), model))
     }
 
     @Test fun `latest measured input uses request time rather than message position`() {

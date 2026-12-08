@@ -117,6 +117,7 @@ class ResponseAPI(
                     operation = ProviderRequestOperation.TEXT_GENERATION,
                     api = "responses",
                     requestId = params.requestId,
+                    toolContextRecovery = params.toolContextRecovery,
                 ),
             )
             .headers(params.customHeaders.toHeaders())
@@ -166,6 +167,7 @@ class ResponseAPI(
                     operation = ProviderRequestOperation.STREAM_TEXT,
                     api = "responses",
                     requestId = params.requestId,
+                    toolContextRecovery = params.toolContextRecovery,
                 ),
             )
             .headers(params.customHeaders.toHeaders())

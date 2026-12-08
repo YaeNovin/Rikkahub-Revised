@@ -187,6 +187,7 @@ class ChatCompletionsAPI(
                     operation = ProviderRequestOperation.TEXT_GENERATION,
                     api = if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) "fim_completions" else "chat_completions",
                     requestId = params.requestId,
+                    toolContextRecovery = params.toolContextRecovery,
                 ),
             )
             .headers(params.customHeaders.toHeaders())
@@ -258,6 +259,7 @@ class ChatCompletionsAPI(
                     operation = ProviderRequestOperation.STREAM_TEXT,
                     api = if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) "fim_completions" else "chat_completions",
                     requestId = params.requestId,
+                    toolContextRecovery = params.toolContextRecovery,
                 ),
             )
             .headers(params.customHeaders.toHeaders())

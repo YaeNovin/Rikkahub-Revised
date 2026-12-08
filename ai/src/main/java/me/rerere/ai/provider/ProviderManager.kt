@@ -11,14 +11,16 @@ import me.rerere.ai.provider.providers.openai.miniMaxVideoSetting
  * Provider管理器，负责注册和获取Provider实例
  */
 class ProviderManager(client: OkHttpClient, context: Context) {
+    val gateways = Sub2ApiGateway(client)
+    private val balanceQueries = BalanceQueryService(client, gateways)
     val decisionModels = DecisionModelApi(client)
     // 存储已注册的Provider实例
     private val providers = mutableMapOf<String, Provider<*>>()
 
     init {
         // 注册默认Provider
-        registerProvider("openai", OpenAIProvider(client, context))
-        registerProvider("google", GoogleProvider(client, context))
+        registerProvider("openai", OpenAIProvider(client, context, gateways))
+        registerProvider("google", GoogleProvider(client, context, gateways))
         registerProvider("claude", ClaudeProvider(client, context))
     }
 
@@ -59,6 +61,8 @@ class ProviderManager(client: OkHttpClient, context: Context) {
 
     fun supports(setting: ProviderSetting, capability: ProviderCapability): Boolean =
         getProviderByType(setting).supports(capability)
+
+    suspend fun getBalance(setting: ProviderSetting): String = balanceQueries.query(setting)
 
     fun imageGenerationConstraints(
         setting: ProviderSetting,

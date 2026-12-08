@@ -92,8 +92,14 @@ class GoogleInteractionsTest {
         decoder.onClosed()
         assertEquals("你好🌏", messages.last().parts.filterIsInstance<UIMessagePart.Text>().joinToString("") { it.text })
         assertEquals("北京", messages.last().getTools().single().inputAsJson().jsonObject.string("city"))
-        val replay = body(messages)["input"]!!.jsonArray
-        assertEquals(JsonArray(decoder.steps), replay)
+        val pendingReplay = body(messages)["input"]!!.jsonArray
+        assertEquals(JsonArray(decoder.steps.dropLast(1)), pendingReplay)
+        val executed = messages.map { message -> message.copy(parts = message.parts.map {
+            if (it is UIMessagePart.Tool) it.copy(output = listOf(UIMessagePart.Text("result"))) else it
+        }) }
+        val replay = body(executed)["input"]!!.jsonArray
+        assertEquals(JsonArray(decoder.steps), JsonArray(replay.dropLast(1)))
+        assertEquals("call1", replay.last().jsonObject.string("call_id"))
         assertEquals("signed+/=", replay.first().jsonObject.string("signature"))
     }
 

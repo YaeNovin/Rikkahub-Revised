@@ -34,14 +34,12 @@ internal fun createTextToSpeechTool(
         Use this when the user asks you to read something aloud, or when audio output is appropriate.
         The tool returns when the playback request is queued, not when synthesis or playback succeeds.
         Only text is required. Omit optional parameters to keep the user's configuration.
-        Read the current JSON speech contract for model-specific fields and native markup.
+        The JSON contract below describes the current speech model and native markup; arguments are defined in this tool's parameter schema.
         Do not select or change the user's speech model, voice, provider, credentials or endpoint.
-    """.trimIndent().replace("\n", " "),
+    """.trimIndent().replace("\n", " ") + "\n" + speechContract(provider, includeParameters = false),
+    // Usage discovery only. Generation must not append this contract to system instructions.
     systemPrompt = { _, _ ->
-        provider?.speechToolGuidance() ?: buildJsonObject {
-            put("contract_version", SPEECH_TOOL_CONTRACT_VERSION); put("tool", "text_to_speech"); put("enabled", false)
-            put("reason", "No speech provider selected; do not call this tool.")
-        }.toString()
+        speechContract(provider, includeParameters = true)
     },
     parameters = {
         InputSchema.Obj(
@@ -97,3 +95,9 @@ internal fun createTextToSpeechTool(
         listOf(UIMessagePart.Text(payload.toString()))
     }
 )
+
+private fun speechContract(provider: TTSProviderSetting?, includeParameters: Boolean): String =
+    provider?.speechToolGuidance(includeParameters) ?: buildJsonObject {
+        put("contract_version", SPEECH_TOOL_CONTRACT_VERSION); put("tool", "text_to_speech"); put("enabled", false)
+        put("reason", "No speech provider selected; do not call this tool.")
+    }.toString()

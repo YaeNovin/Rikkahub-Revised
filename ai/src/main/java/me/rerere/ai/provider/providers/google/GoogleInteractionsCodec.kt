@@ -69,6 +69,9 @@ internal fun buildGoogleInteractionsRequest(
                     content.clear()
                 }
                 message.parts.forEach { part ->
+                    // Unexecuted history (pending approval, interruption) has no result to replay.
+                    // Keep it locally; sending a function_call alone breaks strict result matching.
+                    if (part is UIMessagePart.Tool && !part.isExecuted) return@forEach
                     val replay = part.metadataAs<GoogleInteractionMetadata>()
                     if (part !is UIMessagePart.Tool && pendingResults.isNotEmpty()) {
                         flush()
@@ -199,7 +202,7 @@ internal fun buildGoogleInteractionsRequest(
             remove("previous_interaction_id")
             remove("continuation_token")
         })
-    }
+    }.withValidatedInteractionFunctionPairs()
 }
 
 private fun JsonObject.toInteractionContent(resolution: GeminiMediaResolution): JsonObject {

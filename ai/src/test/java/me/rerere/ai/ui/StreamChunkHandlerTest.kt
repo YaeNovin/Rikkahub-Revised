@@ -16,6 +16,30 @@ import org.junit.Test
 class StreamChunkHandlerTest {
     private val model = Model(modelId = "test-model")
 
+    @Test fun `tool fragments merge provider correlation metadata instead of replacing earlier fields`() {
+        val handler = StreamChunkHandler(model)
+        var messages = listOf(UIMessage.user("lookup"))
+        val initial = buildJsonObject { put("thoughtSignature", "signature"); put("rikkahub_provider_scope", "scope") }
+        messages = handler.handle(messages, StreamChunk.ToolCallStart("local", "lookup", initial))
+        messages = handler.handle(messages, StreamChunk.ToolCallDelta("local", inputDelta = "{}",
+            metadata = buildJsonObject { put("functionCallId", "remote") }))
+        messages = handler.handle(messages, StreamChunk.ToolCallStart("local", "lookup", buildJsonObject {}))
+        val metadata = messages.last().getTools().single().metadata!!
+        assertEquals("signature", metadata["thoughtSignature"]!!.jsonPrimitive.content)
+        assertEquals("remote", metadata["functionCallId"]!!.jsonPrimitive.content)
+        assertEquals("scope", metadata["rikkahub_provider_scope"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun `merged tool messages preserve correlation metadata while appending output`() {
+        val original = UIMessagePart.Tool("local", "lookup", "", metadata = GoogleThoughtMetadata("signature", "remote").toMetadata())
+        val merged = original.merge(UIMessagePart.Tool("local", "", "{}", output = listOf(UIMessagePart.Text("ok")),
+            metadata = buildJsonObject { put("local_status", "completed") }))
+        assertEquals("signature", merged.metadataAs<GoogleThoughtMetadata>()?.thoughtSignature)
+        assertEquals("remote", merged.metadataAs<GoogleThoughtMetadata>()?.functionCallId)
+        assertEquals("ok", (merged.output.single() as UIMessagePart.Text).text)
+        assertEquals("signature", original.metadataAs<GoogleThoughtMetadata>()?.thoughtSignature)
+    }
+
     @Test
     fun `text lifecycle should create and update assistant message`() {
         var messages = listOf(UIMessage.user("hello"))

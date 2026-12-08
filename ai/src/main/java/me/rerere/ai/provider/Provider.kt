@@ -219,6 +219,10 @@ data class TextGenerationParams(
     val customHeaders: List<CustomHeader> = emptyList(),
     val customBody: List<CustomBody> = emptyList(),
     val requestId: String? = null,
+    // Stable conversation identity; never the per-request statistics ID.
+    val conversationKey: String? = null,
+    // Local diagnostic flag; never added to the provider JSON body.
+    val toolContextRecovery: Boolean = false,
 )
 
 @Serializable

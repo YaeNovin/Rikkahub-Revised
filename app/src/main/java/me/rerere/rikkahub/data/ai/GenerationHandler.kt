@@ -764,11 +764,6 @@ class GenerationHandler(
                         )
                     )
                 }
-                val speechGuidance = automaticToolGuidance(tools, model, messages)
-                if (speechGuidance.isNotBlank()) {
-                    appendLine()
-                    append(speechGuidance)
-                }
                 imageCompletionNotice?.let {
                     appendLine()
                     append(it)
@@ -848,6 +843,7 @@ class GenerationHandler(
                 addAll(model.customBodies)
             },
             requestId = statisticsRequestId,
+            conversationKey = conversationId?.toString(),
         )
         val previousProcessingStatus = processingStatus.value
         var receivedEffectiveOutput = false

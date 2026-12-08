@@ -1,5 +1,11 @@
 package me.rerere.ai.provider.providers.google
 
+import kotlinx.coroutines.flow.map
+import me.rerere.ai.provider.forProviderScope
+import me.rerere.ai.provider.requestSessionScope
+import me.rerere.ai.provider.withProviderScope
+import me.rerere.ai.provider.ToolHistoryRecovery
+
 import me.rerere.ai.provider.toGoogleToolSchema
 import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.parseOutputSchema
@@ -71,6 +77,7 @@ import me.rerere.ai.provider.ProviderRequestDiagnostics
 import me.rerere.ai.provider.ProviderRequestException
 import me.rerere.ai.provider.ProviderRequestOperation
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.uploadedMediaCacheKey
 import me.rerere.ai.provider.inferModelTypeFromId
 import me.rerere.ai.provider.parameterModelId
 import me.rerere.ai.provider.providerRequestFailure
@@ -151,7 +158,11 @@ private data class UploadedGoogleFile(
     val cachedAtMillis: Long = System.currentTimeMillis(),
 )
 
-class GoogleProvider(private val client: OkHttpClient, context: Context? = null) : Provider<ProviderSetting.Google> {
+class GoogleProvider(
+    private val client: OkHttpClient,
+    context: Context? = null,
+    private val gateways: me.rerere.ai.provider.Sub2ApiGateway = me.rerere.ai.provider.Sub2ApiGateway(client),
+) : Provider<ProviderSetting.Google> {
     private val argonClient = client.newBuilder()
         .readTimeout(20, java.util.concurrent.TimeUnit.MINUTES)
         .callTimeout(20, java.util.concurrent.TimeUnit.MINUTES)
@@ -169,6 +180,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
         ServiceAccountTokenProvider(client)
     }
     private val uploadedFileCache = ConcurrentHashMap<String, UploadedGoogleFile>()
+    private val toolRecovery = ToolHistoryRecovery()
 
     private fun buildUrl(providerSetting: ProviderSetting.Google, path: String): HttpUrl {
         return if (!providerSetting.vertexAI) {
@@ -600,6 +612,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             operation = if (stream) ProviderRequestOperation.STREAM_TEXT else ProviderRequestOperation.TEXT_GENERATION,
             parameters = buildMap {
                 put("api", "interactions")
+                if (params.toolContextRecovery) put("tool_context.recovery", "historical_text")
                 put("store", "false")
                 generation?.forEach { (key, value) ->
                     if (value is JsonPrimitive && key != "stop_sequences") put("generation_config.$key", value.content)
@@ -617,6 +630,20 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
     }
 
     override suspend fun generateText(
+        providerSetting: ProviderSetting.Google,
+        messages: List<UIMessage>,
+        params: TextGenerationParams,
+    ): TextGenerationResult = toolRecovery.generate(providerSetting, messages, params) { messages, params ->
+        val prepared = gateways.prepare(providerSetting, messages, params)
+        val scope = providerSetting.requestSessionScope(params.model)
+        val result = generatePreparedText(
+            prepared?.let { providerSetting.copy(apiKey = it.apiKey, gatewayType = it.type) } ?: providerSetting,
+            messages.forProviderScope(scope), prepared?.params ?: params,
+        )
+        result.copy(message = result.message.withProviderScope(scope))
+    }
+
+    private suspend fun generatePreparedText(
         providerSetting: ProviderSetting.Google,
         messages: List<UIMessage>,
         params: TextGenerationParams,
@@ -686,6 +713,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
                         operation = ProviderRequestOperation.TEXT_GENERATION,
                         requestBody = requestBody,
                         hasCustomBody = params.customBody.isNotEmpty(),
+                        toolContextRecovery = params.toolContextRecovery,
                         requestId = params.requestId,
                     ),
                 )
@@ -728,10 +756,15 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
         providerSetting: ProviderSetting.Google,
         messages: List<UIMessage>,
         params: TextGenerationParams,
-    ): Flow<StreamChunk> = flow {
+    ): Flow<StreamChunk> = toolRecovery.stream(providerSetting, messages, params) { messages, params -> flow {
         val prepared = if (providerSetting.useInteractionsApi) messages else prepareGoogleRemoteImages(client, messages)
-        emitAll(streamPreparedText(providerSetting, prepared, params))
-    }
+        val gateway = gateways.prepare(providerSetting, prepared, params)
+        val scope = providerSetting.requestSessionScope(params.model)
+        emitAll(streamPreparedText(
+            gateway?.let { providerSetting.copy(apiKey = it.apiKey, gatewayType = it.type) } ?: providerSetting,
+            prepared.forProviderScope(scope), gateway?.params ?: params,
+        ).map { it.withProviderScope(scope) })
+    } }
 
     private suspend fun streamPreparedText(
         providerSetting: ProviderSetting.Google,
@@ -814,6 +847,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
                         operation = ProviderRequestOperation.STREAM_TEXT,
                         requestBody = requestBody,
                         hasCustomBody = params.customBody.isNotEmpty(),
+                        toolContextRecovery = params.toolContextRecovery,
                         requestId = params.requestId,
                     ),
                 )
@@ -1133,7 +1167,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
         }
     }.mergeCustomBody(params.customBody).let {
         if (params.model.isGemini4Model()) normalizeArgonRequest(it, params.model) else it.withStableGeminiFlashContract(params.model)
-    }.withGoogleToolContextCirculation()
+    }.withGoogleToolContextCirculation().withValidatedGoogleFunctionPairs()
 
     private fun commonRoleToGoogleRole(role: MessageRole): String {
         return when (role) {
@@ -1193,7 +1227,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             candidates.map { (url, file, mimeType) ->
                 async(Dispatchers.IO) {
                     uploadSemaphore.withPermit {
-                        val cacheKey = "${providerSetting.baseUrl}|${file.absolutePath}|${file.length()}|${file.lastModified()}"
+                        val cacheKey = providerSetting.uploadedMediaCacheKey(file)
                         val cached = uploadedFileCache[cacheKey]?.takeIf {
                             System.currentTimeMillis() - it.cachedAtMillis < MEDIA_CACHE_TTL_MILLIS
                         }
@@ -1381,6 +1415,7 @@ class GoogleProvider(private val client: OkHttpClient, context: Context? = null)
             message["role"]?.jsonPrimitive?.contentOrNull ?: "model"
         )
         val content = message["content"]?.jsonObject ?: error("No content")
+        (content["parts"] as? JsonArray)?.let(::validateGoogleResponseFunctionIds)
         val parts = content["parts"]?.jsonArray?.mapNotNull { part ->
             parseMessagePart(part.jsonObject)
         } ?: emptyList()
@@ -1743,9 +1778,12 @@ internal fun buildGoogleRequestDiagnostics(
     referenceImageCount: Int = 0,
     hasCustomBody: Boolean = false,
     requestId: String? = null,
+    toolContextRecovery: Boolean = false,
 ): ProviderRequestDiagnostics {
     val generationConfig = requestBody["generationConfig"] as? JsonObject
     val parameters = linkedMapOf<String, String>()
+    if (toolContextRecovery) parameters["tool_context.recovery"] = "historical_text"
+    parameters.putAll(me.rerere.ai.provider.sub2ApiCacheDiagnostics(providerSetting, requestBody))
     val apiDefault = "omitted (API default)"
 
     fun JsonElement?.primitiveValue(): String? =
@@ -1991,7 +2029,7 @@ internal fun buildGoogleImageRequestBody(
                 })
             }
         }
-    }.mergeCustomBody(customBody).withGoogleToolContextCirculation()
+    }.mergeCustomBody(customBody).withGoogleToolContextCirculation().withValidatedGoogleFunctionPairs()
 }
 
 internal fun parseGoogleGeneratedImages(response: JsonObject): List<ImageGenerationItem> =

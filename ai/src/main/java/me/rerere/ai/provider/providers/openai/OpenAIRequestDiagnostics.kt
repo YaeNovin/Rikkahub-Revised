@@ -13,10 +13,13 @@ internal fun JsonObject.openAIRequestDiagnostics(
     operation: ProviderRequestOperation,
     api: String,
     requestId: String? = null,
+    toolContextRecovery: Boolean = false,
 ): ProviderRequestDiagnostics {
     val reasoning = this["reasoning"] as? JsonObject
     val text = this["text"] as? JsonObject
     val parameters = linkedMapOf("api" to api)
+    if (toolContextRecovery) parameters["tool_context.recovery"] = "historical_text"
+    parameters.putAll(me.rerere.ai.provider.sub2ApiCacheDiagnostics(providerSetting, this))
 
     listOf(
         "temperature",

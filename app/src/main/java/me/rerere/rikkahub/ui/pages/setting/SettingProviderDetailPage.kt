@@ -300,13 +300,13 @@ private fun SettingProviderConfigPage(
             onApply = { internalProvider = it },
         )
 
-        if (internalProvider is ProviderSetting.OpenAI) {
+        run {
             SettingProviderBalanceOption(
                 provider = internalProvider,
                 balanceOption = internalProvider.balanceOption,
                 onEdit = { internalProvider = internalProvider.copyProvider(balanceOption = it) }
             )
-            ProviderBalanceText(providerSetting = provider, style = MaterialTheme.typography.labelSmall)
+            ProviderBalanceText(providerSetting = internalProvider, style = MaterialTheme.typography.labelSmall, maxLines = 4)
         }
 
         Row(

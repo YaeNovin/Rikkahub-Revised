@@ -95,16 +95,18 @@ data class SpeechToolCapabilities(
         put("required", JsonArray(SPEECH_TOOL_REQUIRED_PARAMETERS.map(::JsonPrimitive)))
     }
 
-    fun manifest(): JsonObject = buildJsonObject {
+    fun manifest(includeParameters: Boolean = true): JsonObject = buildJsonObject {
         val profile = expressionProfile()
         put("contract_version", SPEECH_TOOL_CONTRACT_VERSION); put("tool", "text_to_speech")
         put("snapshot_scope", "current_request")
         put("enabled", protocolCompatible); put("provider", provider); put("model", model)
         unavailableReason?.let { put("disabled_reason", it) }
         put("model_recognized", recognized); put("model_selected_by_user", true)
-        put("required_parameters", JsonArray(SPEECH_TOOL_REQUIRED_PARAMETERS.map(::JsonPrimitive)))
-        put("optional_parameters", JsonArray(optionalParameters.map(::JsonPrimitive)))
-        put("parameters", parameterSchema())
+        if (includeParameters) {
+            put("required_parameters", JsonArray(SPEECH_TOOL_REQUIRED_PARAMETERS.map(::JsonPrimitive)))
+            put("optional_parameters", JsonArray(optionalParameters.map(::JsonPrimitive)))
+            put("parameters", parameterSchema())
+        }
         putJsonObject("expression") {
             put("delivery_mode", if (delivery == SpeechDelivery.NONE) "unsupported" else "free_text")
             put("delivery_transport", delivery.name.lowercase())
@@ -311,7 +313,10 @@ fun removeSpeechControlMarkup(text: String): String = text
     .trim()
 
 private val manifestJson = Json { prettyPrint = true }
-fun TTSProviderSetting.speechToolGuidance(): String = manifestJson.encodeToString(JsonObject.serializer(), speechToolCapabilities().manifest())
+fun TTSProviderSetting.speechToolGuidance(includeParameters: Boolean = true): String {
+    val contract = speechToolCapabilities().manifest(includeParameters)
+    return if (includeParameters) manifestJson.encodeToString(JsonObject.serializer(), contract) else contract.toString()
+}
 
 fun SpeechToolCapabilities.userSummary(): String {
     if (!protocolCompatible) return unavailableReason ?: "当前模型 $model 需要其他语音接口，请更换为当前服务支持的语音合成型号。"

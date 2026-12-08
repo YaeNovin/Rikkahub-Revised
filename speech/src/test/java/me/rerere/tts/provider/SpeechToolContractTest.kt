@@ -25,6 +25,10 @@ class SpeechToolContractTest {
             assertEquals(SPEECH_TOOL_CONTRACT_VERSION, contract.getValue("contract_version").jsonPrimitive.int)
             val declared = schema.getValue("properties").jsonObject.keys - "text"
             assertEquals(declared, contract.getValue("optional_parameters").jsonArray.map { it.jsonPrimitive.content }.toSet())
+            val usage = Json.parseToJsonElement(provider.speechToolGuidance(includeParameters = false)).jsonObject
+            assertEquals(JsonObject(contract.filterKeys { it !in setOf("parameters", "required_parameters", "optional_parameters") }), usage)
+            assertTrue(usage.getValue("expression") is JsonObject)
+            assertTrue(usage.getValue("policy") is JsonObject)
         }
     }
 

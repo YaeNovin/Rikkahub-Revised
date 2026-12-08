@@ -29,6 +29,13 @@ class TextToSpeechToolTest {
         val publishedSchema = Json.parseToJsonElement(guidance).jsonObject.getValue("parameters").jsonObject
         assertEquals(schema.properties, publishedSchema.getValue("properties"))
         assertEquals(schema.required, publishedSchema.getValue("required").jsonArray.map { it.jsonPrimitive.content })
+        val descriptionContract = Json.parseToJsonElement(tool.description.substringAfter('\n')).jsonObject
+        assertEquals("speech-2.8-hd", descriptionContract.getValue("model").jsonPrimitive.content)
+        assertFalse(descriptionContract.keys.any { it in setOf("parameters", "required_parameters", "optional_parameters") })
+        assertEquals(JsonObject(Json.parseToJsonElement(guidance).jsonObject.filterKeys {
+            it !in setOf("parameters", "required_parameters", "optional_parameters")
+        }), descriptionContract)
+        assertFalse(tool.description.contains("secret-sentinel"))
         val output = tool.execute(buildJsonObject { put("text", "你好"); put("emotion", "happy"); put("speed", 1.2); put("pitch", 3) })
         assertEquals(TTSRequest("你好", emotion = "happy", speed = 1.2f, pitch = 3), spoken)
         val result = Json.parseToJsonElement((output.single() as UIMessagePart.Text).text).jsonObject

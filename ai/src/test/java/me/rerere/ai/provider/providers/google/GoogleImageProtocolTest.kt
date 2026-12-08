@@ -22,6 +22,8 @@ import me.rerere.ai.provider.stream.SseEvent
 import me.rerere.ai.ui.StreamChunk
 import me.rerere.ai.ui.StreamChunkHandler
 import me.rerere.ai.ui.UIMessage
+import me.rerere.ai.ui.GoogleThoughtMetadata
+import me.rerere.ai.ui.metadataAs
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -391,7 +393,7 @@ class GoogleImageProtocolTest {
         )
         val first = decoder.accept(
             SseEvent(
-                data = """{"candidates":[{"content":{"parts":[{"functionCall":{"name":"ask_user","args":null,"id":"call-1"}}]}}]}""",
+                data = """{"candidates":[{"content":{"parts":[{"functionCall":{"name":"ask_user","args":null,"id":"call-1"},"thoughtSignature":"signed-call"}]}}]}""",
             )
         )
         val second = decoder.accept(
@@ -408,6 +410,8 @@ class GoogleImageProtocolTest {
         val tool = messages.last().parts.single() as me.rerere.ai.ui.UIMessagePart.Tool
         assertEquals("ask_user", tool.toolName)
         assertTrue(me.rerere.ai.ui.AskUserProtocol.parseRequest(tool.input).isSuccess)
+        assertEquals("call-1", tool.metadataAs<GoogleThoughtMetadata>()?.functionCallId)
+        assertEquals("signed-call", tool.metadataAs<GoogleThoughtMetadata>()?.thoughtSignature)
     }
 
     @Test

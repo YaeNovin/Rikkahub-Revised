@@ -1,5 +1,10 @@
 package me.rerere.ai.provider.providers.claude
 
+import kotlinx.coroutines.flow.map
+import me.rerere.ai.provider.forProviderScope
+import me.rerere.ai.provider.requestSessionScope
+import me.rerere.ai.provider.withProviderScope
+
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
@@ -322,9 +327,11 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
         messages: List<UIMessage>,
         params: TextGenerationParams
     ): TextGenerationResult = withContext(Dispatchers.IO) {
-        generateClaudeWithPauseTurn(messages, params.model) { requestMessages ->
+        val scope = providerSetting.requestSessionScope(params.model)
+        val result = generateClaudeWithPauseTurn(messages.forProviderScope(scope), params.model) { requestMessages ->
             generateTextOnce(providerSetting, requestMessages, params)
         }
+        result.copy(message = result.message.withProviderScope(scope))
     }
 
     private suspend fun generateTextOnce(
@@ -390,8 +397,11 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
         providerSetting: ProviderSetting.Claude,
         messages: List<UIMessage>,
         params: TextGenerationParams
-    ): Flow<StreamChunk> = streamClaudeWithPauseTurn(messages, params.model) { requestMessages ->
-        streamTextOnce(providerSetting, requestMessages, params)
+    ): Flow<StreamChunk> {
+        val scope = providerSetting.requestSessionScope(params.model)
+        return streamClaudeWithPauseTurn(messages.forProviderScope(scope), params.model) { requestMessages ->
+            streamTextOnce(providerSetting, requestMessages, params)
+        }.map { it.withProviderScope(scope) }
     }
 
     private fun streamTextOnce(

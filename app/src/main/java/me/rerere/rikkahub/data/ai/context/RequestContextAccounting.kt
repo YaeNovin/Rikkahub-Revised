@@ -5,6 +5,7 @@ import me.rerere.ai.core.MessageRole
 import me.rerere.ai.core.Tool
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.requestSessionScope
 import me.rerere.ai.ui.*
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.getAssistantById
@@ -16,12 +17,12 @@ import java.security.MessageDigest
 fun requestContextScopeKey(conversation: Conversation, settings: Settings, model: Model): String {
     val assistant = settings.getAssistantById(conversation.assistantId)?.let { conversation.memoryAssistant(it, settings) }
     val provider = model.findProvider(settings.providers)
-    return memoryContentHash(listOf(model.id, model.modelId, model.inputModalities, model.tools, model.customBodies, provider?.javaClass?.simpleName,
+    return memoryContentHash(listOf(model.id, model.modelId, model.inputModalities, model.tools, model.customBodies, provider?.requestSessionScope(model),
         (provider as? ProviderSetting.OpenAI)?.useResponseApi, countHistoryReasoning(provider),
         assistant?.systemPrompt, assistant?.allowConversationSystemPrompt, assistant?.messageTemplate, assistant?.regexes,
         assistant?.enableRollingContextCompression, assistant?.rollingContextCompressionThresholdTokens,
         assistant?.enableWebSearch, assistant?.mcpServers, assistant?.customBodies, assistant?.enableMemory, assistant?.enableMemoryRag,
-        assistant?.enableEpisodicMemory, assistant?.useGlobalMemory, assistant?.localTools, assistant?.knowledgeBaseIds,
+        assistant?.enableEpisodicMemory, assistant?.useGlobalMemory, assistant?.enableTimeReminder, assistant?.localTools, assistant?.knowledgeBaseIds,
         assistant?.modeInjectionIds, assistant?.lorebookIds, assistant?.enabledSkills, assistant?.workspaceId,
         settings.lorebookSources, assistant?.useGlobalLorebooks, assistant?.usePersonaLorebooks,
         assistant?.lorebookCharacterFields,

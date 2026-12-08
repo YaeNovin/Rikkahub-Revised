@@ -25,6 +25,8 @@ data class UIMessage(
     val translation: String? = null,
     val interrupted: Boolean = false,
     val requestContext: RequestContextSnapshot? = null,
+    // Nullable for imported/legacy messages: never infer their historical zone from today's device zone.
+    val timestampZoneId: String? = null,
 ) {
     fun summaryAsText(maxLength: Int = Int.MAX_VALUE): String {
         val text = "[${role.name}]: " + parts.joinToString(separator = "\n") { part ->
@@ -75,11 +77,13 @@ data class UIMessage(
 
         fun user(prompt: String) = UIMessage(
             role = MessageRole.USER,
+            timestampZoneId = TimeZone.currentSystemDefault().id,
             parts = listOf(UIMessagePart.Text(prompt))
         )
 
         fun assistant(prompt: String) = UIMessage(
             role = MessageRole.ASSISTANT,
+            timestampZoneId = TimeZone.currentSystemDefault().id,
             parts = listOf(UIMessagePart.Text(prompt))
         )
     }

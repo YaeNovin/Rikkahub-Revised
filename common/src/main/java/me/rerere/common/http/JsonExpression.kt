@@ -63,6 +63,18 @@ fun evaluateJsonExpr(input: String, root: JsonObject): String {
     }
 }
 
+/** Balance queries must not turn missing/non-numeric fields into a plausible zero. */
+fun evaluateJsonExprStrict(input: String, root: JsonObject): String {
+    val value = Evaluator(root, strict = true).eval(Parser(Lexer(input)).parse())
+    return when (value) {
+        is Value.Str -> value.value
+        is Value.Num -> {
+            if (!value.value.isFinite()) throw ParseException("Expression produced a non-finite value")
+            formatNumber(value.value)
+        }
+    }
+}
+
 // Lexer
 
 private enum class TokenType {
@@ -298,7 +310,7 @@ private sealed interface Value {
     data class Num(val value: Double) : Value
 }
 
-private class Evaluator(private val root: JsonObject) {
+private class Evaluator(private val root: JsonObject, private val strict: Boolean = false) {
     fun eval(expr: Expr): Value = when (expr) {
         is NumberLiteral -> Value.Num(expr.value)
         is StringLiteral -> Value.Str(expr.value)
@@ -349,11 +361,12 @@ private class Evaluator(private val root: JsonObject) {
     }
 
     private fun fromJson(elem: JsonElement?): Value {
+        if (strict && (elem == null || elem is JsonNull)) throw ParseException("Expression references missing data")
         if (elem == null || elem is JsonNull) return Value.Str("")
         return when (elem) {
             is JsonPrimitive -> {
                 if (elem.isString) Value.Str(elem.content)
-                else elem.doubleOrNull()?.let { Value.Num("%.2f".format(it).toDouble()) } ?: Value.Str(elem.content)
+                else elem.doubleOrNull()?.let { Value.Num(if (strict) it else "%.2f".format(it).toDouble()) } ?: Value.Str(elem.content)
             }
             is JsonObject, is JsonArray -> Value.Str(elem.toString())
             else -> Value.Str(elem.toString())
@@ -362,7 +375,7 @@ private class Evaluator(private val root: JsonObject) {
 
     private fun toNumber(v: Value): Double = when (v) {
         is Value.Num -> v.value
-        is Value.Str -> v.value.toDoubleOrNull() ?: 0.0
+        is Value.Str -> v.value.toDoubleOrNull() ?: if (strict) throw ParseException("Expression requires numeric data") else 0.0
     }
 
     private fun toString(v: Value): String = when (v) {

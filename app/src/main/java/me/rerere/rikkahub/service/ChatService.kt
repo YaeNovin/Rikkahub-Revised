@@ -916,7 +916,8 @@ class ChatService(
         if (content.isEmptyInputMessage()) return
 
         val session = getOrCreateSession(conversationId)
-        val message = UIMessage(role = MessageRole.USER, parts = content.toList())
+        val message = UIMessage(role = MessageRole.USER, parts = content.toList(),
+            timestampZoneId = kotlinx.datetime.TimeZone.currentSystemDefault().id)
         session.acceptUserMessage(message)
         session.launchAcceptedTurn(
             commit = {
