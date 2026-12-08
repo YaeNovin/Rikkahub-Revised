@@ -1,18 +1,31 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-07
+Notice date: 2026-12-08
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `2.4.8-revised.19`.
+`2.4.8-revised.1`; this source prepares `2.4.8-revised.20`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-08 正式版 2.4.8-revised.20 / Release 2.4.8-revised.20
+
+版本码 196，保留正式应用 ID 与签名。完善供应商余额的模板与官方地址匹配，
+增强 Gemini 工具历史兼容和恢复；Tyme 增加交节依据、干支配对、小运、节令月、
+可选起运约定与按需对照，并改善四柱详情和外观适配。候选资料库只作研究，
+不增加生产运行时依赖。实验目录和私密测试材料继续排除。
+详见[发行说明](release-notes-2.4.8-revised.20.md)和[验证记录](release-verification-2.4.8-revised.20.md)。
+
+Version code 196 retains the release identity and certificate. Expands provider
+balance compatibility and Gemini tool-history recovery, and adds explicit term
+boundaries, pillar relationships, optional timeline layers and onset conventions
+to the existing Tyme engine. Evaluated reference libraries remain research-only.
 
 ## 2026-12-07 正式版 2.4.8-revised.19 / Release 2.4.8-revised.19
 

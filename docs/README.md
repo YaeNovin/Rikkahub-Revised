@@ -1,6 +1,6 @@
 # 文档索引
 
-更新：2026-12-08。本轮准备 `2.4.8-revised.19`，范围见[发行说明](release-notes-2.4.8-revised.19.md)与[验证记录](release-verification-2.4.8-revised.19.md)；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
+更新：2026-12-08。本轮准备 `2.4.8-revised.20`，范围见[发行说明](release-notes-2.4.8-revised.20.md)与[验证记录](release-verification-2.4.8-revised.20.md)；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
 
 ## 使用与开发
 
@@ -36,12 +36,13 @@
 
 </details>
 
-- [离线占星、星座与八字](entertainment-rendering-20261205.md)、[渲染验证](entertainment-rendering-verification-20261205.md)、[固定时区规则](time-zone-rules-20261205.md)。
+- [离线占星、星座与八字](entertainment-rendering-20261205.md)、[渲染验证](entertainment-rendering-verification-20261205.md)、[固定时区规则](time-zone-rules-20261205.md)、[八字排盘复核与扩展方向](bazi-rendering-expansion-review-20261208.md)、[八字扩展候选库与本机验证](bazi-library-local-evaluation-20261208.md)、[Tyme 基础增强](bazi-foundation-20261208.md)、[非排盘资料扩展验证](bazi-knowledge-local-evaluation-20261208.md)、[参考盘面与模型自填方案](bazi-reference-model-content-roadmap-20261208.md)。
 
 ## 发行与归属
 
 | 版本 | 资料 |
 | --- | --- |
+| .20 | [更新说明](release-notes-2.4.8-revised.20.md) · [验证](release-verification-2.4.8-revised.20.md) |
 | .19 | [更新说明](release-notes-2.4.8-revised.19.md) · [验证](release-verification-2.4.8-revised.19.md) |
 | .18 | [更新说明](release-notes-2.4.8-revised.18.md) · [验证](release-verification-2.4.8-revised.18.md) |
 | .17 | [更新说明](release-notes-2.4.8-revised.17.md) · [验证](release-verification-2.4.8-revised.17.md) |
