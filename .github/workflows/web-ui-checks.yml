@@ -1,18 +1,24 @@
 name: WebUI checks
 on:
   pull_request:
-    paths: ['web-ui/**', 'web/**', 'app/src/main/java/me/rerere/rikkahub/web/**', '.github/workflows/web-ui-checks.yml']
   push:
     branches: [main]
     paths: ['web-ui/**', 'web/**', 'app/src/main/java/me/rerere/rikkahub/web/**', '.github/workflows/web-ui-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: web-ui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
+    name: WebUI CI
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
           version: 12.4.2
@@ -31,3 +37,13 @@ jobs:
         working-directory: web-ui
       - run: pnpm run test:browser
         working-directory: web-ui
+      - name: Upload browser reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-ui-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            web-ui/test-results/
+            web-ui/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

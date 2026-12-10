@@ -1,10 +1,7 @@
 name: Daily Build
-
 on:
-  # 每天 UTC 18:00 触发（北京时间次日 02:00），可按需修改
   schedule:
     - cron: '0 18 * * *'
-  # 也支持手动触发
   workflow_dispatch:
     inputs:
       publish_nightly:
@@ -12,105 +9,79 @@ on:
         type: boolean
         required: false
         default: false
-  # Workflow、签名构建配置或文档解析模块变更时立即自检一次
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - '.github/workflows/daily-build.yml'
+      - '.github/scripts/ci.init.gradle'
       - 'app/build.gradle.kts'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle/**'
       - 'document/**'
-
+permissions:
+  contents: read
+concurrency:
+  group: daily-build-${{ github.ref }}-${{ inputs.publish_nightly && 'publish' || 'build' }}
+  # Cancel obsolete checks; do not interrupt an explicitly requested publication.
+  cancel-in-progress: ${{ !inputs.publish_nightly }}
 jobs:
-  # 检查过去 24 小时内是否有新提交，没有则跳过构建，避免重复打包
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Check for recent commits
         id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          # 手动触发或构建配置推送时无条件构建
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "push" ]; then
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # 定时触发：仅当过去 24 小时内有新提交才构建
-          if [ -n "$(git log --since='24 hours ago' --oneline)" ]; then
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" != schedule ] || [ -n "$(git log --since='24 hours ago' --oneline)" ]; then
+            echo 'should_build=true' >> "$GITHUB_OUTPUT"
           else
-            echo "should_build=false" >> "$GITHUB_OUTPUT"
-            echo "过去 24 小时无新提交，跳过构建"
+            echo 'should_build=false' >> "$GITHUB_OUTPUT"
           fi
-
   build:
     needs: check
     if: needs.check.outputs.should_build == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
-      contents: write   # 发布 Release 需要写权限
-
+      contents: read
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-          submodules: recursive # 拉取子模块
-
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
-
-      # web 模块的 preBuild 会执行 `pnpm run build` 构建前端，必须准备好 Node + pnpm
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.4.2
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: pnpm
           cache-dependency-path: web-ui/pnpm-lock.yaml
-
-      # gradle 的 buildWebUi 任务只跑 build 不跑 install，需在此提前安装依赖
-      - name: Install web-ui dependencies
+      - run: pnpm install --frozen-lockfile
         working-directory: web-ui
-        run: pnpm install --frozen-lockfile
-
-      # Gradle's official action restores and saves dependency caches even when
-      # a build fails, so a transient repository outage does not leave every
-      # subsequent run with an empty cache.
-      - name: Gradle setup and cache
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Prepare build files
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare temporary signing files
         env:
           KEY_BASE64: ${{ secrets.KEY_BASE64 }}
           SIGNING_CONFIG: ${{ secrets.SIGNING_CONFIG }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
-
-          if [ -z "$KEY_BASE64" ] || [ -z "$SIGNING_CONFIG" ]; then
-            echo "::error::KEY_BASE64 or SIGNING_CONFIG is not configured"
-            exit 1
-          fi
-
+          test -n "$KEY_BASE64" && test -n "$SIGNING_CONFIG"
           printf '%s' "$KEY_BASE64" | base64 --decode > app/app.key
-          if [ ! -s app/app.key ]; then
-            echo "::error::Decoded signing key is empty"
-            exit 1
-          fi
-
-          # Secrets copied from Windows may contain CRLF; carriage returns break passwords and aliases.
+          test -s app/app.key
           printf '%s\n' "$SIGNING_CONFIG" | tr -d '\r' > local.properties
           for key in storePassword keyAlias keyPassword; do
             if ! grep -Eq "^${key}=.+" local.properties; then
@@ -118,15 +89,11 @@ jobs:
               exit 1
             fi
           done
-
-          # The key is always decoded into app/app.key. Ignore stale paths from older machines.
           sed -i '/^storeFile=/d' local.properties
           printf '%s\n' 'storeFile=app.key' >> local.properties
-
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
-
       - name: Validate Release R8
         run: |
           chmod +x gradlew
@@ -134,55 +101,104 @@ jobs:
           for attempt in 1 2 3; do
             log_file="${RUNNER_TEMP}/release-r8-${attempt}.log"
             set +e
-            ./gradlew :app:minifyReleaseWithR8 --no-configuration-cache 2>&1 | tee "$log_file"
+            ./gradlew :app:minifyReleaseWithR8 --no-configuration-cache --max-workers=1 2>&1 | tee "$log_file"
             status=${PIPESTATUS[0]}
             set -e
-            if [ "$status" -eq 0 ]; then
-              exit 0
-            fi
-
-            # Retry only dependency/network resolution failures. Source or R8
-            # errors should fail immediately and remain visible to developers.
+            if [ "$status" -eq 0 ]; then exit 0; fi
             if ! grep -Eqi 'plugin .* was not found|could not resolve|could not get resource|connection reset|connection timed out|unknownhost|temporary failure|failed to connect' "$log_file"; then
               exit "$status"
             fi
-            if [ "$attempt" -lt 3 ]; then
-              sleep $((attempt * 15))
-            fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
           done
           exit "$status"
-
-      - name: Gradle Build
-        run: ./gradlew assembleRelease --no-configuration-cache
-
-      - name: Prepare nightly release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_nightly
+      - name: Build signed APKs
+        run: ./gradlew :app:assembleRelease --no-configuration-cache --max-workers=1
+      - name: Collect APKs, verify release certificate and create checksums
         run: |
           set -euo pipefail
-
+          mkdir -p nightly-artifacts
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          test -n "$signer"
+          for apk in app/build/outputs/apk/release/*.apk; do
+            certificate="$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')"
+            test "$certificate" = '6c69b3b5f8206cc72108d7814e760ad62d3d8d92e3020203b1250ce37650e6fe'
+            cp "$apk" nightly-artifacts/
+          done
+          (cd nightly-artifacts && sha256sum ./*.apk > SHA256SUMS.txt)
+          python -c 'import json,os,pathlib; pathlib.Path("nightly-artifacts/build-info.json").write_text(json.dumps({"commit":os.environ["GITHUB_SHA"],"runId":os.environ["GITHUB_RUN_ID"]})+"\n")'
+      - name: Upload signed build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-${{ github.sha }}-${{ github.run_attempt }}
+          path: nightly-artifacts/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload failure reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            **/build/reports/lint-results-*
+            **/build/test-results/**/*.xml
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove temporary signing files
+        if: always()
+        run: rm -f app/app.key local.properties app/google-services.json
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_nightly
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightly-${{ github.sha }}-${{ github.run_attempt }}
+          path: nightly-artifacts
+      - name: Verify artifact commit and checksums
+        run: |
+          python -c 'import json,os,pathlib; data=json.loads(pathlib.Path("nightly-artifacts/build-info.json").read_text()); assert data["commit"]==os.environ["GITHUB_SHA"] and data["runId"]==os.environ["GITHUB_RUN_ID"]'
+          (cd nightly-artifacts && sha256sum --check SHA256SUMS.txt)
+      - name: Prepare nightly release notes
+        run: |
           previous_nightly=""
           if git rev-parse --verify refs/tags/nightly >/dev/null 2>&1; then
             previous_nightly="$(git rev-parse refs/tags/nightly)"
           fi
-
           if [ -n "$previous_nightly" ] && git merge-base --is-ancestor "$previous_nightly" "$GITHUB_SHA"; then
             git log --format='- %s' "${previous_nightly}..${GITHUB_SHA}" > nightly-release-notes.md
           fi
           if [ ! -s nightly-release-notes.md ]; then
             git log -1 --format='- %s' "$GITHUB_SHA" > nightly-release-notes.md
           fi
-
-          # nightly is intentionally mutable and must identify the commit that produced the APKs.
-          git tag --force nightly "$GITHUB_SHA"
-          git push --force origin refs/tags/nightly
-
-      # 把 APK 直接发布为 Prerelease，用户点链接即可下载单个 apk，无需登录、无需解压
+      - name: Point nightly tag at the producing commit
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              await github.rest.git.updateRef({ ...context.repo, ref: 'tags/nightly', sha: context.sha, force: true });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.git.createRef({ ...context.repo, ref: 'refs/tags/nightly', sha: context.sha });
+            }
       - name: Publish nightly prerelease
         uses: softprops/action-gh-release@v3
-        if: success() && github.event_name == 'workflow_dispatch' && inputs.publish_nightly
         with:
-          tag_name: nightly            # 固定 tag，每晚覆盖同一个「最新每日构建」
+          tag_name: nightly
+          target_commitish: ${{ github.sha }}
           name: Nightly Build
           prerelease: true
+          make_latest: false
           body_path: nightly-release-notes.md
-          files: app/build/outputs/apk/release/*.apk
+          fail_on_unmatched_files: true
+          files: |
+            nightly-artifacts/*.apk
+            nightly-artifacts/SHA256SUMS.txt

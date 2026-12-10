@@ -1,0 +1,40 @@
+name: Version validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['[0-9]*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: version-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate version and monotonic upgrade
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          args=()
+          if [ -n "$PR_BASE" ]; then
+            args+=(--base "$PR_BASE")
+          elif [ -n "$PUSH_BASE" ] && [[ ! "$PUSH_BASE" =~ ^0+$ ]]; then
+            args+=(--base "$PUSH_BASE")
+          fi
+          if [ "$REF_TYPE" = tag ]; then args+=(--tag "$REF_NAME"); fi
+          python .github/scripts/check-version.py "${args[@]}"

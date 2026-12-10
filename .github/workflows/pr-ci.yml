@@ -1,0 +1,72 @@
+name: Android PR validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['.github/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    name: Android PR CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.4.2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web-ui/pnpm-lock.yaml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - run: pnpm install --frozen-lockfile
+        working-directory: web-ui
+      - name: Validate CI contracts
+        run: |
+          node --test .github/tests/*.test.cjs
+          python -m unittest discover -s .github/tests -p 'test_*.py'
+      - name: Compile, run unit tests and collect complete Lint
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:testDebugUnitTest :ai:testDebugUnitTest :speech:testDebugUnitTest :search:testDebugUnitTest :common:testDebugUnitTest :app:lintRelease --init-script .github/scripts/ci.init.gradle --no-daemon --no-configuration-cache --max-workers=1
+      - name: Reject new Lint errors
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          snapshot=.github/lint-known-errors.json
+          if [ -n "$PR_BASE" ]; then
+            snapshot="$RUNNER_TEMP/lint-known-errors.json"
+            git show "$PR_BASE:.github/lint-known-errors.json" > "$snapshot"
+          fi
+          python .github/scripts/check-lint.py app/build/reports/lint-results-release.xml "$snapshot"
+      - name: Upload Debug APK and diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-pr-${{ github.event.pull_request.number || github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            **/build/test-results/**/*.xml
+            **/build/reports/lint-results-*
+          if-no-files-found: warn
+          retention-days: 7

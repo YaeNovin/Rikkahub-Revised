@@ -1,0 +1,35 @@
+name: Workflow validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['.github/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: workflow-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    name: Workflow CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check GitHub Actions syntax
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+      - name: Test policy, versions and Lint regression checks
+        run: |
+          node --test .github/tests/*.test.cjs
+          python -m unittest discover -s .github/tests -p 'test_*.py'

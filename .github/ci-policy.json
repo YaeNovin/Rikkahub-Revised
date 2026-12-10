@@ -1,0 +1,27 @@
+{
+  "repository": "YaeNovin/Rikkahub-Revised",
+  "pullRequests": {
+    "allowedScopeLabels": ["scope:bugfix", "scope:small-change", "scope:maintenance"],
+    "blockedScopeLabels": ["scope:new-language", "scope:new-ui", "scope:large-change"],
+    "maxProductFiles": 20,
+    "maxProductLines": 800,
+    "maxDeletedProductFiles": 3,
+    "description": "No new languages, new UI, or broad feature additions, rewrites, or removals. A maintainer must classify each PR and approve its latest changes."
+  },
+  "versions": {
+    "legacyVersionName": "2.4.8-revised.20",
+    "legacyVersionCode": 196,
+    "minimumNumericVersion": "3.0.0",
+    "format": "sync.feature.fix[.hotfix]",
+    "description": "A sync release increments the first component once per accepted upstream batch. A feature increments the second, a fix the third, and an optional hotfix the fourth. Lower components reset to zero."
+  },
+  "upstream": {
+    "repository": "rikkahub/rikkahub",
+    "branch": "master",
+    "sourceBaseline": "8824e0e841f2008b322ca8214a27a978e4b4abaa",
+    "reviewTarget": "447bb7e89710d31f1204d7a2973baa19fdbd5b28",
+    "reviewTargetTag": "2.5.6",
+    "lastObserved": "619fe7c7534d5a75d1947bc3ccf954441a911296",
+    "description": "Observation is not integration. Report changes without merging, changing versions, or advancing the reviewed/integrated baseline."
+  }
+}
