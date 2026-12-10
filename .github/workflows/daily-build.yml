@@ -105,7 +105,7 @@ jobs:
             status=${PIPESTATUS[0]}
             set -e
             if [ "$status" -eq 0 ]; then exit 0; fi
-            if ! grep -Eqi 'plugin .* was not found|could not resolve|could not get resource|connection reset|connection timed out|unknownhost|temporary failure|failed to connect' "$log_file"; then
+            if ! grep -Eqi 'plugin .* was not found|could not resolve|could not get resource|connection reset|connection timed out|unknownhost|temporary failure|failed to connect|429.*too many requests|received status code (429|502|503|504)' "$log_file"; then
               exit "$status"
             fi
             if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi

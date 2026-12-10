@@ -48,7 +48,20 @@ jobs:
       - name: Compile, run unit tests and collect complete Lint
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:testDebugUnitTest :ai:testDebugUnitTest :speech:testDebugUnitTest :search:testDebugUnitTest :common:testDebugUnitTest :app:lintRelease --init-script .github/scripts/ci.init.gradle --no-daemon --no-configuration-cache --max-workers=1
+          set -o pipefail
+          for attempt in 1 2 3; do
+            log_file="$RUNNER_TEMP/android-pr-${attempt}.log"
+            set +e
+            ./gradlew :app:assembleDebug :app:testDebugUnitTest :ai:testDebugUnitTest :speech:testDebugUnitTest :search:testDebugUnitTest :common:testDebugUnitTest :app:lintRelease --init-script .github/scripts/ci.init.gradle --no-daemon --no-configuration-cache --max-workers=1 2>&1 | tee "$log_file"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if ! grep -Eqi 'could not resolve|could not get resource|could not download|connection reset|connection timed out|unknownhost|temporary failure|failed to connect|429.*too many requests|received status code (429|502|503|504)' "$log_file"; then
+              exit "$status"
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
+          done
+          exit "$status"
       - name: Reject new Lint errors
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
