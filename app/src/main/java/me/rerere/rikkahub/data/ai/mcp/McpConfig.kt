@@ -31,6 +31,7 @@ data class McpOAuthState(
     val authorizationEndpoint: String? = null,
     val tokenEndpoint: String? = null,
     val registrationEndpoint: String? = null,
+    val redirectUri: String? = null,
     val scope: String? = null,
     val accessToken: String? = null,
     val refreshToken: String? = null,

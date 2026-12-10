@@ -5,6 +5,14 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class McpConnectionKeyTest {
+    @Test fun `blank header names are ignored for regular and built in MCP`() {
+        val plain = McpServerConfig.StreamableHTTPServer(url = "https://example.test/mcp")
+        val dirty = plain.copy(commonOptions = plain.commonOptions.copy(headers = listOf("" to "bad", "  " to "also bad")))
+        assertEquals(plain.connectionKey(), dirty.connectionKey())
+        val anySearch = anySearchMcpServer()
+        val dirtyAnySearch = anySearch.copy(commonOptions = anySearch.commonOptions.copy(headers = anySearch.commonOptions.headers + ("" to "bad")))
+        assertEquals(anySearch.connectionKey(), dirtyAnySearch.connectionKey())
+    }
     private val base = McpServerConfig.StreamableHTTPServer(
         commonOptions = McpCommonOptions(name = "demo"),
         url = "https://example.com/mcp",

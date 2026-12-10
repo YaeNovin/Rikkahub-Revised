@@ -5,6 +5,8 @@ import kotlin.uuid.Uuid
 
 /** Official hosted service. Tool names and schemas are discovered by the MCP SDK. */
 const val ANYSEARCH_MCP_URL = "https://api.anysearch.com/mcp"
+val ANYSEARCH_BUILTIN_ID: Uuid = Uuid.parse("b6f4d8b2-5f98-4d63-9d31-2a4a94654d0a")
+fun McpServerConfig.isBuiltInAnySearch(): Boolean = id == ANYSEARCH_BUILTIN_ID
 
 fun anySearchMcpServer(
     id: Uuid = Uuid.random(),

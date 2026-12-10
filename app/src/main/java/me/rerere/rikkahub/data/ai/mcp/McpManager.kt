@@ -68,8 +68,10 @@ class McpManager(
     private val oauthCoordinator = McpOAuthCoordinator(
         settingsStore = settingsStore,
         appScope = appScope,
-        appEventBus = appEventBus,
-        oauthClient = McpOAuthClient(okHttpClient),
+        oauthClient = me.rerere.oauth.OAuthHttpClient(okHttpClient),
+        discoveryClient = McpOAuthDiscoveryClient(okHttpClient),
+        callbackServer = me.rerere.oauth.OAuthLoopbackCallbackServer(MCP_OAUTH_CALLBACK_PORT, MCP_OAUTH_CALLBACK_PATH),
+        authorizationLauncher = me.rerere.oauth.CustomTabsOAuthAuthorizationLauncher,
         updateStatus = statusStore::update,
     )
     private val sessionRegistry = McpSessionRegistry(

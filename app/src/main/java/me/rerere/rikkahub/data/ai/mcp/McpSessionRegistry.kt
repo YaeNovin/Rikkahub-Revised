@@ -487,8 +487,9 @@ private fun hasSameConnectionParameters(
 ): Boolean = left != null && right != null && left.connectionKey() == right.connectionKey()
 
 private fun McpServerConfig.resolvedHeaders(): List<Pair<String, String>> {
-    if (isAnySearchMcp()) return withAnySearchApiKey(anySearchApiKey()).commonOptions.headers
-    val base = commonOptions.headers
+    val base = (if (isAnySearchMcp()) withAnySearchApiKey(anySearchApiKey()).commonOptions.headers
+        else commonOptions.headers).filter { it.first.isNotBlank() }
+    if (isAnySearchMcp()) return base
     val token = commonOptions.oauth?.takeIf { it.enabled }?.accessToken
     val hasAuthorization = base.any { it.first.equals("Authorization", ignoreCase = true) }
     return if (!token.isNullOrBlank() && !hasAuthorization) {
@@ -512,6 +513,3 @@ private fun mergeTools(storedTools: List<McpTool>, serverTools: List<Tool>): Lis
         )
     }
 }
-
-private fun ToolSchema.toSchema(): InputSchema =
-    InputSchema.Obj(properties = properties ?: JsonObject(emptyMap()), required = required)

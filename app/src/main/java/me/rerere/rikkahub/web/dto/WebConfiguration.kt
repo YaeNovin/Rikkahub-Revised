@@ -6,7 +6,8 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ModelType
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.rikkahub.data.ai.mcp.McpServerConfig
-import me.rerere.rikkahub.data.ai.mcp.anySearchMcpServer
+import me.rerere.rikkahub.data.ai.mcp.isBuiltInAnySearch
+import me.rerere.rikkahub.data.ai.mcp.isAnySearchMcp
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.utils.JsonInstant
@@ -186,6 +187,12 @@ fun applyConfiguration(current: Settings, group: String, request: ConfigurationU
             "mcp" -> {
                 val servers = codec.decodeFromJsonElement<List<McpServerConfig>>(merged.getValue("mcpServers"))
                 validateUnique(servers.map { it.id.toString() })
+                current.mcpServers.firstOrNull { it.isBuiltInAnySearch() }?.let { fixed ->
+                    val candidate = servers.firstOrNull { it.id == fixed.id }
+                    require(candidate != null && candidate.isAnySearchMcp() && candidate.commonOptions.name == fixed.commonOptions.name) {
+                        "内置 AnySearch 不能删除或修改名称、地址和传输类型"
+                    }
+                }
                 servers.forEach { require(it.commonOptions.name.isNotBlank()); validateUrl(when (it) { is McpServerConfig.SseTransportServer -> it.url; is McpServerConfig.StreamableHTTPServer -> it.url }) }
                 current.copy(mcpServers = servers, assistants = current.assistants.map { it.copy(mcpServers = it.mcpServers.intersect(servers.map { s -> s.id }.toSet())) })
             }
@@ -248,7 +255,6 @@ fun configurationTemplates(): JsonObject = buildJsonObject {
     fun template(type: String) = buildJsonObject { put("type", type) }
     put("providers", JsonArray(listOf("openai", "google", "claude").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<ProviderSetting>(template(it)))) }))
     put("searchServices", JsonArray(listOf("bing_local", "rikkahub", "zhipu", "tavily", "exa", "searxng", "linkup", "brave", "metaso", "ollama", "perplexity", "firecrawl", "jina", "bocha", "grok", "tinyfish", "serper", "custom_http", "custom_js").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<SearchServiceOptions>(template(it)))) }))
-    put("mcpServers", JsonArray(listOf("sse", "streamable_http").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<McpServerConfig>(template(it)))) } +
-        configurationPublic(codec.encodeToJsonElement<McpServerConfig>(anySearchMcpServer()))))
+    put("mcpServers", JsonArray(listOf("sse", "streamable_http").map { configurationPublic(codec.encodeToJsonElement(codec.decodeFromJsonElement<McpServerConfig>(template(it)))) }))
     put("models", JsonArray(listOf(Model(type = ModelType.CHAT), Model(type = ModelType.EMBEDDING), Model(type = ModelType.IMAGE)).map { configurationPublic(codec.encodeToJsonElement(it)) }))
 }

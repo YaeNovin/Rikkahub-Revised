@@ -19,10 +19,10 @@ class AnySearchMcpMigrationTest {
         val migrated = JsonInstant.decodeFromString<Settings>(JsonInstant.encodeToString(original)).withAnySearchMcp()
         assertEquals(listOf(SearchServiceOptions.DEFAULT), migrated.searchServices)
         assertEquals(0, migrated.searchServiceSelected)
-        assertEquals(legacy.id, migrated.mcpServers.single().id)
+        assertEquals(ANYSEARCH_BUILTIN_ID, migrated.mcpServers.single().id)
         assertEquals("synthetic", migrated.mcpServers.single().anySearchApiKey())
         assertFalse(migrated.assistants[0].enableWebSearch)
-        assertEquals(setOf(legacy.id), migrated.assistants[0].mcpServers)
+        assertEquals(setOf(ANYSEARCH_BUILTIN_ID), migrated.assistants[0].mcpServers)
         assertEquals(off, migrated.assistants[1])
         assertEquals(migrated, migrated.withAnySearchMcp())
         assertEquals(migrated.mcpServers, original.withAnySearchMcp().mcpServers)
@@ -38,10 +38,10 @@ class AnySearchMcpMigrationTest {
             mcpServers = listOf(existing), assistants = listOf(assistant))
         val result = original.withAnySearchMcp()
         assertEquals(listOf(bing), result.searchServices)
-        assertEquals(existing, result.mcpServers[0])
+        assertEquals(existing.copy(id = ANYSEARCH_BUILTIN_ID), result.mcpServers[0])
         assertEquals("AnySearch1", result.mcpServers[1].commonOptions.name)
         assertFalse(result.mcpServers[1].commonOptions.enable)
-        assertEquals(assistant, result.assistants.single())
+        assertEquals(assistant.copy(mcpServers = setOf(ANYSEARCH_BUILTIN_ID)), result.assistants.single())
     }
 
     @Test fun `multiple keys and identity conflicts migrate deterministically without pooling bearer tokens`() {
@@ -51,8 +51,10 @@ class AnySearchMcpMigrationTest {
         val result = original.withAnySearchMcp()
         assertEquals(result, original.withAnySearchMcp())
         assertEquals(3, result.mcpServers.map { it.id }.distinct().size)
-        assertEquals(listOf("one", "two"), result.mcpServers.drop(1).map { it.anySearchApiKey() })
-        assertEquals(listOf(true, false), result.mcpServers.drop(1).map { it.commonOptions.enable })
+        val anySearch = result.mcpServers.filter { it.isAnySearchMcp() }
+        assertEquals(listOf("one", "two"), anySearch.map { it.anySearchApiKey() })
+        assertEquals(listOf(true, false), anySearch.map { it.commonOptions.enable })
+        assertEquals(existing, result.mcpServers[1])
     }
 
     @Test fun `orphan native flags cannot invoke another REST vendor after migration even when MCP is disabled`() {
@@ -62,7 +64,7 @@ class AnySearchMcpMigrationTest {
         val legacy = SearchServiceOptions.AnySearchOptions()
         val result = Settings(searchServices = listOf(legacy), providers = listOf(provider), assistants = listOf(assistant),
             assistantId = assistant.id).withAnySearchMcp()
-        assertEquals(setOf(legacy.id), result.assistants.single().mcpServers)
+        assertEquals(setOf(ANYSEARCH_BUILTIN_ID), result.assistants.single().mcpServers)
         assertFalse(result.isExternalSearchEnabled(model))
         val migratedModel = result.providers.single().models.single()
         assertFalse(BuiltInTools.Search in migratedModel.tools)
@@ -71,5 +73,28 @@ class AnySearchMcpMigrationTest {
         assertFalse(result.copy(mcpServers = result.mcpServers.map { it.clone(commonOptions = it.commonOptions.copy(enable = false)) }).isExternalSearchEnabled(model))
         assertTrue(searchAvailability(result.assistants.single().copy(enableWebSearch = true), model, provider, result.mcpServers).external)
         assertTrue(searchAvailability(result.assistants.single(), model, ProviderSetting.OpenAI(useResponseApi = true), result.mcpServers).native)
+    }
+
+    @Test fun `fresh settings expose one disabled fixed server with optional anonymous authentication`() {
+        val result = Settings(searchServices = emptyList()).withAnySearchMcp()
+        val fixed = result.mcpServers.single()
+        assertEquals(ANYSEARCH_BUILTIN_ID, fixed.id)
+        assertTrue(fixed.isAnySearchMcp())
+        assertFalse(fixed.commonOptions.enable)
+        assertEquals("", fixed.anySearchApiKey())
+        assertFalse(fixed.commonOptions.headers.any { it.first.equals("Authorization", true) })
+        assertEquals(result, result.withAnySearchMcp())
+        assertEquals(fixed, result.copy(mcpServers = emptyList()).withAnySearchMcp().mcpServers.single())
+    }
+
+    @Test fun `imports and web edits cannot redirect the built in endpoint or lose its key`() {
+        val fixed = anySearchMcpServer(id = ANYSEARCH_BUILTIN_ID, apiKey = "synthetic-key")
+            .copy(url = "https://example.test/mcp")
+        val assistant = Assistant(mcpServers = setOf(ANYSEARCH_BUILTIN_ID))
+        val result = Settings(mcpServers = listOf(fixed), assistants = listOf(assistant)).withAnySearchMcp()
+        assertEquals(ANYSEARCH_MCP_URL, (result.mcpServers.single() as McpServerConfig.StreamableHTTPServer).url)
+        assertEquals("synthetic-key", result.mcpServers.single().anySearchApiKey())
+        assertEquals(assistant, result.assistants.single())
+        assertEquals(result, result.withAnySearchMcp())
     }
 }

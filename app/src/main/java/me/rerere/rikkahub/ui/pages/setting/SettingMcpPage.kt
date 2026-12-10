@@ -106,6 +106,7 @@ import me.rerere.rikkahub.data.ai.mcp.withAnySearchApiKey
 import me.rerere.rikkahub.data.ai.mcp.isAnySearchMcp
 import me.rerere.rikkahub.data.ai.mcp.nextAnySearchMcpName
 import me.rerere.rikkahub.data.ai.mcp.hasValidAnySearchApiKey
+import me.rerere.rikkahub.data.ai.mcp.isBuiltInAnySearch
 import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.FormItem
@@ -206,17 +207,6 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                     bottom = innerPadding.calculateBottomPadding() + 16.dp,
                 )
             ) {
-                item("builtin_anysearch") {
-                    TextButton(onClick = {
-                        creationState.open(anySearchMcpServer(name = nextAnySearchMcpName(mcpConfigs)))
-                    }) {
-                        Text("添加 AnySearch（内置 MCP）")
-                    }
-                    Text(
-                        "可免密使用，也可填写 API 密钥。保存后请在助手或聊天的 MCP 工具中启用。",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
                 if (mcpConfigs.isEmpty()) {
                     item("empty_mcp_servers") {
                         Column(
@@ -317,29 +307,31 @@ private fun McpServerItem(
     SwipeToDismissBox(
         state = dismissBoxState,
         backgroundContent = {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                FilledTonalIconButton(
-                    onClick = {
-                        scope.launch { dismissBoxState.reset() }
-                    }
+            if (!item.isBuiltInAnySearch()) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
-                    Icon(HugeIcons.Cancel01, null)
-                }
-                FilledTonalIconButton(
-                    onClick = {
-                        onDelete()
+                    FilledTonalIconButton(
+                        onClick = {
+                            scope.launch { dismissBoxState.reset() }
+                        }
+                    ) {
+                        Icon(HugeIcons.Cancel01, null)
                     }
-                ) {
-                    Icon(HugeIcons.Delete01, null)
+                    FilledTonalIconButton(
+                        onClick = {
+                            onDelete()
+                        }
+                    ) {
+                        Icon(HugeIcons.Delete01, null)
+                    }
                 }
             }
         },
         enableDismissFromStartToEnd = false,
-        enableDismissFromEndToStart = true,
+        enableDismissFromEndToStart = !item.isBuiltInAnySearch(),
         modifier = modifier
     ) {
         Card(
@@ -382,7 +374,7 @@ private fun McpServerItem(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = item.commonOptions.name,
+                            text = if (item.isBuiltInAnySearch()) "AnySearch · 内置" else item.commonOptions.name,
                             style = MaterialTheme.typography.titleLarge,
                         )
                         val dotColor =
@@ -595,145 +587,147 @@ private fun McpCommonOptionsConfigure(
 
         HorizontalDivider()
 
-        // 名称输入框
-        FormItem(
-            label = {
-                Text(stringResource(R.string.setting_mcp_page_name))
-            },
-            description = {
-                Text(stringResource(R.string.setting_mcp_page_name_desc))
-            }
-        ) {
-            val nameInvalid = !isValidMcpName(config.commonOptions.name)
-            OutlinedTextField(
-                value = config.commonOptions.name,
-                onValueChange = { name ->
-                    update(
-                        when (config) {
-                            is McpServerConfig.SseTransportServer -> config.copy(
-                                commonOptions = config.commonOptions.copy(name = name)
-                            )
-
-                            is McpServerConfig.StreamableHTTPServer -> config.copy(
-                                commonOptions = config.commonOptions.copy(name = name)
-                            )
-                        }
-                    )
+        if (!config.isBuiltInAnySearch()) {
+            // 名称输入框
+            FormItem(
+                label = {
+                    Text(stringResource(R.string.setting_mcp_page_name))
                 },
-                label = { Text(stringResource(R.string.setting_mcp_page_name)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.setting_mcp_page_name_placeholder)) },
-                isError = nameInvalid,
-                supportingText = if (nameInvalid) {
-                    { Text(stringResource(R.string.setting_mcp_page_name_invalid)) }
-                } else null
-            )
-        }
-
-        HorizontalDivider()
-
-        // 传输类型选择
-        FormItem(
-            label = {
-                Text(stringResource(R.string.setting_mcp_page_transport_type))
-            },
-            description = {
-                Text(stringResource(R.string.setting_mcp_page_transport_type_desc))
-            }
-        ) {
-            val transportTypes = listOf(
-                "Streamable HTTP",
-                "SSE"
-            )
-            val currentTypeIndex = when (config) {
-                is McpServerConfig.StreamableHTTPServer -> 0
-                is McpServerConfig.SseTransportServer -> 1
-            }
-
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier.fillMaxWidth()
+                description = {
+                    Text(stringResource(R.string.setting_mcp_page_name_desc))
+                }
             ) {
-                transportTypes.forEachIndexed { index, type ->
-                    SegmentedButton(
-                        shape = SegmentedButtonDefaults.itemShape(index, transportTypes.size),
-                        onClick = {
-                            if (index != currentTypeIndex) {
-                                val newConfig = when (index) {
-                                    0 -> McpServerConfig.StreamableHTTPServer(
-                                        id = config.id,
-                                        commonOptions = config.commonOptions,
-                                        url = when (config) {
-                                            is McpServerConfig.SseTransportServer -> config.url
-                                            is McpServerConfig.StreamableHTTPServer -> config.url
-                                        }
-                                    )
+                val nameInvalid = !isValidMcpName(config.commonOptions.name)
+                OutlinedTextField(
+                    value = config.commonOptions.name,
+                    onValueChange = { name ->
+                        update(
+                            when (config) {
+                                is McpServerConfig.SseTransportServer -> config.copy(
+                                    commonOptions = config.commonOptions.copy(name = name)
+                                )
 
-                                    1 -> McpServerConfig.SseTransportServer(
-                                        id = config.id,
-                                        commonOptions = config.commonOptions,
-                                        url = when (config) {
-                                            is McpServerConfig.SseTransportServer -> config.url
-                                            is McpServerConfig.StreamableHTTPServer -> config.url
-                                        }
-                                    )
-
-                                    else -> config
-                                }
-                                update(newConfig)
+                                is McpServerConfig.StreamableHTTPServer -> config.copy(
+                                    commonOptions = config.commonOptions.copy(name = name)
+                                )
                             }
-                        },
-                        selected = index == currentTypeIndex
-                    ) {
-                        Text(type)
+                        )
+                    },
+                    label = { Text(stringResource(R.string.setting_mcp_page_name)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.setting_mcp_page_name_placeholder)) },
+                    isError = nameInvalid,
+                    supportingText = if (nameInvalid) {
+                        { Text(stringResource(R.string.setting_mcp_page_name_invalid)) }
+                    } else null
+                )
+            }
+
+            HorizontalDivider()
+
+            // 传输类型选择
+            FormItem(
+                label = {
+                    Text(stringResource(R.string.setting_mcp_page_transport_type))
+                },
+                description = {
+                    Text(stringResource(R.string.setting_mcp_page_transport_type_desc))
+                }
+            ) {
+                val transportTypes = listOf(
+                    "Streamable HTTP",
+                    "SSE"
+                )
+                val currentTypeIndex = when (config) {
+                    is McpServerConfig.StreamableHTTPServer -> 0
+                    is McpServerConfig.SseTransportServer -> 1
+                }
+
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    transportTypes.forEachIndexed { index, type ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(index, transportTypes.size),
+                            onClick = {
+                                if (index != currentTypeIndex) {
+                                    val newConfig = when (index) {
+                                        0 -> McpServerConfig.StreamableHTTPServer(
+                                            id = config.id,
+                                            commonOptions = config.commonOptions,
+                                            url = when (config) {
+                                                is McpServerConfig.SseTransportServer -> config.url
+                                                is McpServerConfig.StreamableHTTPServer -> config.url
+                                            }
+                                        )
+
+                                        1 -> McpServerConfig.SseTransportServer(
+                                            id = config.id,
+                                            commonOptions = config.commonOptions,
+                                            url = when (config) {
+                                                is McpServerConfig.SseTransportServer -> config.url
+                                                is McpServerConfig.StreamableHTTPServer -> config.url
+                                            }
+                                        )
+
+                                        else -> config
+                                    }
+                                    update(newConfig)
+                                }
+                            },
+                            selected = index == currentTypeIndex
+                        ) {
+                            Text(type)
+                        }
                     }
                 }
             }
-        }
 
-        HorizontalDivider()
+            HorizontalDivider()
 
-        // 服务器地址配置
-        FormItem(
-            label = {
-                Text(stringResource(R.string.setting_mcp_page_server_url))
-            },
-            description = {
-                Text(
-                    when (config) {
-                        is McpServerConfig.SseTransportServer -> stringResource(R.string.setting_mcp_page_sse_url_desc)
-                        is McpServerConfig.StreamableHTTPServer -> stringResource(R.string.setting_mcp_page_streamable_http_url_desc)
+            // 服务器地址配置
+            FormItem(
+                label = {
+                    Text(stringResource(R.string.setting_mcp_page_server_url))
+                },
+                description = {
+                    Text(
+                        when (config) {
+                            is McpServerConfig.SseTransportServer -> stringResource(R.string.setting_mcp_page_sse_url_desc)
+                            is McpServerConfig.StreamableHTTPServer -> stringResource(R.string.setting_mcp_page_streamable_http_url_desc)
+                        }
+                    )
+                }
+            ) {
+                OutlinedTextField(
+                    value = when (config) {
+                        is McpServerConfig.SseTransportServer -> config.url
+                        is McpServerConfig.StreamableHTTPServer -> config.url
+                    },
+                    onValueChange = { url ->
+                        update(
+                            when (config) {
+                                is McpServerConfig.SseTransportServer -> config.copy(url = url)
+                                is McpServerConfig.StreamableHTTPServer -> config.copy(url = url)
+                            }
+                        )
+                    },
+                    label = { Text(stringResource(R.string.setting_mcp_page_url_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text(
+                            when (config) {
+                                is McpServerConfig.SseTransportServer -> stringResource(R.string.setting_mcp_page_sse_url_placeholder)
+                                is McpServerConfig.StreamableHTTPServer -> stringResource(R.string.setting_mcp_page_streamable_http_url_placeholder)
+                            }
+                        )
                     }
                 )
             }
-        ) {
-            OutlinedTextField(
-                value = when (config) {
-                    is McpServerConfig.SseTransportServer -> config.url
-                    is McpServerConfig.StreamableHTTPServer -> config.url
-                },
-                onValueChange = { url ->
-                    update(
-                        when (config) {
-                            is McpServerConfig.SseTransportServer -> config.copy(url = url)
-                            is McpServerConfig.StreamableHTTPServer -> config.copy(url = url)
-                        }
-                    )
-                },
-                label = { Text(stringResource(R.string.setting_mcp_page_url_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text(
-                        when (config) {
-                            is McpServerConfig.SseTransportServer -> stringResource(R.string.setting_mcp_page_sse_url_placeholder)
-                            is McpServerConfig.StreamableHTTPServer -> stringResource(R.string.setting_mcp_page_streamable_http_url_placeholder)
-                        }
-                    )
-                }
-            )
+
+            HorizontalDivider()
+
         }
-
-        HorizontalDivider()
-
         if (config.isAnySearchMcp()) {
             var visible by rememberSaveable(config.id.toString()) { mutableStateOf(false) }
             val invalid = !config.hasValidAnySearchApiKey()
