@@ -513,7 +513,7 @@ class OpenAIProvider(
             .build()
 
         if (isMediaImagePath(providerSetting.imageApiPath(params.model))) {
-            LingkeMediaImageAPI(client).generate(request, providerSetting.baseUrl).forEach { url ->
+            LingkeMediaImageAPI(client).generate(request, providerSetting.baseUrl, lingkeImageStatusPath(params.model)).forEach { url ->
                 val item = downloadImageToTemporaryFile(url)
                 try { emit(item) } catch (e: Throwable) { item.temporaryFilePath?.let(::File)?.delete(); throw e }
             }
@@ -570,12 +570,13 @@ class OpenAIProvider(
                 numOfImages = params.numOfImages, size = params.size, quality = params.quality,
                 outputFormat = params.outputFormat, background = params.background, resolution = params.resolution,
                 outputCompression = params.outputCompression, moderation = params.moderation,
-                gptImage26Options = params.gptImage26Options, customBody = params.customBody)
+                gptImage26Options = params.gptImage26Options, customBody = params.customBody,
+                thinkingLevel = params.thinkingLevel, geminiOptions = params.geminiOptions)
             val body = buildLingkeImageRequest(mediaParams, imageFiles, constraints)
             val request = Request.Builder().url(imageApiUrl(providerSetting.baseUrl, imagePath))
                 .headers(params.customHeaders.toHeaders()).header("Authorization", "Bearer $key")
                 .post(body.toString().toRequestBody("application/json".toMediaType())).build()
-            LingkeMediaImageAPI(client).generate(request, providerSetting.baseUrl).forEach { url ->
+            LingkeMediaImageAPI(client).generate(request, providerSetting.baseUrl, lingkeImageStatusPath(params.model)).forEach { url ->
                 val item = downloadImageToTemporaryFile(url)
                 try { emit(item) } catch (e: Throwable) { item.temporaryFilePath?.let(::File)?.delete(); throw e }
             }
@@ -825,6 +826,9 @@ class OpenAIProvider(
         val normalizedModel = model.parameterModelId().lowercase()
         val usesLingkeMedia = providerSetting is ProviderSetting.OpenAI &&
             isMediaImagePath(providerSetting.imageApiPath(model))
+        me.rerere.ai.provider.nanoBananaVersion(normalizedModel)?.let { version ->
+            if (usesLingkeMedia) return me.rerere.ai.provider.nanoBananaImageConstraints(version, mediaTransport = true)
+        }
         val isXaiProvider = providerSetting is ProviderSetting.OpenAI &&
             providerSetting.baseUrl.contains("x.ai", ignoreCase = true)
         val isXaiImage = (isXaiProvider && normalizedModel.contains("image")) ||

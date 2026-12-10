@@ -47,26 +47,26 @@ internal class ChatCompletionsStreamDecoder(private val fim: Boolean = false, pr
         val chunks = buildList {
             event.data.trim().split("\n").filter(String::isNotBlank).forEach { line ->
                 val payload = json.parseToJsonElement(line).jsonObject
-                payload["error"]?.let { throw it.parseErrorDetail() }
+                payload["error"]?.takeUnless { it is kotlinx.serialization.json.JsonNull }?.let { throw it.parseErrorDetail() }
                 responseId = payload["id"]?.jsonPrimitive?.contentOrNull ?: responseId
                 responseModel = payload["model"]?.jsonPrimitive?.contentOrNull ?: responseModel
 
-                payload["choices"]?.jsonArray?.firstOrNull()?.jsonObject?.let { choice ->
+                payload["choices"]?.jsonArrayOrNull?.firstOrNull()?.jsonObjectOrNull?.let { choice ->
                     (if (fim) buildJsonObject {
                         put("role", "assistant"); put("content", choice["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
-                    } else choice["delta"]?.jsonObject ?: choice["message"]?.jsonObject)?.let { message ->
+                    } else choice["delta"]?.jsonObjectOrNull ?: choice["message"]?.jsonObjectOrNull)?.let { message ->
                         val messageWithoutTools = JsonObject(message.filterKeys { it != "tool_calls" })
                         addAll(streamState.append(parseMessage(messageWithoutTools), responseId))
 
-                        message["tool_calls"]?.jsonArray?.forEachIndexed { fallbackIndex, element ->
-                            val toolCall = element.jsonObject
+                        message["tool_calls"]?.jsonArrayOrNull?.forEachIndexed { fallbackIndex, element ->
+                            val toolCall = element.jsonObjectOrNull ?: return@forEachIndexed
                             val index = toolCall["index"]?.jsonPrimitive?.intOrNull ?: fallbackIndex
                             val toolId = toolCall["id"]?.jsonPrimitive?.contentOrNull
                                 ?.also { toolIdsByIndex[index] = it }
                                 ?: toolIdsByIndex.getOrPut(index) {
                                     "${responseId ?: "response"}:tool-$index"
                                 }
-                            val function = toolCall["function"]?.jsonObject
+                            val function = toolCall["function"]?.jsonObjectOrNull
                             addAll(streamState.append(
                                 UIMessage(
                                     role = MessageRole.ASSISTANT,
@@ -125,7 +125,7 @@ internal class ChatCompletionsStreamDecoder(private val fim: Boolean = false, pr
         val reasoning = payload["reasoning_content"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: payload["reasoning"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: payload["content"]?.takeIf { it is JsonArray }?.let { array ->
-                array.jsonArrayOrNull?.getOrNull(0)?.jsonObject
+                array.jsonArrayOrNull?.getOrNull(0)?.jsonObjectOrNull
                     ?.get("thinking")?.jsonArrayOrNull?.getOrNull(0)?.jsonObjectOrNull
                     ?.get("text")?.jsonPrimitiveOrNull?.contentOrNull
             }
@@ -160,7 +160,7 @@ internal class ChatCompletionsStreamDecoder(private val fim: Boolean = false, pr
     private fun accumulateReasoningDetails(details: JsonArray?): JsonObject? {
         if (details == null) return null
         details.forEachIndexed { fallbackIndex, element ->
-            val incoming = element.jsonObject
+            val incoming = element.jsonObjectOrNull ?: return@forEachIndexed
             val index = incoming["index"]?.jsonPrimitive?.intOrNull ?: fallbackIndex
             reasoningDetailsByIndex[index] = mergeReasoningDetail(reasoningDetailsByIndex[index], incoming)
         }

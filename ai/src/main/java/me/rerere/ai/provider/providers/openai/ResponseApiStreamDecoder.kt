@@ -28,6 +28,7 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
     private val aliases = mutableMapOf<String, String>()
     private val providerIds = mutableMapOf<String, String>()
     private val itemKinds = mutableMapOf<String, String>()
+    private val itemsByCallId = mutableMapOf<String, String>()
 
     override fun accept(event: SseEvent): DecodeResult {
         if (state.finished) return DecodeResult(completed = true)
@@ -97,7 +98,8 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
                 val id = itemId ?: missingItemIdentity(chunkType)
                 when (type) {
                     "function_call" -> {
-                        val callId = item["call_id"]?.jsonPrimitive?.contentOrNull ?: id
+                        val callId = ((item["call_id"] ?: payload["call_id"]) as? JsonPrimitive)
+                            ?.contentOrNull?.takeIf(String::isNotBlank) ?: id
                         state.toolCallIdsByItemId[id] = callId
                         state.startTool(
                             id = callId,
@@ -195,6 +197,8 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
      */
     private fun resolveItemId(payload: JsonObject, event: String): String? {
         val item = payload["item"] as? JsonObject
+        val callId = ((payload["call_id"] ?: item?.get("call_id")) as? JsonPrimitive)
+            ?.contentOrNull?.takeIf(String::isNotBlank)
         val actual = (payload["item_id"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
             ?: (item?.get("id") as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
         val index = (payload["output_index"] as? JsonPrimitive)?.intOrNull
@@ -205,15 +209,23 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
             event.startsWith("response.image_generation_call") -> "image_generation_call"
             else -> null
         }
-        if (actual == null && index == null && kind == null) return null
+        if (actual == null && index == null && kind == null && callId == null) return null
         // A new tool item cannot inherit the previous tool's ID. Even a single
         // existing call is ambiguous once a second, unidentified item is announced.
-        if (actual == null && index == null && event == "response.output_item.added" &&
+        if (actual == null && index == null && callId == null && event == "response.output_item.added" &&
             kind !in setOf("message", "reasoning")) return null
         val known = kind?.let { target -> itemKinds.filterValues { it == target }.keys }
         val provisional = known?.singleOrNull()?.takeIf { it == "compat:$kind:0" && outputIds.isEmpty() }
-        val stable = actual?.let(aliases::get) ?: index?.let(outputIds::get) ?: provisional
+        val existingCallItem = callId?.let(itemsByCallId::get)
+        val existingIndexItem = index?.let(outputIds::get)
+        val existingActualItem = actual?.let(aliases::get)
+        val identities = listOfNotNull(existingActualItem, existingCallItem, existingIndexItem).distinct()
+        if (identities.size > 1 || actual != null && identities.any { providerIds[it]?.let { id -> id != actual } == true }) {
+            throw java.io.IOException("Responses protocol: conflicting item_id, call_id or output_index")
+        }
+        val stable = existingActualItem ?: existingCallItem ?: existingIndexItem ?: provisional
             ?: actual
+            ?: callId?.let { "compat:call:$it" }
             ?: if (index != null) "compat:output:$index" else {
                 when {
                     known?.size == 1 -> known.single()
@@ -224,6 +236,7 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
                 }
             }
         if (index != null) outputIds[index] = stable
+        if (callId != null) itemsByCallId[callId] = stable
         if (actual != null) {
             aliases[actual] = stable
             providerIds[stable] = actual

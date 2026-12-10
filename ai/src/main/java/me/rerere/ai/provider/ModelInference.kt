@@ -34,7 +34,7 @@ fun inferModelTypeFromId(modelId: String): ModelType {
     val isGeminiImage = id.startsWith("gemini-") && IMAGE_TOKEN.containsMatchIn(id)
     val isGrokImage = id.startsWith("grok-") && IMAGE_TOKEN.containsMatchIn(id)
     if (
-        isGeminiImage ||
+        isGeminiImage || nanoBananaVersion(id) != null ||
         isGrokImage ||
         IMAGE_MODEL_MARKERS.any(id::contains)
     ) {

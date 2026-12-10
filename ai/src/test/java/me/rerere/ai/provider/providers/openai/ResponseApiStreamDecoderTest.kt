@@ -30,6 +30,41 @@ import org.junit.Test
 class ResponseApiStreamDecoderTest {
     private val api = ResponseAPI(OkHttpClient())
 
+    @Test fun `gateway call id on outer item event is preserved for the tool result`() {
+        val decoder = ResponseApiStreamDecoder()
+        val start = decoder.accept(SseEvent(data = """{"type":"response.output_item.added","call_id":"outer-call","item":{"type":"function_call","name":"search"}}"""))
+        assertEquals("outer-call", start.chunks.filterIsInstance<StreamChunk.ToolCallStart>().single().id)
+        val delta = decoder.accept(SseEvent(data = """{"type":"response.function_call_arguments.delta","call_id":"outer-call","delta":"{}"}"""))
+        assertEquals("outer-call", delta.chunks.filterIsInstance<StreamChunk.ToolCallDelta>().single().id)
+    }
+
+    @Test fun `parallel gateway tools resolve call id only deltas without mixing arguments`() {
+        val decoder = ResponseApiStreamDecoder()
+        val chunks = listOf(
+            """{"type":"response.output_item.added","item":{"type":"function_call","call_id":"a","name":"first"}}""",
+            """{"type":"response.output_item.added","item":{"type":"function_call","call_id":"b","name":"second"}}""",
+            """{"type":"response.function_call_arguments.delta","call_id":"b","delta":"{\"b\":2}"}""",
+            """{"type":"response.function_call_arguments.delta","call_id":"a","delta":"{\"a\":1}"}""",
+        ).flatMap { decoder.accept(SseEvent(data = it)).chunks }
+        val deltas = chunks.filterIsInstance<StreamChunk.ToolCallDelta>()
+        assertEquals(listOf("b", "a"), deltas.map { it.id })
+        assertEquals(listOf("{\"b\":2}", "{\"a\":1}"), deltas.map { it.inputDelta })
+    }
+
+    @Test fun `conflicting gateway identities fail before arguments can be executed`() {
+        val decoder = ResponseApiStreamDecoder()
+        listOf(
+            """{"type":"response.output_item.added","output_index":0,"item":{"id":"i0","type":"function_call","call_id":"a","name":"first"}}""",
+            """{"type":"response.output_item.added","output_index":1,"item":{"id":"i1","type":"function_call","call_id":"b","name":"second"}}""",
+        ).forEach { decoder.accept(SseEvent(data = it)) }
+        assertThrows(java.io.IOException::class.java) {
+            decoder.accept(SseEvent(data = """{"type":"response.function_call_arguments.delta","call_id":"a","output_index":1,"delta":"bad"}"""))
+        }
+        assertThrows(java.io.IOException::class.java) {
+            decoder.accept(SseEvent(data = """{"type":"response.function_call_arguments.delta","item_id":"i0","call_id":"b","delta":"bad"}"""))
+        }
+    }
+
     @Test fun `refusal streams as visible text and closes once with derived usage`() {
         val decoder = ResponseApiStreamDecoder()
         val chunks = listOf(
@@ -97,7 +132,7 @@ class ResponseApiStreamDecoderTest {
         val singleTool = ResponseApiStreamDecoder()
         singleTool.accept(SseEvent(data = events.first()))
         assertThrows(java.io.IOException::class.java) {
-            singleTool.accept(SseEvent(data = """{"type":"response.output_item.added","item":{"type":"function_call","call_id":"another","name":"second"}}"""))
+            singleTool.accept(SseEvent(data = """{"type":"response.output_item.added","item":{"type":"function_call","name":"second"}}"""))
         }
     }
 
@@ -288,11 +323,7 @@ class ResponseApiStreamDecoderTest {
             reasoningItem["summary"]?.jsonArray?.single()?.jsonObject
                 ?.get("text")?.jsonPrimitive?.content,
         )
-        assertEquals(
-            "raw",
-            reasoningItem["content"]?.jsonArray?.single()?.jsonObject
-                ?.get("text")?.jsonPrimitive?.content,
-        )
+        assertFalse("Encrypted reasoning must not also replay raw content", reasoningItem.containsKey("content"))
     }
 
     @Test

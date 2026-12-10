@@ -11,6 +11,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoogleSearchToolsTest {
+    @Test fun `Gemini search continuation preserves tool prefix and all previous contents`() {
+        val provider = GoogleProvider(OkHttpClient())
+        val method = GoogleProvider::class.java.getDeclaredMethod("buildCompletionRequestBody", List::class.java, TextGenerationParams::class.java)
+            .apply { isAccessible = true }
+        val functions = listOf("z_tool", "search_web").map { name ->
+            Tool(name, "Static description", parameters = { InputSchema.Obj(buildJsonObject { put("query", buildJsonObject { put("type", "string") }) }) }, execute = { emptyList() })
+        }
+        val history = listOf(UIMessage.system("Stable instructions"), UIMessage.user("search"),
+            UIMessage(role = me.rerere.ai.core.MessageRole.ASSISTANT, parts = listOf(UIMessagePart.Tool(
+                toolCallId = "search-call", toolName = "search_web", input = "{\"query\":\"test\"}",
+                output = listOf(UIMessagePart.Text("{\"items\":[{\"id\":\"saved-id\",\"url\":\"https://example.test\"}]}"))))))
+        fun body(messages: List<UIMessage>, tools: List<Tool>, native: Set<BuiltInTools>) = method.invoke(provider, messages,
+            TextGenerationParams(model = Model(modelId = "gemini-4-carbon", abilities = listOf(ModelAbility.TOOL), tools = native), tools = tools)) as JsonObject
+        val original = body(history, functions, linkedSetOf(BuiltInTools.Search, BuiltInTools.UrlContext))
+        val continued = body(history + UIMessage.user("continue"), functions.reversed(), linkedSetOf(BuiltInTools.UrlContext, BuiltInTools.Search))
+        assertEquals(original["tools"].toString(), continued["tools"].toString())
+        assertEquals(original["systemInstruction"], continued["systemInstruction"])
+        val prefix = original.getValue("contents").jsonArray
+        assertEquals(prefix, JsonArray(continued.getValue("contents").jsonArray.take(prefix.size)))
+        assertTrue(continued.toString().contains("saved-id"))
+    }
     @Test fun `explicit Gemini 2 built ins take priority over incompatible custom functions`() {
         val body = request(Model(modelId = "gemini-2.5-flash", abilities = listOf(ModelAbility.TOOL)),
             GeminiSearchOptions(enabled = true, urlContext = true), withFunctions = true)

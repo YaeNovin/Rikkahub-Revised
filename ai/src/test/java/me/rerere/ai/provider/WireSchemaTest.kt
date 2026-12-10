@@ -6,6 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WireSchemaTest {
+    @Test fun `equivalent tools emit byte identical schemas despite map insertion order`() {
+        fun tool(reverse: Boolean): Tool {
+            val fields = listOf("z" to JsonPrimitive("last"), "a" to JsonPrimitive("first"))
+            return Tool("search", "search", parameters = {
+                me.rerere.ai.core.InputSchema.Obj(JsonObject((if (reverse) fields.reversed() else fields).toMap()))
+            }, execute = { emptyList() })
+        }
+        assertEquals(tool(false).wireParameters().toString(), tool(true).wireParameters().toString())
+    }
     @Test fun `nullable empty objects are also closed in strict output`() {
         val schema = parseOutputSchema("""{"type":["object","null"]}""").closedOutputSchema(requireAll = true)
         assertEquals(JsonPrimitive(false), schema["additionalProperties"])

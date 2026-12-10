@@ -166,6 +166,7 @@ private fun knownOpenAIContextWindowTokens(modelId: String): Int? {
 private fun knownGoogleContextWindowTokens(modelId: String): Int? {
     val id = modelId.normalizedModelId()
     return when {
+        nanoBananaVersion(id) != null -> 131_072
         id.startsWith("gemini-3.8-flash") -> 1_048_576
         id.startsWith("gemini-3.1-flash-image") -> 131_072
         id.startsWith("gemini-3.1-flash-lite-image") || id.startsWith("gemini-nano-banana-") -> 131_072

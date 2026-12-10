@@ -3,6 +3,7 @@ package me.rerere.ai.provider.providers.openai
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.parameterModelId
+import me.rerere.ai.provider.nanoBananaVersion
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 fun validImageApiPath(path: String): Boolean = path.isBlank() ||
@@ -25,7 +26,8 @@ internal fun ProviderSetting.OpenAI.imageApiPath(model: Model, edit: Boolean = f
     val host = baseUrl.trimEnd('/').toHttpUrl().host
     // This is a supplier protocol, not an OpenAI model-wide endpoint.
     val lingkeImage = host in setOf("api.lk888.ai", "api.lk666.ai") &&
-        (model.modelId.lowercase().startsWith("tt-image-2.6") || isGptImage26(model.parameterModelId()) ||
+        (nanoBananaVersion(model.parameterModelId()) != null ||
+            model.modelId.lowercase().startsWith("tt-image-2.6") || isGptImage26(model.parameterModelId()) ||
             model.parameterModelId().lowercase() == "gpt-image-2.6")
     return if (lingkeImage) "/media/generate"
         else if (edit && !generationEndpointForEdit) "/images/edits" else "/images/generations"

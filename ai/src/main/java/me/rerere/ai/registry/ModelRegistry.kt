@@ -135,6 +135,20 @@ object ModelRegistry {
         imageOutput()
     }
 
+    val GEMINI_BANANA_21 = defineModel {
+        tokens("banana", "2", "1")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        imageOutput()
+        reasoningAbility()
+    }
+
+    val GEMINI_BANANA_3 = defineModel {
+        tokens("banana", "3")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        imageOutput()
+        reasoningAbility()
+    }
+
     val GEMINI_3_PRO = defineModel {
         tokens("gemini", "3", "pro")
         visionInput()
@@ -758,6 +772,8 @@ object ModelRegistry {
         GEMINI_2_5_IMAGE,
         GEMINI_3_PRO_IMAGE,
         GEMINI_NANO_BANANA,
+        GEMINI_BANANA_21,
+        GEMINI_BANANA_3,
         GEMINI_3_PRO,
         GEMINI_3_7_FLASH,
         GEMINI_3_8_FLASH,

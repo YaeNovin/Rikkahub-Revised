@@ -5,8 +5,16 @@ import me.rerere.ai.core.Tool
 import me.rerere.ai.util.json
 
 /** Functions with no arguments still require an object schema, never JSON null. */
-fun Tool.wireParameters(): JsonObject = parameters()?.let { json.encodeToJsonElement(it).jsonObject }
-    ?: buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}); put("required", buildJsonArray {}) }
+fun Tool.wireParameters(): JsonObject = (parameters()?.let { json.encodeToJsonElement(it).jsonObject }
+    ?: buildJsonObject { put("type", "object"); put("properties", buildJsonObject {}); put("required", buildJsonArray {}) })
+    .stableSchemaOrder().jsonObject
+
+/** Map iteration order must not invalidate an otherwise identical tool-prefix cache. */
+private fun JsonElement.stableSchemaOrder(): JsonElement = when (this) {
+    is JsonObject -> JsonObject(toSortedMap().mapValues { it.value.stableSchemaOrder() })
+    is JsonArray -> JsonArray(map { it.stableSchemaOrder() })
+    else -> this
+}
 
 fun parseOutputSchema(text: String): JsonObject = try {
     require(text.isNotBlank()) { "请填写 JSON Schema。" }

@@ -27,6 +27,8 @@ data class UIMessage(
     val requestContext: RequestContextSnapshot? = null,
     // Nullable for imported/legacy messages: never infer their historical zone from today's device zone.
     val timestampZoneId: String? = null,
+    @kotlinx.serialization.Transient
+    val isSynthetic: Boolean = false,
 ) {
     fun summaryAsText(maxLength: Int = Int.MAX_VALUE): String {
         val text = "[${role.name}]: " + parts.joinToString(separator = "\n") { part ->

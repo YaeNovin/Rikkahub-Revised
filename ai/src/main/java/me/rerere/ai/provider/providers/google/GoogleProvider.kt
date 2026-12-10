@@ -273,7 +273,8 @@ class GoogleProvider(
         model: Model,
     ): ImageGenerationConstraints {
         val modelId = model.parameterModelId()
-        val isGeminiImage = modelId.startsWith("gemini-") &&
+        val bananaVersion = me.rerere.ai.provider.nanoBananaVersion(modelId)
+        val isGeminiImage = bananaVersion != null || modelId.startsWith("gemini-") &&
             inferModelTypeFromId(modelId) == ModelType.IMAGE
         if (providerSetting !is ProviderSetting.Google || !isGeminiImage) {
             return ImageGenerationConstraints(
@@ -285,6 +286,7 @@ class GoogleProvider(
             )
         }
 
+        if (bananaVersion != null) return me.rerere.ai.provider.nanoBananaImageConstraints(bananaVersion)
         val isNanoBanana21 = modelId.startsWith("gemini-nano-banana-2.1")
         val isGemini31Flash = modelId.startsWith("gemini-3.1-flash-image") || isNanoBanana21
         val isGemini31FlashLite = modelId.startsWith("gemini-3.1-flash-lite-image")
@@ -337,6 +339,7 @@ class GoogleProvider(
             size = params.size,
             resolution = params.resolution,
             thinkingLevel = params.thinkingLevel,
+            background = params.background,
             geminiOptions = params.geminiOptions,
             customBody = params.customBody,
             constraints = constraints,
@@ -374,6 +377,7 @@ class GoogleProvider(
             size = params.size,
             resolution = params.resolution,
             thinkingLevel = params.thinkingLevel,
+            background = params.background,
             geminiOptions = params.geminiOptions,
             customBody = params.customBody,
             constraints = constraints,
@@ -1102,7 +1106,7 @@ class GoogleProvider(
                 if (clientToolsEnabled) {
                     add(buildJsonObject {
                         put("functionDeclarations", buildJsonArray {
-                            params.tools.forEach { tool ->
+                            params.tools.sortedBy { it.name }.forEach { tool ->
                                 add(buildJsonObject {
                                     put("name", JsonPrimitive(tool.name))
                                     put("description", JsonPrimitive(tool.description))
@@ -1115,7 +1119,11 @@ class GoogleProvider(
                         })
                     })
                 }
-                enabledServerTools.forEach { builtInTool ->
+                enabledServerTools.sortedBy { when (it) {
+                    BuiltInTools.Search -> 0
+                    BuiltInTools.UrlContext -> 1
+                    else -> 2
+                } }.forEach { builtInTool ->
                     when (builtInTool) {
                         BuiltInTools.Search -> {
                             add(buildGoogleSearchTool(searchOptions, params.model))
@@ -1960,6 +1968,7 @@ internal fun buildGoogleImageRequestBody(
     size: String,
     resolution: String?,
     thinkingLevel: String? = null,
+    background: String? = null,
     geminiOptions: GeminiImageGenerationOptions = GeminiImageGenerationOptions(),
     customBody: List<CustomBody>,
     constraints: ImageGenerationConstraints,
@@ -1995,10 +2004,11 @@ internal fun buildGoogleImageRequestBody(
                 if (includeTextResponse) add(JsonPrimitive("TEXT"))
                 add(JsonPrimitive("IMAGE"))
             }
-            if (aspectRatio != null || imageSize != null) {
+            if (aspectRatio != null || imageSize != null || background in constraints.supportedBackgroundValues) {
                 put("imageConfig", buildJsonObject {
                     aspectRatio?.let { put("aspectRatio", it) }
                     imageSize?.let { put("imageSize", it) }
+                    background?.takeIf(constraints.supportedBackgroundValues::contains)?.let { put("background", it) }
                 })
             }
             supportedThinkingLevel?.let { level ->

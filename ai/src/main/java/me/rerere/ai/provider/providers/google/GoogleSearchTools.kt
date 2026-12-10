@@ -28,7 +28,7 @@ fun GeminiSearchOptions.resolvedFor(model: Model): GeminiSearchOptions = copy(
 /** Image Search grounding is documented for Nano Banana 2, not a generic Google Lens API. */
 fun Model.supportsGoogleImageSearch(): Boolean =
     parameterModelId().lowercase().removePrefix("models/").let {
-        it.startsWith("gemini-3.1-flash-image") || it.startsWith("gemini-nano-banana-2.1")
+        it.startsWith("gemini-3.1-flash-image") || me.rerere.ai.provider.nanoBananaVersion(it) != null
     }
 
 fun geminiSearchTimeRangeError(options: GeminiSearchOptions): String? {
