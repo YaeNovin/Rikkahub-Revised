@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['.github/**']
+    paths: ['.github/**', 'app/**', 'ai/**', 'common/**', 'document/**', 'highlight/**', 'material3/**', 'oauth/**', 'search/**', 'speech/**', 'web/**', 'web-ui/**', 'workspace/**', 'build-logic/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew', 'gradlew.bat', 'scripts/build-memory.init.gradle']
   workflow_dispatch:
 permissions:
   contents: read

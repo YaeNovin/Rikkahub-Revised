@@ -77,14 +77,23 @@ class LintContractTest(unittest.TestCase):
             with self.assertRaises(FileNotFoundError): lint.diagnostics(path)
             path.write_text('<unexpected/>')
             with self.assertRaises(ValueError): lint.diagnostics(path)
-    def test_rule_requires_human_approval_and_all_checks(self):
+    def test_external_pr_requires_approval_and_checks_but_admin_can_maintain_alone(self):
         rule = json.loads((ROOT / '.github/rulesets/main.json').read_text())
-        self.assertEqual(rule['bypass_actors'], [])
+        self.assertEqual(rule['bypass_actors'], [
+            {'actor_id': 5, 'actor_type': 'RepositoryRole', 'bypass_mode': 'always'}])
         review = next(x for x in rule['rules'] if x['type'] == 'pull_request')['parameters']
         self.assertEqual(review['required_approving_review_count'], 1)
         self.assertTrue(review['dismiss_stale_reviews_on_push'])
         self.assertTrue(review['require_last_push_approval'])
         checks = next(x for x in rule['rules'] if x['type'] == 'required_status_checks')['parameters']['required_status_checks']
         self.assertEqual({x['context'] for x in checks}, {'PR scope', 'Version check', 'Android PR CI', 'WebUI CI', 'Workflow CI'})
+    def test_history_integrity_has_no_admin_bypass(self):
+        rule = json.loads((ROOT / '.github/rulesets/main-integrity.json').read_text())
+        self.assertEqual(rule['enforcement'], 'active')
+        self.assertEqual(rule['bypass_actors'], [])
+        self.assertEqual(rule['conditions']['ref_name']['include'], ['~DEFAULT_BRANCH'])
+        self.assertEqual({x['type'] for x in rule['rules']}, {'deletion', 'non_fast_forward'})
+        review = json.loads((ROOT / '.github/rulesets/main.json').read_text())
+        self.assertFalse({'deletion', 'non_fast_forward'} & {x['type'] for x in review['rules']})
 
 if __name__ == '__main__': unittest.main()

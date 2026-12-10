@@ -6,7 +6,8 @@
     "maxProductFiles": 20,
     "maxProductLines": 800,
     "maxDeletedProductFiles": 3,
-    "description": "No new languages, new UI, or broad feature additions, rewrites, or removals. A maintainer must classify each PR and approve its latest changes."
+    "allowSameRepositoryOwnerPullRequests": true,
+    "description": "External PRs cannot add languages, new UI, or broad feature changes; a maintainer must classify and review them. Same-repository PRs authored by the personal repository owner are exempt from contribution scope limits. Repository administrators may push or merge without a second reviewer; main history integrity remains mandatory."
   },
   "versions": {
     "legacyVersionName": "2.4.8-revised.20",

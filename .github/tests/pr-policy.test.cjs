@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { evaluate, localeKey, run } = require('../scripts/pr-policy.cjs');
+const { evaluate, isOwnerDevelopment, localeKey, run } = require('../scripts/pr-policy.cjs');
 const { execFileSync } = require('node:child_process');
 const base = ['app/src/main/res/values/strings.xml', 'app/src/main/res/values-zh/strings.xml', 'app/src/main/res/values-ja/strings.xml', 'web-ui/app/locales/en-US/common.json'];
 const file = (filename, additions = 1, deletions = 0, status = 'modified') => ({ filename, additions, deletions, status });
@@ -25,6 +25,56 @@ test('too many product files fail', () => assert.equal(check(Array.from({ length
 test('broad removal fails even when the files are small', () => assert.equal(check(Array.from({ length: 4 }, (_, i) => file(`ai/${i}.kt`, 0, 1, 'removed'))).ok, false));
 test('truncated API file list fails closed', () => assert.equal(check([file('app/a.kt')], ['scope:bugfix'], { changedFiles: 3001 }).ok, false));
 test('workflow maintenance is separate from product-size limits', () => assert.equal(check([file('.github/workflows/test.yml', 900)], ['scope:maintenance']).ok, true));
+function ownerPullRequest() {
+  const owner = { id: 179299896, login: 'YaeNovin', type: 'User' };
+  return { user: { ...owner }, base: { repo: { full_name: 'YaeNovin/Rikkahub-Revised', owner } },
+    head: { repo: { full_name: 'YaeNovin/Rikkahub-Revised' } } };
+}
+test('only the personal owner from a same-repository branch is owner development', () => {
+  assert.equal(isOwnerDevelopment(ownerPullRequest()), true);
+});
+test('owner development is not blocked by contribution size or labels', () => {
+  const files = Array.from({ length: 25 }, (_, i) => file(`app/${i}.kt`, 100));
+  const ownerDevelopment = isOwnerDevelopment(ownerPullRequest());
+  assert.equal(check(files, [], { ownerDevelopment }).ok, true);
+  assert.equal(check(files, ['scope:large-change'], { ownerDevelopment }).ok, true);
+  assert.equal(check(files, []).ok, false);
+});
+test('owner can develop new locales while external locale policy is preserved', () => {
+  const files = [file('app/src/main/res/values-fr/strings.xml', 1, 0, 'added')];
+  assert.equal(check(files, [], { ownerDevelopment: isOwnerDevelopment(ownerPullRequest()) }).ok, true);
+  assert.equal(check(files).ok, false);
+});
+test('owner scope exception still rejects incomplete file inventories', () => {
+  assert.equal(check([], [], { ownerDevelopment: true, changedFiles: 3001 }).ok, false);
+});
+test('forks cannot claim owner development even if the owner is the author', () => {
+  const pr = ownerPullRequest(); pr.head.repo.full_name = 'YaeNovin/fork';
+  assert.equal(isOwnerDevelopment(pr), false);
+});
+test('a same-name author with a different id cannot claim owner development', () => {
+  const pr = ownerPullRequest(); pr.user.id++;
+  assert.equal(isOwnerDevelopment(pr), false);
+});
+test('collaborator association labels and PR body do not grant owner development', () => {
+  const pr = ownerPullRequest();
+  pr.user = { id: 42, login: 'collaborator', type: 'User' };
+  pr.author_association = 'OWNER'; pr.labels = ['owner']; pr.body = 'ownerDevelopment=true';
+  assert.equal(isOwnerDevelopment(pr), false);
+});
+test('missing metadata bot owners and organization repositories fail closed', () => {
+  assert.equal(isOwnerDevelopment({}), false);
+  for (const type of ['Organization', 'Bot']) {
+    const pr = ownerPullRequest(); pr.base.repo.owner.type = type;
+    assert.equal(isOwnerDevelopment(pr), false);
+  }
+  const pr = ownerPullRequest(); delete pr.head.repo;
+  assert.equal(isOwnerDevelopment(pr), false);
+});
+test('owner exception is scoped to the configured repository', () => {
+  const pr = ownerPullRequest(); pr.base.repo.full_name = pr.head.repo.full_name = 'YaeNovin/other';
+  assert.equal(isOwnerDevelopment(pr), false);
+});
 function mocks(changedDuringRead = false) {
   const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const pr = { number: 123, state: 'open', head: { sha: 'b'.repeat(40) }, base: { sha }, changed_files: 1, labels: ['scope:maintenance'] };
@@ -46,4 +96,15 @@ test('PR changes during inspection cannot receive a stale successful check', asy
   const input = mocks(true); await run(input);
   assert.equal(input.created.length, 0);
   assert.equal(input.failed.length, 1);
+});
+test('trusted policy recognizes owner development without classification labels', async () => {
+  const input = mocks();
+  const identity = ownerPullRequest();
+  Object.assign(input.pr, { user: identity.user,
+    base: { ...input.pr.base, repo: identity.base.repo },
+    head: { ...input.pr.head, repo: identity.head.repo }, labels: [] });
+  await run(input);
+  assert.equal(input.created[0].conclusion, 'success');
+  assert.match(input.created[0].output.summary, /Repository owner development/);
+  assert.equal(input.failed.length, 0);
 });
