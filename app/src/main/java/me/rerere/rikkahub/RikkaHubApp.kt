@@ -88,6 +88,15 @@ class RikkaHubApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         CrashHandler.install(this)
         Logging.initialize(this, me.rerere.rikkahub.utils.diagnosticClientInfo(this))
+        // Must complete before Room, SettingsStore and any background consumers open files.
+        kotlinx.coroutines.runBlocking {
+            try {
+                me.rerere.rikkahub.data.sync.BackupRestoreManager.applyBeforeInitialization(
+                    this@RikkaHubApp, me.rerere.rikkahub.utils.JsonInstant)
+            } catch (error: me.rerere.rikkahub.data.sync.RestoreFailedException) {
+                Logging.logSoftwareError(TAG, "restore backup", error)
+            }
+        }
         startKoin {
             androidLogger()
             androidContext(this@RikkaHubApp)

@@ -7,13 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import me.rerere.rikkahub.data.files.FileFolders
-import me.rerere.rikkahub.data.files.SkillPaths
-import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.WebDavConfig
-import me.rerere.rikkahub.data.datastore.migration.SettingsJsonMigrator
 import me.rerere.rikkahub.data.sync.BackupPolicy
-import me.rerere.rikkahub.data.sync.BackupRestoreBudget
 import me.rerere.rikkahub.data.sync.BackupScope
 import me.rerere.rikkahub.data.sync.isSafeBackupChild
 import me.rerere.rikkahub.utils.fileSizeToString
@@ -24,7 +20,6 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 private const val TAG = "WebDavSync"
@@ -34,6 +29,7 @@ class WebDavSync(
     private val json: Json,
     private val context: Context,
     private val httpClient: HttpClient,
+    private val database: me.rerere.rikkahub.data.db.AppDatabase,
 ) {
     private fun getClient(config: WebDavConfig): WebDavClient {
         return WebDavClient(config, httpClient)
@@ -158,20 +154,12 @@ class WebDavSync(
 
             // Backup database files
             if (BackupPolicy.hasScope(config.items, BackupScope.DATABASE)) {
-                val dbFile = context.getDatabasePath("rikka_hub")
-                if (dbFile.exists()) {
-                    addFileToZip(zipOut, dbFile, "rikka_hub.db")
-                }
-
-                val walFile = File(dbFile.parentFile, "rikka_hub-wal")
-                if (walFile.exists()) {
-                    addFileToZip(zipOut, walFile, "rikka_hub-wal")
-                }
-
-                val shmFile = File(dbFile.parentFile, "rikka_hub-shm")
-                if (shmFile.exists()) {
-                    addFileToZip(zipOut, shmFile, "rikka_hub-shm")
-                }
+                val snapshot = File.createTempFile("database-snapshot-", ".db", context.cacheDir)
+                check(snapshot.delete())
+                try {
+                    me.rerere.rikkahub.data.sync.DatabaseBackup.createSnapshot(database.openHelper.writableDatabase, snapshot)
+                    addFileToZip(zipOut, snapshot, "rikka_hub.db")
+                } finally { snapshot.delete() }
             }
 
             // Backup app files
@@ -257,152 +245,8 @@ class WebDavSync(
         backupFile
     }
 
-    private suspend fun restoreFromBackupFile(backupFile: File, config: WebDavConfig) = withContext(Dispatchers.IO) {
-        Log.i(TAG, "restoreFromBackupFile: Starting restore from ${backupFile.absolutePath}")
-
-        val restoreBudget = BackupRestoreBudget()
-        val originalSettings = settingsStore.settingsFlow.value
-        try {
-            ZipInputStream(FileInputStream(backupFile)).use { zipIn ->
-            var entry: ZipEntry?
-            while (zipIn.nextEntry.also { entry = it } != null) {
-                entry?.let { zipEntry ->
-                    restoreBudget.beginEntry(zipEntry)
-                    Log.i(TAG, "restoreFromBackupFile: Processing entry ${zipEntry.name}")
-
-                    when (zipEntry.name) {
-                        BackupPolicy.SETTINGS_ENTRY -> {
-                            if (BackupPolicy.hasScope(config.items, BackupScope.TOKENS)) {
-                                val settingsJson = restoreBudget.readCurrentEntry(zipIn).toString(Charsets.UTF_8)
-                                Log.i(TAG, "restoreFromBackupFile: Restoring settings")
-                                try {
-                                    val migratedJson = SettingsJsonMigrator.migrate(settingsJson)
-                                    val settings = json.decodeFromString<Settings>(migratedJson)
-                                    settingsStore.update(settings)
-                                    Log.i(TAG, "restoreFromBackupFile: Settings restored successfully")
-                                } catch (e: Exception) {
-                                    Log.e(TAG, "restoreFromBackupFile: Failed to restore settings", e)
-                                    throw Exception("Failed to restore settings: ${e.message}")
-                                }
-                            } else {
-                                Log.i(TAG, "restoreFromBackupFile: Skipping credentials and settings")
-                            }
-                        }
-
-                        "rikka_hub.db", "rikka_hub-wal", "rikka_hub-shm" -> {
-                            if (BackupPolicy.hasScope(config.items, BackupScope.DATABASE)) {
-                                val dbFile = when (zipEntry.name) {
-                                    "rikka_hub.db" -> context.getDatabasePath("rikka_hub")
-                                    "rikka_hub-wal" -> File(
-                                        context.getDatabasePath("rikka_hub").parentFile,
-                                        "rikka_hub-wal"
-                                    )
-
-                                    "rikka_hub-shm" -> File(
-                                        context.getDatabasePath("rikka_hub").parentFile,
-                                        "rikka_hub-shm"
-                                    )
-
-                                    else -> null
-                                }
-
-                                dbFile?.let { targetFile ->
-                                    Log.i(
-                                        TAG,
-                                        "restoreFromBackupFile: Restoring ${zipEntry.name} to ${targetFile.absolutePath}"
-                                    )
-                                    targetFile.parentFile?.mkdirs()
-                                    restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-                                    Log.i(
-                                        TAG,
-                                        "restoreFromBackupFile: Restored ${zipEntry.name} (${targetFile.length()} bytes)"
-                                    )
-                                }
-                            }
-                        }
-
-                        else -> {
-                            if (BackupPolicy.hasScope(config.items, BackupScope.ATTACHMENTS) &&
-                                zipEntry.name.startsWith("${FileFolders.UPLOAD}/")
-                            ) {
-                                val fileName = BackupPolicy.safeRelativePath(zipEntry.name, FileFolders.UPLOAD)
-                                    ?: throw Exception("Invalid attachment path in backup: ${zipEntry.name}")
-                                if (fileName.isNotEmpty()) {
-                                    val uploadFolder = File(context.filesDir, FileFolders.UPLOAD)
-                                    if (!uploadFolder.exists()) {
-                                        uploadFolder.mkdirs()
-                                        Log.i(TAG, "restoreFromBackupFile: Created upload directory")
-                                    }
-
-                                    val targetFile = File(uploadFolder, fileName)
-                                    Log.i(
-                                        TAG,
-                                        "restoreFromBackupFile: Restoring file ${zipEntry.name} to ${targetFile.absolutePath}"
-                                    )
-
-                                    try {
-                                        restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-                                        Log.i(
-                                            TAG,
-                                            "restoreFromBackupFile: Restored ${zipEntry.name} (${targetFile.length()} bytes)"
-                                        )
-                                    } catch (e: Exception) {
-                                        Log.e(TAG, "restoreFromBackupFile: Failed to restore file ${zipEntry.name}", e)
-                                        throw Exception("Failed to restore file ${zipEntry.name}: ${e.message}")
-                                    }
-                                }
-                            } else if (BackupPolicy.hasScope(config.items, BackupScope.ATTACHMENTS) &&
-                                zipEntry.name.startsWith("${BackupPolicy.GENERATED_IMAGES_DIRECTORY}/")
-                            ) {
-                                restoreGeneratedImageEntry(zipIn, zipEntry.name, restoreBudget)
-                            } else if (BackupPolicy.hasScope(config.items, BackupScope.ATTACHMENTS) &&
-                                zipEntry.name.startsWith("${FileFolders.SKILLS}/")
-                            ) {
-                                restoreSkillEntry(zipIn, zipEntry.name, restoreBudget)
-                            } else if (BackupPolicy.hasScope(config.items, BackupScope.ATTACHMENTS) &&
-                                zipEntry.name.startsWith("${FileFolders.FONTS}/")
-                            ) {
-                                val fileName = BackupPolicy.safeRelativePath(zipEntry.name, FileFolders.FONTS)
-                                    ?: throw Exception("Invalid font path in backup: ${zipEntry.name}")
-                                if (fileName.isNotEmpty() && !fileName.contains('/')) {
-                                    val fontsFolder = File(context.filesDir, FileFolders.FONTS).apply { mkdirs() }
-                                    val targetFile = File(fontsFolder, fileName)
-                                    restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-                                    Log.i(
-                                        TAG,
-                                        "restoreFromBackupFile: Restored ${zipEntry.name} (${targetFile.length()} bytes)"
-                                    )
-                                }
-                            } else if (BackupPolicy.workspaceBackupAllowed(config.items) &&
-                                zipEntry.name.startsWith("${BackupPolicy.WORKSPACES_DIRECTORY}/")
-                            ) {
-                                val relativePath = BackupPolicy.workspaceRestoreRelativePath(zipEntry.name)
-                                    ?: throw Exception("Invalid workspace path in backup: ${zipEntry.name}")
-                                val workspacesFolder = File(context.filesDir, BackupPolicy.WORKSPACES_DIRECTORY)
-                                val targetFile = File(workspacesFolder, relativePath)
-                                targetFile.parentFile?.mkdirs()
-                                restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-                            } else {
-                                Log.i(TAG, "restoreFromBackupFile: Skipping entry ${zipEntry.name}")
-                            }
-                        }
-                    }
-
-                    zipIn.closeEntry()
-                }
-            }
-            }
-            restoreBudget.commit()
-        } catch (error: Throwable) {
-            runCatching { restoreBudget.rollback() }
-                .onFailure(error::addSuppressed)
-            runCatching { settingsStore.update(originalSettings) }
-                .onFailure(error::addSuppressed)
-            throw error
-        }
-
-        Log.i(TAG, "restoreFromBackupFile: Restore completed successfully")
-    }
+    private suspend fun restoreFromBackupFile(backupFile: File, config: WebDavConfig) =
+        me.rerere.rikkahub.data.sync.BackupRestoreManager.stage(context, backupFile, config.items, json)
 
     private fun addFileToZip(zipOut: ZipOutputStream, file: File, entryName: String) {
         FileInputStream(file).use { fis ->
@@ -437,55 +281,6 @@ class WebDavSync(
                 addFileToZip(zipOut, file, "$entryPrefix$relativePath")
             }
         }
-    }
-
-    private fun restoreSkillEntry(
-        zipIn: ZipInputStream,
-        entryName: String,
-        restoreBudget: BackupRestoreBudget,
-    ) {
-        val relativePath = BackupPolicy.safeRelativePath(entryName, FileFolders.SKILLS)
-            ?: throw Exception("Invalid skill path in backup: $entryName")
-        val skillName = relativePath.substringBefore('/', missingDelimiterValue = "")
-        val skillRelativePath = relativePath.substringAfter('/', missingDelimiterValue = "")
-
-        if (skillName.isBlank() || skillRelativePath.isBlank()) {
-            Log.w(TAG, "restoreFromBackupFile: Invalid skill entry $entryName")
-            return
-        }
-
-        val skillsRoot = File(context.filesDir, FileFolders.SKILLS).apply { mkdirs() }
-        val skillDir = SkillPaths.resolveSkillDir(skillsRoot, skillName)
-            ?: throw Exception("Invalid skill directory: $entryName")
-        val targetFile = SkillPaths.resolveSkillFile(skillDir, skillRelativePath)
-            ?: throw Exception("Invalid skill file path: $entryName")
-
-        skillDir.mkdirs()
-        targetFile.parentFile?.mkdirs()
-
-        try {
-            restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-            Log.i(TAG, "restoreFromBackupFile: Restored skill file $entryName (${targetFile.length()} bytes)")
-        } catch (e: Exception) {
-            Log.e(TAG, "restoreFromBackupFile: Failed to restore skill file $entryName", e)
-            throw Exception("Failed to restore skill file $entryName: ${e.message}")
-        }
-    }
-
-    private fun restoreGeneratedImageEntry(
-        zipIn: ZipInputStream,
-        entryName: String,
-        restoreBudget: BackupRestoreBudget,
-    ) {
-        val relativePath = BackupPolicy.safeRelativePath(
-            entryName = entryName,
-            prefix = BackupPolicy.GENERATED_IMAGES_DIRECTORY,
-        ) ?: throw Exception("Invalid generated image path in backup: $entryName")
-        val imagesRoot = File(context.filesDir, BackupPolicy.GENERATED_IMAGES_DIRECTORY).apply { mkdirs() }
-        val targetFile = File(imagesRoot, relativePath)
-        targetFile.parentFile?.mkdirs()
-        restoreBudget.restoreCurrentEntry(zipIn, targetFile)
-        Log.i(TAG, "restoreFromBackupFile: Restored generated image $entryName (${targetFile.length()} bytes)")
     }
 
     private fun addVirtualFileToZip(zipOut: ZipOutputStream, name: String, content: String) {

@@ -3,8 +3,6 @@ package me.rerere.rikkahub.data.datastore
 import me.rerere.ai.provider.parameterModelId
 import android.content.Context
 import android.util.Log
-import androidx.datastore.core.IOException
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -12,8 +10,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import io.pebbletemplates.pebble.PebbleEngine
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -24,7 +22,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import me.rerere.ai.core.MessageRole
 import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.withNameBasedCapabilities
@@ -90,17 +87,28 @@ internal fun Settings.withUpdatedAssistant(
     }
 )
 
-private val Context.settingsStore by preferencesDataStore(
-    name = "settings",
-    produceMigrations = { context ->
-        listOf(
-            PreferenceStoreV1Migration(),
-            PreferenceStoreV2Migration(),
-            PreferenceStoreV3Migration(),
-            me.rerere.rikkahub.data.datastore.migration.ChatComposerAppearanceMigration(),
-        )
+@Volatile private var nativeSettingsDataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>? = null
+private val settingsStoreLock = Any()
+private val Context.settingsStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>
+    get() = nativeSettingsDataStore ?: synchronized(settingsStoreLock) {
+        nativeSettingsDataStore ?: createSettingsDataStore(applicationContext).also { nativeSettingsDataStore = it }
     }
-)
+
+private fun createSettingsDataStore(context: Context): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> {
+    val file = context.preferencesDataStoreFile("settings")
+    return androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+        corruptionHandler = androidx.datastore.core.handlers.ReplaceFileCorruptionHandler { error ->
+            // Never discard the sole copy when recovery cannot preserve the original bytes.
+            val backup = java.io.File(file.parentFile, file.name + ".corrupt-" + java.util.UUID.randomUUID())
+            if (file.exists()) file.copyTo(backup)
+            Log.e(TAG, "Preserved corrupt settings before resetting", error)
+            emptyPreferences()
+        },
+        migrations = listOf(PreferenceStoreV1Migration(), PreferenceStoreV2Migration(), PreferenceStoreV3Migration(),
+            me.rerere.rikkahub.data.datastore.migration.ChatComposerAppearanceMigration()),
+        produceFile = { file },
+    )
+}
 
 class SettingsStore(
     context: Context,
@@ -110,6 +118,119 @@ class SettingsStore(
     private val settingsUpdateMutex = Mutex()
 
     companion object {
+        internal suspend fun restoreBeforeInitialization(context: Context, settings: Settings) {
+            require(!settings.init) { "Cannot restore uninitialized settings" }
+            persistSettings(context.settingsStore, settings.withCurrentMiniMaxEndpoints().withAnySearchMcp())
+        }
+
+        private suspend fun persistSettings(
+            dataStore: androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences>,
+            settings: Settings,
+        ) {
+            dataStore.edit { preferences ->
+                preferences[DYNAMIC_COLOR] = settings.dynamicColor
+                preferences[THEME_ID] = settings.themeId
+                preferences[CUSTOM_THEMES] = JsonInstant.encodeToString(settings.customThemes)
+                preferences[DEVELOPER_MODE] = settings.developerMode
+                preferences[ENABLE_GENERATION_RETRY] = settings.enableGenerationRetry
+                preferences[GENERATION_RETRY_MAX_RETRIES] = settings.generationRetryMaxRetries
+                    .coerceIn(MIN_GENERATION_RETRY_COUNT, MAX_GENERATION_RETRY_COUNT)
+                preferences[GENERATION_RETRY_INTERVAL_SECONDS] = settings.generationRetryInitialIntervalSeconds
+                    .coerceIn(
+                        MIN_GENERATION_RETRY_INTERVAL_SECONDS,
+                        MAX_GENERATION_RETRY_INTERVAL_SECONDS,
+                    )
+                preferences[GENERATION_RETRY_MAX_DURATION_SECONDS] = settings.generationRetryMaxDurationSeconds
+                    .coerceIn(
+                        MIN_GENERATION_RETRY_DURATION_SECONDS,
+                        MAX_GENERATION_RETRY_DURATION_SECONDS,
+                    )
+                preferences[DISPLAY_SETTING] = JsonInstant.encodeToString(settings.displaySetting)
+                preferences[ADVANCED_APPEARANCE_SETTING] =
+                    JsonInstant.encodeToString(settings.advancedAppearanceSetting)
+
+                preferences[FAVORITE_MODELS] = JsonInstant.encodeToString(settings.favoriteModels)
+                preferences[SELECT_MODEL] = settings.chatModelId.toString()
+                preferences[FAST_MODEL] = settings.fastModelId.toString()
+                preferences[ENABLE_TITLE_GENERATION] = settings.enableTitleGeneration
+                preferences[TITLE_MAX_LENGTH] = settings.titleMaxLength.coerceIn(8, 80)
+                settings.titleModelId?.let {
+                    preferences[TITLE_MODEL] = it.toString()
+                } ?: preferences.remove(TITLE_MODEL)
+                preferences[TRANSLATE_MODEL] = settings.translateModeId.toString()
+                preferences[ENABLE_SUGGESTION] = settings.enableSuggestion
+                preferences[SUGGESTION_COUNT] = settings.suggestionCount.coerceIn(1, 10)
+                preferences[SUGGESTION_MAX_LENGTH] = settings.suggestionMaxLength.coerceIn(10, 200)
+                preferences[SUGGESTION_STYLE] = settings.suggestionStyle.name
+                preferences[SUGGESTION_INSERT_MODE] = settings.suggestionInsertMode.name
+                preferences[SUGGESTION_DISPLAY_MODE] = settings.suggestionDisplayMode.name
+                preferences[SUGGESTION_OPTIONS] = JsonInstant.encodeToString(settings.suggestionOptions)
+                settings.decisionModelId?.let { preferences[DECISION_MODEL] = it.toString() }
+                    ?: preferences.remove(DECISION_MODEL)
+                preferences[DECISION_PROMPT] = settings.decisionPrompt
+                settings.suggestionModelId?.let {
+                    preferences[SUGGESTION_MODEL] = it.toString()
+                } ?: preferences.remove(SUGGESTION_MODEL)
+                preferences[IMAGE_GENERATION_MODEL] = settings.imageGenerationModelId.toString()
+                preferences[IMAGE_GENERATION_PAGE_MODEL] = settings.imageGenerationPageModelId.toString()
+                preferences[TITLE_PROMPT] = settings.titlePrompt
+                preferences[TRANSLATION_PROMPT] = settings.translatePrompt
+                preferences[TRANSLATE_THINKING_BUDGET] = settings.translateThinkingBudget
+                preferences[SUGGESTION_PROMPT] = settings.suggestionPrompt
+                preferences[OCR_MODEL] = settings.ocrModelId.toString()
+                preferences[OCR_PROMPT] = settings.ocrPrompt
+                preferences[COMPRESS_MODEL] = settings.compressModelId.toString()
+                settings.memoryExtractionModelId?.let {
+                    preferences[MEMORY_EXTRACTION_MODEL] = it.toString()
+                } ?: preferences.remove(MEMORY_EXTRACTION_MODEL)
+                settings.embeddingModelId?.let {
+                    preferences[EMBEDDING_MODEL] = it.toString()
+                } ?: preferences.remove(EMBEDDING_MODEL)
+                preferences[COMPRESS_PROMPT] = settings.compressPrompt
+
+                preferences[PROVIDERS] = JsonInstant.encodeToString(settings.providers)
+
+                preferences[ASSISTANTS] = JsonInstant.encodeToString(settings.assistants)
+                preferences[SELECT_ASSISTANT] = settings.assistantId.toString()
+                preferences[ASSISTANT_TAGS] = JsonInstant.encodeToString(settings.assistantTags)
+
+                preferences[SEARCH_SERVICES] = JsonInstant.encodeToString(settings.searchServices)
+                preferences[SEARCH_COMMON] = JsonInstant.encodeToString(settings.searchCommonOptions)
+                preferences[SEARCH_SELECTED] = settings.searchServiceSelected.coerceIn(0, settings.searchServices.size - 1)
+
+                preferences[MCP_SERVERS] = JsonInstant.encodeToString(settings.mcpServers)
+                preferences[WEBDAV_CONFIG] = JsonInstant.encodeToString(settings.webDavConfig)
+                preferences[S3_CONFIG] = JsonInstant.encodeToString(settings.s3Config)
+                preferences[TTS_PROVIDERS] = JsonInstant.encodeToString(settings.ttsProviders)
+                settings.selectedTTSProviderId?.let {
+                    preferences[SELECTED_TTS_PROVIDER] = it.toString()
+                } ?: preferences.remove(SELECTED_TTS_PROVIDER)
+                preferences[DEFAULT_TTS_PLAYBACK_SPEED] = settings.defaultTTSPlaybackSpeed.coerceIn(0.5f, 2.0f)
+                preferences[ASR_PROVIDERS] = JsonInstant.encodeToString(settings.asrProviders)
+                settings.selectedASRProviderId?.let {
+                    preferences[SELECTED_ASR_PROVIDER] = it.toString()
+                } ?: preferences.remove(SELECTED_ASR_PROVIDER)
+                preferences[MODE_INJECTIONS] = JsonInstant.encodeToString(settings.modeInjections)
+                preferences[LOREBOOKS] = JsonInstant.encodeToString(settings.lorebooks)
+                preferences[LOREBOOK_TOTAL_BUDGET] = settings.lorebookTotalTokenBudget.coerceIn(0, 1000000)
+                preferences[LOREBOOK_SOURCES] = JsonInstant.encodeToString(settings.lorebookSources)
+                preferences[QUICK_MESSAGES] = JsonInstant.encodeToString(settings.quickMessages)
+                preferences[EXTENSION_MANAGEMENT_MODE] = settings.extensionManagementMode.name
+                preferences[QUICK_MESSAGE_SORT_MODE] = settings.quickMessageSortMode.name
+                preferences[WEB_SERVER_ENABLED] = settings.webServerEnabled
+                preferences[WEB_SERVER_PORT] = settings.webServerPort
+                preferences[WEB_SERVER_JWT_ENABLED] = settings.webServerJwtEnabled
+                preferences[WEB_SERVER_ACCESS_PASSWORD] = settings.webServerAccessPassword
+                if (settings.webServerJwtSecret.isNotBlank()) {
+                    preferences[WEB_SERVER_JWT_SECRET] = settings.webServerJwtSecret
+                }
+                preferences[WEB_SERVER_LOCALHOST_ONLY] = settings.webServerLocalhostOnly
+                preferences[BACKUP_REMINDER_CONFIG] = JsonInstant.encodeToString(settings.backupReminderConfig)
+                preferences[LAUNCH_COUNT] = settings.launchCount
+                preferences[SPONSOR_ALERT_DISMISSED_AT] = settings.sponsorAlertDismissedAt
+            }
+        }
+
         // 版本号
         val VERSION = intPreferencesKey("data_version")
 
@@ -218,13 +339,7 @@ class SettingsStore(
     private val webDataStore = context.webSettingsStore
 
     private val nativeSettingsFlow = dataStore.data
-        .catch { exception ->
-            if (exception is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw exception
-            }
-        }.map { preferences ->
+        .retrySettingsRead().map { preferences ->
             val chatImageGenerationModelId = preferences[IMAGE_GENERATION_MODEL]
                 ?.let { Uuid.parse(it) }
                 ?: Uuid.random()
@@ -463,7 +578,7 @@ class SettingsStore(
 
     val settingsFlowRaw: kotlinx.coroutines.flow.Flow<Settings> = if (sharedServicesStore == null) nativeSettingsFlow else
         kotlinx.coroutines.flow.combine(
-            webDataStore.data.map { preferences ->
+            webDataStore.data.retrySettingsRead().map { preferences ->
                 val key = stringPreferencesKey("snapshot")
                 if (preferences[key] == null) {
                     val initial = sharedServicesStore.settingsFlow.first { !it.init }
@@ -501,113 +616,13 @@ class SettingsStore(
             Log.w(TAG, "Cannot update dummy settings")
             return@withContext
         }
-        settingsFlow.value = settings
         if (sharedServicesStore != null) {
             webDataStore.edit { it[stringPreferencesKey("snapshot")] = JsonInstant.encodeToString(settings) }
+            settingsFlow.value = settings
             return@withContext
         }
-        dataStore.edit { preferences ->
-            preferences[DYNAMIC_COLOR] = settings.dynamicColor
-            preferences[THEME_ID] = settings.themeId
-            preferences[CUSTOM_THEMES] = JsonInstant.encodeToString(settings.customThemes)
-            preferences[DEVELOPER_MODE] = settings.developerMode
-            preferences[ENABLE_GENERATION_RETRY] = settings.enableGenerationRetry
-            preferences[GENERATION_RETRY_MAX_RETRIES] = settings.generationRetryMaxRetries
-                .coerceIn(MIN_GENERATION_RETRY_COUNT, MAX_GENERATION_RETRY_COUNT)
-            preferences[GENERATION_RETRY_INTERVAL_SECONDS] = settings.generationRetryInitialIntervalSeconds
-                .coerceIn(
-                    MIN_GENERATION_RETRY_INTERVAL_SECONDS,
-                    MAX_GENERATION_RETRY_INTERVAL_SECONDS,
-                )
-            preferences[GENERATION_RETRY_MAX_DURATION_SECONDS] = settings.generationRetryMaxDurationSeconds
-                .coerceIn(
-                    MIN_GENERATION_RETRY_DURATION_SECONDS,
-                    MAX_GENERATION_RETRY_DURATION_SECONDS,
-                )
-            preferences[DISPLAY_SETTING] = JsonInstant.encodeToString(settings.displaySetting)
-            preferences[ADVANCED_APPEARANCE_SETTING] =
-                JsonInstant.encodeToString(settings.advancedAppearanceSetting)
-
-            preferences[FAVORITE_MODELS] = JsonInstant.encodeToString(settings.favoriteModels)
-            preferences[SELECT_MODEL] = settings.chatModelId.toString()
-            preferences[FAST_MODEL] = settings.fastModelId.toString()
-            preferences[ENABLE_TITLE_GENERATION] = settings.enableTitleGeneration
-            preferences[TITLE_MAX_LENGTH] = settings.titleMaxLength.coerceIn(8, 80)
-            settings.titleModelId?.let {
-                preferences[TITLE_MODEL] = it.toString()
-            } ?: preferences.remove(TITLE_MODEL)
-            preferences[TRANSLATE_MODEL] = settings.translateModeId.toString()
-            preferences[ENABLE_SUGGESTION] = settings.enableSuggestion
-            preferences[SUGGESTION_COUNT] = settings.suggestionCount.coerceIn(1, 10)
-            preferences[SUGGESTION_MAX_LENGTH] = settings.suggestionMaxLength.coerceIn(10, 200)
-            preferences[SUGGESTION_STYLE] = settings.suggestionStyle.name
-            preferences[SUGGESTION_INSERT_MODE] = settings.suggestionInsertMode.name
-            preferences[SUGGESTION_DISPLAY_MODE] = settings.suggestionDisplayMode.name
-            preferences[SUGGESTION_OPTIONS] = JsonInstant.encodeToString(settings.suggestionOptions)
-            settings.decisionModelId?.let { preferences[DECISION_MODEL] = it.toString() }
-                ?: preferences.remove(DECISION_MODEL)
-            preferences[DECISION_PROMPT] = settings.decisionPrompt
-            settings.suggestionModelId?.let {
-                preferences[SUGGESTION_MODEL] = it.toString()
-            } ?: preferences.remove(SUGGESTION_MODEL)
-            preferences[IMAGE_GENERATION_MODEL] = settings.imageGenerationModelId.toString()
-            preferences[IMAGE_GENERATION_PAGE_MODEL] = settings.imageGenerationPageModelId.toString()
-            preferences[TITLE_PROMPT] = settings.titlePrompt
-            preferences[TRANSLATION_PROMPT] = settings.translatePrompt
-            preferences[TRANSLATE_THINKING_BUDGET] = settings.translateThinkingBudget
-            preferences[SUGGESTION_PROMPT] = settings.suggestionPrompt
-            preferences[OCR_MODEL] = settings.ocrModelId.toString()
-            preferences[OCR_PROMPT] = settings.ocrPrompt
-            preferences[COMPRESS_MODEL] = settings.compressModelId.toString()
-            settings.memoryExtractionModelId?.let {
-                preferences[MEMORY_EXTRACTION_MODEL] = it.toString()
-            } ?: preferences.remove(MEMORY_EXTRACTION_MODEL)
-            settings.embeddingModelId?.let {
-                preferences[EMBEDDING_MODEL] = it.toString()
-            } ?: preferences.remove(EMBEDDING_MODEL)
-            preferences[COMPRESS_PROMPT] = settings.compressPrompt
-
-            preferences[PROVIDERS] = JsonInstant.encodeToString(settings.providers)
-
-            preferences[ASSISTANTS] = JsonInstant.encodeToString(settings.assistants)
-            preferences[SELECT_ASSISTANT] = settings.assistantId.toString()
-            preferences[ASSISTANT_TAGS] = JsonInstant.encodeToString(settings.assistantTags)
-
-            preferences[SEARCH_SERVICES] = JsonInstant.encodeToString(settings.searchServices)
-            preferences[SEARCH_COMMON] = JsonInstant.encodeToString(settings.searchCommonOptions)
-            preferences[SEARCH_SELECTED] = settings.searchServiceSelected.coerceIn(0, settings.searchServices.size - 1)
-
-            preferences[MCP_SERVERS] = JsonInstant.encodeToString(settings.mcpServers)
-            preferences[WEBDAV_CONFIG] = JsonInstant.encodeToString(settings.webDavConfig)
-            preferences[S3_CONFIG] = JsonInstant.encodeToString(settings.s3Config)
-            preferences[TTS_PROVIDERS] = JsonInstant.encodeToString(settings.ttsProviders)
-            settings.selectedTTSProviderId?.let {
-                preferences[SELECTED_TTS_PROVIDER] = it.toString()
-            } ?: preferences.remove(SELECTED_TTS_PROVIDER)
-            preferences[DEFAULT_TTS_PLAYBACK_SPEED] = settings.defaultTTSPlaybackSpeed.coerceIn(0.5f, 2.0f)
-            preferences[ASR_PROVIDERS] = JsonInstant.encodeToString(settings.asrProviders)
-            settings.selectedASRProviderId?.let {
-                preferences[SELECTED_ASR_PROVIDER] = it.toString()
-            } ?: preferences.remove(SELECTED_ASR_PROVIDER)
-            preferences[MODE_INJECTIONS] = JsonInstant.encodeToString(settings.modeInjections)
-            preferences[LOREBOOKS] = JsonInstant.encodeToString(settings.lorebooks)
-            preferences[LOREBOOK_TOTAL_BUDGET] = settings.lorebookTotalTokenBudget.coerceIn(0, 1000000)
-            preferences[LOREBOOK_SOURCES] = JsonInstant.encodeToString(settings.lorebookSources)
-            preferences[QUICK_MESSAGES] = JsonInstant.encodeToString(settings.quickMessages)
-            preferences[EXTENSION_MANAGEMENT_MODE] = settings.extensionManagementMode.name
-            preferences[QUICK_MESSAGE_SORT_MODE] = settings.quickMessageSortMode.name
-            preferences[WEB_SERVER_ENABLED] = settings.webServerEnabled
-            preferences[WEB_SERVER_PORT] = settings.webServerPort
-            preferences[WEB_SERVER_JWT_ENABLED] = settings.webServerJwtEnabled
-            preferences[WEB_SERVER_ACCESS_PASSWORD] = settings.webServerAccessPassword
-            if (settings.webServerJwtSecret.isNotBlank()) {
-                preferences[WEB_SERVER_JWT_SECRET] = settings.webServerJwtSecret
-            }
-            preferences[WEB_SERVER_LOCALHOST_ONLY] = settings.webServerLocalhostOnly
-            preferences[BACKUP_REMINDER_CONFIG] = JsonInstant.encodeToString(settings.backupReminderConfig)
-            preferences[LAUNCH_COUNT] = settings.launchCount
-            preferences[SPONSOR_ALERT_DISMISSED_AT] = settings.sponsorAlertDismissedAt
-        }
+        persistSettings(dataStore, settings)
+        settingsFlow.value = settings
     }
 
     suspend fun update(fn: (Settings) -> Settings) = settingsUpdateMutex.withLock {

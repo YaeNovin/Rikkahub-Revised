@@ -38,7 +38,6 @@ val viewModelModule = module {
             settingsStore = get(),
             conversationRepo = get(),
             chatService = get(),
-            updateChecker = get(),
             analytics = if (BuildConfig.ENABLE_FIREBASE) get<FirebaseAnalytics>() else null,
             filesManager = get(),
             favoriteRepository = get(),
