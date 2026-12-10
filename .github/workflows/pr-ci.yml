@@ -72,13 +72,20 @@ jobs:
             git show "$PR_BASE:.github/lint-known-errors.json" > "$snapshot"
           fi
           python .github/scripts/check-lint.py app/build/reports/lint-results-release.xml "$snapshot"
-      - name: Upload Debug APK and diagnostic reports
+      - name: Upload ARM64 Debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-pr-apk-${{ github.event.pull_request.number || github.run_id }}-${{ github.run_attempt }}
+          path: app/build/outputs/apk/debug/*arm64-v8a*.apk
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-pr-${{ github.event.pull_request.number || github.run_id }}-${{ github.run_attempt }}
+          name: android-pr-reports-${{ github.event.pull_request.number || github.run_id }}-${{ github.run_attempt }}
           path: |
-            app/build/outputs/apk/debug/*.apk
             **/build/test-results/**/*.xml
             **/build/reports/lint-results-*
           if-no-files-found: warn

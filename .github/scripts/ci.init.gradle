@@ -8,6 +8,9 @@ gradle.beforeProject { project ->
         project.extensions.getByName('android').lint.abortOnError = false
     }
     project.tasks.withType(Test).configureEach {
+        // Existing message fixtures were authored with local Asia/Shanghai
+        // timestamps; tests that change the default zone still do so explicitly.
+        systemProperty('user.timezone', 'Asia/Shanghai')
         maxHeapSize = '384m'
         maxParallelForks = 1
         jvmArgs('-XX:MaxMetaspaceSize=256m', '-XX:ReservedCodeCacheSize=128m')
