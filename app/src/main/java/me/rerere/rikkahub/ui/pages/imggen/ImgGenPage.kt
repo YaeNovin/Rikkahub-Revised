@@ -351,7 +351,7 @@ private fun ImageGenScreen(
     val geminiProvider = selectedProvider as? ProviderSetting.Google
     val isGeminiImageModel = geminiProvider != null &&
         selectedConstraints?.sizeRequestField == "aspect_ratio" &&
-        selectedModel?.modelId?.substringAfterLast('/')?.startsWith("gemini-", ignoreCase = true) == true
+        selectedConstraints.supportsTextResponse
     val geminiModelId = selectedModel?.modelId?.takeIf { isGeminiImageModel }
     val geminiRequestChannel = geminiProvider?.requestChannel()?.takeIf { isGeminiImageModel }
     val maxOutputImages = selectedConstraints?.maxOutputImages ?: 1
@@ -2335,7 +2335,7 @@ internal fun ImageGenerationSettingsBottomSheet(
                 )
             }
 
-            if (geminiModelId != null && supportsGeminiWebSearch) {
+            if (supportsGeminiWebSearch) {
                 FormItem(
                     label = { Text(stringResource(R.string.imggen_page_gemini_web_search)) },
                     description = {

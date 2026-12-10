@@ -45,19 +45,15 @@ class FavoriteVM(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    fun removeFavorite(refKey: String) {
-        viewModelScope.launch {
-            favoriteRepository.deleteByRefKey(refKey)
-        }
+    suspend fun removeFavorite(refKey: String) {
+        favoriteRepository.deleteByRefKey(refKey)
     }
 
     suspend fun getEntityByRefKey(refKey: String): FavoriteEntity? {
         return favoriteRepository.getByRefKey(refKey)
     }
 
-    fun restoreFavorite(entity: FavoriteEntity) {
-        viewModelScope.launch {
-            favoriteRepository.upsert(entity)
-        }
+    suspend fun restoreFavorite(entity: FavoriteEntity) {
+        favoriteRepository.upsert(entity)
     }
 }

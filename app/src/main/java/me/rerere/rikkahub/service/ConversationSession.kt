@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,9 +72,12 @@ class ConversationSession(
     private val _generationJob = MutableStateFlow<Job?>(null)
     @Volatile private var currentJob: Job? = null
     @Volatile private var acceptedCommit: Deferred<Boolean>? = null
+    private val activeJobs = linkedSetOf<Job>()
     val generationJob: StateFlow<Job?> = _generationJob.asStateFlow()
     val isGenerating: Boolean get() = _generationJob.value?.isActive == true
-    val isInUse: Boolean get() = refCount.get() > 0 || currentJob?.isCompleted == false || acceptedCommit?.isCompleted == false || pendingInput.value.isNotEmpty()
+    val isInUse: Boolean get() = synchronized(this) {
+        refCount.get() > 0 || activeJobs.any { !it.isCompleted } || acceptedCommit?.isCompleted == false || pendingInput.value.isNotEmpty()
+    }
 
     // 空闲检查任务
     private var idleCheckJob: Job? = null
@@ -108,16 +112,19 @@ class ConversationSession(
         }
     }
 
-    @Synchronized fun setJob(job: Job?) {
+    @Synchronized fun setJob(job: Job?, cancelPrevious: Boolean = true) {
         val previousJob = currentJob
-        previousJob?.cancel()
+        if (cancelPrevious) activeJobs.toList().asReversed().forEach { it.cancel() }
         currentJob = job
         _generationJob.value = job
+        if (job != null) activeJobs.add(job)
         job?.let(onJobStarted)
-        job?.invokeOnCompletion {
+        job?.invokeOnCompletion { error ->
             // A replaced job may finish after the new one has already started. Do not let the
             // stale completion callback clear the current generation state.
             synchronized(this) {
+                activeJobs.remove(job)
+                if (!cancelPrevious && error is kotlinx.coroutines.CancellationException) previousJob?.cancel()
                 if (currentJob === job) {
                     currentJob = null
                     _generationJob.value = null
@@ -137,7 +144,21 @@ class ConversationSession(
         val job = currentJob ?: return null
         _generationJob.value = null
         processingStatus.value = null
-        job.cancel()
+        activeJobs.toList().asReversed().forEach { it.cancel() }
+        return job
+    }
+
+    /** Approval decisions are serialized; a later click must not cancel a suspended save. */
+    @Synchronized internal fun enqueueApproval(block: suspend () -> Unit): Job {
+        val previous = currentJob
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            // Cancellation must still wait for the previous writer's cleanup before a new turn.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { previous?.join() }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            block()
+        }
+        setJob(job, cancelPrevious = false)
+        job.start()
         return job
     }
 
@@ -231,7 +252,7 @@ class ConversationSession(
     }
 
     fun cleanup() {
-        currentJob?.cancel()
+        synchronized(this) { activeJobs.toList().asReversed().forEach { it.cancel() } }
         acceptedCommit?.cancel()
         currentJob = null
         _generationJob.value = null

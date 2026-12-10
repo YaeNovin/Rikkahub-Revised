@@ -13,6 +13,26 @@ class DiagnosticLogIndexTest {
             responseCode = code, durationPhase = phase, timestamp = 0, firstTokenMs = 12.345,
             preciseTimestamp = "1970-01-01T00:00:00.123456789Z")
 
+    @Test fun `search balance MCP and ordinary HTTP group under other requests while GitHub stays separate`() {
+        val entries = listOf(
+            log().copy(operation = "MODEL_LIST", url = "https://provider.test/v1/models"),
+            log().copy(operation = "BALANCE", url = "https://provider.test/balance"),
+            LogEntry.RequestLog(tag = "HTTP", url = "https://api.tavily.com/search", method = "POST"),
+            LogEntry.RequestLog(tag = "HTTP", url = "https://api.anysearch.com/mcp", method = "POST"),
+            LogEntry.RequestLog(tag = "HTTP", url = "https://api.github.com/repos/a/b", method = "GET"),
+            LogEntry.RequestLog(tag = "HTTP", url = "https://raw.githubusercontent.com/a/b/main/file", method = "GET"),
+            LogEntry.RequestLog(tag = "HTTP", url = "https://github.com.evil.test/", method = "GET"),
+            log().copy(url = "https://provider.test/v1/chat/completions"),
+        )
+        val index = buildDiagnosticIndex(entries, null, DiagnosticFilter(), DiagnosticFilter())
+        assertEquals(3, index.providers.size)
+        assertEquals(5, index.providers.single { it.name == "其他请求" }.logs.size)
+        assertEquals(2, index.providers.single { it.name == "GitHub" }.logs.size)
+        assertEquals("", index.providers.single { it.name == "其他请求" }.endpoint)
+        assertEquals(listOf("m"), index.models)
+        assertEquals(entries.toSet(), index.requests.toSet())
+    }
+
     @Test fun `provider drilldown keeps models and excludes other endpoints`() {
         val first = log("a").copy(url = "https://one.test/api")
         val second = log("b").copy(url = "https://one.test/other")

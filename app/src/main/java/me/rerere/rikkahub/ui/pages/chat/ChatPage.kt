@@ -662,9 +662,7 @@ private fun ChatPageContent(
     val chatImageGoogleProvider = chatImageProvider as? ProviderSetting.Google
     val isGeminiChatImageModel = chatImageGoogleProvider != null &&
         chatImageConstraints?.sizeRequestField == "aspect_ratio" &&
-        chatImageModel.modelId
-            .substringAfterLast('/')
-            .startsWith("gemini-", ignoreCase = true)
+        chatImageConstraints.supportsTextResponse
     val chatImageGeminiModelId = chatImageModel?.modelId?.takeIf { isGeminiChatImageModel }
     val chatImageRequestChannel = chatImageGoogleProvider
         ?.requestChannel()

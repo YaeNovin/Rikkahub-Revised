@@ -51,6 +51,14 @@ import me.rerere.rikkahub.utils.plus
 
 @Composable
 fun SettingAboutPage() {
+    val isPlayStore = me.rerere.rikkahub.ui.hooks.rememberIsPlayStoreVersion()
+    val pauseUntil = me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.updateCheckDisabledUntilEpochMillis
+    var updateChecksEnabled by remember(pauseUntil) { mutableStateOf(pauseUntil <= System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(pauseUntil) {
+        val remaining = pauseUntil - System.currentTimeMillis()
+        if (remaining > 0) kotlinx.coroutines.delay(remaining)
+        updateChecksEnabled = true
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val context = LocalContext.current
     val navController = LocalNavController.current
@@ -125,6 +133,12 @@ fun SettingAboutPage() {
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.displaySmall,
                         )
+                    }
+                }
+
+                if (!isPlayStore) item("updates") {
+                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        me.rerere.rikkahub.ui.components.ui.UpdateCard(enabled = updateChecksEnabled)
                     }
                 }
 

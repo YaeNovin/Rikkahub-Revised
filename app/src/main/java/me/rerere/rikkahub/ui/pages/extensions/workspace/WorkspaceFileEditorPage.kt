@@ -65,7 +65,8 @@ fun WorkspaceFileEditorPage(
     val fileName = path.substringAfterLast('/').ifBlank { path }
     val saveSuccessMessage = stringResource(R.string.workspace_file_editor_save_success)
 
-    val textState = rememberTextFieldState()
+    // Full file contents must never enter the Activity saved-state Bundle.
+    val textState = remember(id, area, path) { androidx.compose.foundation.text.input.TextFieldState() }
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }

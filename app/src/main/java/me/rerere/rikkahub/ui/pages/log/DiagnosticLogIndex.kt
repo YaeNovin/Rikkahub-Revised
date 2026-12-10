@@ -32,9 +32,26 @@ internal fun LogEntry.endpoint(): String = runCatching {
     uri.host?.let { "${uri.scheme}://$it" + if (uri.port >= 0 && !(uri.scheme == "https" && uri.port == 443) && !(uri.scheme == "http" && uri.port == 80)) ":${uri.port}" else "" }.orEmpty()
 }.getOrDefault("")
 
-internal fun LogEntry.providerLabel(): String = (this as? LogEntry.ProviderRequestLog)?.provider ?: "其他 HTTP 请求"
-internal fun LogEntry.providerKey(): String = "${providerLabel().length}:${providerLabel()}${endpoint()}"
-internal fun LogEntry.modelId(): String? = (this as? LogEntry.ProviderRequestLog)?.model
+private val modelOperations = setOf("TEXT_GENERATION", "STREAM_TEXT", "EMBEDDING", "IMAGE_GENERATION", "IMAGE_EDIT",
+    "VIDEO_GENERATION_CREATE", "VIDEO_GENERATION_STATUS", "VIDEO_GENERATION_CANCEL", "VIDEO_GENERATION_DOWNLOAD",
+    "TTS", "ASR", "SPEECH_GENERATION", "SPEECH_RECOGNITION")
+internal fun LogEntry.isModelRequest(): Boolean = this is LogEntry.ProviderRequestLog &&
+    model.isNotBlank() && operation in modelOperations
+internal fun LogEntry.isGitHubRequest(): Boolean = runCatching {
+    val host = java.net.URI(endpoint()).host.orEmpty().lowercase(java.util.Locale.ROOT)
+    host == "github.com" || host.endsWith(".github.com") || host == "githubusercontent.com" || host.endsWith(".githubusercontent.com")
+}.getOrDefault(false)
+internal fun LogEntry.providerLabel(): String = when {
+    isModelRequest() -> (this as LogEntry.ProviderRequestLog).provider
+    isGitHubRequest() -> "GitHub"
+    else -> "其他请求"
+}
+internal fun LogEntry.providerKey(): String = when {
+    isModelRequest() -> "${providerLabel().length}:${providerLabel()}${endpoint()}"
+    isGitHubRequest() -> "requests:github"
+    else -> "requests:other"
+}
+internal fun LogEntry.modelId(): String? = (this as? LogEntry.ProviderRequestLog)?.model?.takeIf { isModelRequest() }
 internal fun LogEntry.requestCode(): Int? = when (this) {
     is LogEntry.RequestLog -> responseCode
     is LogEntry.ProviderRequestLog -> responseCode
@@ -99,7 +116,7 @@ internal fun buildDiagnosticIndex(logs: List<LogEntry>, provider: String?, reque
     val scoped = requests.filter { provider == null || it.providerKey() == provider }
     return DiagnosticIndex(
         providers = requests.groupBy { it.providerKey() }.map { (key, entries) ->
-            DiagnosticProvider(key, entries.first().providerLabel(), entries.first().endpoint(), entries)
+            DiagnosticProvider(key, entries.first().providerLabel(), entries.first().endpoint().takeIf { entries.first().isModelRequest() }.orEmpty(), entries)
         }.sortedBy { it.name.lowercase() },
         requests = scoped.filter { requestFilter.matches(it, now) },
         software = software.filter { softwareFilter.matches(it, now) },

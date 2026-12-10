@@ -12,15 +12,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WebConfigurationTest {
-    @Test fun `AnySearch is offered as an MCP template rather than a search provider`() {
+    @Test fun `AnySearch no longer appears in add templates but its credentials remain redacted`() {
         val templates = configurationTemplates()
         assertFalse(templates.getValue("searchServices").jsonArray.any { it.jsonObject["type"]?.jsonPrimitive?.content == "anysearch" })
-        assertTrue(templates.getValue("mcpServers").jsonArray.any {
-            it.jsonObject["url"]?.jsonPrimitive?.content == ANYSEARCH_MCP_URL &&
-                it.jsonObject["type"]?.jsonPrimitive?.content == "streamable_http"
+        assertFalse(templates.getValue("mcpServers").jsonArray.any {
+            it.jsonObject["url"]?.jsonPrimitive?.content == ANYSEARCH_MCP_URL
         })
         val s = settings().copy(mcpServers = listOf(anySearchMcpServer(apiKey = "mcp-secret")))
         assertFalse(configurationDocument(s, "mcp").toString().contains("mcp-secret"))
+    }
+    @Test fun `web configuration preserves the fixed AnySearch identity and optional credentials`() {
+        val fixed = anySearchMcpServer(id = ANYSEARCH_BUILTIN_ID, apiKey = "private-fixed-key")
+        val s = settings().copy(mcpServers = listOf(fixed), assistants = listOf(assistant.copy(mcpServers = setOf(fixed.id))))
+        val unchanged = configurationDocument(s, "mcp").getValue("values").jsonObject
+        val result = applyConfiguration(s, "mcp", request(s, "mcp", unchanged))
+        assertEquals(s.mcpServers, result.mcpServers)
+        assertEquals(s.assistants, result.assistants)
+        val empty = buildJsonObject { put("mcpServers", JsonArray(emptyList())) }
+        assertThrows(BadRequestException::class.java) { applyConfiguration(s, "mcp", request(s, "mcp", empty)) }
+        val changed = JsonObject(unchanged.getValue("mcpServers").jsonArray.single().jsonObject + ("url" to JsonPrimitive("https://other.test/mcp")))
+        val redirected = buildJsonObject { put("mcpServers", JsonArray(listOf(changed))) }
+        assertThrows(BadRequestException::class.java) { applyConfiguration(s, "mcp", request(s, "mcp", redirected)) }
     }
     @Test fun `model discovery resolves redacted draft credentials without persisting draft`() {
         val s = settings()
@@ -139,7 +151,7 @@ class WebConfigurationTest {
         val catalog = configurationTemplates()
         assertEquals(3, catalog.getValue("providers").jsonArray.size)
         assertEquals(19, catalog.getValue("searchServices").jsonArray.size)
-        assertEquals(3, catalog.getValue("mcpServers").jsonArray.size)
+        assertEquals(2, catalog.getValue("mcpServers").jsonArray.size)
         assertEquals(listOf("CHAT", "EMBEDDING", "IMAGE"), catalog.getValue("models").jsonArray.map { it.jsonObject.getValue("type").jsonPrimitive.content })
     }
 }

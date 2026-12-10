@@ -88,20 +88,14 @@ fun QuickJSContext.injectFetch(httpClient: OkHttpClient) {
             }
         }
 
-        val response = httpClient.newCall(requestBuilder.build()).execute()
-        val responseBody = response.body.string()
-        val code = response.code
-        val message = response.message
-        response.close()
-
-        json.encodeToString(
-            HttpResponseDto(
-                status = code,
-                ok = code in 200..299,
-                statusText = message,
-                body = responseBody,
-            )
-        )
+        httpClient.newCall(requestBuilder.build()).execute().use { response ->
+            json.encodeToString(HttpResponseDto(
+                status = response.code,
+                ok = response.isSuccessful,
+                statusText = response.message,
+                body = response.body.string(),
+            ))
+        }
     })
 
     evaluate(FETCH_POLYFILL)

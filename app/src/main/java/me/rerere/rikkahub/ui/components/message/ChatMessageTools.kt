@@ -229,7 +229,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
     var showResult by remember { mutableStateOf(false) }
     var showDenyDialog by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(true) }
-    val isPending = tool.approvalState is ToolApprovalState.Pending
+    val isPending = tool.isPending
     val isDenied = tool.approvalState is ToolApprovalState.Denied
     val images = tool.output.filterIsInstance<UIMessagePart.Image>()
 
@@ -370,7 +370,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)?,
     onToolCancel: ((toolCallId: String, reason: String) -> Unit)?,
 ) {
-    val isPending = tool.approvalState is ToolApprovalState.Pending
+    val isPending = tool.isPending
     val isAnswered = tool.approvalState is ToolApprovalState.Answered
     val isDenied = tool.approvalState is ToolApprovalState.Denied
     val isCancelled = tool.approvalState is ToolApprovalState.Cancelled

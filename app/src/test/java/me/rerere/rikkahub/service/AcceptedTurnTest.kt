@@ -10,6 +10,50 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.uuid.Uuid
 
 class AcceptedTurnTest {
+    @Test fun `consecutive approvals wait for suspended persistence and never cancel an earlier decision`() = runBlocking {
+        scenario { session ->
+            val started = CompletableDeferred<Unit>()
+            val disk = CompletableDeferred<Unit>()
+            val events = mutableListOf<String>()
+            val first = session.enqueueApproval {
+                started.complete(Unit)
+                disk.await()
+                events += "first saved"
+            }
+            started.await()
+            val second = session.enqueueApproval { events += "second saved" }
+            assertFalse(first.isCancelled)
+            assertFalse(second.isCompleted)
+            disk.complete(Unit)
+            second.join()
+            assertEquals(listOf("first saved", "second saved"), events)
+        }
+    }
+
+    @Test fun `one stop cancels queued approvals and waits for writer cleanup before the next send`() = runBlocking {
+        scenario { session ->
+            val started = CompletableDeferred<Unit>()
+            val cleanup = CompletableDeferred<Unit>()
+            val saved = CompletableDeferred<Unit>()
+            val first = session.enqueueApproval {
+                try { started.complete(Unit); awaitCancellation() }
+                finally { withContext(NonCancellable) { cleanup.await(); saved.complete(Unit) } }
+            }
+            started.await()
+            val second = session.enqueueApproval { fail("Stopped queued approval must not execute") }
+            session.cancelGeneration()
+            assertNull(session.generationJob.value)
+            assertTrue(first.isCancelled)
+            assertTrue(second.isCancelled)
+            assertFalse(second.isCompleted)
+            val next = session.launchAcceptedTurn({ assertTrue(saved.isCompleted) }, {}, { throw AssertionError(it) })
+            cleanup.complete(Unit)
+            next.join()
+            assertTrue(first.isCompleted)
+            assertTrue(second.isCompleted)
+        }
+    }
+
     @Test fun `native search override prevents duplicate external search but compatible relays keep their route`() {
         val model = me.rerere.ai.provider.Model(modelId = "gemini-3.8-flash")
         val assistant = me.rerere.rikkahub.data.model.Assistant(enableWebSearch = true,

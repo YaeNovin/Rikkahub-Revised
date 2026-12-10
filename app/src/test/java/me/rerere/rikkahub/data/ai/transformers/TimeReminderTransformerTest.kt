@@ -12,6 +12,16 @@ import org.junit.Test
 import java.util.Locale
 
 class TimeReminderTransformerTest {
+    @Test fun `application generated user injections neither receive a reminder nor change real turn timing`() {
+        val first = user("first", 10)
+        val injection = user("generated capability instruction", 20).copy(isSynthetic = true)
+        val next = user("next", 10, minute = 30)
+        val result = applyTimeReminder(listOf(injection, first, injection, next), zone)
+        assertEquals(injection, result[0])
+        assertEquals(injection, result[2])
+        assertEquals(1, reminders(result).size)
+        assertEquals(next, result.last())
+    }
     private val json = Json { ignoreUnknownKeys = true }
     private val zone = TimeZone.of("Asia/Shanghai")
     private fun user(text: String, hour: Int, day: Int = 22, minute: Int = 0) = UIMessage(

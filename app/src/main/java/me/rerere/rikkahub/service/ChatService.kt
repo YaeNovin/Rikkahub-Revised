@@ -578,6 +578,7 @@ internal suspend fun createForkConversationSnapshot(
         lorebookRuntimeStates = emptyMap(),
         workspaceCwd = currentConversation.workspaceCwd,
         workspaceFileOperationMode = currentConversation.workspaceFileOperationMode,
+        folderId = currentConversation.folderId,
         sourceConversationId = currentConversation.id,
         sourceMessageId = messageId,
         branchedAt = branchedAt,
@@ -1118,13 +1119,11 @@ class ChatService(
     fun confirmImageTool(conversationId: Uuid, toolCallId: String, taskId: String, modelId: Uuid,
                          options: me.rerere.rikkahub.data.model.ImageGenerationRequestState) {
         val session = getOrCreateSession(conversationId)
-        val previous = session.getJob()
-        val job = appScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+        session.enqueueApproval {
             try {
-                previous?.join()
                 initializeConversation(conversationId, settingsFor(conversationId))
-                val message = session.state.value.currentMessages.lastOrNull() ?: return@launch
-                val tool = message.getTools().firstOrNull { it.toolCallId == toolCallId && it.isPending } ?: return@launch
+                val message = session.state.value.currentMessages.lastOrNull() ?: return@enqueueApproval
+                val tool = message.getTools().firstOrNull { it.toolCallId == toolCallId && it.isPending } ?: return@enqueueApproval
                 val settings = settingsFor(conversationId).settingsFlowRaw.first()
                 check(imageTools.approve(taskId, conversationId, message.id, tool, settings, modelId, options)) {
                     "此生图任务已处理，请使用当前确认卡"
@@ -1137,8 +1136,6 @@ class ChatService(
                 addError(error, conversationId, title = context.getString(R.string.error_title_tool_approval))
             }
         }
-        session.setJob(job)
-        job.start()
     }
 
     fun handleToolApproval(
@@ -1150,9 +1147,7 @@ class ChatService(
         cancelled: Boolean = false,
     ) {
         val session = getOrCreateSession(conversationId)
-        session.getJob()?.cancel()
-
-        val job = appScope.launch {
+        session.enqueueApproval {
             try {
                 applyToolApproval(
                     conversationId = conversationId,
@@ -1170,7 +1165,6 @@ class ChatService(
             }
         }
 
-        session.setJob(job)
     }
 
     /** Synchronous variant used by the HTTP API so invalid/stale requests get a real status. */
@@ -1183,19 +1177,20 @@ class ChatService(
         cancelled: Boolean = false,
         source: SettingsStore = settingsStore,
     ): ToolApprovalResult {
-        val previous = getOrCreateSession(conversationId).getJob()
-        previous?.cancel()
-        previous?.join()
-        generationSettings[conversationId] = source
-        return applyToolApproval(
-            conversationId = conversationId,
-            toolCallId = toolCallId,
-            approved = approved,
-            reason = reason,
-            answer = answer,
-            cancelled = cancelled,
-            continueGeneration = false,
-        )
+        val result = kotlinx.coroutines.CompletableDeferred<ToolApprovalResult>()
+        val job = getOrCreateSession(conversationId).enqueueApproval {
+            try {
+                generationSettings[conversationId] = source
+                result.complete(applyToolApproval(conversationId, toolCallId, approved, reason, answer, cancelled, false))
+            } catch (error: Throwable) {
+                result.completeExceptionally(error)
+                throw error
+            }
+        }
+        job.invokeOnCompletion { error ->
+            if (!result.isCompleted) result.completeExceptionally(error ?: IllegalStateException("Approval did not complete"))
+        }
+        return result.await()
     }
 
     private suspend fun applyToolApproval(
@@ -1237,6 +1232,7 @@ class ChatService(
 
         val cancelApprovedImage = cancelled && target.toolName == me.rerere.rikkahub.data.ai.tools.CHAT_IMAGE_TOOL_NAME &&
             target.approvalState is ToolApprovalState.Approved && !target.isExecuted
+        if (target.isExecuted) return ToolApprovalResult.ALREADY_HANDLED
         if (target.approvalState !is ToolApprovalState.Pending && !cancelApprovedImage) {
             if (target.approvalState is ToolApprovalState.Expired) {
                 return ToolApprovalResult.EXPIRED
@@ -1424,7 +1420,7 @@ class ChatService(
     /** Start the provider continuation outside the HTTP request coroutine. */
     private fun launchApprovalContinuation(conversationId: Uuid) {
         val session = getOrCreateSession(conversationId)
-        val job = appScope.launch {
+        session.enqueueApproval {
             runCatching {
                 handleMessageComplete(conversationId)
             }.onFailure { error ->
@@ -1436,7 +1432,6 @@ class ChatService(
                 )
             }
         }
-        session.setJob(job)
     }
 
     // ---- 处理消息补全 ----

@@ -43,6 +43,7 @@ internal fun applyTimeReminder(
     var previousZoneKnown = false
     var firstUserFound = false
     return messages.map { current ->
+        if (current.isSynthetic) return@map current
         // Recognize only app-owned parts. Literal <time_reminder> text remains user content.
         val originalParts = current.parts.filterNot {
             (it.metadata?.get(TIME_REMINDER_METADATA) as? JsonPrimitive)?.booleanOrNull == true

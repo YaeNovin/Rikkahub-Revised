@@ -65,6 +65,7 @@ fun Process.readResult(timeoutMillis: Long, stdin: ByteArray? = null): Workspace
     val stdout = StreamCollector(inputStream)
     val stderr = StreamCollector(errorStream)
     val stdinWriter = stdin?.let { bytes -> StreamWriter(outputStream, bytes) }
+    if (stdinWriter == null) runCatching { outputStream.close() }
     try {
         val finished = waitFor(timeoutMillis.coerceAtLeast(1L), TimeUnit.MILLISECONDS)
         if (!finished) {

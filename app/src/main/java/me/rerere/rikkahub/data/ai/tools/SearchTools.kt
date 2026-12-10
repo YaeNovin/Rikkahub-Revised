@@ -15,7 +15,6 @@ import me.rerere.rikkahub.utils.JsonInstantPretty
 import me.rerere.rikkahub.utils.toLocalString
 import me.rerere.search.SearchService
 import me.rerere.search.SearchServiceOptions
-import java.time.LocalDate
 import kotlin.uuid.Uuid
 
 internal const val SEARCH_WEB_TOOL_NAME = "search_web"
@@ -61,7 +60,7 @@ fun createSearchTools(settings: Settings): Set<Tool> {
                     Search the web for up-to-date or specific information.
                     Use this when the user asks for the latest news, current facts, or needs verification.
                     Generate focused keywords and run multiple searches if needed.
-                    Today is ${LocalDate.now().toLocalString(true)}.
+                    For time-sensitive queries, use the date supplied by the user or the time tool.
 
                     Response format:
                     - items[].id (short id), title, url, text
@@ -105,7 +104,7 @@ fun createSearchTools(settings: Settings): Set<Tool> {
                             map["items"] =
                                 JsonArray(map["items"]!!.jsonArray.mapIndexed { index, item ->
                                     JsonObject(item.jsonObject.toMutableMap().apply {
-                                        put("id", JsonPrimitive(Uuid.random().toString().take(6)))
+                                        put("id", JsonPrimitive(searchCitationId((item.jsonObject["url"] as? JsonPrimitive)?.contentOrNull.orEmpty(), index)))
                                         put("index", JsonPrimitive(index + 1))
                                     })
                                 })
@@ -153,3 +152,7 @@ fun createSearchTools(settings: Settings): Set<Tool> {
         }
     }
 }
+
+/** Stable for the same ordered result; never rewrites already persisted search results. */
+internal fun searchCitationId(url: String, index: Int): String = java.security.MessageDigest.getInstance("SHA-256")
+    .digest("$url\n$index".toByteArray(Charsets.UTF_8)).take(6).joinToString("") { "%02x".format(it) }

@@ -9,6 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TemplateTransformerTest {
+    @Test fun `synthetic prompt injection is not wrapped as a new user message`() {
+        val transformer = TemplateTransformer(PebbleEngine.Builder().build())
+        val injected = UIMessage.user("stable tool instruction").copy(isSynthetic = true)
+        val messages = transformer.transformWithTemplate("User says: {{ message }}", listOf(injected, UIMessage.user("hello")))
+        assertEquals(injected, messages.first())
+        assertEquals("User says: hello", messages.last().toText())
+    }
     private val transformer = run {
         System.setProperty(
             "slf4j.provider",

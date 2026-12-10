@@ -57,8 +57,6 @@ import me.rerere.rikkahub.service.ChatError
 import me.rerere.rikkahub.service.ChatService
 import me.rerere.rikkahub.ui.hooks.writeStringPreference
 import me.rerere.rikkahub.ui.hooks.ChatInputState
-import me.rerere.rikkahub.utils.UiState
-import me.rerere.rikkahub.utils.UpdateChecker
 import java.util.Locale
 import kotlin.uuid.Uuid
 
@@ -76,7 +74,6 @@ class ChatVM(
     private val settingsStore: SettingsStore,
     private val conversationRepo: ConversationRepository,
     private val chatService: ChatService,
-    val updateChecker: UpdateChecker,
     private val analytics: FirebaseAnalytics?,
     private val filesManager: FilesManager,
     private val favoriteRepository: FavoriteRepository,
@@ -252,18 +249,6 @@ class ChatVM(
         }
         .map { memories -> memories.filter { it.isVisibleInConversation(_conversationId.toString()) }.sortedByDescending { it.createdAt }.take(12) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    private val mutableUpdateState = MutableStateFlow<UiState<me.rerere.rikkahub.utils.UpdateInfo?>>(UiState.Idle)
-    val updateState = mutableUpdateState.asStateFlow()
-    private var updateCheckJob: kotlinx.coroutines.Job? = null
-
-    /** Entering a chat/drawer or resubscribing must never poll GitHub. */
-    fun checkForUpdates() {
-        if (updateCheckJob?.isActive == true) return
-        updateCheckJob = viewModelScope.launch {
-            updateChecker.checkUpdate().collect { mutableUpdateState.value = it }
-        }
-    }
 
     // 网络搜索(每个助手独立)
     val enableWebSearch = settings.map {

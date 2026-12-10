@@ -803,7 +803,7 @@ private fun createMergedInjectionMessages(injections: List<PromptInjection>): Li
                 MessageRole.SYSTEM -> UIMessage.system(content)
                 MessageRole.ASSISTANT -> UIMessage.assistant(content)
                 else -> UIMessage.user(content)
-            }
+            }.copy(isSynthetic = true)
         }
     }
     return injections
@@ -814,7 +814,7 @@ private fun createMergedInjectionMessages(injections: List<PromptInjection>): Li
                 MessageRole.ASSISTANT -> UIMessage.assistant(mergedContent)
                 MessageRole.SYSTEM -> UIMessage.system(mergedContent)
                 else -> UIMessage.user(mergedContent)
-            }
+            }.copy(isSynthetic = true)
         }
 }
 
