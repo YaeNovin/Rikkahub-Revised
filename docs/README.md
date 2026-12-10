@@ -1,8 +1,10 @@
 # 文档索引
 
-更新：2026-12-08。本轮准备 `2.4.8-revised.20`，范围见[发行说明](release-notes-2.4.8-revised.20.md)与[验证记录](release-verification-2.4.8-revised.20.md)；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
+更新：2026-12-10。本轮准备 `3.0.0`，范围见[发行说明](release-notes-3.0.0.md)与[验证记录](release-verification-3.0.0.md)；实际公开状态以 [GitHub Releases](https://github.com/YaeNovin/Rikkahub-Revised/releases) 为准。当前实现与待办的区别见[开发状态](development-status.md)。
 
 ## 使用与开发
+
+本轮新增参考：[Nano Banana 图片参数](nano-banana-image-models.md)、[非 Google 协议 Gemini 音频准备](gemini-gateway-audio-preparation-20261210.md)。
 
 | 领域 | 主要入口 |
 | --- | --- |
@@ -32,6 +34,8 @@
 - [Sub2API / New API 余额与 Gemini 协议审阅](gateway-balance-gemini-review-20261207.md)：额度作用域、内置工具、音视频、缓存与后续适配顺序。
 - [One API / Bifrost 与 Gemini 网关缓存补查](gateway-gemini-cache-review-20261208.md)：余额和配额入口、真实 miss 与统计丢失、项目分流、显式缓存及对照验证。
 - [开发基线实施](development-baseline-alignment-20261119.md)、[上游组件集成](upstream-component-migration.md)、[早期 Web 链路审阅](web-access-webui-review.md)。
+- [上游截至 2.5.6 的源码比对与合并批次](upstream-2.5.6-comparison-20261210.md)、[211 项提交索引](upstream-2.5.6-commit-index-20261210.json)：固定终点、已有实现、修复候选和验证边界；尚不代表已移植。
+- [上游首批集成与设置调整](upstream-selected-integration-20261210.md)：请求、备份、稳定性、MCP、AnySearch 固定入口与 Gemini 搜索缓存。
 - [字体测字总览](font-audit-overview-20261205.md)、[P0 与简繁中文](font-foundation-and-chinese-preparation-20261205.md)、[日语 Klee One / Hina Mincho P1](font-japanese-p1-20261205.md)、[字体待办](font-audit-backlog-20261205.md)、[中文/日语正式接入](bundled-local-fonts-20261205.md)。
 
 </details>

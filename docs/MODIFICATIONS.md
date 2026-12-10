@@ -1,18 +1,26 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-08
+Notice date: 2026-12-10
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `2.4.8-revised.20`.
+`2.4.8-revised.1`; this source prepares `3.0.0`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-10 候选版 3.0.0 / Release candidate 3.0.0
+
+版本码 197，采用新的纯数字版本规则。按提交选择性移植上游截至 2.5.6 的请求兼容、
+设置与数据库可靠性、MCP Schema 和 OAuth、审批和稳定性修复，保留本地功能与协议。
+适配 Nano Banana 2.1 / 3 和部分供应商特别的媒体接口；修复 MCP 菜单外观，整理日志、更新与 AnySearch 入口，
+稳定 Gemini 搜索工具定义。非 Google 音频仅做契约和验证准备，不新增自动启用路径。
+没有推进整个上游集成基线。详见[发行说明](release-notes-3.0.0.md)和[验证记录](release-verification-3.0.0.md)。
 
 ## 2026-12-08 正式版 2.4.8-revised.20 / Release 2.4.8-revised.20
 
@@ -492,9 +500,10 @@ https://api.github.com/repos/YaeNovin/Rikkahub-Revised/releases/latest
 ```
 
 GitHub `404` is treated as no published update. Release tags accept an optional
-leading `v`; historical Revised releases use the `v2.4.8-revised.N` form, while
-  the current `2.4.8-revised.8` release omits the prefix. Each distributed update
-must increment both `N` and Android `versionCode`. The release must be a
+leading `v`; historical Revised releases use the `2.4.8-revised.N` form with
+or without that prefix. Starting with `3.0.0`, versions use
+`sync.feature.fix[.hotfix]` under `.github/ci-policy.json`; every distributed
+update must also increase Android `versionCode`. The release must be a
 non-draft, non-prerelease GitHub Release so it is returned by `/releases/latest`.
 
 The updater accepts APK assets only from this repository. It offers the first
@@ -502,7 +511,7 @@ matching ABI from `Build.SUPPORTED_ABIS` plus the Universal fallback and filters
 out incompatible architectures. Asset names may include a version suffix; the
 updater identifies the ABI from the filename. The current ARM64 asset is:
 
-- `app-arm64-v8a-release.apk`
+- `app-arm64-v8a-release-3.0.0.apk` for the current candidate
 
 Android still enforces signing continuity during installation. Every public APK
 must use the certificate recorded in `RELEASE_SIGNING.md`. Release descriptions

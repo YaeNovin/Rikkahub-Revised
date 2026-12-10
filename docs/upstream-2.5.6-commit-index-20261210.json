@@ -1,0 +1,2493 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-12-10",
+  "upstream": {
+    "repository": "rikkahub/rikkahub",
+    "sourceBaseline": "8824e0e841f2008b322ca8214a27a978e4b4abaa",
+    "reviewTarget": "447bb7e89710d31f1204d7a2973baa19fdbd5b28",
+    "tag": "2.5.6"
+  },
+  "local": {
+    "repository": "YaeNovin/Rikkahub-Revised",
+    "commit": "1d04b637bcdeed9f1edcb3c6b84cb47304772b24"
+  },
+  "scope": {
+    "commits": 211,
+    "changedPaths": 471,
+    "addedPaths": 145,
+    "modifiedPaths": 312,
+    "deletedPaths": 14,
+    "changedGitlinks": 0,
+    "collectedSourceFiles": 326,
+    "verifiedDistinctSourceBlobs": 540,
+    "targetedCommits": 48
+  },
+  "limitations": [
+    "路径变动包含重命名的旧/新路径，不能当成功能数或同步进度。",
+    "按关键行为比较实现，不以文件名不同或 blob 不同判定未实现。",
+    "targeted-source-comparison 记录源码定位与关键链路核对，不代表每行均已验证或所有场景均通过。",
+    "此轮为比对和拟定合并清单，没有实际移植、构建或真机验证。"
+  ],
+  "dispositionCounts": {
+    "indexed-needs-review": 100,
+    "candidate-fix": 19,
+    "excluded-release-version": 17,
+    "ui-review": 11,
+    "excluded-project-docs": 9,
+    "model-rule-review": 12,
+    "dependency-review": 9,
+    "partial": 5,
+    "resource-review": 4,
+    "existing-equivalent": 6,
+    "candidate-feature": 8,
+    "needs-adaptation": 8,
+    "verify-existing": 2,
+    "excluded-new-language": 1
+  },
+  "commits": [
+    {
+      "sha": "9adc82ec87e5532e8f780545beabdf6be0f91a40",
+      "date": "2026-08-14T07:30:46Z",
+      "subject": "fix: 修复R8配置导致jlatexmath不能在release下正常工作的问题",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9b964ca0ed4e918ca16673b42bb7dcf69935db46",
+      "date": "2026-08-14T08:00:34Z",
+      "subject": "fix(imggen): 修复图片生成未使用 Provider Override 的问题",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f55c8c14d374fa55f057dca65f39031942d1050d",
+      "date": "2026-08-14T08:23:34Z",
+      "subject": "fix(openai): 修复流式响应中 null tool_calls 导致解码崩溃的问题",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A1",
+      "note": "流式解码仍对可为 JSON null 的值读取 jsonArray。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsStreamDecoder.kt"
+      ]
+    },
+    {
+      "sha": "edbd57735673382909ebe26073a75e2b501b865b",
+      "date": "2026-08-14T09:09:52Z",
+      "subject": "feat: reasoning支持max effort",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8dc3ebce3f422a422013097447234e4a97db4210",
+      "date": "2026-08-14T09:10:40Z",
+      "subject": "chore: bump to 2.4.9",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0c52b62b377260c483dba8f7b385cdc586b6cf6f",
+      "date": "2026-08-15T09:29:43Z",
+      "subject": "fix(openai): avoid replaying encrypted reasoning plaintext (#1719)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A1",
+      "note": "本地仍可能同时回放 encrypted_content 和 reasoning_text。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseAPI.kt",
+        "ai/src/test/java/me/rerere/ai/provider/providers/openai/ResponseApiRequestMessageTest.kt"
+      ]
+    },
+    {
+      "sha": "d1e8effce3c142550621b5ab9a2361810ca53544",
+      "date": "2026-08-16T06:46:55Z",
+      "subject": "style(ui): 移除推理等级选择器底部刻度",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "de888df2e7465f2c180ffec1f0acb427582dd760",
+      "date": "2026-08-16T08:16:42Z",
+      "subject": "fix(asr): 修复 DashScope 语音识别无文本输出",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "97df86ec0bc70683aa9a9fc755d8a815cfe14b39",
+      "date": "2026-08-16T08:26:20Z",
+      "subject": "fix(workspace): 修复 SAF 文件存在性判断",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "SAF queryDocument 对不存在文件仍添加文档行。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/provider/WorkspaceDocumentsProvider.kt"
+      ]
+    },
+    {
+      "sha": "bca21d4dd999f799a562090118035ffeb30ff56d",
+      "date": "2026-08-16T08:39:25Z",
+      "subject": "fix: 修复.agc文件支持",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c88822d6be15f275e2f1e90c133f188ef5fdb2f3",
+      "date": "2026-08-16T08:55:33Z",
+      "subject": "feat: 支持豆包搜索",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "82758c363d6c93bbf85ec83aa9d25e29a0c7e750",
+      "date": "2026-08-16T09:01:16Z",
+      "subject": "fix(chat): 启用英文句首自动大写",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "dca7f01c30ff6cb9563056753576e1325d4ac65e",
+      "date": "2026-08-16T09:08:20Z",
+      "subject": "feat: 正则支持排序",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "693c2ce53fe28d4eb03517edffd7824f9f99f682",
+      "date": "2026-08-16T09:10:02Z",
+      "subject": "chore: bump to 2.4.10",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3b4b80a4173ea626422c7ec037af383b828f8623",
+      "date": "2026-08-17T10:26:18Z",
+      "subject": "fix: 修复混淆破坏了auth/jwt的问题",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8540274583464abb5be6056b1d9ccc514eace003",
+      "date": "2026-08-20T11:19:28Z",
+      "subject": "fix(thinking): ignore inline think tags",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "本地 think 正则未限定消息开头，会提取正文内的标签。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/ThinkTagTransformer.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/transformers/ThinkTagTransformerTest.kt"
+      ]
+    },
+    {
+      "sha": "adf333ec3cfaf2bf73586e5eac20258c82c3c09a",
+      "date": "2026-08-20T11:25:52Z",
+      "subject": "feat(assistant): use numeric context message limit",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6b37912f9ffdc1baaba5bbfac2dfe5b8ae54b062",
+      "date": "2026-08-20T11:52:07Z",
+      "subject": "docs: 移除claude.md",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f167a855b08f9383fe634abfa7f28c217e967d97",
+      "date": "2026-08-21T10:38:09Z",
+      "subject": "chore: 适配deepseek-v4-flash-vision-exp能力",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "91b81fef6ffa155e87aa50ea85cac8e2bef6d9ab",
+      "date": "2026-08-21T10:42:48Z",
+      "subject": "chore: 更新模型图标",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8b3a1f8499cc710264db6cb3dabb683d72f7f8b2",
+      "date": "2026-08-21T11:05:15Z",
+      "subject": "feat: 适配小米 MiMo 思考参数",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c167c70ef2f69387f59e86351cfd83c2cb713c6c",
+      "date": "2026-08-21T11:22:13Z",
+      "subject": "feat: ModelRegistry 支持注册模型上下文长度",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7a93c92a912e15da1500ab73100031c47785aaa7",
+      "date": "2026-08-22T11:44:05Z",
+      "subject": "feat(backup): 本地备份支持选择内容并调整为首页 tab",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f557cef50b1550353cb62aca5fe1d721846b3bed",
+      "date": "2026-08-22T11:49:06Z",
+      "subject": "feat(backup): 本地备份导入前增加覆盖确认",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "54b3ba799f3c0b7648fd9775ac1e97d138373bc3",
+      "date": "2026-08-22T13:02:55Z",
+      "subject": "fix: 修复更新检查频繁调用的问题",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "02a0c81c00fe402775434186d28c183027535bc4",
+      "date": "2026-08-23T07:48:30Z",
+      "subject": "chore: 更新依赖",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "986b9c3997b9536fdd92420422e6018f298b134a",
+      "date": "2026-08-23T09:05:27Z",
+      "subject": "feat: 新增网络配置页 支持配置 user agent 和  代理",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3509406b1a1f6c5a3807cc91b7cebe155b768ca7",
+      "date": "2026-08-23T09:12:11Z",
+      "subject": "fix: use LocalResources for proxy test messages",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b270766f06671d7456ce3d248622dc667648b6d1",
+      "date": "2026-08-23T09:14:25Z",
+      "subject": "chore: bump to 2.4.11",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3a533a6a2443fb19e10a73837eb012aff8004f31",
+      "date": "2026-08-24T03:47:05Z",
+      "subject": "feat: 支持工作区终端后台运行，并且支持多Tab",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f4508dfac2255cf83e75859a8fe37dd7da6778a3",
+      "date": "2026-08-24T06:20:43Z",
+      "subject": "chore: 更新proot lib",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "e6ebcf599ddafaf50a5ab8db9ec4779b29b2c893",
+      "date": "2026-08-24T06:22:22Z",
+      "subject": "feat: add `session_id` header to OpenRouter requests (#1760)",
+      "disposition": "partial",
+      "proposedBatch": "D2",
+      "note": "已有 Sub2API 会话亲和；通用 OpenRouter 会话头仍需按现有作用域适配。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/Provider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/GenerationHandler.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt"
+      ]
+    },
+    {
+      "sha": "54030ec4139e9eed85cca937f5ada11bcb50b879",
+      "date": "2026-08-24T06:43:04Z",
+      "subject": "chore: 使用SnakeYAML解析skill确保稳定性",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f86d6e82afc0b7725029de2ab61cc53dbd3fe06e",
+      "date": "2026-08-24T06:47:16Z",
+      "subject": "fix: 键盘弹出时 ChatInput 保持圆角和底部间距",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "e6e0dfd453c1865e48ab8658fed4f753d7860da2",
+      "date": "2026-08-24T06:58:14Z",
+      "subject": "feat: 键盘弹出时收起 ChatInput 工具栏并上移发送按钮",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "1e3351f732e7cf18a7c0ac71c15e6b136b9c14aa",
+      "date": "2026-08-24T07:25:05Z",
+      "subject": "chore: 初始化 videogen 模块",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "96fbe7e35e156b5446c6199d2f84313992d153f0",
+      "date": "2026-08-24T11:03:35Z",
+      "subject": "chore: 初始化video生成api层",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "4fcb590a0978f8702f94b2803f48331088f80c26",
+      "date": "2026-08-24T14:30:28Z",
+      "subject": "fix(setting): 为供应商测试连接对话框补全本地化",
+      "disposition": "resource-review",
+      "proposedBatch": "resources",
+      "note": "只随实际采用功能补既有语言键；不整包引入资源。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6c6a8458805cde901f3b0b72f3a9b6f951eb50dc",
+      "date": "2026-08-24T15:00:40Z",
+      "subject": "fix: 修复 fork 会话没有继承 folder id 和 workspace cwd 的问题",
+      "disposition": "partial",
+      "proposedBatch": "A2",
+      "note": "本地分支已继承工作区；未继承 folderId。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ChatServiceTest.kt"
+      ]
+    },
+    {
+      "sha": "aab5026e3e9c6ff2b1c9e0944af0020fe798c732",
+      "date": "2026-08-24T15:52:55Z",
+      "subject": "fix(notification): 修复 Live Update 焦点通知胶囊不显示图标 (#1782)",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0c056d08c62f34a49d92220e54a422da558fdbc7",
+      "date": "2026-08-24T15:54:39Z",
+      "subject": "chore: bump version to 2.4.12",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "e8293d358592dc074b91b52341b4f7b19fc5b9a6",
+      "date": "2026-08-24T16:07:48Z",
+      "subject": "fix(ai): normalize empty Chat Completions tool schema (#1781)",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "wireParameters 已为无参函数生成 object schema。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "ai/src/test/java/me/rerere/ai/provider/providers/openai/ChatCompletionsToolSchemaTest.kt"
+      ]
+    },
+    {
+      "sha": "daae37494916bb1be875f3a9cb83d471dbd9620d",
+      "date": "2026-08-25T02:45:20Z",
+      "subject": "fix: 改价chat input ime动画稳定性",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "fa0305ba54cda8c7d16a7ce7a6f40b6462da4353",
+      "date": "2026-08-25T10:41:06Z",
+      "subject": "fix: 修复模型搜索ime打开后自动关闭的问题",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0826a3b99c2eacd678e0226bacc01eeca2181c96",
+      "date": "2026-08-26T03:03:05Z",
+      "subject": "feat: 新增 Qwen 3.8 模型匹配",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "bce7876661fd8e41d92e6dee0e5bd4aac1fd6090",
+      "date": "2026-08-26T03:36:53Z",
+      "subject": "feat(workspace): confirm before closing terminal tabs",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "942d0d28b8431bcf315142c0200388cf9d6234e3",
+      "date": "2026-08-26T04:00:50Z",
+      "subject": "fix: 避免合成消息参与消息模版",
+      "disposition": "candidate-fix",
+      "proposedBatch": "C",
+      "note": "缺少 isSynthetic 标识和合成消息的模板豁免。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/ui/Message.kt",
+        "ai/src/test/java/me/rerere/ai/ui/UIMessageSerializationTest.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/GenerationHandler.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/PromptInjectionTransformer.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/TemplateTransformer.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/TimeReminderTransformer.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/WorkspaceReminderTransformer.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/transformers/PromptInjectionTransformerTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/transformers/TimeReminderTransformerTest.kt"
+      ]
+    },
+    {
+      "sha": "e9b98a4b1d40e8b03d1f86f92d8f11037b252a56",
+      "date": "2026-08-26T04:06:55Z",
+      "subject": "fix: 修复qwen tts预制音色列表 close #1793",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "03534d14499e46c1cc3e166e049d9e9dce98ceac",
+      "date": "2026-08-26T06:04:15Z",
+      "subject": "feat: 适配qwen audio 3.0 tts",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "2dc501266b8ca1004e00110f9e45742a5aab888c",
+      "date": "2026-08-26T06:10:29Z",
+      "subject": "docs(contributing): add contribution guidelines",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c62f1eb1549f3cade4e3b1a2b9fe93d2934af152",
+      "date": "2026-08-26T07:47:18Z",
+      "subject": "chore: 使用前台服务避免后台生成断开",
+      "disposition": "candidate-feature",
+      "proposedBatch": "C",
+      "note": "聊天当前只有生成通知；WebServer 前台服务不能替代聊天生成前台服务。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatGenerationForegroundService.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatNotificationManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt"
+      ]
+    },
+    {
+      "sha": "86c852361ed0488ba311c5555750c95294c5765a",
+      "date": "2026-08-26T07:54:53Z",
+      "subject": "chore: 新增hy4模型注册",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b62d29d16124a4f9a3b2c5ac72178e2cdc58e9a6",
+      "date": "2026-08-26T08:05:58Z",
+      "subject": "fix(workspace): 非交互命令 stdin 立即 EOF，避免 CLI 工具永久阻塞 (#1605)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "stdin 为 null 时输出管道未主动关闭。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "workspace/src/main/java/me/rerere/workspace/ProotShellRunner.kt",
+        "workspace/src/main/java/me/rerere/workspace/WorkspaceShellRunner.kt",
+        "workspace/src/test/java/me/rerere/workspace/ExampleUnitTest.kt"
+      ]
+    },
+    {
+      "sha": "c16fe44ff98f123288d8d401c58f8ac77a5cd818",
+      "date": "2026-08-26T10:35:15Z",
+      "subject": "feat: 支持自动重试",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5b58c9575a5ae1ea20e81f03fdb69c7c5500923f",
+      "date": "2026-08-26T14:21:15Z",
+      "subject": "chore: 注册 glm 5.3 模型",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "170a612e9ee8e11fb181b3059f9208f13b2c334a",
+      "date": "2026-08-26T14:26:22Z",
+      "subject": "chore: bump to 2.4.13",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "53dc38b8c5b624a4cea6a1539c7eb244beb07e7e",
+      "date": "2026-08-27T04:12:50Z",
+      "subject": "chore: 移除无用mcp transport代码",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ca31612dab816820e5c10af6dbbe2bfc31e1f37e",
+      "date": "2026-08-27T06:26:32Z",
+      "subject": "fix: 改进输入栏折叠动画和易用性",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8f4f1286a1c471ff82f571a3b24f988f7578d30e",
+      "date": "2026-08-27T06:30:49Z",
+      "subject": "refactor(ai): extract translation handler",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7714f2bc24a259d4325e7d489e0df64671e5173b",
+      "date": "2026-08-27T07:23:38Z",
+      "subject": "feat: 支持chatbox v2备份导入",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0533acdee247874146e1911f04574d4227b69b03",
+      "date": "2026-08-27T07:33:04Z",
+      "subject": "chore: 移除默认rikkahub提供商",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "979cd1698e6cf520e52f407918109b339831ddb3",
+      "date": "2026-08-27T07:40:34Z",
+      "subject": "chore: 调整kimi icon",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6e26affefec67b2378a225b369b0a76f53e75617",
+      "date": "2026-08-27T07:44:31Z",
+      "subject": "feat: mimo tts支持快速选择音色",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "da5fd77bcd4f04a2aab77deeed8be85466f79ada",
+      "date": "2026-08-27T07:50:07Z",
+      "subject": "chore: bump to 2.4.14",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8a9f4f0f3a25b51f9a16de88c04b851540a47b76",
+      "date": "2026-08-27T09:01:21Z",
+      "subject": "chore: 新增抖音群加群信息",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9687f97a00535fa62659bb713ce53231e6f92e1e",
+      "date": "2026-08-27T14:32:35Z",
+      "subject": "build: 北京时间下午五点也触发自动构建",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "eba2e96c36d6bb2996fa4633afabc5f085d2cf29",
+      "date": "2026-08-28T02:23:59Z",
+      "subject": "chore: update dependencies",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7aa909b8997947bd2ac02ca5d661746101271333",
+      "date": "2026-08-28T04:02:56Z",
+      "subject": "chore: 回滚输入栏折叠功能",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5b890d22b21a180e9b4fc4d7cc99973d5666d1cd",
+      "date": "2026-08-28T07:18:43Z",
+      "subject": "fix(ai): remove vision support from hy4",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "321443d87b16dfddb379c06e748fdf11fadc2957",
+      "date": "2026-08-28T09:26:05Z",
+      "subject": "fix(chat): keep actions visible for tool-only messages",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ecc6d910f2eea0a200b8d363e903794a76fae377",
+      "date": "2026-08-28T09:37:20Z",
+      "subject": "chore: 简化claude api skill",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b6df5f044c717ea09ff92a3f3c64dfe9adc28c97",
+      "date": "2026-08-28T10:41:44Z",
+      "subject": "refactor: 改进oauth流程",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9851d0370d72ef90e1fbcf0628cfcd09e97f1a1b",
+      "date": "2026-08-28T11:14:40Z",
+      "subject": "fix: gemini允许服务端工具和客户端工具同时使用",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "本地已有 GoogleServerTools 与混合工具能力处理。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt"
+      ]
+    },
+    {
+      "sha": "7da697707a20285a2d40a3ed86ad1f6cf36d0715",
+      "date": "2026-08-28T11:33:33Z",
+      "subject": "feat(settings): add scoped file cleanup",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5662945cfff32dfda25ba760ec3f590f4a04447e",
+      "date": "2026-08-28T13:03:55Z",
+      "subject": "chore: bump to 2.4.15",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5403bc9604cf92762e7fbc848e75cfc411f0ec86",
+      "date": "2026-08-29T13:55:35Z",
+      "subject": "fix: 改进 TTS 稳定性，支持自动重试",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "2f05019ba005106ba86d8b55834cd17a226e9246",
+      "date": "2026-08-29T14:01:32Z",
+      "subject": "chore: 改进 tts 重试判断",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ef94834a761cb9141301ced6360b64fb1d43e2b0",
+      "date": "2026-08-29T14:08:57Z",
+      "subject": "chore: mcp仅使用 client sdk",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8ea375a93db86d119d888e9c1ebbd3c41cb65e83",
+      "date": "2026-08-29T14:14:07Z",
+      "subject": "fix: 修复 cloudflare mcp 没有匹配到 oauth 的问题",
+      "disposition": "candidate-fix",
+      "proposedBatch": "D1",
+      "note": "OAuth 发现与回调架构整体有变化，需连同 loopback 模块适配。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/mcp/McpOAuthCoordinator.kt"
+      ]
+    },
+    {
+      "sha": "f6a5330f20367378055d12253b2433d88a5cbb32",
+      "date": "2026-08-30T04:42:40Z",
+      "subject": "feat: trace-cli 支持 Google Interactions API",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "1231b8af1de9e6c4a5d6e94c5318e06d8c869ebc",
+      "date": "2026-08-30T04:46:09Z",
+      "subject": "test: 修正加密 reasoning 的请求断言",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0651cad9bd98a9243703f59f1fc14c1fb3661f36",
+      "date": "2026-08-30T04:49:23Z",
+      "subject": "fix: round bubble opacity percentage",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "f7869e353537640da726e61bf063bc7b85d1cc30",
+      "date": "2026-08-30T09:10:00Z",
+      "subject": "fix: 修复 gemini mix server/client tool下的错误",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "已有 Gemini 服务端工具、函数配对、签名及历史恢复的独立实现。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleStreamDecoder.kt",
+        "ai/src/main/java/me/rerere/ai/ui/MessageMetadata.kt",
+        "ai/src/main/java/me/rerere/ai/ui/StreamChunk.kt",
+        "ai/src/main/java/me/rerere/ai/ui/StreamChunkHandler.kt",
+        "ai/src/test/java/me/rerere/ai/provider/providers/google/GoogleToolCombinationTest.kt",
+        "ai/src/test/resources/stream-traces/generated/google-generateContent/gemini-tool/expected.json"
+      ]
+    },
+    {
+      "sha": "1b9dd0923e75700dd8c464455e79d24f8c35e55d",
+      "date": "2026-08-30T09:12:46Z",
+      "subject": "fix: 移除硅基流动余额查询",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5c217d2ef0e55b13397130990fd7b3a229f070d1",
+      "date": "2026-08-30T09:20:14Z",
+      "subject": "fix: 默认关闭 HTML/SVG 内嵌预览",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9365c297acfd6af17a2089838f55c13a3ab34589",
+      "date": "2026-08-30T09:35:50Z",
+      "subject": "fix: 支持配置快速模型思考级别，并移除单独的标题和建议模型配置",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "413535671fea82580bffe6a7b3f609422a98c183",
+      "date": "2026-08-31T02:52:49Z",
+      "subject": "feat: 支持关闭自动重试",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "d3a53e0add759b1f7d75868ce6d118e23e895067",
+      "date": "2026-08-31T03:04:23Z",
+      "subject": "fix: 改进图片选择，使用PickVisualMedia替代",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "G",
+      "note": "选择器入口重排需保留本地头像/附件归档和媒体协议限制。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/ChatAttachmentPicker.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ui/UIAvatar.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/detail/BackgroundPicker.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/imggen/ImgGenPage.kt"
+      ]
+    },
+    {
+      "sha": "883bde7daa84480eb9b9a59483df2011a25c8633",
+      "date": "2026-08-31T04:13:39Z",
+      "subject": "refactor(settings): 移动 TTS 默认播放倍速设置",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "4309fdfe778e26f4e9e3ddfc0c89ced61d2d89d5",
+      "date": "2026-08-31T06:13:27Z",
+      "subject": "chore: bump to 2.4.16",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ec20570b6f67a9ccfae03084a72c3c6b8cb9616d",
+      "date": "2026-08-31T06:58:25Z",
+      "subject": "fix(i18n): 补全 TTS 播放倍速本地化",
+      "disposition": "resource-review",
+      "proposedBatch": "resources",
+      "note": "只随实际采用功能补既有语言键；不整包引入资源。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "08c2648b5a58c79e5eec9d39af1ffc85eb07e939",
+      "date": "2026-08-31T11:44:31Z",
+      "subject": "chore: 移除记忆id显示",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "540b9dfaf238d66b71f3b4de58a032f1a72028ff",
+      "date": "2026-09-02T09:57:15Z",
+      "subject": "fix(backup): 使用一致性快照并在启动时安全恢复备份",
+      "disposition": "candidate-fix",
+      "proposedBatch": "B2",
+      "note": "S3/WebDAV 仍分别直接复制活动 db/WAL/SHM。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/androidTest/java/me/rerere/rikkahub/data/sync/BackupManagerTest.kt",
+        "app/src/androidTest/java/me/rerere/rikkahub/data/sync/DatabaseBackupTest.kt",
+        "app/src/main/java/me/rerere/rikkahub/RikkaHubApp.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/datastore/PreferencesStore.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/db/AppDatabaseFactory.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/db/SQLiteConfiguration.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/sync/BackupManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/sync/DatabaseBackup.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/sync/PendingRestore.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/sync/S3Sync.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/sync/webdav/WebDavSync.kt",
+        "app/src/main/java/me/rerere/rikkahub/di/DataSourceModule.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/sync/PendingRestoreTest.kt"
+      ]
+    },
+    {
+      "sha": "4b36640a967a3d02722273a921e38ed3ef5e8d3e",
+      "date": "2026-09-02T10:07:56Z",
+      "subject": "fix: 恢复图片选择器的文件浏览入口",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "0f2c495b86da5c20f9bea354257791c98821fc56",
+      "date": "2026-09-02T10:20:49Z",
+      "subject": "feat(search): 支持切换当前助手与全部助手搜索",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5cdab9478e1920fd73ab586307f0d4e6a77e3649",
+      "date": "2026-09-03T09:12:32Z",
+      "subject": "fix: 为opencode端点添加x-opencode-session头",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c73f89724e7deaa6a72749167bad58d46448e749",
+      "date": "2026-09-04T02:14:39Z",
+      "subject": "chore: 新增gpt 6到注册表",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5736c05ed6c183f3aacfe39a64827ffd1d41e4c6",
+      "date": "2026-09-04T02:30:14Z",
+      "subject": "fix: 修复代码块覆盖导出残留旧内容",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "代码导出仍使用默认 openOutputStream 模式和未指定 UTF-8。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/components/richtext/HighlightCodeBlock.kt"
+      ]
+    },
+    {
+      "sha": "aac5e43e733b204aa97e4f7e421573eaa9f9dc19",
+      "date": "2026-09-04T10:44:48Z",
+      "subject": "feat: 工作区文件管理支持显示图片文件缩略图",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b153028dea9c0eb3dbe082f4b2a1f4155445da47",
+      "date": "2026-09-05T04:32:29Z",
+      "subject": "chore: bump to 2.4.17",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "a8f8c3a1efd6e30df81ba483864b87d16e88339e",
+      "date": "2026-09-06T05:09:57Z",
+      "subject": "Preserve Exa freshness evidence in web search (#1854)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "F",
+      "note": "Exa publishedDate 等元数据未进入本地搜索结果与工具输出。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/SearchTools.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/tools/BuiltinToolUIs.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/tools/SearchToolsTest.kt",
+        "search/src/main/java/me/rerere/search/ExaSearchService.kt",
+        "search/src/main/java/me/rerere/search/SearchService.kt",
+        "search/src/test/java/me/rerere/search/ExaSearchServiceTest.kt"
+      ]
+    },
+    {
+      "sha": "ab8b6cc807f3a9b5d1888c92d98b5df2f71cc46f",
+      "date": "2026-09-06T05:27:01Z",
+      "subject": "fix(ai): move provider blocking work to IO dispatcher",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "A1",
+      "note": "按各 provider 的真实文件读取/请求构造入口复查线程，不能整体替换。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/claude/ClaudeProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseAPI.kt"
+      ]
+    },
+    {
+      "sha": "1d86b3c13fe29fc148e26245c1225b1ad6d3beb1",
+      "date": "2026-09-06T05:27:02Z",
+      "subject": "fix: prevent terminal keyboard gesture and resize issues",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "104040df8c44d24e0efeaa215dfd2fd6cda8cff5",
+      "date": "2026-09-06T05:34:22Z",
+      "subject": "feat: improve terminal tabs and merge navigation into tab bar",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5902feab7e123b89c72733cb7f9d47a81b7a4f4a",
+      "date": "2026-09-06T05:45:00Z",
+      "subject": "fix: allow image-only messages without empty text parts",
+      "disposition": "partial",
+      "proposedBatch": "A2",
+      "note": "编辑消息路径可省略空文本，新建消息路径仍固定追加空 Text。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/hooks/ChatInputState.kt"
+      ]
+    },
+    {
+      "sha": "7b76847f60508aee953a45d76e069ccb2d0bee09",
+      "date": "2026-09-06T05:49:40Z",
+      "subject": "fix: prevent keyboard flicker when moving conversations",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "097cdb904ec4a1e67902606a52047147d9237855",
+      "date": "2026-09-06T06:00:22Z",
+      "subject": "refactor: centralize chat tool assembly in ChatToolFactory",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "66de8b3065132f1a8162e0dd0011215c9b6427af",
+      "date": "2026-09-06T07:53:04Z",
+      "subject": "feat: 消息发送队列",
+      "disposition": "candidate-feature",
+      "proposedBatch": "C",
+      "note": "pendingUserMessages 是乐观显示队列，不是上游发送调度队列。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/db/dao/MessageNodeDAO.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/model/Conversation.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/repository/ConversationRepository.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ConversationSession.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/MessageQueue.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/ChatInput.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/MessageQueuePanel.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ChatPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ChatVM.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ConversationSessionTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/MessageQueueTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/QueuedAttachmentCleanupTest.kt"
+      ]
+    },
+    {
+      "sha": "580e05d6042d15dca79603f7031d4be841bbc388",
+      "date": "2026-09-06T09:41:13Z",
+      "subject": "feat(asr): support server VAD and Volcengine bidirectional streaming",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "a621e2779c19ceb03a7039e60830fcd140c1558f",
+      "date": "2026-09-06T09:41:25Z",
+      "subject": "feat(chat): add voice mode with queued input and optional TTS",
+      "disposition": "candidate-feature",
+      "proposedBatch": "H",
+      "note": "已有 ASR/TTS，不等于已有连续语音模式与轮次调度。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/MessageQueue.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/ChatInput.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/FilesPicker.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/MessageQueuePanel.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/VoiceModeRow.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ChatPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ChatVM.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/TTSAutoPlay.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/VoiceMode.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/VoiceSessionController.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/setting/components/ASRProviderConfigure.kt",
+        "app/src/main/res/values-ja/strings.xml",
+        "app/src/main/res/values-ko-rKR/strings.xml",
+        "app/src/main/res/values-ru/strings.xml",
+        "app/src/main/res/values-zh-rTW/strings.xml",
+        "app/src/main/res/values-zh/strings.xml",
+        "app/src/main/res/values/strings.xml",
+        "app/src/test/java/me/rerere/rikkahub/service/MessageQueueTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/ui/pages/chat/VoiceSessionControllerTest.kt"
+      ]
+    },
+    {
+      "sha": "74397a32c91d3a6b6526f35e59eee19d96c3598a",
+      "date": "2026-09-06T10:11:55Z",
+      "subject": "chore: 新增 MaruCode 提供商",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "a61d116d8843680689b2a33054252f7b5144f348",
+      "date": "2026-09-06T10:17:00Z",
+      "subject": "feat: 支持自定义 response api路径",
+      "disposition": "candidate-feature",
+      "proposedBatch": "F",
+      "note": "OpenAI 只有 Chat Completions 路径配置，未见 Responses 专用路径字段。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseAPI.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/setting/components/ProviderConfigure.kt"
+      ]
+    },
+    {
+      "sha": "5550649666bbed65716ab0ad128cabd492456fda",
+      "date": "2026-09-06T10:52:18Z",
+      "subject": "fix: 修复连续工具审批丢失及取消状态误标",
+      "disposition": "candidate-fix",
+      "proposedBatch": "C",
+      "note": "isPending 未排除已执行工具；排队审批需要与本地停止/持久化机制结合。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/ui/UIMessagePart.kt",
+        "ai/src/test/java/me/rerere/ai/ui/ToolApprovalStateTest.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ConversationSession.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/ChatMessageTools.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ConversationSessionTest.kt",
+        "web-ui/app/components/message/parts/tool-part.tsx"
+      ]
+    },
+    {
+      "sha": "f2f687f0406110bb8f9c4003679c67d3041ec20c",
+      "date": "2026-09-06T11:15:15Z",
+      "subject": "Refine web chat composer, pickers, and message alignment",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "e5247be06460d2ddae0476dad014f6c4dfa17261",
+      "date": "2026-09-06T11:50:44Z",
+      "subject": "chore: update deps",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "12ee935e0b0063dc3194d5145248795e071393cc",
+      "date": "2026-09-06T11:51:22Z",
+      "subject": "chore: bump to 2.5.0",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3d75f83f315da8c6108b844cb954f3fe867ac483",
+      "date": "2026-09-08T02:04:58Z",
+      "subject": "fix(web-ui): 修复选择模型弹窗厂商标签堆叠 (#1871)",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ab07ac1f482f239c4f8b398948e559c3f5a7fdba",
+      "date": "2026-09-08T11:42:10Z",
+      "subject": "feat(ai): 注册支持多模态的 DeepSeek V4.1 Flash",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5b4d78950dc2419732acfd1281414b67bf2a3bce",
+      "date": "2026-09-08T14:07:01Z",
+      "subject": "feat: 支持自定义时间提醒间隔",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "dee88dcac779c719a2d2ea1f42937c373bc1c6a0",
+      "date": "2026-09-08T14:07:30Z",
+      "subject": "fix(chat): don't crash when workspace_edit_file input is not a JSON object (#1874)",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "20e552f91be6e382f2ba4cc8ff8f6420646b4ed8",
+      "date": "2026-09-08T14:15:41Z",
+      "subject": "fix: 添加X-Session-ID 头，并补全 opencode session 头支持",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "D2",
+      "note": "新增通用头须沿用已有 provider/key 会话作用域与显式自定义头优先级。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/claude/ClaudeProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseAPI.kt",
+        "ai/src/main/java/me/rerere/ai/util/Request.kt"
+      ]
+    },
+    {
+      "sha": "05a85a0901f82baed12c128d9c02919ead81e7d1",
+      "date": "2026-09-08T14:20:59Z",
+      "subject": "chore: ask_user 工具所有选项都支持自定义文本回复",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "45275025f792cbdd5fdfdd3887bd1b8ef85f97e3",
+      "date": "2026-09-08T14:33:08Z",
+      "subject": "chore: 上下文限制支持 1~19 的值，并调整了相关配置文案",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3896b6d60bfa417f9b10888784fb824ffc45e384",
+      "date": "2026-09-08T14:39:54Z",
+      "subject": "feat: 图片生成页支持长按多选",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "1a1e672ef3aa11b0a3d29de17db4e7c2eacc6f03",
+      "date": "2026-09-08T14:46:08Z",
+      "subject": "fix: 支持模型名/提供商名字输入空格，只在保存时去除收尾空格",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "019c46aee515bf0f0212b8f79ba914654eaa3b5e",
+      "date": "2026-09-08T14:50:38Z",
+      "subject": "chore: 添加/skills 到工作区免强制审批的可写安全区列表",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "77a58c2ccf2fad3086e4df81bd1233b473510a8a",
+      "date": "2026-09-08T15:05:14Z",
+      "subject": "fix: 修复统计页面遇到不合法 json 数据崩溃问题",
+      "disposition": "verify-existing",
+      "proposedBatch": "verify-existing",
+      "note": "本地统计已改造，需用损坏 JSON 夹具核对，不能直接复制旧 StatsVM。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/androidTest/java/me/rerere/rikkahub/data/db/dao/MessageNodeStatsTest.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/db/dao/MessageNodeDAO.kt"
+      ]
+    },
+    {
+      "sha": "fcb04126090fd084267725c6f312c389fe417eb9",
+      "date": "2026-09-08T15:08:23Z",
+      "subject": "fix(web): support multiple selections in ask_user (#1654)",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7b92f89eee89f2f83290d22cd357a9edac8ecdb7",
+      "date": "2026-09-08T15:13:45Z",
+      "subject": "fix: 禁用代码块连字特性",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5bf6d8c263213efa4203e32bf76266baacccd9ee",
+      "date": "2026-09-09T03:47:58Z",
+      "subject": "docs: 新增apimart赞助商",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7dd2b3f8f1603635231b20f5bf9c9cdf77911958",
+      "date": "2026-09-09T03:51:00Z",
+      "subject": "docs: 新增apimart赞助商",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8b3e094be79ee04243836dd215eb72089a2ff613",
+      "date": "2026-09-09T06:52:28Z",
+      "subject": "docs: 新增apimart赞助商，移除ack ai",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "a7ee362f93bff584f5b1e6af6551c69154290c46",
+      "date": "2026-09-09T06:55:53Z",
+      "subject": "fix(theme): 修复退出工作区终端后系统栏图标颜色异常",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "03246406dd60394c8a174bf45edfbc23ad522e63",
+      "date": "2026-09-09T07:16:23Z",
+      "subject": "feat(workspace): 新增 Shell 兼容模式并调整基础信息页布局",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7038e9811ea2fde1ca69142a47e9216b79626344",
+      "date": "2026-09-09T07:42:50Z",
+      "subject": "feat: 工作区html/svg支持预览",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6e0aa7d486da3487acebc5e09e2a808603c1898a",
+      "date": "2026-09-09T07:54:47Z",
+      "subject": "fix(chat): 允许工具执行完成前打开调用详情",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "42b933d84372ec83884afff754fce3919295c104",
+      "date": "2026-09-09T14:44:07Z",
+      "subject": "feat: add DEV badge to debug launcher icon",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "513b784cc47ab0640635d6f542ff7da6190dcef9",
+      "date": "2026-09-09T14:46:48Z",
+      "subject": "feat: add translator shortcut and unify intent navigation",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "a9b35ba2f1b0f1b2211f78da3cc43555b332294d",
+      "date": "2026-09-09T14:48:44Z",
+      "subject": "chore: bump to 2.5.1",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "46cacf2325a976cb5c851fd4e79651c6873cd8ea",
+      "date": "2026-09-10T08:10:45Z",
+      "subject": "chore: 注册deepseek-flash",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "2689e753afc97c69fc5044bcd9fc963ecbb175db",
+      "date": "2026-09-10T10:17:36Z",
+      "subject": "feat: 支持读取AGENTS.md",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "288a034c472e04e646daa217c52a4c1330a25228",
+      "date": "2026-09-11T10:53:36Z",
+      "subject": "chore: 更新依赖",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "bc9d25825a3565465a36c4a200212c30fc54dace",
+      "date": "2026-09-12T10:33:50Z",
+      "subject": "chore: 修复误删 lib.versions.toml",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "d6ba728ed071838baa1c89d025864e2df1f307f4",
+      "date": "2026-09-13T05:43:06Z",
+      "subject": "chore: 更新依赖项",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "bd936caa1c502b962dc6e4418dbd6e75fdc8326d",
+      "date": "2026-09-13T15:42:24Z",
+      "subject": "fix: 修复部分非聊天请求不带 session id 头的问题",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "D2",
+      "note": "标题/建议/翻译等非聊天调用需保留已有请求身份和缓存隔离。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/Provider.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/GenerationLoop.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ChatServiceTest.kt"
+      ]
+    },
+    {
+      "sha": "8e304bb1cc641e4ea772869ab9fb8c5b9b71cffb",
+      "date": "2026-09-14T08:39:29Z",
+      "subject": "feat: 火山引擎TTS支持",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "d47d13a6d4a9d4827e455253e9f2f79e8c55b54a",
+      "date": "2026-09-15T10:04:10Z",
+      "subject": "fix: 完善所有语言的重新生成消息确认提示",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3428c60bc12d57b95c07e2c337a3e1f4cfe38367",
+      "date": "2026-09-15T14:41:57Z",
+      "subject": "chore: bump to 2.5.2",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9a35e3f2f1e2820e95c37deb82ef8f5e1592e06f",
+      "date": "2026-09-16T08:55:06Z",
+      "subject": "chore: 升级haze版本",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7ee13f2af7921bb4b9f7a0d7d9381882ae6cf1d6",
+      "date": "2026-09-16T09:21:25Z",
+      "subject": "feat: 支持blur/glass 2种输入栏效果",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5078ce1918d8c809b2a94cbb82d5e08861d47a5a",
+      "date": "2026-09-16T09:24:34Z",
+      "subject": "Refresh MiniMax regional and TTS defaults (#1911)",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c8853531b4cd6084c6c12f367fb94f61fbb26758",
+      "date": "2026-09-16T09:51:43Z",
+      "subject": "fix(quickjs): 迁移到 quickjs-kt 并修复资源泄露",
+      "disposition": "candidate-fix",
+      "proposedBatch": "E",
+      "note": "仍依赖旧 QuickJS wrapper；JavascriptTool 未显式销毁上下文。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/build.gradle.kts",
+        "app/src/main/java/me/rerere/rikkahub/RikkaHubApp.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/local/JavascriptTool.kt",
+        "app/src/release/generated/baselineProfiles/baseline-prof.txt",
+        "app/src/release/generated/baselineProfiles/startup-prof.txt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/tools/local/JavascriptToolTest.kt",
+        "common/src/main/java/me/rerere/common/js/QuickJSFetch.kt",
+        "gradle/libs.versions.toml",
+        "search/build.gradle.kts",
+        "search/src/main/java/me/rerere/search/CustomJsSearchService.kt",
+        "search/src/test/java/me/rerere/search/CustomJsSearchServiceTest.kt"
+      ]
+    },
+    {
+      "sha": "a7850967f455389da386ac4c0d8086ff2ceb4394",
+      "date": "2026-09-17T10:41:41Z",
+      "subject": "fix: 修复内联代码连字",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "643191229dcbeb4972e3772986818605633ace92",
+      "date": "2026-09-18T06:24:11Z",
+      "subject": "chore: 移除小马算力默认提供商",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7c1629d06fa92e609d9e9dd8db36a28a8fb5b1ea",
+      "date": "2026-09-19T12:27:16Z",
+      "subject": "fix: speed up image crop confirmation (#1892)",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "G",
+      "note": "本地裁剪输出为真实 PNG，统一换 JPEG 会丢透明度，不能直接采用。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ai/CropLauncher.kt"
+      ]
+    },
+    {
+      "sha": "51a33198307fecb75cc32849a05ef96643b0fd93",
+      "date": "2026-09-19T12:38:08Z",
+      "subject": "chore: bump haze version",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6e98691cd578580a446ad48efdee69f161cbac60",
+      "date": "2026-09-19T12:42:41Z",
+      "subject": "fix: 移除ChatCompletionsAPI tool 消息多出来的 name 属性",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A1",
+      "note": "Chat Completions tool 结果消息仍带 name 属性。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "ai/src/test/java/me/rerere/ai/provider/providers/openai/ChatCompletionsRequestMessageTest.kt"
+      ]
+    },
+    {
+      "sha": "445341e91a63fd7731ab61d7d715d3a12e155267",
+      "date": "2026-09-19T12:48:00Z",
+      "subject": "fix: restore favorites correctly after undoing deletion",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "FavoriteVM 删除/恢复仍启动独立协程，撤销先后顺序未由调用方等待。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/favorite/FavoritePage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/favorite/FavoriteVM.kt"
+      ]
+    },
+    {
+      "sha": "4a3eefc195ed4839d48aaeca9ef629689ff3d36b",
+      "date": "2026-09-19T15:58:38Z",
+      "subject": "fix: preserve conversation state across session switches",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "C",
+      "note": "保留本地初始化/持久化锁、待提交用户消息与独立图片任务，再评估管理器拆分。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/db/dao/ConversationDAO.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/repository/ConversationRepository.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ConversationSession.kt",
+        "app/src/main/java/me/rerere/rikkahub/service/ConversationSessionManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ChatVM.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/history/HistoryVM.kt",
+        "app/src/main/java/me/rerere/rikkahub/web/routes/ConversationRoutes.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ConversationSessionManagerTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ConversationSessionTest.kt"
+      ]
+    },
+    {
+      "sha": "458c16df6575e233d035eb422e7629297639a751",
+      "date": "2026-09-19T16:09:27Z",
+      "subject": "feat: fork 对话标题自动使用原会话标题加序号",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "c3d6867cbfca92d83f099423933889ab81f41dd3",
+      "date": "2026-09-20T03:30:16Z",
+      "subject": "chore: 新增step-5模型注册",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b7f06db1642ff37b43b9855b73c98411f6353371",
+      "date": "2026-09-20T09:43:48Z",
+      "subject": "fix(ui): 修复思考步骤节点在半透明气泡下显示背景方块",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "214483501ded4825ea7c4657a6dcd1fafd508ff3",
+      "date": "2026-09-20T10:38:51Z",
+      "subject": "feat: 工作区支持长按多选导出",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6adc0cf184b784c68b8737d4e55daabe4cfbcde7",
+      "date": "2026-09-20T10:40:34Z",
+      "subject": "chore: bump to 2.5.3",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "4251794381458e6b27e5b1d2325bf92e23354228",
+      "date": "2026-09-21T02:15:28Z",
+      "subject": "docs: 移除PR相关内容，不再接受PR",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "40426e93bb8e8838d44d2282a0db17d9488313e4",
+      "date": "2026-09-21T02:24:00Z",
+      "subject": "chore: chat completions接口关闭思考传none",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "94504b5cabeba59304e6343ca61fa43c181a7126",
+      "date": "2026-09-21T02:29:32Z",
+      "subject": "Update DashScope reasoning parameter",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "068103dd88652f7c1e1ee9370e38ad7d0edf85a0",
+      "date": "2026-09-22T02:24:15Z",
+      "subject": "chore: mimo v2.6注册",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "4391d5a5e4c9dd19f4713e3a759b4f6b325ae58b",
+      "date": "2026-09-22T03:38:03Z",
+      "subject": "fix(google): 过滤工具参数中不兼容的 propertyNames 字段",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "A1",
+      "note": "本地已用 parametersJsonSchema；旧 parameters 字段的过滤规则需重新验证。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt"
+      ]
+    },
+    {
+      "sha": "324b337b0f329884fde1249d554ce27b9eb79654",
+      "date": "2026-09-23T08:04:37Z",
+      "subject": "fix: 避免代码块行号被复制",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "2cf09d2ae4337a495b26fd73ff7114a69141f75e",
+      "date": "2026-09-24T11:07:56Z",
+      "subject": "fix(ui): 修复流式输出时思考步骤节点图标显示黑底 (#1946)",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "5ac149b9bd212737139f94dda95fae74bf0f7fab",
+      "date": "2026-09-24T14:56:31Z",
+      "subject": "fix(openai): Responses API 工具参数事件缺失 item_id 时回退到 call_id/output_index (#1948)",
+      "disposition": "partial",
+      "proposedBatch": "A1",
+      "note": "已有 output_index 和别名回退；call_id-only 路径仍需补齐并排除并行误配。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseApiStreamDecoder.kt",
+        "ai/src/test/java/me/rerere/ai/provider/providers/openai/ResponseApiStreamDecoderTest.kt"
+      ]
+    },
+    {
+      "sha": "54aa8114800868716e5e793985fd461f32c98c2d",
+      "date": "2026-09-24T14:59:59Z",
+      "subject": "fix(favorite): 修复收藏页侧滑删除失效",
+      "disposition": "verify-existing",
+      "proposedBatch": "A2",
+      "note": "侧滑控件已与旧版不同；先补删/撤销与状态恢复回归。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/favorite/FavoritePage.kt"
+      ]
+    },
+    {
+      "sha": "7263dd36194ace478cd82ccd1067590f8fd04fc5",
+      "date": "2026-09-24T15:11:04Z",
+      "subject": "chore: bump to 2.5.4",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b9c0d3b7319601f12c7d0323bbf15c9363751892",
+      "date": "2026-09-25T03:21:17Z",
+      "subject": "feat(debug): 新增数据恢复页，从聊天记录恢复缺失的助手",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "70b382f531bb1d8f60a670536f2c9f4f2c56ab5a",
+      "date": "2026-09-25T04:11:29Z",
+      "subject": "fix(settings): 修复读取失败时设置被意外重置为默认值",
+      "disposition": "candidate-fix",
+      "proposedBatch": "B1",
+      "note": "设置读取 IO 失败仍 emit(emptyPreferences())。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/RikkaHubApp.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/datastore/PreferencesStore.kt"
+      ]
+    },
+    {
+      "sha": "598b4efa391d077f5cfeaedf9a46204f82ccb3a4",
+      "date": "2026-09-25T04:51:21Z",
+      "subject": "feat(locale-tui): 新增 translate-missing 命令批量补全缺失翻译",
+      "disposition": "resource-review",
+      "proposedBatch": "resources",
+      "note": "只随实际采用功能补既有语言键；不整包引入资源。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "7508eee996f71f0ec959b9c1fc41499c05b5d323",
+      "date": "2026-09-25T04:54:05Z",
+      "subject": "feat(ui): 适配 RTL 布局下的方向图标",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6719c301f96c95609c9e23b3b9723f8d408f0564",
+      "date": "2026-09-25T04:54:06Z",
+      "subject": "chore(i18n): 补全缺失的翻译",
+      "disposition": "resource-review",
+      "proposedBatch": "resources",
+      "note": "只随实际采用功能补既有语言键；不整包引入资源。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "233e095a6495e21c831310ab23e69f049fb0f946",
+      "date": "2026-09-25T05:03:07Z",
+      "subject": "feat(i18n): 新增阿拉伯语支持，locale-tui 支持术语表与重新翻译",
+      "disposition": "excluded-new-language",
+      "proposedBatch": "exclude",
+      "note": "新语言不属于当前同步范围。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "158f1f689efe4089e6994100f2a28713743315be",
+      "date": "2026-09-25T05:09:19Z",
+      "subject": "chore: 更新混元配置",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "8b696c0cfc301754689c0bb04e965fe60af6277c",
+      "date": "2026-09-25T05:10:56Z",
+      "subject": "fix(mcp): 忽略名称为空的自定义请求头，修复连接报错 name is empty (#1949)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "D1",
+      "note": "普通 MCP 和 AnySearch 分支都需要过滤空自定义头名称。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/mcp/McpSessionRegistry.kt"
+      ]
+    },
+    {
+      "sha": "82c339c14bff206dfb266caf2528a99fdd8312a4",
+      "date": "2026-09-26T08:48:29Z",
+      "subject": "refactor(ui): 统一列表 item 的操作与拖拽排序交互",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "ed3569c70675783f22443c1182476b11c7c9c5e3",
+      "date": "2026-09-26T14:34:52Z",
+      "subject": "fix(workspace): 文件编辑器不再将全文存入 saved state，修复大文件切后台崩溃 (#1953)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "A2",
+      "note": "rememberTextFieldState 和 Skill 编辑内容仍进入 saved state。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/skills/SkillDetailPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/workspace/WorkspaceFileEditorPage.kt"
+      ]
+    },
+    {
+      "sha": "f099cd4030779d800bb875a5e1fb37accbbb8533",
+      "date": "2026-09-26T14:44:48Z",
+      "subject": "feat(skills): 技能页面支持按名称和描述搜索",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "44236d7b985b55a64ade4325b345a62b04cb3ba8",
+      "date": "2026-09-26T15:10:56Z",
+      "subject": "chore: 升级依赖并调高输入框玻璃效果透明度",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9f02586d3ed4abf571318fb9e66c69e4c38b99f7",
+      "date": "2026-09-26T15:19:01Z",
+      "subject": "fix(skills): 保存技能文件失败时不再崩溃，GitHub 导入按字节保存避免二进制文件损坏",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "已有按字节导入、原子写入及保存失败返回处理。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/files/SkillManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/skills/SkillsVM.kt"
+      ]
+    },
+    {
+      "sha": "3b3467480cbe2176f0cda1519ef494cbd0d4002d",
+      "date": "2026-09-26T16:08:33Z",
+      "subject": "feat(skills): 支持内置技能，并对技能元数据做转义和限长",
+      "disposition": "partial",
+      "proposedBatch": "E",
+      "note": "本地改为 JSON 按需查询技能；需保留该链路，补 YAML/限长，内置技能另行评估。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/RikkaHubApp.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/SkillsTools.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/transformers/WorkspaceReminderTransformer.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/files/BuiltinSkills.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/files/FilesManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/files/SkillManager.kt",
+        "app/src/main/java/me/rerere/rikkahub/di/RepositoryModule.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/skills/SkillDetailPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/skills/SkillDetailVM.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/skills/SkillsPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/extensions/workspace/WorkspaceTerminalSession.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/tools/SkillsToolsTest.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/files/BuiltinSkillsTest.kt"
+      ]
+    },
+    {
+      "sha": "7f17dcc8c56483f188a1a5f3b44dfecc1a40e81b",
+      "date": "2026-09-26T16:33:44Z",
+      "subject": "feat(skills): 新增内置技能 skill-creator",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "53f224b16e8a0fcc32d5e5619f297154492e1b6b",
+      "date": "2026-09-27T13:17:57Z",
+      "subject": "feat(ui): 新增 ExpressivePopup 组件",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "426ede84ecc9cd23ca1f388f81935d2b1b9afe15",
+      "date": "2026-09-27T13:28:46Z",
+      "subject": "chore: update dependencies",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "db1ce811f1c893e926d4b02eba7f7e2487d200eb",
+      "date": "2026-09-27T13:37:42Z",
+      "subject": "refactor(ui): 搜索选择器改用 MD3 分段列表，服务商页返回键回到上一页",
+      "disposition": "ui-review",
+      "proposedBatch": "defer-ui",
+      "note": "不移植整套外观；实际缺陷修复另行提取并适配本地主题。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "6c903feba7e6b65f518b320a88ae29efebae77c4",
+      "date": "2026-09-27T13:39:04Z",
+      "subject": "chore: bump version to 2.5.5 (190)",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "eaa003addae465cd9f21fa54c4437147b1ef879d",
+      "date": "2026-09-28T06:52:54Z",
+      "subject": "feat(shortcut): 新增图片生成快捷方式",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "280a039cfd29635fe1bc9de2ee88cbc40cafe4c3",
+      "date": "2026-09-28T06:53:56Z",
+      "subject": "chore: 统一换行符为 LF",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "00c8d53a5c74554c92848cf821d551a17f576995",
+      "date": "2026-09-28T08:23:31Z",
+      "subject": "feat(tools): 新增 chart_display 本地工具，支持在聊天中展示折线图、柱状图和散点图",
+      "disposition": "candidate-feature",
+      "proposedBatch": "G",
+      "note": "已有 ECharts/Vega/科学图表，但没有该原生 chart_display 工具。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/local/ChartDisplayTool.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/local/LocalToolOption.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/tools/local/LocalTools.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/charts/ChartCard.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/charts/ChartPlot.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/charts/ChartScale.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/charts/ChartSpec.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/charts/ChartTable.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/ChatMessage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/ChatMessageCot.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/tools/BuiltinToolUIs.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/message/tools/ToolUI.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/detail/AssistantLocalToolPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/Export.kt",
+        "app/src/main/res/values-ar/strings.xml",
+        "app/src/main/res/values-ja/strings.xml",
+        "app/src/main/res/values-ko-rKR/strings.xml",
+        "app/src/main/res/values-ru/strings.xml",
+        "app/src/main/res/values-zh-rTW/strings.xml",
+        "app/src/main/res/values-zh/strings.xml",
+        "app/src/main/res/values/strings.xml"
+      ]
+    },
+    {
+      "sha": "95fed05e9c1fcd311d9b03860dba9cd6836986d7",
+      "date": "2026-09-29T09:33:55Z",
+      "subject": "fix(chat): fork 对话标题递增已有序号，避免叠加成 xxx(1)(1)",
+      "disposition": "needs-adaptation",
+      "proposedBatch": "C",
+      "note": "本地使用分支前缀而非上游括号编号；不能仅替换标题函数。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/test/java/me/rerere/rikkahub/service/ChatServiceTest.kt"
+      ]
+    },
+    {
+      "sha": "d21265cb4e3cff25d32639875f6cb1904ecb05c4",
+      "date": "2026-09-29T16:06:54Z",
+      "subject": "chore(deps): MCP SDK 切换为 rikkahub fork 0.15.0-rikka.2",
+      "disposition": "dependency-review",
+      "proposedBatch": "E",
+      "note": "按实际功能依赖单独验证版本与坐标，不整体升级依赖表。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b2525e7be047f963bf80fc687bfd04770d4536e4",
+      "date": "2026-09-29T16:13:46Z",
+      "subject": "feat(model-list): 模型列表支持按供应商折叠，折叠状态持久化",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "b2d73a65759977903d68d6cbcdb4cf00f07bd956",
+      "date": "2026-09-30T10:29:16Z",
+      "subject": "feat(export): 导出对话支持不包含思考过程 (#1966)",
+      "disposition": "candidate-feature",
+      "proposedBatch": "G",
+      "note": "expandReasoning 是折叠偏好，尚无跨 Markdown/图片的真正排除思考选项。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/chat/ConversationExport.kt",
+        "app/src/main/res/values-zh/strings.xml",
+        "app/src/main/res/values/strings.xml"
+      ]
+    },
+    {
+      "sha": "3a9ae690b26db0cf35e675b4f9639e92af27ff1f",
+      "date": "2026-10-01T07:11:39Z",
+      "subject": "feat(model-registry): 注册 Gemini 4，推理参数使用 thinkingLevel",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "3443dd4557ad460a78f0f3cde48a5bf0d1d7991f",
+      "date": "2026-10-01T07:13:27Z",
+      "subject": "feat(model-registry): 注册 Claude Opus/Sonnet 5.5，移除 Claude 3",
+      "disposition": "model-rule-review",
+      "proposedBatch": "F",
+      "note": "本地模型覆盖不同；需要比较别名、模态、上下文与参数匹配，不能仅按型号名判断。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "9435b8a2eb5e99a9393d4880a0dc84123f69c25d",
+      "date": "2026-10-01T07:17:09Z",
+      "subject": "docs: update skills",
+      "disposition": "excluded-project-docs",
+      "proposedBatch": "exclude",
+      "note": "上游文档/社区内容不覆盖 fork 文档与贡献规则；仅保留历史索引。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "2cd62ad2079e29f8e1c9bcbbe85a892c27622b0a",
+      "date": "2026-10-01T08:11:56Z",
+      "subject": "feat(google): 支持 Gemini Interactions API",
+      "disposition": "indexed-needs-review",
+      "proposedBatch": "unassigned",
+      "note": "已记录至 2.5.6 范围；尚未完成该提交全部改动的专题审阅。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    },
+    {
+      "sha": "620e38ccb2858400b8360d51470862d0e3416b9c",
+      "date": "2026-10-01T08:52:07Z",
+      "subject": "fix(log): 修复请求日志中 JSON 字符串弹窗长按闪退 (#1977)",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "JsonTree 的 LongTextContent 已在弹层内建立独立 SelectionContainer。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ui/JsonTree.kt"
+      ]
+    },
+    {
+      "sha": "d5f0039ba1e718448a51284e676e6b215db299be",
+      "date": "2026-10-01T08:58:36Z",
+      "subject": "feat(chat): 生成标题时找不到快速模型给出错误提示",
+      "disposition": "existing-equivalent",
+      "proposedBatch": "verify-existing",
+      "note": "标题生成已通过明确错误与 CheckTitleModelSettings 反馈不可用模型。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/service/ChatService.kt",
+        "app/src/main/res/values-ar/strings.xml",
+        "app/src/main/res/values-ja/strings.xml",
+        "app/src/main/res/values-ko-rKR/strings.xml",
+        "app/src/main/res/values-ru/strings.xml",
+        "app/src/main/res/values-zh-rTW/strings.xml",
+        "app/src/main/res/values-zh/strings.xml",
+        "app/src/main/res/values/strings.xml"
+      ]
+    },
+    {
+      "sha": "cf79246bf4209c2abc6ed9402b655a2bbe0e256c",
+      "date": "2026-10-01T09:06:11Z",
+      "subject": "fix(mcp): 内联展开工具 inputSchema 的 $ref，修复 $defs 丢失导致请求 400 (#1974)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "D1",
+      "note": "toSchema 仅保留 properties/required，根级 $defs 被丢弃。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/mcp/McpSessionRegistry.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/ai/mcp/McpToolSchema.kt",
+        "app/src/test/java/me/rerere/rikkahub/data/ai/mcp/McpToolSchemaTest.kt"
+      ]
+    },
+    {
+      "sha": "7a53065a858c6b87ac441c88e9d1b915c63dc496",
+      "date": "2026-10-01T09:13:03Z",
+      "subject": "fix(mcp): OAuth 回调地址改用 localhost，修复动态客户端注册被 WAF 拦截 403 (#1972)",
+      "disposition": "candidate-fix",
+      "proposedBatch": "D1",
+      "note": "当前仍用自定义 scheme 回调；localhost 回调依赖新增 oauth 模块。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/ai/mcp/McpOAuthCoordinator.kt",
+        "oauth/src/main/java/me/rerere/oauth/OAuthLoopbackCallbackServer.kt",
+        "oauth/src/test/java/me/rerere/oauth/OAuthLoopbackCallbackServerTest.kt"
+      ]
+    },
+    {
+      "sha": "282b85f2d84875c8760dffb91033dbab185f5efb",
+      "date": "2026-10-01T09:22:19Z",
+      "subject": "feat(assistant): 复制助手时支持同时复制记忆",
+      "disposition": "candidate-feature",
+      "proposedBatch": "G",
+      "note": "复制助手尚无复制记忆选项，必须适配现有 UID/scope/revision/embedding。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "app/src/main/java/me/rerere/rikkahub/data/db/dao/MemoryDAO.kt",
+        "app/src/main/java/me/rerere/rikkahub/data/repository/MemoryRepository.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/AssistantPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/AssistantVM.kt",
+        "app/src/main/res/values-ar/strings.xml",
+        "app/src/main/res/values-ja/strings.xml",
+        "app/src/main/res/values-ko-rKR/strings.xml",
+        "app/src/main/res/values-ru/strings.xml",
+        "app/src/main/res/values-zh-rTW/strings.xml",
+        "app/src/main/res/values-zh/strings.xml",
+        "app/src/main/res/values/strings.xml"
+      ]
+    },
+    {
+      "sha": "654a5e1f7f7af680f2330ab779b29ec765a204ff",
+      "date": "2026-10-01T09:48:59Z",
+      "subject": "feat(provider): 提供商新增高级设置 tab，支持自定义请求头 (#1952)",
+      "disposition": "candidate-feature",
+      "proposedBatch": "F",
+      "note": "存在模型和助手级请求头，但尚无供应商级默认请求头。",
+      "reviewDepth": "targeted-source-comparison",
+      "integrationStatus": "not-ported-in-this-review",
+      "upstreamFiles": [
+        "ai/src/main/java/me/rerere/ai/provider/ProviderSetting.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/claude/ClaudeProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/GoogleProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/google/InteractionsAPI.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ChatCompletionsAPI.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/OpenAIProvider.kt",
+        "ai/src/main/java/me/rerere/ai/provider/providers/openai/ResponseAPI.kt",
+        "ai/src/main/java/me/rerere/ai/util/Request.kt",
+        "ai/src/test/java/me/rerere/ai/util/RequestHeadersTest.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/components/ui/Select.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/detail/PropertyEditor.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/setting/SettingProviderDetailPage.kt",
+        "app/src/main/java/me/rerere/rikkahub/ui/pages/setting/components/ProviderConfigure.kt",
+        "app/src/test/java/me/rerere/rikkahub/ui/pages/setting/components/ProviderConfigureConvertToTest.kt"
+      ]
+    },
+    {
+      "sha": "447bb7e89710d31f1204d7a2973baa19fdbd5b28",
+      "date": "2026-10-01T09:51:01Z",
+      "subject": "chore: bump version to 2.5.6",
+      "disposition": "excluded-release-version",
+      "proposedBatch": "exclude",
+      "note": "不采用上游版本值，使用本项目数字版本和 versionCode 规则。",
+      "reviewDepth": "index-only",
+      "integrationStatus": "not-ported-in-this-review"
+    }
+  ]
+}

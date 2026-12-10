@@ -1,5 +1,17 @@
 # Third-Party Notices
 
+## Selected upstream Android code (2026-12-10)
+
+The `oauth` module and selected request, persistence, MCP and stability fixes
+derive from [RikkaHub 2.5.6](https://github.com/rikkahub/rikkahub/tree/447bb7e89710d31f1204d7a2973baa19fdbd5b28),
+under the upstream AGPL-3.0 terms. Original authors retain their copyright.
+The integration adapts module dependencies, local database settings, callback
+discovery and existing app behavior; it is not an unmodified upstream snapshot.
+The fixed source commits and local differences are listed in
+[the integration record](upstream-selected-integration-20261210.md) and
+[commit index](upstream-2.5.6-commit-index-20261210.json). The root LICENSE and
+NOTICE continue to apply. No fonts or new browser libraries are added by this batch.
+
 ## Offline entertainment and civil-time data (2026-12-05)
 
 - Tyme Kotlin/JVM **1.5.2**, MIT, by 6tail: the unmodified JAR is in
