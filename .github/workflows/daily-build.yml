@@ -121,7 +121,10 @@ jobs:
           test -n "$signer"
           for apk in app/build/outputs/apk/release/*.apk; do
             certificate="$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')"
-            test "$certificate" = '6c69b3b5f8206cc72108d7814e760ad62d3d8d92e3020203b1250ce37650e6fe'
+            if [ "$certificate" != '6c69b3b5f8206cc72108d7814e760ad62d3d8d92e3020203b1250ce37650e6fe' ]; then
+              echo "::error::Release certificate mismatch for $(basename "$apk"): ${certificate:-missing certificate digest}"
+              exit 1
+            fi
             cp "$apk" nightly-artifacts/
           done
           (cd nightly-artifacts && sha256sum ./*.apk > SHA256SUMS.txt)
