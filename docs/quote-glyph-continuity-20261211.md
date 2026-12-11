@@ -1,5 +1,7 @@
 # 引号高亮：字形范围、连续颜色与隔离实验
 
+本文记录逐字纯色阶段。3.1.0 已改用字内渐变和段落遮罩，现行实现与后续真机结果见[渐变与坐标统一](quote-gradient-mask-20261211.md)。
+
 日期：2026-12-11。替代[上一轮逐像素方案](quote-color-precision-20261211.md)的正式聊天文字路径。没有新增 Gradle 依赖；两项实验位于忽略的 `docs/local/quote-glyph-experiments/` 和 `build/experiments/quote-glyph-20261211/`，不属于应用功能。
 
 ## 修复原因

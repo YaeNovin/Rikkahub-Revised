@@ -1,18 +1,26 @@
 # Rikkahub Revised Modification Notice
 
-Notice date: 2026-12-10
+Notice date: 2026-12-12
 
 This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `3.0.0`.
+`2.4.8-revised.1`; this source prepares `3.1.0`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-12 候选版 3.1.0 / Release candidate 3.1.0
+
+版本码 198。新增引号文字随背景移动的字内渐变与纹理抑制，修正浮层背景和字体遮罩绘制。
+接入 Sub2API 两种 OpenAI 对话方式下的 Gemini 音频上传、可选预处理，以及搜索服务的余额或额度查询。
+整理余额日志的供应商分组与 36 小时清理，修复非 OpenAI 配置的余额展示及应用请求标识。
+未引入新的外部运行库；Desktop、Three.js、OpenCV 与半透明文字实验不进入正式包。
+详见[发行说明](release-notes-3.1.0.md)和[验证记录](release-verification-3.1.0.md)。
 
 ## 2026-12-10 候选版 3.0.0 / Release candidate 3.0.0
 
