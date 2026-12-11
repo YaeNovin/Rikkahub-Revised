@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.rerere.rikkahub.data.datastore.TextColorMode
+import me.rerere.rikkahub.data.datastore.usesQuoteGradient
 import me.rerere.rikkahub.ui.components.ui.AppearanceBackgroundSpec
 import me.rerere.rikkahub.ui.components.ui.GlassBackdrop
 import me.rerere.material3.hctColorFromArgb
@@ -156,7 +157,7 @@ internal fun quoteFallbackSize(width: Int, height: Int): Pair<Int, Int> {
 internal fun rememberSpatialQuotePalette(spec: AppearanceBackgroundSpec, geometry: GlassBackdrop): SpatialQuotePalette? {
     val mode = LocalTextColorMode.current
     val enabled = spatialQuotesEnabled(mode, spec.background, spec.opacity, spec.useGradientBackground,
-        me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.highlightQuotedText)
+        me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.usesQuoteGradient())
     val base = (LocalBaseThemeColorScheme.current ?: androidx.compose.material3.MaterialTheme.colorScheme).background
     val dimensions = geometry.size
     val layer = geometry.layer
@@ -194,7 +195,8 @@ internal data class PositionedQuoteStyle(val brush: QuoteMaskBrush?, val modifie
 
 @Composable
 internal fun rememberQuoteColorField(enabled: Boolean, needsTexture: Boolean = true): Pair<SpatialQuotePalette, QuoteColorField>? {
-    val palette = LocalSpatialQuotePalette.current.takeIf { enabled }
+    val gradientEnabled = me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.usesQuoteGradient()
+    val palette = LocalSpatialQuotePalette.current.takeIf { enabled && gradientEnabled }
     val tint = LocalQuoteSurfaceTint.current
     val fieldState = remember(palette, tint, needsTexture) { mutableStateOf<QuoteColorField?>(null) }
     LaunchedEffect(palette, tint, needsTexture) {

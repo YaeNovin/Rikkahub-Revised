@@ -134,6 +134,7 @@ import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.Settings02
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.Settings
+import me.rerere.rikkahub.data.datastore.geminiAudioPreprocessingEnabled
 import me.rerere.rikkahub.data.datastore.SuggestionInsertMode
 import me.rerere.rikkahub.data.datastore.ExtensionManagementMode
 import me.rerere.rikkahub.data.datastore.findProvider
@@ -1960,7 +1961,7 @@ private fun ChatFilesPickerSheet(
                 val model = setting.findModelById(assistant.chatModelId ?: setting.chatModelId)
                 val provider = model?.providerOverwrite ?: model?.findProvider(setting.providers)
                 val support = mediaProviderManager.mediaInputSupport(model, provider)
-                val preprocess = (provider as? me.rerere.ai.provider.ProviderSetting.OpenAI)?.preprocessGeminiAudio == true
+                val preprocess = setting.geminiAudioPreprocessingEnabled()
                 val parts = importChatMedia(context, filesManager, uris, audio, support, inputState.messageContent, preprocess)
                 inputState.messageContent = inputState.messageContent + parts
                 dismissAll()

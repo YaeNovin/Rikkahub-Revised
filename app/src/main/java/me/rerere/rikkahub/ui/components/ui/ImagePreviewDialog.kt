@@ -47,6 +47,7 @@ fun ImagePreviewDialog(
     initialSizes: List<Size> = emptyList(),
     topEndAction: (@Composable () -> Unit)? = null,
     badgePreview: Boolean = false,
+    overlayContent: (@Composable () -> Unit)? = null,
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -134,6 +135,9 @@ fun ImagePreviewDialog(
                 }
             }
         }
+        // Nested dialogs inherit the fullscreen image's window as their scene.
+        // Rendering them beside this Dialog would capture the underlying page.
+        overlayContent?.invoke()
         }
     }
 }

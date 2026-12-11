@@ -58,10 +58,13 @@ def main():
                 results.append({'case':name,'passed':True,'samples':sum(c['samples'] for c in report['cases'])})
         if a.only in ['scroll','all']:
             for name,scenario,mode,off in [('native','quotes','APP_BACKGROUND',False),
+                ('native-solid','quotes','APP_BACKGROUND',False),
                 ('static','quotes-static','APP_BACKGROUND',False),('theme','quotes','THEME',False),
-                ('disabled','quotes','APP_BACKGROUND',True),('web','web-quotes','APP_BACKGROUND',False)]:
+                ('disabled','quotes','APP_BACKGROUND',True),('web','web-quotes','APP_BACKGROUND',False),
+                ('web-solid','web-quotes','APP_BACKGROUND',False)]:
                 pid=launch('BackdropAppearanceRegressionActivity','--es','scenario',scenario,'--es','mode',mode,
-                    '--ez','real',str(bool(a.reference)).lower(),'--ez','highlightsOff',str(off).lower())
+                    '--ez','real',str(bool(a.reference)).lower(),'--ez','highlightsOff',str(off).lower(),
+                    '--ez','solidQuotes',str(name.endswith('-solid')).lower())
                 time.sleep(4);shot(name+'-before')
                 device('shell','uiautomator','dump','/data/local/tmp/quote-gradient.xml')
                 xml=device('shell','cat','/data/local/tmp/quote-gradient.xml')
@@ -77,9 +80,10 @@ def main():
                     device('shell','input','swipe',str(x),str(top),str(x),str(bottom),'240')
                 shot(name+'-after');diagnostics(name,pid)
                 assert 'FATAL EXCEPTION' not in (out/(name+'-logcat.txt')).read_text(errors='replace')
-                if name=='web':
+                if name.startswith('web'):
                     forward=device('forward','tcp:0','localabstract:webview_devtools_remote_'+pid).decode().strip()
-                    subprocess.run(['node',str(ROOT/'scripts/verify-quote-color-device.cjs'),forward,str(out/'web-css.json')],check=True,timeout=60)
+                    subprocess.run(['node',str(ROOT/'scripts/verify-quote-color-device.cjs'),forward,str(out/(name+'-css.json')),
+                        'solid' if name.endswith('-solid') else 'gradient'],check=True,timeout=60)
                     device('forward','--remove','tcp:'+forward);forward=None
                 else:assert ('QUOTE FIELD / READY' in xml.decode())==(name=='native'),name
                 results.append({'case':name,'passed':True});print(json.dumps(results[-1]),flush=True)

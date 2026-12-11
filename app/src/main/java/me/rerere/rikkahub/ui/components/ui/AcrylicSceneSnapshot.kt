@@ -68,6 +68,7 @@ internal fun OverlaySceneScope(content: @Composable () -> Unit) {
         me.rerere.rikkahub.data.datastore.BackgroundSurfaceStyle.OPAQUE && appearance.overlaySurfaceOpacity < 1f)
     val source = rememberOverlaySceneSource(underlay)
     androidx.compose.runtime.CompositionLocalProvider(LocalOverlaySceneSource provides source,
+        LocalInlineOverlayScene provides null, LocalGlassBackdrop provides null,
         me.rerere.rikkahub.ui.theme.LocalSpatialQuotePalette provides null, content = content)
 }
 

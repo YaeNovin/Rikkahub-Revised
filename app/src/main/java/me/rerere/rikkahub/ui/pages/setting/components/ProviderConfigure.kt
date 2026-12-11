@@ -326,12 +326,6 @@ private fun ProviderConfigureOpenAI(
         )
     }
 
-    FormItem(label = { Text("Gemini 音频预处理") }, description = {
-        Text("仅对 Sub2API 的 Gemini 音频上传生效。默认保留原文件；开启后，新添加的音频转换为 16 kHz、单声道 PCM WAV，不转写为文字。已添加的附件请重新选择。")
-    }) {
-        Switch(checked = provider.preprocessGeminiAudio, onCheckedChange = { onEdit(provider.copy(preprocessGeminiAudio = it)) })
-    }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

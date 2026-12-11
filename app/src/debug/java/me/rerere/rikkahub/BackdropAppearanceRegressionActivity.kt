@@ -48,7 +48,8 @@ class BackdropAppearanceRegressionActivity : ComponentActivity() {
         }
         setContent {
             val settings = remember { Settings(dynamicColor = false).let { s -> s.copy(
-                displaySetting = s.displaySetting.copy(highlightQuotedText = !intent.getBooleanExtra("highlightsOff", false)),
+                displaySetting = s.displaySetting.copy(highlightQuotedText = !intent.getBooleanExtra("highlightsOff", false),
+                    quoteHighlightStyle = if(intent.getBooleanExtra("solidQuotes",false)) QuoteHighlightStyle.SOLID else QuoteHighlightStyle.GRADIENT),
                 advancedAppearanceSetting = s.advancedAppearanceSetting.copy(
                     textColorMode = mode, overlaySurfaceStyle = material, overlaySurfaceOpacity = .28f,
                     overlaySurfaceBlurRadius = 16f, enableOverlayPerformanceEffects = !intent.getBooleanExtra("effectsOff", false),

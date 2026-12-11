@@ -458,9 +458,10 @@ private fun ImageGenScreen(
                                 )
 
                                 if (showPreview) {
-                                    ImagePreviewDialog(
-                                        images = listOf(image.filePath),
-                                        onDismissRequest = { showPreview = false },
+                                    GeneratedImagePreviewDialog(
+                                        image = image,
+                                        folderName = stringResource(R.string.imggen_page_gallery_unfiled),
+                                        onDismiss = { showPreview = false },
                                     )
                                 }
                             }
@@ -763,7 +764,6 @@ private fun ImageGalleryScreen(
     val isGalleryMutating by vm.isGalleryMutating.collectAsStateWithLifecycle()
     val unknownValue = stringResource(R.string.imggen_page_metadata_unknown)
     var previewImage by remember { mutableStateOf<GeneratedImage?>(null) }
-    var detailsImage by remember { mutableStateOf<GeneratedImage?>(null) }
     var imagesPendingMove by remember { mutableStateOf<List<GeneratedImage>?>(null) }
     var imagesPendingDeletion by remember { mutableStateOf<List<GeneratedImage>?>(null) }
     var selectionMode by remember { mutableStateOf(false) }
@@ -1080,57 +1080,16 @@ private fun ImageGalleryScreen(
     }
 
     previewImage?.let { image ->
-        ImagePreviewDialog(
-            images = listOf(image.filePath),
-            onDismissRequest = { previewImage = null },
-            topEndAction = {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    tonalElevation = 3.dp,
-                ) {
-                    IconButton(onClick = { detailsImage = image }) {
-                        Icon(
-                            imageVector = HugeIcons.InformationCircle,
-                            contentDescription = stringResource(R.string.imggen_page_image_details),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-            },
-        )
-    }
-
-    detailsImage?.let { image ->
-        val folderName = folders.firstOrNull { it.id == image.folderId }?.name
-            ?: stringResource(R.string.imggen_page_gallery_unfiled)
-        GalleryDetailsDialog(
+        GeneratedImagePreviewDialog(
             image = image,
-            modelName = if (image.type == GenMediaEntity.TYPE_IMAGE_IMPORT) {
-                stringResource(R.string.imggen_page_gallery_local_import)
-            } else {
-                image.model
-            },
-            folderName = folderName,
-            unknownValue = unknownValue,
-            fileSize = Formatter.formatShortFileSize(context, image.fileSizeBytes),
-            onDismiss = { detailsImage = null },
-            onCopyPrompt = {
-                clipboardManager.setText(AnnotatedString(image.prompt))
-                toaster.show(
-                    message = appResources.getString(R.string.imggen_page_prompt_copied),
-                    type = ToastType.Success,
-                )
-            },
-            onSave = { saveImage(image) },
+            folderName = folders.firstOrNull { it.id == image.folderId }?.name
+                ?: stringResource(R.string.imggen_page_gallery_unfiled),
+            onDismiss = { previewImage = null },
             onMove = {
-                detailsImage = null
+                previewImage = null
                 imagesPendingMove = listOf(image)
             },
             onDelete = {
-                detailsImage = null
                 previewImage = null
                 vm.deleteImage(image)
             },
@@ -1238,6 +1197,59 @@ private fun ImageGalleryScreen(
 }
 
 @Composable
+internal fun GeneratedImagePreviewDialog(
+    image: GeneratedImage,
+    folderName: String,
+    onDismiss: () -> Unit,
+    onMove: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
+) {
+    var showDetails by remember(image.filePath) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val appResources by rememberAppResources()
+    val clipboard = LocalClipboardManager.current
+    val toaster = LocalToaster.current
+    val filesManager: FilesManager = koinInject()
+    val scope = rememberCoroutineScope()
+    val unknown = stringResource(R.string.imggen_page_metadata_unknown)
+    ImagePreviewDialog(
+        images = listOf(image.filePath),
+        onDismissRequest = onDismiss,
+        topEndAction = {
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), tonalElevation = 3.dp) {
+                IconButton(onClick = { showDetails = true }) {
+                    Icon(HugeIcons.InformationCircle, stringResource(R.string.imggen_page_image_details))
+                }
+            }
+        },
+        overlayContent = {
+            if (showDetails) GalleryDetailsDialog(
+                image = image,
+                modelName = if (image.type == GenMediaEntity.TYPE_IMAGE_IMPORT)
+                    stringResource(R.string.imggen_page_gallery_local_import) else image.model,
+                folderName = folderName, unknownValue = unknown,
+                fileSize = Formatter.formatShortFileSize(context, image.fileSizeBytes),
+                onDismiss = { showDetails = false },
+                onCopyPrompt = {
+                    clipboard.setText(AnnotatedString(image.prompt))
+                    toaster.show(appResources.getString(R.string.imggen_page_prompt_copied), type = ToastType.Success)
+                },
+                onSave = { scope.launch {
+                    try {
+                        filesManager.saveMessageImage(context, File(image.filePath).toURI().toString())
+                        toaster.show(appResources.getString(R.string.imggen_page_image_saved_success), type = ToastType.Success)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                    catch (error: Exception) { toaster.show(context.formatUserFacingError(error), type = ToastType.Error) }
+                } },
+                onMove = onMove?.let { action -> { showDetails = false; action() } },
+                onDelete = onDelete?.let { action -> { showDetails = false; action() } },
+            )
+        },
+    )
+}
+
+@Composable
 private fun GalleryDetailsDialog(
     image: GeneratedImage,
     modelName: String,
@@ -1247,8 +1259,8 @@ private fun GalleryDetailsDialog(
     onDismiss: () -> Unit,
     onCopyPrompt: () -> Unit,
     onSave: () -> Unit,
-    onMove: () -> Unit,
-    onDelete: () -> Unit,
+    onMove: (() -> Unit)?,
+    onDelete: (() -> Unit)?,
 ) {
     val dimensions = if (image.width != null && image.height != null) {
         "${image.width}x${image.height}"
@@ -1305,10 +1317,10 @@ private fun GalleryDetailsDialog(
                     IconButton(onClick = onSave) {
                         Icon(HugeIcons.FloppyDisk, stringResource(R.string.imggen_page_save))
                     }
-                    IconButton(onClick = onMove) {
+                    if (onMove != null) IconButton(onClick = onMove) {
                         Icon(HugeIcons.MoveTo, stringResource(R.string.imggen_page_gallery_move_to_folder))
                     }
-                    IconButton(onClick = onDelete) {
+                    if (onDelete != null) IconButton(onClick = onDelete) {
                         Icon(
                             HugeIcons.Delete01,
                             stringResource(R.string.imggen_page_delete),

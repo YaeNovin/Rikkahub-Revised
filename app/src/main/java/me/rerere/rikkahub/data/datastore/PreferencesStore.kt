@@ -120,7 +120,7 @@ class SettingsStore(
     companion object {
         internal suspend fun restoreBeforeInitialization(context: Context, settings: Settings) {
             require(!settings.init) { "Cannot restore uninitialized settings" }
-            persistSettings(context.settingsStore, settings.withCurrentMiniMaxEndpoints().withAnySearchMcp())
+            persistSettings(context.settingsStore, settings.withCurrentMiniMaxEndpoints().withAnySearchMcp().withGeneralAudioPreprocessing())
         }
 
         private suspend fun persistSettings(
@@ -471,7 +471,7 @@ class SettingsStore(
                 sponsorAlertDismissedAt = preferences[SPONSOR_ALERT_DISMISSED_AT] ?: 0,
             )
         }
-        .map { it.withCurrentMiniMaxEndpoints().withAnySearchMcp() }
+        .map { it.withCurrentMiniMaxEndpoints().withAnySearchMcp().withGeneralAudioPreprocessing() }
         .map {
             var providers = it.providers.ifEmpty { DEFAULT_PROVIDERS }.toMutableList()
             DEFAULT_PROVIDERS.forEach { defaultProvider ->
@@ -584,7 +584,7 @@ class SettingsStore(
                     val initial = sharedServicesStore.settingsFlow.first { !it.init }
                     webDataStore.edit { if (it[key] == null) it[key] = JsonInstant.encodeToString(initial) }
                     initial
-                } else JsonInstant.decodeFromString<Settings>(preferences[key]!!).withCurrentMiniMaxEndpoints().withAnySearchMcp()
+                } else JsonInstant.decodeFromString<Settings>(preferences[key]!!).withCurrentMiniMaxEndpoints().withAnySearchMcp().withGeneralAudioPreprocessing()
             },
             sharedServicesStore.settingsFlow,
         ) { web, native ->
@@ -611,7 +611,7 @@ class SettingsStore(
     }
 
     private suspend fun updateUnlocked(input: Settings): Unit = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val settings = input.withCurrentMiniMaxEndpoints().withAnySearchMcp()
+        val settings = input.withCurrentMiniMaxEndpoints().withAnySearchMcp().withGeneralAudioPreprocessing()
         if(settings.init) {
             Log.w(TAG, "Cannot update dummy settings")
             return@withContext
@@ -1367,6 +1367,9 @@ data class DisplaySetting(
     val linguisticRendering: me.rerere.rikkahub.data.render.LinguisticRenderingSettings = me.rerere.rikkahub.data.render.LinguisticRenderingSettings(),
     val showHexColorSwatches: Boolean = true,
     val highlightQuotedText: Boolean = true,
+    val quoteHighlightStyle: QuoteHighlightStyle = QuoteHighlightStyle.GRADIENT,
+    // Null reads pre-3.1.1 provider flags; normalized to an explicit global value.
+    val preprocessGeminiAudio: Boolean? = null,
     val gitHubCardStyle: me.rerere.rikkahub.data.github.GitHubCardStyle = me.rerere.rikkahub.data.github.GitHubCardStyle.NATIVE,
     val gitHubAnonymousHourlyBudget: Int = 50,
     val gitHubAuthenticatedHourlyBudget: Int = 4500,

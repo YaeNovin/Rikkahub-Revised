@@ -37,6 +37,7 @@ import me.rerere.rikkahub.data.ai.MIN_GENERATION_RETRY_COUNT
 import me.rerere.rikkahub.data.ai.MIN_GENERATION_RETRY_DURATION_SECONDS
 import me.rerere.rikkahub.data.ai.MIN_GENERATION_RETRY_INTERVAL_SECONDS
 import me.rerere.rikkahub.data.datastore.DisplaySetting
+import me.rerere.rikkahub.data.datastore.geminiAudioPreprocessingEnabled
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.hooks.rememberSharedPreferenceBoolean
@@ -78,6 +79,15 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            item(key = "quote-highlighting") {
+                QuoteHighlightSettings(displaySetting, onChange = ::updateDisplaySetting)
+            }
+            item(key = "media-import") {
+                GeminiAudioPreprocessingSettings(
+                    enabled = displaySetting.preprocessGeminiAudio ?: settings.geminiAudioPreprocessingEnabled(),
+                    onChange = { updateDisplaySetting(displaySetting.copy(preprocessGeminiAudio = it)) },
+                )
+            }
             item(key = "github-settings") {
                 me.rerere.rikkahub.ui.components.ui.AppearanceCard {
                     GitHubSettings(displaySetting, onUpdate = ::updateDisplaySetting)
@@ -166,16 +176,6 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(checked = displaySetting.showHexColorSwatches, onCheckedChange = { enabled ->
                                 displaySetting = displaySetting.copy(showHexColorSwatches = enabled)
                                 vm.updateDisplaySetting { it.copy(showHexColorSwatches = enabled) }
-                            })
-                        },
-                    )
-                    item(
-                        headlineContent = { Text("双引号内容高亮") },
-                        supportingContent = { Text("跟随文字取色，以鲜明的高对比度颜色强调双引号中的内容") },
-                        trailingContent = {
-                            Switch(checked = displaySetting.highlightQuotedText, onCheckedChange = { enabled ->
-                                displaySetting = displaySetting.copy(highlightQuotedText = enabled)
-                                vm.updateDisplaySetting { it.copy(highlightQuotedText = enabled) }
                             })
                         },
                     )
