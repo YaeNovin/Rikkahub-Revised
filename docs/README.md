@@ -4,7 +4,7 @@
 
 ## 使用与开发
 
-本轮新增参考：[Nano Banana 图片参数](nano-banana-image-models.md)、[Sub2API Gemini 音频](sub2api-gemini-audio.md)、[搜索服务余额与额度查询](search-account-query-20261211.md)。
+本轮新增参考：[引号字形范围、连续颜色与隔离实验](quote-glyph-continuity-20261211.md)、[高精度取色与库选择](quote-color-precision-20261211.md)、[浮层背景](advanced-appearance-backdrops-20261211.md)、[Nano Banana 图片参数](nano-banana-image-models.md)、[Sub2API Gemini 音频](sub2api-gemini-audio.md)、[搜索服务余额与额度查询](search-account-query-20261211.md)。
 
 | 领域 | 主要入口 |
 | --- | --- |
