@@ -32,6 +32,7 @@ fun AppearanceModalBottomSheet(
     dragHandle: (@Composable () -> Unit)? = { AppearanceSheetDragHandle() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val parentScene = rememberOverlaySceneSource()
     MaterialModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -41,6 +42,7 @@ fun AppearanceModalBottomSheet(
         scrimColor = unifiedOverlayScrimColor(),
         dragHandle = null,
     ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalOverlaySceneSource provides parentScene) {
         IsolatedOverlaySurface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -51,6 +53,7 @@ fun AppearanceModalBottomSheet(
                 }
                 content()
             }
+        }
         }
     }
 }

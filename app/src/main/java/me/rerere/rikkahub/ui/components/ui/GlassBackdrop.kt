@@ -19,6 +19,8 @@ class GlassBackdrop {
     internal var origin by mutableStateOf(Offset.Zero)
     internal var size by mutableStateOf(IntSize.Zero)
     internal var screenScale by mutableStateOf(Offset(1f, 1f))
+    internal var imageSource by mutableStateOf<String?>(null)
+    internal var imageGeneration by mutableIntStateOf(0)
     var interacting by mutableStateOf(false)
 }
 
@@ -33,7 +35,8 @@ internal fun shouldPaintGlassBackdrop(isolated: Boolean, blurRadius: Float, refr
 @Composable
 fun rememberGlassBackdrop(): GlassBackdrop = remember { GlassBackdrop() }
 
-/** Only the background is recorded. Never attach this modifier to a page containing text or glass. */
+/** Record a source without any surface that reads the same backdrop. Wallpaper
+ * cards record only their background; a drawer separately records its sibling page. */
 @Composable
 fun Modifier.glassBackdropSource(backdrop: GlassBackdrop?, visible: Boolean = true): Modifier {
     if (backdrop == null) return this

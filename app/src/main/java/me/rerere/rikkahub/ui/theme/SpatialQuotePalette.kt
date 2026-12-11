@@ -1,0 +1,196 @@
+package me.rerere.rikkahub.ui.theme
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import me.rerere.rikkahub.data.datastore.TextColorMode
+import me.rerere.rikkahub.ui.components.ui.AppearanceBackgroundSpec
+import me.rerere.rikkahub.ui.components.ui.GlassBackdrop
+import me.rerere.material3.hctColorFromArgb
+
+internal val LocalSpatialQuotePalette = compositionLocalOf<SpatialQuotePalette?> { null }
+internal val LocalQuoteSurfaceTint = compositionLocalOf { Color.Transparent }
+
+internal fun spatialQuotesEnabled(mode: TextColorMode, source: String?, opacity: Float, gradient: Boolean,
+    highlightEnabled: Boolean = true): Boolean =
+    highlightEnabled && mode == TextColorMode.APP_BACKGROUND && !source.isNullOrBlank() && opacity.isFinite() && opacity > 0f && !gradient
+
+internal class QuoteColorField(val source: Bitmap, val lut: MaterialQuoteLut, val tint: Color,
+    val base: Color, val fallbackHue: Double, val bitmap: Bitmap?, val preferLight: Boolean) {
+    val dataUrl: String by lazy {
+        val bytes = java.io.ByteArrayOutputStream().use { output ->
+            requireNotNull(bitmap).compress(Bitmap.CompressFormat.PNG, 100, output); output.toByteArray()
+        }
+        "data:image/png;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+    }
+}
+
+internal class SpatialQuotePalette(private val image: ImageBitmap, private val lut: MaterialQuoteLut,
+    private val base: Color, seed: Color, val geometry: GlassBackdrop, private val preferLight: Boolean = true) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val fields = LinkedHashMap<Color, Deferred<QuoteColorField>>()
+    private val mutex = Mutex()
+    private val fallbackHue = hctColorFromArgb(seed.toArgb()).hue
+    private val software: Bitmap by lazy {
+                val source = image.asAndroidBitmap()
+                val size = quoteFallbackSize(source.width, source.height)
+                val resized = Bitmap.createScaledBitmap(source, size.first, size.second, true)
+                val readable = if (resized.config == Bitmap.Config.HARDWARE) requireNotNull(resized.copy(Bitmap.Config.ARGB_8888, false)) else resized
+                if (resized !== readable && resized !== source) resized.recycle()
+                readable
+    }
+    fun close() { scope.cancel() }
+    private val glyphStatistics by lazy { scope.async {
+        val bitmap = software
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        QuoteGlyphSampler(bitmap.width, bitmap.height, pixels, base)
+    } }
+    suspend fun glyphSampler(): QuoteGlyphSampler = glyphStatistics.await()
+    suspend fun field(tint: Color, needsTexture: Boolean = true): QuoteColorField {
+        if (!needsTexture) return QuoteColorField(image.asAndroidBitmap(), lut, tint, base, fallbackHue, null, preferLight)
+        // Work belongs to the background, not the first lazy paragraph asking
+        // for it. A paragraph scrolled away cannot repeatedly cancel/restart it.
+        val task = mutex.withLock {
+            fields[tint] ?: scope.async { buildField(tint) }.also { task ->
+                fields[tint] = task
+                if (fields.size > 2) fields.entries.firstOrNull { it.key != tint && it.value.isCompleted }?.key?.let { fields.remove(it) }
+            }
+        }
+        return task.await()
+    }
+    private suspend fun buildField(tint: Color): QuoteColorField {
+            val source = image.asAndroidBitmap()
+            val sampled = software
+            val pixels = IntArray(sampled.width * sampled.height)
+            sampled.getPixels(pixels, 0, sampled.width, 0, 0, sampled.width, sampled.height)
+            val hues = HashMap<Int, Double>()
+            for (i in pixels.indices) {
+                if (i % sampled.width == 0) kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                val painted = Color(pixels[i]).compositeOver(base)
+                val hue = hues.getOrPut(painted.toArgb()) {
+                    hctColorFromArgb(painted.toArgb()).let { quoteSourceHue(it.hue, it.chroma, fallbackHue) }
+                }
+                if (hues.size > 65536) hues.clear()
+                pixels[i] = lut.color(hue, wcagRelativeLuminance(tint.compositeOver(painted)).toDouble(), preferLight)
+            }
+            return QuoteColorField(source, lut, tint, base, fallbackHue,
+                Bitmap.createBitmap(pixels, sampled.width, sampled.height, Bitmap.Config.ARGB_8888), preferLight)
+    }
+}
+
+internal fun quoteFallbackSize(width: Int, height: Int): Pair<Int, Int> {
+    require(width > 0 && height > 0)
+    val scale = minOf(1.0, 1024.0 / maxOf(width, height))
+    return (width * scale).toInt().coerceAtLeast(1) to (height * scale).toInt().coerceAtLeast(1)
+}
+
+/** Capture only the existing background layer after its image/transition is
+ * ready. Crop, EXIF, blur, alpha, overlays and color space are already rendered.
+ * This is not a window screenshot and never includes messages or menus. */
+@Composable
+internal fun rememberSpatialQuotePalette(spec: AppearanceBackgroundSpec, geometry: GlassBackdrop): SpatialQuotePalette? {
+    val mode = LocalTextColorMode.current
+    val enabled = spatialQuotesEnabled(mode, spec.background, spec.opacity, spec.useGradientBackground,
+        me.rerere.rikkahub.ui.context.LocalSettings.current.displaySetting.highlightQuotedText)
+    val base = (LocalBaseThemeColorScheme.current ?: androidx.compose.material3.MaterialTheme.colorScheme).background
+    val dimensions = geometry.size
+    val layer = geometry.layer
+    val ready = geometry.imageSource == spec.background && geometry.imageGeneration > 0
+    val seed = spec.readability?.seedArgb?.let(::Color) ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val preferLight = spec.readability?.foreground?.let { wcagRelativeLuminance(it) >= .179f } ?: true
+    val key = listOf(enabled, spec.background, spec.opacity, spec.blurRadius, base, dimensions, layer, ready, geometry.imageGeneration)
+    val state = remember(key) { mutableStateOf<Pair<ImageBitmap, MaterialQuoteLut>?>(null) }
+    LaunchedEffect(key) {
+        if (!enabled || !ready || layer == null || dimensions.width <= 0 || dimensions.height <= 0 ||
+            dimensions.width.toLong() * dimensions.height > 8_000_000L) return@LaunchedEffect
+        try {
+            // AnimatedContent finishes its wallpaper crossfade in 320ms.
+            // No capture/decoding takes place during ordinary chat scrolling.
+            delay(360)
+            withFrameNanos { }; withFrameNanos { }
+            state.value = layer.toImageBitmap() to MaterialQuoteLut.get()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: RuntimeException) { /* Keep the established static quote color. */ }
+        catch (_: OutOfMemoryError) { /* Do not retry an oversized texture. */ }
+    }
+    val captured = state.value
+    val palette = remember(captured, seed, geometry, base, preferLight) {
+        captured?.let { SpatialQuotePalette(it.first, it.second, base, seed, geometry, preferLight) }
+    }
+    DisposableEffect(palette) { onDispose { palette?.close() } }
+    return palette
+}
+
+/** Offset updates invalidate drawing only. They never rebuild AnnotatedString,
+ * reparse Markdown or remeasure the paragraph while the list scrolls. */
+internal data class PositionedQuoteStyle(val brush: GlyphQuoteBrush?, val modifier: Modifier) {
+    fun onTextLayout(layout: androidx.compose.ui.text.TextLayoutResult) { brush?.onLayout(layout) }
+}
+
+@Composable
+internal fun rememberQuoteColorField(enabled: Boolean, needsTexture: Boolean = true): Pair<SpatialQuotePalette, QuoteColorField>? {
+    val palette = LocalSpatialQuotePalette.current.takeIf { enabled }
+    val tint = LocalQuoteSurfaceTint.current
+    val fieldState = remember(palette, tint, needsTexture) { mutableStateOf<QuoteColorField?>(null) }
+    LaunchedEffect(palette, tint, needsTexture) {
+        try { fieldState.value = palette?.field(tint, needsTexture) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: RuntimeException) { fieldState.value = null }
+        catch (_: OutOfMemoryError) { fieldState.value = null }
+    }
+    val field = fieldState.value
+    return if (palette == null || field == null) null else palette to field
+}
+
+@Composable
+internal fun rememberPositionedQuoteStyle(enabled: Boolean): PositionedQuoteStyle {
+    val hardware = LocalView.current.isHardwareAccelerated
+    val (palette, field) = rememberQuoteColorField(enabled, false) ?: return PositionedQuoteStyle(null, Modifier)
+    val sampler by produceState<QuoteGlyphSampler?>(null, palette) {
+        try { value = palette.glyphSampler() }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: RuntimeException) { value = null }
+        catch (_: OutOfMemoryError) { value = null }
+    }
+    val statistics = sampler ?: return PositionedQuoteStyle(null, Modifier)
+    val brush = remember(field, palette, hardware, statistics, QuoteShaderRuntime.failed) {
+        GlyphQuoteBrush(field, statistics, palette.geometry, hardware)
+    }
+    val target = remember(brush) { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    return PositionedQuoteStyle(brush, Modifier.onGloballyPositioned { coordinates ->
+        target.value = coordinates
+    }.drawWithContent {
+        target.value?.takeIf { it.isAttached }?.let { coordinates ->
+            val origin = coordinates.positionOnScreen()
+            val scale = me.rerere.rikkahub.ui.components.ui.glassScreenScale(origin,
+                coordinates.localToScreen(Offset(coordinates.size.width.toFloat(), 0f)),
+                coordinates.localToScreen(Offset(0f, coordinates.size.height.toFloat())), coordinates.size)
+            brush.position(origin, scale)
+        }
+        drawContent()
+    })
+}

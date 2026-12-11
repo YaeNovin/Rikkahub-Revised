@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -36,6 +37,7 @@ internal fun ReferenceBubble(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val parentScene = me.rerere.rikkahub.ui.components.ui.rememberOverlaySceneSource()
     val margin = with(LocalDensity.current) { 8.dp.roundToPx() }
     val position = remember(anchor, margin) {
         object : PopupPositionProvider {
@@ -46,15 +48,15 @@ internal fun ReferenceBubble(
     }
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true, dismissOnClickOutside = true)) {
-        Surface(shape = RoundedCornerShape(16.dp), shadowElevation = 8.dp,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.widthIn(max = 320.dp).testTag("reference-bubble")) {
+        CompositionLocalProvider(me.rerere.rikkahub.ui.components.ui.LocalOverlaySceneSource provides parentScene) {
+        me.rerere.rikkahub.ui.components.ui.IsolatedOverlaySurface(shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.widthIn(max = 320.dp).shadow(8.dp, RoundedCornerShape(16.dp)).testTag("reference-bubble")) {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 content()
             }
+        }
         }
     }
 }

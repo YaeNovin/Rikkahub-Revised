@@ -46,6 +46,7 @@ private fun hexInlineId(swatch: ChatHexSwatch) = "rikkahub.hex:${swatch.start}:$
 /** Sweep resolved runs once, so quotes spanning bold/link/colored HTML keep their other styles. */
 internal fun AnnotatedString.withChatQuoteHighlights(
     quotes: List<ChatTextRange>, backgrounds: List<Color>, seed: Color, baseWeight: FontWeight?,
+    brush: androidx.compose.ui.graphics.Brush? = null,
 ): AnnotatedString {
     if (quotes.isEmpty()) return this
     val spans = spanStyles.withIndex().filter { it.value.start < it.value.end }
@@ -69,7 +70,14 @@ internal fun AnnotatedString.withChatQuoteHighlights(
                     else backgrounds.map { resolved.background.compositeOver(it) }
                 chatQuoteAccent(seed, painted, resolved.color)
             }
-            addStyle(SpanStyle(color = accent, fontWeight = FontWeight(maxOf(600, resolved.fontWeight?.weight ?: 400))), start, end)
+            val weight = FontWeight(maxOf(600, resolved.fontWeight?.weight ?: 400))
+            if (brush is me.rerere.rikkahub.ui.theme.GlyphQuoteBrush &&
+                (resolved.background == Color.Unspecified || resolved.background.alpha < .05f)) {
+                brush.ranges(this@withChatQuoteHighlights.text,start,end).forEach { range ->
+                    addStyle(SpanStyle(brush=range.brush,fontWeight=weight),range.start,range.end)
+                }
+            } else addStyle(if (brush != null && (resolved.background == Color.Unspecified || resolved.background.alpha < .05f))
+                SpanStyle(brush = brush, fontWeight = weight) else SpanStyle(color = accent, fontWeight = weight), start, end)
         }
     }.toAnnotatedString()
 }

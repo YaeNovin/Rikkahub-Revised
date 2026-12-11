@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <activity android:name="me.rerere.rikkahub.QuoteShaderRegressionActivity" android:exported="true" />
+        <activity android:name="me.rerere.rikkahub.QuoteGlyphRegressionActivity" android:exported="true" />
+        <activity android:name="me.rerere.rikkahub.BackdropAppearanceRegressionActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.Sub2ApiAudioRegressionActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.BalanceLogRegressionActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.BalanceDisplayRegressionActivity" android:exported="true" />

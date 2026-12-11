@@ -36,6 +36,7 @@ fun AppearanceDropdownMenu(
     maxHeight: Dp = 320.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val parentScene = rememberOverlaySceneSource()
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -50,7 +51,9 @@ fun AppearanceDropdownMenu(
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
-        AppearanceMenuSurface(shape = shape, scrollState = scrollState, maxHeight = maxHeight, content = content)
+        androidx.compose.runtime.CompositionLocalProvider(LocalOverlaySceneSource provides parentScene) {
+            AppearanceMenuSurface(shape = shape, scrollState = scrollState, maxHeight = maxHeight, content = content)
+        }
     }
 }
 

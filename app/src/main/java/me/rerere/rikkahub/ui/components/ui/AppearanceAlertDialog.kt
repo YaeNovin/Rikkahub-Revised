@@ -33,6 +33,7 @@ fun AppearanceAlertDialog(
     shape: Shape = AlertDialogDefaults.shape,
     properties: DialogProperties = DialogProperties(),
 ) {
+    val parentScene = rememberOverlaySceneSource()
     // Capture the parent window, not the size of the wrapping dialog itself.
     val bounds = Modifier.windowBoundedHeight(verticalMargin = 48.dp)
     BasicAlertDialog(
@@ -40,6 +41,7 @@ fun AppearanceAlertDialog(
         modifier = modifier,
         properties = properties,
     ) {
+        CompositionLocalProvider(LocalOverlaySceneSource provides parentScene) {
         IsolatedOverlaySurface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -97,6 +99,7 @@ fun AppearanceAlertDialog(
                     confirmButton()
                 }
             }
+        }
         }
     }
 }

@@ -9,6 +9,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -74,7 +76,7 @@ internal fun buildAcademicProseMarkupPage(
         <!doctype html><html><head><meta charset="utf-8">
         <meta name="rikkahub-preview" content="academic-prose-v1">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $assets/; style-src 'unsafe-inline' $assets/; font-src $assets/; img-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $assets/; style-src 'unsafe-inline' $assets/; font-src $assets/; img-src data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
         <link rel="stylesheet" href="$assets/katex.min.css"><link rel="stylesheet" href="$assets/academic-prose.css"><link rel="stylesheet" href="$assets/symbols-v1.css"><link rel="stylesheet" href="$assets/local-fonts-v1.css">
         <style>:root{--fg:${foreground.toCssHex()};--bg:${colors.surface.toCssHex()};--accent:${colors.primary.toCssHex()};--quote:${quoteColor.toCssHex()};--panel:${colors.surfaceContainerHigh.toCssHex()};font-size:${size}px;font-weight:${fontWeight.coerceIn(100, 900)}}
         #academic{white-space:${if (preserveLines) "pre-wrap" else "normal"};font-family:${chatFont.toProseCssFont()};--rikka-prose-font:${chatFont.toProseCssFont()}}</style>
@@ -82,7 +84,8 @@ internal fun buildAcademicProseMarkupPage(
         <script src="$assets/katex.min.js"></script><script src="$assets/mhchem.min.js"></script>
         <script src="$assets/symbols-data-v1.js"></script><script src="$assets/symbols-v1.js"></script>
         <script src="$assets/local-font-catalog-v1.js"></script><script src="$assets/local-font-metrics-v1.js"></script>
-        <script src="$assets/linguistics-v1.js"></script><script src="$assets/academic-prose.js"></script></body></html>
+        <script src="$assets/linguistics-v1.js"></script><script src="$assets/academic-prose.js"></script>
+        <script src="$assets/quote-glyphs-v1.js"></script></body></html>
     """.trimIndent()
 }
 
@@ -125,6 +128,8 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
     val display by rememberUpdatedState(LocalSettings.current.displaySetting)
     val colors = MaterialTheme.colorScheme
     var bounds by remember { mutableStateOf(Rect.Zero) }
+    val screenOrigin = remember { mutableStateOf(Offset.Unspecified) }
+    val screenScale = remember { mutableStateOf(Offset(1f, 1f)) }
     var selectedNote by remember(html) { mutableStateOf<Pair<AcademicNotePreview, Rect>?>(null) }
     // Remember measured height across theme reloads and streaming updates.
     var height by remember { mutableStateOf(48.dp) }
@@ -146,6 +151,7 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
         domStorageEnabled = false; builtInZoomControls = false; displayZoomControls = false
         textZoom = 100; useWideViewPort = true; loadWithOverviewMode = false
     })
+    WebQuoteColoring(state.webView, state.isLoading, screenOrigin, screenScale)
     LaunchedEffect(state.webView, state.isLoading, html, density) {
         val view = state.webView ?: return@LaunchedEffect
         if (state.isLoading || exporting) return@LaunchedEffect
@@ -163,7 +169,11 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
             kotlinx.coroutines.delay(100)
         }
     }
-    WebView(state, modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInWindow() }.testTag("academic-prose"), deferUntilVisible = !exporting,
+    WebView(state, modifier.fillMaxWidth().onGloballyPositioned {
+        bounds = it.boundsInWindow(); screenOrigin.value = it.positionOnScreen()
+        screenScale.value = me.rerere.rikkahub.ui.components.ui.glassScreenScale(screenOrigin.value,
+            it.localToScreen(Offset(it.size.width.toFloat(), 0f)), it.localToScreen(Offset(0f, it.size.height.toFloat())), it.size)
+    }.testTag("academic-prose"), deferUntilVisible = !exporting,
         preferParentVerticalScroll = true, transparentBackground = true, nativeZoomEnabled = false,
         previewHeight = height, onNavigate = { url ->
             if (url.startsWith("rikka-citation:")) onClickCitation(url.removePrefix("rikka-citation:"))

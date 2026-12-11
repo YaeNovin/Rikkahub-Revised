@@ -110,6 +110,7 @@ import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.material3.Material3
 import dev.chrisbanes.haze.hazeSource
+import me.rerere.rikkahub.ui.components.ui.glassBackdropSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -418,6 +419,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         current = visibleDrawerState.currentValue, target = visibleDrawerState.targetValue,
     )
     val glassBackdrop = me.rerere.rikkahub.ui.components.ui.rememberGlassBackdrop()
+    val drawerBackdrop = me.rerere.rikkahub.ui.components.ui.rememberGlassBackdrop()
     val chatReadability = rememberBackgroundReadability(
         background = resolvedChatBackground.background,
         backgroundOpacity = resolvedChatBackground.opacity,
@@ -454,6 +456,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         foreground = appearanceForeground,
         readability = chatReadability,
     )
+    val spatialQuotePalette = me.rerere.rikkahub.ui.theme.rememberSpatialQuotePalette(assistantBackgroundSpec, glassBackdrop)
 
     CompositionLocalProvider(
         LocalUriHandler provides chatUriHandler,
@@ -470,6 +473,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         me.rerere.rikkahub.ui.components.ui.LocalGlobalBackgroundHazeState provides navigationHazeState,
         me.rerere.rikkahub.ui.components.ui.LocalGlassBusy provides (me.rerere.rikkahub.ui.components.ui.LocalGlassBusy.current || glassBackdrop.interacting || chatSceneBusy),
         LocalAppearanceBackground provides assistantBackgroundSpec,
+        me.rerere.rikkahub.ui.theme.LocalSpatialQuotePalette provides spatialQuotePalette,
         me.rerere.rikkahub.ui.components.message.LocalAskUserDraftWriter provides { toolId, input, answers, displayed ->
             vm.saveAskUserDraft(conversation.id, toolId, input, answers, displayed)
         },
@@ -547,6 +551,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                 scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.56f),
                 drawerContent = {
                     ChatDrawerContent(
+                        backdrop = drawerBackdrop,
                         navController = navController,
                         current = conversation,
                         vm = vm,
@@ -572,9 +577,9 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
             ) {
                 val drawerOccludesContent = visibleDrawerState.currentValue != DrawerValue.Closed ||
                     visibleDrawerState.targetValue != DrawerValue.Closed
-                Box(Modifier.fillMaxSize().drawWithContent {
-                    if (!drawerOccludesContent) drawContent()
-                }) {
+                // Record only the underlying page. Capturing the drawer's parent
+                // would feed its own material back into its source on every draw.
+                Box(Modifier.fillMaxSize().glassBackdropSource(drawerBackdrop.takeIf { drawerOccludesContent })) {
                     ChatPageContent(
                     inputState = inputState,
                     loadingJob = loadingJob,

@@ -33,8 +33,8 @@ internal fun AppearanceBackgroundSpec?.hasMicaBackground(): Boolean = this != nu
 internal fun micaSurfaceOpacity(opacity: Float, hasBackground: Boolean): Float =
     if (hasBackground) finiteAppearanceValue(opacity, 0f, 1f, .68f) else 1f
 
-/** Mica supplies a tint, not a replacement wallpaper. Independent windows replay
- * the selected background; inline controls share it without drawing another image. */
+/** Page Mica supplies a tint over the shared wallpaper. Independent overlays use
+ * OverlayMaterialSurface, which samples their immediate parent scene instead. */
 @Composable
 internal fun MicaMaterialSurface(
     modifier: Modifier = Modifier,

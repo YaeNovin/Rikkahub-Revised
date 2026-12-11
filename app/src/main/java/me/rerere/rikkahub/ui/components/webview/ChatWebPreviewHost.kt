@@ -34,8 +34,10 @@ internal fun ChatWebPreviewHost(contentId: String?, url: String? = null, onDismi
             if (url == null) controller?.hide(WindowInsetsCompat.Type.systemBars())
             onDispose { if (url == null) controller?.show(WindowInsetsCompat.Type.systemBars()) }
         }
+        me.rerere.rikkahub.ui.components.ui.OverlaySceneScope {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             WebViewPage(url = url.orEmpty(), contentId = contentId.orEmpty(), onClose = onDismiss)
+        }
         }
     }
 }

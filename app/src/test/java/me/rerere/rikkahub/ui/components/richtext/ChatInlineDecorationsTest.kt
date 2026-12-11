@@ -25,6 +25,20 @@ class ChatInlineDecorationsTest {
     private fun analyze(text: String, options: ChatInlineOptions = enabled) = analyzeChatInline(AnnotatedString(text), options)
     private fun quoteTexts(text: AnnotatedString) = analyzeChatInline(text, enabled).quotes.map { text.text.substring(it.start, it.end) }
 
+    @Test fun `spatial brush affects only quote runs on transparent prose and preserves explicit surfaces`() {
+        val source = buildAnnotatedString {
+            append("正文 “dynamic” ")
+            withStyle(SpanStyle(background = Color.White)) { append("“static”") }
+        }
+        val plan = analyzeChatInline(source, enabled)
+        val brush = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color.Red, Color.Blue))
+        val styled = source.withChatQuoteHighlights(plan.quotes, listOf(Color.Black), Color.Cyan, null, brush)
+        assertEquals(source.text, styled.text)
+        assertSame(brush, styled.spanStyles.last { it.start == plan.quotes[0].start }.item.brush)
+        assertNull(styled.spanStyles.last { it.start == plan.quotes[1].start }.item.brush)
+        assertFalse(styled.spanStyles.any { it.start == 0 && it.item.brush != null })
+    }
+
     @Test fun `only six digit RGB literals with valid boundaries are decorated`() {
         val text = "颜色#A1b2C3，#000000 #FFFFFF (#aabbcc); #FFF #11223344 #1234567 #12GG56 #AABBCCx x#AABBCC ##AABBCC"
         val plan = analyze(text)

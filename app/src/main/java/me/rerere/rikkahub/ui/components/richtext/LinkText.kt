@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.isSpecified
 import me.rerere.rikkahub.ui.theme.chatQuoteSeed
 import me.rerere.rikkahub.ui.theme.currentTextPaletteSeed
 import me.rerere.rikkahub.ui.theme.withEmojiStyle
+import me.rerere.rikkahub.ui.components.ui.LocalExportContext
 
 internal fun AnnotatedString.linkTargetAt(offset: Int): LinkTarget? {
     if (offset !in text.indices) return null
@@ -98,14 +99,15 @@ fun LinkText(
     }
     val options = if (LocalChatProseDecorationsEnabled.current) LocalChatInlineOptions.current else ChatInlineOptions()
     val plan = remember(text, options) { analyzeChatInline(text, options) }
+    val quoteStyle = me.rerere.rikkahub.ui.theme.rememberPositionedQuoteStyle(plan.quotes.isNotEmpty() && !LocalExportContext.current)
     val styled = if (plan.quotes.isEmpty()) readableText else {
         val paletteSeed = currentTextPaletteSeed()
         val themeAccent = MaterialTheme.colorScheme.primary
         val quoteSeed = remember(paletteSeed, surface.foreground, themeAccent) {
             chatQuoteSeed(paletteSeed, surface.foreground, themeAccent)
         }
-        remember(readableText, plan.quotes, surface.backgrounds, quoteSeed, fontWeight, style.fontWeight) {
-            readableText.withChatQuoteHighlights(plan.quotes, surface.backgrounds, quoteSeed, fontWeight ?: style.fontWeight)
+        remember(readableText, plan.quotes, surface.backgrounds, quoteSeed, fontWeight, style.fontWeight, quoteStyle.brush) {
+            readableText.withChatQuoteHighlights(plan.quotes, surface.backgrounds, quoteSeed, fontWeight ?: style.fontWeight, quoteStyle.brush)
         }
     }
     val inlineStyle = style.copy(color = surface.foreground, fontWeight = fontWeight ?: style.fontWeight)
@@ -152,9 +154,9 @@ fun LinkText(
     CompositionLocalProvider(LocalViewConfiguration provides if (interceptLinks) linkConfiguration else viewConfiguration) {
         val measuredStyle = if (ink.lineHeight.isSpecified &&
             (!emojiStyle.lineHeight.isSpecified || ink.lineHeight > emojiStyle.lineHeight)) emojiStyle.copy(lineHeight = ink.lineHeight) else emojiStyle
-        Text(decorated.text, modifier.then(fontPadding).then(gesture), color = surface.foreground, fontWeight = fontWeight,
+        Text(decorated.text, modifier.then(fontPadding).then(gesture).then(quoteStyle.modifier), color = surface.foreground, fontWeight = fontWeight,
             style = measuredStyle.withInlineContentMetrics(inlineContent.isNotEmpty()),
             softWrap = softWrap, overflow = overflow, maxLines = maxLines, inlineContent = decorated.inlineContent,
-            onTextLayout = { layout = it })
+            onTextLayout = { layout = it; quoteStyle.onTextLayout(it) })
     }
 }

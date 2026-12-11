@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.resolveChatBackground
@@ -26,6 +27,8 @@ fun AssistantBackground(
     interactionInProgress: Boolean = false,
 ) {
     val background = setting.resolveChatBackground()
+    val latestBackground = rememberUpdatedState(background)
+    val backdrop = LocalGlassBackdrop.current
     if (setting.advancedAppearanceSetting.pageSurfaceStyle == me.rerere.rikkahub.data.datastore.BackgroundSurfaceStyle.MICA &&
         (!(background.opacity > 0f) || (background.background.isNullOrBlank() && !background.useGradientBackground))) {
         me.rerere.rikkahub.ui.components.ui.MicaBackdrop(modifier.fillMaxSize())
@@ -87,6 +90,12 @@ fun AssistantBackground(
                 overlayTopAlpha = 0.32f,
                 overlayBottomAlpha = 0.52f,
                 modifier = Modifier.fillMaxSize(),
+                onImageLoaded = { loaded ->
+                    if (loaded && target == latestBackground.value) {
+                        backdrop?.imageSource = target.background
+                        backdrop?.let { it.imageGeneration++ }
+                    }
+                },
             )
         }
     }

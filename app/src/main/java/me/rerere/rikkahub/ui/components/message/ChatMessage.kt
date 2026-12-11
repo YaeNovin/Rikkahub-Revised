@@ -651,6 +651,7 @@ internal fun MessagePartsBlock(
                             androidx.compose.material3.LocalContentColor provides bubbleText,
                             androidx.compose.material3.LocalTextStyle provides bubbleTextStyle,
                             me.rerere.rikkahub.ui.components.richtext.LocalTextSurfaceBackgrounds provides textBackgrounds,
+                            me.rerere.rikkahub.ui.theme.LocalQuoteSurfaceTint provides paintedContainer,
                             me.rerere.rikkahub.ui.components.richtext.LocalCitationLinkAction provides handleLongClickCitation,
                             me.rerere.rikkahub.ui.components.richtext.LocalGitHubCardsEnabled provides
                                 (role == MessageRole.ASSISTANT),

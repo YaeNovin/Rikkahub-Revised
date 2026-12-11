@@ -62,6 +62,7 @@ fun ImagePreviewDialog(
             usePlatformDefaultWidth = false
         )
     ) {
+        OverlaySceneScope {
         Box(modifier = Modifier.fillMaxSize().then(if (badgePreview) Modifier.background(Color(0xFF202124)) else Modifier)) {
             ImagePager(
                 modifier = Modifier.fillMaxSize(),
@@ -132,6 +133,7 @@ fun ImagePreviewDialog(
                     topEndAction()
                 }
             }
+        }
         }
     }
 }

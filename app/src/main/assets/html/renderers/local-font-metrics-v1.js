@@ -40,7 +40,7 @@
   }return letter&&window.rikkaFontGlyphsCovered(id,text);
  };
  window.rikkaApplyLocalFontPolicy=root=>{
-  const plain=node=>node.nodeType===Node.TEXT_NODE||node instanceof Element&&node.tagName==='SPAN'&&node.className==='quote-accent'&&[...node.childNodes].every(plain);
+  const plain=node=>node.nodeType===Node.TEXT_NODE||node instanceof Element&&node.tagName==='SPAN'&&['quote-accent','rikka-quote-glyph'].includes(node.className)&&[...node.childNodes].every(plain);
   const invalid=[...root.querySelectorAll('[data-font]')].filter(n=>n.parentElement?.closest('[data-font]')||![...n.childNodes].every(plain)||!window.rikkaFontContentAllowed(n.dataset.font,n.textContent,n.closest('[lang]')?.getAttribute('lang')));
   const clear=n=>{for(const name of [...n.classList])if(name.startsWith('rikka-local-font-'))n.classList.remove(name);};
   for(const n of invalid){clear(n);n.removeAttribute('data-font');}

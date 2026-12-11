@@ -92,8 +92,15 @@ fun IsolatedAppearanceSurface(
     shape: Shape = MaterialTheme.shapes.extraSmall,
     backgroundRendering: IsolatedBackgroundRendering = IsolatedBackgroundRendering.SHARED_PAGE,
     effectsEnabled: Boolean = true,
+    overlayScene: GlassBackdrop? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (backgroundRendering == IsolatedBackgroundRendering.INDEPENDENT && style != BackgroundSurfaceStyle.OPAQUE) {
+        CompositionLocalProvider(LocalInlineOverlayScene provides overlayScene) {
+            OverlayMaterialSurface(style, surfaceOpacity, blurRadius, effectsEnabled, modifier, shape, content)
+        }
+        return
+    }
     if (style == BackgroundSurfaceStyle.MICA) {
         MicaMaterialSurface(modifier, shape, foundation = true, opacity = surfaceOpacity,
             backgroundRendering = backgroundRendering, content = content)
@@ -102,7 +109,7 @@ fun IsolatedAppearanceSurface(
     if (style == BackgroundSurfaceStyle.ACRYLIC) {
         AcrylicSurface(opacity = surfaceOpacity, blurRadius = blurRadius,
             effectsEnabled = effectsEnabled,
-            modifier = modifier, shape = shape, snapshotOverlay = true, content = content)
+            modifier = modifier, shape = shape, scene = LocalGlobalBackgroundHazeState.current, content = content)
         return
     }
     val backgroundSpec = LocalAppearanceBackground.current
@@ -275,6 +282,7 @@ fun IsolatedAppearanceSurface(
                 foreground = contentColor,
             ) {
                 CompositionLocalProvider(
+                    LocalOverlaySceneSource provides rememberOverlaySceneSource(),
                     androidx.compose.material3.LocalContentColor provides contentColor,
                     LocalInsideGlassSurface provides true,
                     me.rerere.rikkahub.ui.context.LocalGlobalBackgroundActive provides (canRenderBackground),

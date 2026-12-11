@@ -110,6 +110,7 @@ fun ChatDrawerContent(
     vm: ChatVM,
     settings: Settings,
     current: Conversation,
+    backdrop: me.rerere.rikkahub.ui.components.ui.GlassBackdrop? = null,
     onSelectConversation: (Conversation) -> Unit = {
         navigateToChatPage(navController, it.id)
     },
@@ -195,8 +196,10 @@ fun ChatDrawerContent(
             },
             modifier = Modifier.fillMaxSize(),
             shape = RectangleShape,
-            backgroundRendering = me.rerere.rikkahub.ui.components.ui.IsolatedBackgroundRendering.INDEPENDENT,
+            backgroundRendering = if (backdrop != null) me.rerere.rikkahub.ui.components.ui.IsolatedBackgroundRendering.INDEPENDENT
+                else me.rerere.rikkahub.ui.components.ui.IsolatedBackgroundRendering.SHARED_PAGE,
             effectsEnabled = appearance.enableNavigationPerformanceEffects,
+            overlayScene = backdrop,
         ) {
             Column(
                 modifier = Modifier
