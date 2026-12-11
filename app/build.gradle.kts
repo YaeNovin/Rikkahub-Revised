@@ -12,7 +12,7 @@ import groovy.json.JsonSlurper
 // Test builds remain identifiable across installs without changing the release version.
 val buildTimestamp = ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))
     .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
-val releaseVersionName = "3.1.0"
+val releaseVersionName = "3.1.1"
 val testVersionName = "$releaseVersionName-dev-$buildTimestamp"
 // Opt-in isolated target for device rendering benchmarks; never replaces an
 // existing user's debug/QA app or changes the normal release package IDs.
@@ -65,7 +65,7 @@ android {
         applicationId = "me.rerere.rikkahub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 198
+        versionCode = 199
         versionName = releaseVersionName
         buildConfigField("String", "SOURCE_REPOSITORY_URL", sourceRepositoryUrl.asBuildConfigString())
         buildConfigField("String", "SOURCE_LICENSE_URL", sourceLicenseUrl.asBuildConfigString())

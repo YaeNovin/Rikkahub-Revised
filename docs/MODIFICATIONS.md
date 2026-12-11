@@ -6,13 +6,19 @@ This repository is a modified distribution of the upstream
 [RikkaHub project](https://github.com/rikkahub/rikkahub). It is based on the
 upstream `2.4.8` tag at commit
 `8824e0e841f2008b322ca8214a27a978e4b4abaa`. The first revised release line is
-`2.4.8-revised.1`; this source prepares `3.1.0`.
+`2.4.8-revised.1`; this source prepares `3.1.1`.
 Published packages are listed on the repository's
 [release page](https://github.com/YaeNovin/Rikkahub-Revised/releases).
 
 This file describes the modified work as required for an auditable AGPL-3.0
 release. It does not claim authorship of unchanged upstream code. Release checks
 are maintained separately from user-facing release descriptions.
+
+## 2026-12-12 候选版 3.1.1 / Release candidate 3.1.1
+
+版本码 199。修复生成结果与相册图片详情弹窗的背景来源；常规设置统一提供音频预处理、
+引号高亮总开关及纯色/渐变选择。兼容迁移已有音频设置，不改变模型上传能力边界。
+包含下列未正式发布的 3.1.0 候选更改。详见[发行说明](release-notes-3.1.1.md)和[验证记录](release-verification-3.1.1.md)。
 
 ## 2026-12-12 候选版 3.1.0 / Release candidate 3.1.0
 
