@@ -18,6 +18,7 @@ are maintained separately from user-facing release descriptions.
 
 版本码 199。修复生成结果与相册图片详情弹窗的背景来源；常规设置统一提供音频预处理、
 引号高亮总开关及纯色/渐变选择。兼容迁移已有音频设置，不改变模型上传能力边界。
+发布验证另发现并修正取消排队审批后遗漏前序写入清理的竞争，增加可控调度回归。
 包含下列未正式发布的 3.1.0 候选更改。详见[发行说明](release-notes-3.1.1.md)和[验证记录](release-verification-3.1.1.md)。
 
 ## 2026-12-12 候选版 3.1.0 / Release candidate 3.1.0

@@ -7,9 +7,51 @@ import me.rerere.rikkahub.data.model.MessageNode
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.CoroutineContext
 import kotlin.uuid.Uuid
 
 class AcceptedTurnTest {
+    @Test fun `cancelled queued approval cannot hide an unfinished writer from the next approval`() = runBlocking {
+        val dispatcher = QueuedDispatcher()
+        val scope = CoroutineScope(SupervisorJob() + dispatcher)
+        val id = Uuid.random()
+        val session = ConversationSession(id, Conversation.ofId(id), scope, {})
+        val cleanup = CompletableDeferred<Unit>()
+        val events = mutableListOf<String>()
+        try {
+            val first = session.enqueueApproval {
+                try { awaitCancellation() }
+                finally { withContext(NonCancellable) { cleanup.await(); events += "first saved" } }
+            }
+            dispatcher.drain()
+            val queued = session.enqueueApproval { fail("Stopped queued approval must not execute") }
+            session.cancelGeneration()
+            dispatcher.drain()
+            assertTrue(queued.isCompleted)
+            assertFalse(first.isCompleted)
+            val next = session.enqueueApproval { events += "next saved" }
+            dispatcher.drain()
+            assertFalse("A cancelled queue head must not bypass writer cleanup", next.isCompleted)
+            assertTrue(events.isEmpty())
+            cleanup.complete(Unit)
+            dispatcher.drain()
+            assertEquals(listOf("first saved", "next saved"), events)
+            assertTrue(next.isCompleted)
+        } finally {
+            cleanup.complete(Unit)
+            dispatcher.drain()
+            scope.cancel()
+            dispatcher.drain()
+        }
+    }
+
+    private class QueuedDispatcher : CoroutineDispatcher() {
+        private val tasks = ConcurrentLinkedQueue<Runnable>()
+        override fun dispatch(context: CoroutineContext, block: Runnable) { tasks.add(block) }
+        fun drain() { while (true) (tasks.poll() ?: return).run() }
+    }
+
     @Test fun `consecutive approvals wait for suspended persistence and never cancel an earlier decision`() = runBlocking {
         scenario { session ->
             val started = CompletableDeferred<Unit>()
@@ -35,6 +77,7 @@ class AcceptedTurnTest {
             val started = CompletableDeferred<Unit>()
             val cleanup = CompletableDeferred<Unit>()
             val saved = CompletableDeferred<Unit>()
+            val committed = CompletableDeferred<Unit>()
             val first = session.enqueueApproval {
                 try { started.complete(Unit); awaitCancellation() }
                 finally { withContext(NonCancellable) { cleanup.await(); saved.complete(Unit) } }
@@ -45,9 +88,13 @@ class AcceptedTurnTest {
             assertNull(session.generationJob.value)
             assertTrue(first.isCancelled)
             assertTrue(second.isCancelled)
-            assertFalse(second.isCompleted)
-            val next = session.launchAcceptedTurn({ assertTrue(saved.isCompleted) }, {}, { throw AssertionError(it) })
+            assertFalse(saved.isCompleted)
+            val next = session.launchAcceptedTurn({
+                check(saved.isCompleted) { "The next commit overtook writer cleanup" }
+                committed.complete(Unit)
+            }, {}, { committed.completeExceptionally(it) })
             cleanup.complete(Unit)
+            committed.await()
             next.join()
             assertTrue(first.isCompleted)
             assertTrue(second.isCompleted)

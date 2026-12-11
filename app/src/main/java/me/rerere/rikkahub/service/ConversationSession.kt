@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import me.rerere.rikkahub.data.model.Conversation
@@ -150,10 +151,12 @@ class ConversationSession(
 
     /** Approval decisions are serialized; a later click must not cancel a suspended save. */
     @Synchronized internal fun enqueueApproval(block: suspend () -> Unit): Job {
-        val previous = currentJob
+        // A cancelled queue head can complete before its predecessor finishes
+        // cleanup. Keep every unfinished writer in the ordering barrier.
+        val previous = activeJobs.toList()
         val job = scope.launch(start = CoroutineStart.LAZY) {
             // Cancellation must still wait for the previous writer's cleanup before a new turn.
-            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { previous?.join() }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { previous.joinAll() }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             block()
         }
@@ -168,13 +171,13 @@ class ConversationSession(
         generate: suspend () -> Unit,
         onError: (Exception) -> Unit,
     ): Job {
-        val previous = currentJob
+        val previous = activeJobs.toList()
         val previousCommit = acceptedCommit
-        previous?.cancel()
+        previous.forEach { it.cancel() }
         val committed = scope.async(Dispatchers.IO) {
             try {
                 previousCommit?.await()
-                previous?.join()
+                previous.joinAll()
                 commit()
                 true
             } catch (error: Exception) {
