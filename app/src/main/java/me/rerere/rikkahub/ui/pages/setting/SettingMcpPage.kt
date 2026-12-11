@@ -110,6 +110,8 @@ import me.rerere.rikkahub.data.ai.mcp.isBuiltInAnySearch
 import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.FormItem
+import me.rerere.rikkahub.ui.pages.setting.components.SearchAccountNoticeContent
+import me.rerere.search.ANYSEARCH_ACCOUNT_NOTICE
 import me.rerere.rikkahub.ui.components.ui.Switch
 import me.rerere.rikkahub.ui.components.ui.SwitchSize
 import me.rerere.rikkahub.ui.components.ui.Tag
@@ -748,6 +750,7 @@ private fun McpCommonOptionsConfigure(
                     }
                 },
             )
+            SearchAccountNoticeContent(ANYSEARCH_ACCOUNT_NOTICE)
             HorizontalDivider()
         }
 

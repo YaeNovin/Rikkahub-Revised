@@ -263,6 +263,8 @@ val dataSourceModule = module {
         ProviderManager(client = get(), context = get())
     }
 
+    single { me.rerere.search.SearchAccountService(client = get()) }
+
     single { ChatImageGenerationService(providerManager = get(), filesManager = get(), generationKeepAlive = get()) }
     single { get<AppDatabase>().chatImageToolTaskDao() }
     single { me.rerere.rikkahub.data.ai.ChatImageToolCoordinator(get(), get(), get(), get(), get(), get<me.rerere.rikkahub.AppScope>()) }

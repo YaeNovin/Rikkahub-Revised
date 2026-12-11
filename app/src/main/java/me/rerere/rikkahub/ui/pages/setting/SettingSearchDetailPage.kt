@@ -53,6 +53,7 @@ import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.richtext.HighlightCodeVisualTransformation
 import me.rerere.rikkahub.ui.components.ui.FormItem
+import me.rerere.rikkahub.ui.pages.setting.components.SearchAccountSection
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
@@ -153,6 +154,10 @@ fun SettingSearchDetailPage(
                         }
                     }
                 }
+            }
+
+            item("account") {
+                SearchAccountSection(options)
             }
 
             item("test") {
