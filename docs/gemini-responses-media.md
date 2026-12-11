@@ -1,5 +1,7 @@
 # Gemini 音视频附件：Responses 第一阶段
 
+当前状态（2026-12-11）：Sub2API 的 Chat Completions / Responses 音频已使用独立文件输入适配，详见 [Sub2API Gemini 音频](sub2api-gemini-audio.md)。本页保留此前 OpenRouter Responses 扩展的格式与边界说明。
+
 本轮针对 Android 聊天中的 Gemini 模型，为 OpenAI Responses 兼容端点接入原始音频、视频附件。Google 原生协议和 Interactions API 沿用现有路径，Chat Completions 的媒体格式不在本轮变更范围。
 
 ## 官方能力与协议边界
@@ -28,13 +30,9 @@ Google 的 OpenAI 兼容文档当前主要介绍 Chat Completions，其中音频
 
 ## 使用入口
 
-供应商配置 → OpenAI → 启用 Responses API → **Gemini 音视频输入（Responses）**：
+旧的 **Gemini 音视频输入（Responses）** 选择项已从供应商界面移除。Sub2API 现在按网关和模型识别开放音频，提供默认关闭的本地音频预处理开关；不开放该链路的视频。
 
-- **自动**：对 `openrouter.ai` 的 Gemini 聊天模型开放附件入口。
-- **关闭**：隐藏该供应商的 Gemini Responses 音视频入口，并在发送已有附件时明确报错。
-- **兼容扩展**：仅在中转端文档确认支持上述 `input_audio`、`input_video` 格式时启用。
-
-该配置随供应商保存、备份和恢复。模型的独立供应商覆盖配置同样生效。能力识别沿用模型名称优先、ID 回退的机制；非 Gemini、图像生成、嵌入、TTS、Live 等专用模型不会因此获得 Responses 音视频能力。Google、OpenAI 等不提供该 Gemini 端点的官方地址不受兼容开关影响。
+OpenRouter 已有的 Gemini Responses 音视频行为保持，旧备份中的 `responsesMediaMode` 继续兼容解码。未确认的其他网关不会通过新界面获得通用“兼容扩展”开关。模型独立供应商覆盖仍生效；非 Gemini、图像生成、嵌入、TTS、Live 等专用型号不因本次改动获得媒体能力。
 
 ## 基础处理与限制
 

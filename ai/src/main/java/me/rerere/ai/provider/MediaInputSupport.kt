@@ -15,11 +15,14 @@ data class MediaInputSupport(
     val responsesExtensions: Boolean = false,
     val maxInlineBytes: Long? = null,
     val audioFormats: Set<String>? = null,
+    val sub2ApiAudio: Boolean = false,
 )
 
 // Reserve room for base64 expansion, text, images and JSON inside a 20 MiB request.
 const val RESPONSES_MEDIA_MAX_INLINE_BYTES = 14L * 1024 * 1024
 const val RESPONSES_MEDIA_MAX_REQUEST_BYTES = 20L * 1024 * 1024
+
+internal fun Model.isGeminiFamilyForMedia(): Boolean = type == ModelType.CHAT && isGeminiModel()
 
 fun ProviderSetting.OpenAI.canUseGeminiResponsesMedia(): Boolean {
     if (!useResponseApi) return false
@@ -36,7 +39,7 @@ fun ProviderSetting.OpenAI.canUseGeminiResponsesMedia(): Boolean {
 }
 
 /** Shared by the attachment picker and wire encoder, including model-level provider overrides. */
-fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?): MediaInputSupport {
+fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?, resolvedGateway: GatewayType? = null): MediaInputSupport {
     if (model == null || model.type != ModelType.CHAT) return MediaInputSupport()
     val effectiveProvider = model.providerOverwrite ?: provider
     if (effectiveProvider is ProviderSetting.Google) {
@@ -46,6 +49,17 @@ fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?): MediaIn
     val modelId = model.parameterModelId().lowercase()
     val specialPurpose = Regex("(?:^|[-_/ .])(embedding|tts|live|image|robotics)(?:[-_/ .]|$)")
         .containsMatchIn(modelId)
+    if (effectiveProvider is ProviderSetting.OpenAI && model.isGeminiModel() && !specialPurpose &&
+        !modelId.substringAfterLast('/').startsWith("gemini-1.0") &&
+        modelId.substringAfterLast('/') !in setOf("gemini-pro", "gemini-pro-vision") &&
+        (resolvedGateway ?: effectiveProvider.gatewayType) == GatewayType.SUB2API &&
+        officialChatVendor(effectiveProvider.baseUrl) == OfficialChatVendor.OTHER &&
+        effectiveProvider.baseUrl.toHttpUrlOrNull()?.let { it.host.endsWith(".googleapis.com") || isAlibabaModelStudioHost(it.host) } == false
+    ) return MediaInputSupport(
+        audio = true, sub2ApiAudio = true,
+        maxInlineBytes = RESPONSES_MEDIA_MAX_INLINE_BYTES,
+        audioFormats = setOf("wav", "mp3", "aiff", "aac", "ogg", "flac", "m4a", "opus", "webm"),
+    )
     if (effectiveProvider is ProviderSetting.OpenAI && model.isGeminiModel() && !specialPurpose &&
         effectiveProvider.canUseGeminiResponsesMedia()
     ) return MediaInputSupport(

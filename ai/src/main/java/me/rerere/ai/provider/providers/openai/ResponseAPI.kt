@@ -280,7 +280,8 @@ class ResponseAPI(
             "百炼 Responses API 暂不支持视频或音频输入，请切换为 Chat Completions。"
         }
         val mediaParts = prepareResponsesMedia(
-            messages, resolveMediaInputSupport(params.model, providerSetting), checkCancelled,
+            messages, resolveMediaInputSupport(params.model, providerSetting,
+                providerSetting.gatewayType.takeUnless { it == me.rerere.ai.provider.GatewayType.AUTO }), checkCancelled,
         )
         val modelSupport = resolveOpenAIModelParameterSupport(parameterModelId)
         val parameterFamily = params.model.inferParameterFamily() ?: ModelParameterFamily.OPENAI
@@ -699,7 +700,7 @@ class ResponseAPI(
 
                             is UIMessagePart.Audio, is UIMessagePart.Video -> {
                                 add(requireNotNull(mediaParts[part]) {
-                                    "音视频附件未通过当前 Responses 端点校验，请检查供应商的 Gemini 音视频设置。"
+                                    "音视频附件未通过当前 Responses 端点校验，请检查所选模型与供应商支持的附件格式。"
                                 })
                             }
 

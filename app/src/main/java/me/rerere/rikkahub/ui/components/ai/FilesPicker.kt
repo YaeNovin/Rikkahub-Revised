@@ -121,7 +121,10 @@ internal fun FilesPicker(
     val settings = LocalSettings.current
     val model = settings.findModelById(assistant.chatModelId ?: settings.chatModelId)
     val provider = model?.findProvider(providers = settings.providers)
-    val mediaSupport = resolveMediaInputSupport(model, provider)
+    val providerManager = koinInject<me.rerere.ai.provider.ProviderManager>()
+    val mediaSupport by produceState(initialValue = resolveMediaInputSupport(model, provider), key1 = model, key2 = provider) {
+        value = providerManager.mediaInputSupport(model, provider)
+    }
     val navController = LocalNavController.current
     val workspaceRepository: WorkspaceRepository = koinInject()
     val workspaces by workspaceRepository.listFlow().collectAsState(initial = emptyList())

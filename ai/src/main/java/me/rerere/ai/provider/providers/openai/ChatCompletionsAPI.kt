@@ -2,6 +2,8 @@ package me.rerere.ai.provider.providers.openai
 
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.onFailure
@@ -53,6 +55,10 @@ import me.rerere.ai.provider.TextGenerationParams
 import me.rerere.ai.provider.inferParameterFamily
 import me.rerere.ai.provider.normalizeCompactVendorModelId
 import me.rerere.ai.provider.parameterModelId
+import me.rerere.ai.provider.resolveMediaInputSupport
+import me.rerere.ai.provider.GatewayType
+import me.rerere.ai.provider.RESPONSES_MEDIA_MAX_REQUEST_BYTES
+import me.rerere.ai.provider.providers.google.isGeminiModel
 import me.rerere.ai.provider.withMiniMaxOptions
 import me.rerere.ai.provider.providers.google.isGemini4Model
 import me.rerere.ai.provider.providers.google.gemini4DefaultThinking
@@ -171,12 +177,7 @@ class ChatCompletionsAPI(
         messages: List<UIMessage>,
         params: TextGenerationParams,
     ): TextGenerationResult = withContext(Dispatchers.IO) {
-        val requestBody =
-            buildChatCompletionRequest(
-                messages = messages,
-                params = params,
-                providerSetting = providerSetting
-            )
+        val (requestBody, encodedBody) = prepareChatMediaRequest(providerSetting, messages, params, false)
 
         val request = Request.Builder()
             .url(providerSetting.deepSeekCompletionUrl(params))
@@ -191,7 +192,7 @@ class ChatCompletionsAPI(
                 ),
             )
             .headers(params.customHeaders.toHeaders())
-            .post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
+            .post(encodedBody.toRequestBody("application/json".toMediaType()))
             .openAIAuthentication(providerSetting.baseUrl, keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString()))
             .configureReferHeaders(providerSetting.baseUrl)
             .build()
@@ -243,12 +244,7 @@ class ChatCompletionsAPI(
         messages: List<UIMessage>,
         params: TextGenerationParams,
     ): Flow<StreamChunk> = callbackFlow {
-        val requestBody = buildChatCompletionRequest(
-            messages = messages,
-            params = params,
-            providerSetting = providerSetting,
-            stream = true,
-        )
+        val (requestBody, encodedBody) = prepareChatMediaRequest(providerSetting, messages, params, true)
 
         val request = Request.Builder()
             .url(providerSetting.deepSeekCompletionUrl(params))
@@ -263,7 +259,7 @@ class ChatCompletionsAPI(
                 ),
             )
             .headers(params.customHeaders.toHeaders())
-            .post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
+            .post(encodedBody.toRequestBody("application/json".toMediaType()))
             .openAIAuthentication(providerSetting.baseUrl, keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString()))
             .addHeader("Content-Type", "application/json")
             .configureReferHeaders(providerSetting.baseUrl)
@@ -350,6 +346,27 @@ class ChatCompletionsAPI(
         params: TextGenerationParams,
         providerSetting: ProviderSetting.OpenAI,
         stream: Boolean = false,
+    ): JsonObject = buildMediaChatCompletionRequest(messages, params, providerSetting, stream)
+
+    private suspend fun prepareChatMediaRequest(
+        provider: ProviderSetting.OpenAI, messages: List<UIMessage>, params: TextGenerationParams, stream: Boolean,
+    ): Pair<JsonObject, ByteArray> = withContext(Dispatchers.IO) {
+        val context = currentCoroutineContext()
+        val body = buildMediaChatCompletionRequest(messages, params, provider, stream) { context.ensureActive() }
+        context.ensureActive()
+        val bytes = json.encodeToString(body).toByteArray(Charsets.UTF_8)
+        if (params.model.isGeminiModel() && messages.any { it.parts.any { part -> part is UIMessagePart.Audio || part is UIMessagePart.Video } }) {
+            require(bytes.size <= RESPONSES_MEDIA_MAX_REQUEST_BYTES) {
+                "包含音频的 Chat Completions 请求超过 20 MiB（包括 Base64、文字及图片），请减少附件或上下文。"
+            }
+        }
+        context.ensureActive()
+        body to bytes
+    }
+
+    internal fun buildMediaChatCompletionRequest(
+        messages: List<UIMessage>, params: TextGenerationParams, providerSetting: ProviderSetting.OpenAI,
+        stream: Boolean = false, checkCancelled: () -> Unit = {},
     ): JsonObject {
         if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) {
             providerSetting.deepSeekCompletionUrl(params) // Validate the route before replacing the body.
@@ -361,6 +378,18 @@ class ChatCompletionsAPI(
         val modelSupport = resolveOpenAIModelParameterSupport(parameterModelId)
         val parameterFamily = params.model.inferParameterFamily() ?: ModelParameterFamily.OPENAI
         val grokSupport = resolveGrokModelParameterSupport(parameterModelId)
+        val media = if (params.model.isGeminiModel()) prepareResponsesMedia(messages,
+            resolveMediaInputSupport(params.model, providerSetting, providerSetting.gatewayType.takeUnless { it == GatewayType.AUTO }),
+            checkCancelled).mapValues { (_, part) ->
+                require(part["type"] == JsonPrimitive("input_file")) { "当前 Chat Completions 路径不支持此媒体输入。" }
+                buildJsonObject {
+                    put("type", "file")
+                    put("file", buildJsonObject {
+                        put("filename", part.getValue("filename"))
+                        put("file_data", part.getValue("file_data"))
+                    })
+                }
+            } else emptyMap()
         val useFunctionTools =
             (params.model.supportsFunctionCalling() ||
                 resolveDeepSeekModelParameterSupport(parameterModelId).available) &&
@@ -381,6 +410,7 @@ class ChatCompletionsAPI(
                     qwenVideoInput = (isAlibabaModelStudioHost(host) && isQwen4Max(parameterModelId)) ||
                         officialChatVendor(providerSetting.baseUrl) in setOf(OfficialChatVendor.MIMO, OfficialChatVendor.MINIMAX),
                     mimoAudioInput = officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MIMO,
+                    mediaParts = media,
                 )
             )
 
@@ -760,6 +790,7 @@ class ChatCompletionsAPI(
         deepSeekImageDetail: String? = null,
         qwenVideoInput: Boolean,
         mimoAudioInput: Boolean = false,
+        mediaParts: Map<UIMessagePart, JsonObject> = emptyMap(),
     ) = buildJsonArray {
         val filteredMessages = messages.filter { it.isValidToUpload() }
 
@@ -772,7 +803,7 @@ class ChatCompletionsAPI(
                     supportInputModalities = supportInputModalities,
                 )
             } else {
-                addNonAssistantMessage(message, deepSeekImageDetail, qwenVideoInput, mimoAudioInput)
+                addNonAssistantMessage(message, deepSeekImageDetail, qwenVideoInput, mimoAudioInput, mediaParts)
             }
         }
     }
@@ -957,6 +988,7 @@ class ChatCompletionsAPI(
         deepSeekImageDetail: String?,
         qwenVideoInput: Boolean,
         mimoAudioInput: Boolean,
+        mediaParts: Map<UIMessagePart, JsonObject> = emptyMap(),
     ) {
         add(buildJsonObject {
             put("role", JsonPrimitive(message.role.name.lowercase()))
@@ -999,7 +1031,9 @@ class ChatCompletionsAPI(
                                 })
                             }
 
-                            is UIMessagePart.Audio -> if (mimoAudioInput) {
+                            is UIMessagePart.Audio -> if (mediaParts.containsKey(part)) {
+                                add(mediaParts.getValue(part))
+                            } else if (mimoAudioInput) {
                                 val audio = if (part.url.startsWith("https://") || part.url.startsWith("http://") || part.url.startsWith("data:")) part.url
                                     else part.encodeBase64().getOrThrow().base64
                                 add(buildJsonObject {

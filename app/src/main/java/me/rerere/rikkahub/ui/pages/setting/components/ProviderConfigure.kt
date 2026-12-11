@@ -36,11 +36,11 @@ import me.rerere.ai.provider.ClaudePromptCacheTtl
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.GatewayType
 import me.rerere.ai.provider.ProviderManager
+import me.rerere.rikkahub.ui.components.ui.FormItem
 import me.rerere.ai.provider.balanceCacheIdentity
 import androidx.compose.runtime.LaunchedEffect
 import org.koin.compose.koinInject
 import me.rerere.rikkahub.ui.components.ui.Select
-import me.rerere.ai.provider.ResponsesMediaMode
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.data.datastore.DEFAULT_PROVIDERS
@@ -326,29 +326,10 @@ private fun ProviderConfigureOpenAI(
         )
     }
 
-    if (provider.useResponseApi) {
-        Text(stringResource(R.string.setting_provider_responses_media), style = MaterialTheme.typography.titleSmall)
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            ResponsesMediaMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
-                    selected = provider.responsesMediaMode == mode,
-                    onClick = { onEdit(provider.copy(responsesMediaMode = mode)) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ResponsesMediaMode.entries.size),
-                    label = {
-                        Text(stringResource(when (mode) {
-                            ResponsesMediaMode.AUTO -> R.string.setting_provider_responses_media_auto
-                            ResponsesMediaMode.DISABLED -> R.string.setting_provider_responses_media_disabled
-                            ResponsesMediaMode.GEMINI_EXTENSIONS -> R.string.setting_provider_responses_media_extensions
-                        }))
-                    },
-                )
-            }
-        }
-        Text(
-            stringResource(R.string.setting_provider_responses_media_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    FormItem(label = { Text("Gemini 音频预处理") }, description = {
+        Text("仅对 Sub2API 的 Gemini 音频上传生效。默认保留原文件；开启后，新添加的音频转换为 16 kHz、单声道 PCM WAV，不转写为文字。已添加的附件请重新选择。")
+    }) {
+        Switch(checked = provider.preprocessGeminiAudio, onCheckedChange = { onEdit(provider.copy(preprocessGeminiAudio = it)) })
     }
 
     Row(

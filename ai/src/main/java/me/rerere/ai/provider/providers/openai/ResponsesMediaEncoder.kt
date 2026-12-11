@@ -25,7 +25,12 @@ internal fun prepareResponsesMedia(
         checkCancelled()
         val encoded = source.encode(checkCancelled)
         part to buildJsonObject {
-            if (part is UIMessagePart.Audio) {
+            if (support.sub2ApiAudio) {
+                require(part is UIMessagePart.Audio) { "Sub2API 本阶段只支持音频文件输入。" }
+                put("type", "input_file")
+                put("filename", "audio.${source.format}")
+                put("file_data", "data:${if (source.format == "m4a") "audio/m4a" else source.mime};base64,$encoded")
+            } else if (part is UIMessagePart.Audio) {
                 put("type", "input_audio")
                 put("input_audio", buildJsonObject {
                     put("data", encoded)
@@ -39,7 +44,7 @@ internal fun prepareResponsesMedia(
     }
 }
 
-/** Cheap preflight for imported files; no binary reads or base64 encoding. */
+/** Bounded container-header preflight; no full-file reads or base64 encoding. */
 fun validateResponsesMediaAttachments(parts: List<UIMessagePart>, support: MediaInputSupport) {
     describeResponsesMedia(listOf(UIMessage(role = MessageRole.USER, parts = parts)), support) {}
 }
@@ -57,19 +62,20 @@ private fun describeResponsesMedia(
                 is UIMessagePart.Video -> part.url
                 else -> return@mapNotNull null
             }
-            require(support.responsesExtensions && if (audio) support.audio else support.video) {
-                "当前模型或 Responses 端点未启用音视频输入。请在供应商设置中启用 Gemini 音视频兼容扩展，或切换为 Google 协议。"
+            require((support.responsesExtensions || support.sub2ApiAudio) && if (audio) support.audio else support.video) {
+                "当前模型或端点不支持此音视频附件，请切换到已适配的 Gemini 供应商与协议。"
             }
             require(message.role == MessageRole.USER) { "Responses 音视频附件仅支持用户消息。" }
             checkCancelled()
             val source = ResponsesMediaSource.open(url, audio, part.metadata?.get("mime_type")?.jsonPrimitive?.contentOrNull)
+            if (support.sub2ApiAudio) source.validateAudioContainer(checkCancelled)
             require(!audio || support.audioFormats == null || source.format in support.audioFormats) {
                 "该 Responses 端点支持的音频格式：${support.audioFormats?.joinToString("、") { it.uppercase() }}。请提供匹配的原文件，或切换为 Google 协议；应用不会将文件改名伪装成其他格式。"
             }
             part to source
         }
     }
-    // Validate the complete batch before reading any local file or building base64 strings.
+    // Validate the complete batch before full-file reads or building base64 strings.
     val budget = support.maxInlineBytes ?: RESPONSES_MEDIA_MAX_INLINE_BYTES
     require(sources.sumOf { it.second.size } <= budget) {
         "本次音视频原文件合计超过 14 MiB。请缩短文件，或切换为支持大文件上传的协议；应用不会自动转码或抽帧。"
@@ -84,6 +90,19 @@ private data class ResponsesMediaSource(
     val file: File? = null,
     val data: String? = null,
 ) {
+    fun validateAudioContainer(checkCancelled: () -> Unit) {
+        checkCancelled()
+        val header = file?.inputStream()?.use { input -> ByteArray(32).let { buffer ->
+            val size = input.read(buffer)
+            if (size < 0) byteArrayOf() else buffer.copyOf(size)
+        } } ?: runCatching { Base64.getDecoder().decode(data.orEmpty().take(44)) }.getOrElse {
+            throw IllegalArgumentException("音频 Base64 数据无效，请重新选择文件。")
+        }
+        require(matchesGeminiAudioContainer(header, format)) {
+            "音频格式与文件头不匹配或文件已损坏，请重新选择原文件，或开启音频预处理后重新添加。"
+        }
+    }
+
     fun encode(checkCancelled: () -> Unit): String {
         data?.let { payload ->
             // Bound first, then validate base64. This validates the container bytes only.

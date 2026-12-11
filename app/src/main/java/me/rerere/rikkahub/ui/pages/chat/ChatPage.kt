@@ -1,7 +1,6 @@
 package me.rerere.rikkahub.ui.pages.chat
 
 import me.rerere.ai.provider.parameterModelId
-import me.rerere.ai.provider.resolveMediaInputSupport
 import me.rerere.rikkahub.data.files.importChatMedia
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.ui.hooks.rememberAppResources
@@ -1946,15 +1945,18 @@ private fun ChatFilesPickerSheet(
             }
         }
 
-    var importingMedia by remember { mutableStateOf(false) }
+    val mediaProviderManager = koinInject<me.rerere.ai.provider.ProviderManager>()
+    var mediaImportJob by remember { mutableStateOf<Job?>(null) }
     fun addMedia(uris: List<Uri>, audio: Boolean) {
-        if (uris.isEmpty() || importingMedia) return
-        importingMedia = true
-        scope.launch {
+        if (uris.isEmpty() || inputState.importingMedia) return
+        inputState.importingMedia = true
+        mediaImportJob = scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
             try {
                 val model = setting.findModelById(assistant.chatModelId ?: setting.chatModelId)
-                val support = resolveMediaInputSupport(model, model?.findProvider(setting.providers))
-                val parts = importChatMedia(context, filesManager, uris, audio, support, inputState.messageContent)
+                val provider = model?.providerOverwrite ?: model?.findProvider(setting.providers)
+                val support = mediaProviderManager.mediaInputSupport(model, provider)
+                val preprocess = (provider as? me.rerere.ai.provider.ProviderSetting.OpenAI)?.preprocessGeminiAudio == true
+                val parts = importChatMedia(context, filesManager, uris, audio, support, inputState.messageContent, preprocess)
                 inputState.messageContent = inputState.messageContent + parts
                 dismissAll()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -1962,7 +1964,8 @@ private fun ChatFilesPickerSheet(
             } catch (error: Exception) {
                 toaster.show(error.message ?: context.getString(R.string.chat_input_media_import_failed), type = ToastType.Error)
             } finally {
-                importingMedia = false
+                inputState.importingMedia = false
+                mediaImportJob = null
             }
         }
     }
@@ -2021,6 +2024,14 @@ private fun ChatFilesPickerSheet(
         modifier = Modifier.fillMaxHeight(0.88f),
     ) {
         Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        if (inputState.importingMedia) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("正在导入或预处理附件…", modifier = Modifier.weight(1f))
+                IconButton(onClick = { mediaImportJob?.cancel() }) {
+                    Icon(HugeIcons.Cancel01, contentDescription = "取消附件处理")
+                }
+            }
+        }
         ContextUsageSummary(usage = contextUsage)
         run {
             RecentMemoryMenuButton(

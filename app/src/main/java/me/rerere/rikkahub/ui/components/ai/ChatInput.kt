@@ -156,11 +156,18 @@ fun ChatInput(
 
     val containerShape = MaterialTheme.shapes.largeIncreased
 
+    fun mediaImportPending(): Boolean {
+        if (!state.importingMedia) return false
+        toaster.show("附件正在导入或预处理，请完成后再发送。", type = ToastType.Warning)
+        return true
+    }
+
     fun sendMessage() {
         if (loading) {
             onCancelClick()
             return
         }
+        if (mediaImportPending()) return
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
         when {
@@ -171,6 +178,7 @@ fun ChatInput(
     }
 
     fun sendToChatModel() {
+        if (mediaImportPending()) return
         showSendTargetMenu = false
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
@@ -178,6 +186,7 @@ fun ChatInput(
     }
 
     fun sendToImageModel() {
+        if (mediaImportPending()) return
         showSendTargetMenu = false
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
@@ -394,19 +403,19 @@ fun ChatInput(
                             .testTag("chat_send_button")
                             .clip(CircleShape)
                             .combinedClickable(
-                                enabled = loading || !state.isEmpty(),
+                                enabled = loading || (!state.importingMedia && !state.isEmpty()),
                                 onClick = { sendMessage() },
                                 onLongClick = {},
                             ),
                     ) {
                         val containerColor = when {
                             loading -> MaterialTheme.colorScheme.errorContainer
-                            state.isEmpty() -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                            state.isEmpty() || state.importingMedia -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
                             else -> MaterialTheme.colorScheme.primary
                         }
                         val contentColor = when {
                             loading -> MaterialTheme.colorScheme.onErrorContainer
-                            state.isEmpty() -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            state.isEmpty() || state.importingMedia -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                             else -> MaterialTheme.colorScheme.onPrimary
                         }
                         Surface(
@@ -423,6 +432,8 @@ fun ChatInput(
                                 tint = contentColor,
                                 modifier = Modifier.size(18.dp),
                             )
+                        } else if (state.importingMedia) {
+                            androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                         } else {
                             Icon(
                                 imageVector = HugeIcons.ArrowUp02,

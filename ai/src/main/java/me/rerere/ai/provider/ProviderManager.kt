@@ -64,6 +64,16 @@ class ProviderManager(client: OkHttpClient, context: Context) {
 
     suspend fun getBalance(setting: ProviderSetting): String = balanceQueries.query(setting)
 
+    /** Only queried from the attachment menu/import, never from message rendering. */
+    suspend fun mediaInputSupport(model: Model?, setting: ProviderSetting?): MediaInputSupport {
+        val effective = model?.providerOverwrite ?: setting
+        val initial = resolveMediaInputSupport(model, setting)
+        if (effective !is ProviderSetting.OpenAI || effective.gatewayType != GatewayType.AUTO ||
+            model == null || !model.isGeminiFamilyForMedia() || initial.audio ||
+            !resolveMediaInputSupport(model, setting, GatewayType.SUB2API).audio) return initial
+        return resolveMediaInputSupport(model, setting, gateways.resolve(effective))
+    }
+
     fun imageGenerationConstraints(
         setting: ProviderSetting,
         model: Model,

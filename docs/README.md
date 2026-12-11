@@ -4,7 +4,7 @@
 
 ## 使用与开发
 
-本轮新增参考：[Nano Banana 图片参数](nano-banana-image-models.md)、[非 Google 协议 Gemini 音频准备](gemini-gateway-audio-preparation-20261210.md)。
+本轮新增参考：[Nano Banana 图片参数](nano-banana-image-models.md)、[Sub2API Gemini 音频](sub2api-gemini-audio.md)、[搜索服务余额与额度查询](search-account-query-20261211.md)。
 
 | 领域 | 主要入口 |
 | --- | --- |
@@ -19,7 +19,7 @@
 | 模型与搜索 | [模型覆盖审阅](model-coverage-review-20261205.md)、[42 型号验证矩阵](model-coverage-matrix-20261205.json)、[模型名称识别](model-name-and-dark-text.md)、[模型协议](model-protocol-adaptation-20261118.md)、[官方供应商参数](official-provider-audit-20261118.md)、[自定义搜索](custom-search-service.md)、[Gemini 工具与豆包密钥](gemini-assistant-tools-and-doubao-keys.md)、[Sub2API 会话与余额](sub2api-gateway.md)、[NewAPI / OneAPI](newapi-oneapi-gateway.md)、[余额查询扩展](balance-query-cc-switch.md)、[工具历史恢复](tool-history-recovery.md) |
 | 图片、媒体与语音 | [图片参数](lingke-image26-shared-parameters.md)、[图片接口与决策模型](image-api-decision-model-and-prompt-fixes.md)、[视频配置](video-provider-setup.md)、[Gemini Responses 音视频](gemini-responses-media.md)、[语音服务](speech-services.md)、[MiMo 音色设计现状与方向](mimo-voicedesign-review-20261207.md) |
 | 工具与世界书 | [分类能力查询与娱乐开关](assistant-tool-discovery.md)、[按需工具参数](on-demand-tool-discovery-20261206.md)、[分层查询与后台图片](scoped-discovery-and-background-images-20261206.md)、[交互问答](ask-user-upgrade.md)、[只读终端](chat-terminal-preview.md)、[世界书](worldbook-guide.md)、[兼容范围](worldbook-compatibility-audit.md) |
-| 日志 | [日志设计](logging-reliability.md)、[日志重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md) |
+| 日志 | [日志设计](logging-reliability.md)、[日志重构](logging-refactor-and-response-identity-20261117.md)、[系统日志展示](system-log-presentation-20261117.md)、[余额日志与客户端标识](balance-logs-and-client-identity-20261211.md) |
 | Web 界面 | [连接、独立设置、供应商与图片生成](webui.md)、[剩余同步范围](webui-remaining-sync-audit-2026-10-06.md) |
 
 <details>

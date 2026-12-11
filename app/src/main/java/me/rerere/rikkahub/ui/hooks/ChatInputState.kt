@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import me.rerere.ai.ui.UIMessagePart
+import me.rerere.ai.ui.isEmptyInputMessage
 import kotlin.uuid.Uuid
 import me.rerere.rikkahub.data.model.ChatImageGenerationSettings
 
@@ -15,6 +16,8 @@ class ChatInputState {
     var imageGenerationSettings by mutableStateOf(ChatImageGenerationSettings())
     val textContent = TextFieldState()
     var messageContent by mutableStateOf(listOf<UIMessagePart>())
+    /** Ephemeral import state; never persisted or sent as a model parameter. */
+    var importingMedia by mutableStateOf(false)
     var editingMessage by mutableStateOf<Uuid?>(null)
     private var editingParts: List<UIMessagePart>? = null
     private var editingAttachmentUrls: Set<String> = emptySet()
@@ -94,7 +97,7 @@ class ChatInputState {
     }
 
     fun isEmpty(): Boolean {
-        return textContent.text.isEmpty()
+        return textContent.text.isBlank() && messageContent.isEmptyInputMessage()
     }
 
     fun addImages(uris: List<Uri>) {

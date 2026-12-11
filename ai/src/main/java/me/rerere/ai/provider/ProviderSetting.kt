@@ -94,6 +94,8 @@ sealed class ProviderSetting {
         var useResponseApi: Boolean = false,
         var includeHistoryReasoning: Boolean = true,
         var responsesMediaMode: ResponsesMediaMode = ResponsesMediaMode.AUTO,
+        /** Local import policy only; never sent to a provider or chosen by a model. */
+        var preprocessGeminiAudio: Boolean = false,
     ) : ProviderSetting() {
         override fun addModel(model: Model): ProviderSetting {
             return copy(models = models + model)
