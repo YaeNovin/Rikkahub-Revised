@@ -59,8 +59,7 @@ def main():
                 xml = device('shell','cat','/data/local/tmp/quote-color.xml').decode()
                 (out / (label+'.xml')).write_text(xml,encoding='utf-8')
                 assert ('QUOTE FIELD / READY' in xml) == (label in ['native','compat']), label
-                if label == 'native': assert 'READY / AGSL' in xml, 'Native shader unexpectedly fell back'
-                if label == 'compat': assert 'READY / TEXTURE' in xml, 'Compatibility path not active'
+                if label in ['native','compat']: assert 'READY / CANVAS MASK' in xml
             screenshot(label+'-before')
             device('shell','dumpsys','gfxinfo',PACKAGE,'reset')
             for _ in range(4):

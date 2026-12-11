@@ -12,8 +12,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -52,6 +50,7 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
     private val base: Color, seed: Color, val geometry: GlassBackdrop, private val preferLight: Boolean = true) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val fields = LinkedHashMap<Color, Deferred<QuoteColorField>>()
+    private val gradients = LinkedHashMap<QuoteGradientKey, Deferred<QuoteGradientField>>()
     private val mutex = Mutex()
     private val fallbackHue = hctColorFromArgb(seed.toArgb()).hue
     private val software: Bitmap by lazy {
@@ -70,6 +69,48 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
         QuoteGlyphSampler(bitmap.width, bitmap.height, pixels, base)
     } }
     suspend fun glyphSampler(): QuoteGlyphSampler = glyphStatistics.await()
+    suspend fun gradient(tint: Color, emPx: Float): QuoteGradientField {
+        val sampler = glyphSampler()
+        val key = QuoteGradientKey(tint, quoteGradientRadius(emPx, geometry.size.width, sampler.width))
+        return mutex.withLock {
+            gradients[key]?.let { return@withLock it }
+            if (gradients.size >= 4) {
+                val completed=gradients.entries.firstOrNull { it.value.isCompleted }?.key
+                if (completed != null) gradients.remove(completed)
+                else {
+                    // A large block with many font sizes must not cancel the
+                    // field another visible paragraph is still awaiting.
+                    gradients.entries.filter { it.key.tint == tint }.minByOrNull {
+                        kotlin.math.abs(it.key.radius-key.radius)
+                    }?.let { return@withLock it.value }
+                    gradients.keys.firstOrNull()?.let { oldest -> gradients.remove(oldest)?.cancel() }
+                }
+            }
+            gradients[key] ?: scope.async {
+                val size = quoteFallbackSize(sampler.width, sampler.height)
+                val ratio = minOf(1f,512f/maxOf(size.first,size.second))
+                val width = (size.first*ratio).toInt().coerceAtLeast(1)
+                val height = (size.second*ratio).toInt().coerceAtLeast(1)
+                val pixels = IntArray(width*height)
+                val overlay = QuoteRgb.fromColor(tint)
+                for (y in 0 until height) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    for (x in 0 until width) {
+                        val sample = quoteGradientSample(sampler,(x+.5f)*sampler.width/width,
+                            (y+.5f)*sampler.height/height,key.radius.toFloat())
+                        pixels[y*width+x] = continuousQuoteRgb(sample.mean,
+                            sample.mean.mix(overlay,tint.alpha.toDouble()).luminance(), fallbackHue,lut,preferLight,
+                            sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+                    }
+                }
+                QuoteGradientField(Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888))
+            }.also {
+                gradients[key] = it
+                // Owner tasks survive lazy paragraph disposal. Bound the shared
+                // cache, including queued work, instead of caching per message.
+            }
+        }.await()
+    }
     suspend fun field(tint: Color, needsTexture: Boolean = true): QuoteColorField {
         if (!needsTexture) return QuoteColorField(image.asAndroidBitmap(), lut, tint, base, fallbackHue, null, preferLight)
         // Work belongs to the background, not the first lazy paragraph asking
@@ -147,7 +188,7 @@ internal fun rememberSpatialQuotePalette(spec: AppearanceBackgroundSpec, geometr
 
 /** Offset updates invalidate drawing only. They never rebuild AnnotatedString,
  * reparse Markdown or remeasure the paragraph while the list scrolls. */
-internal data class PositionedQuoteStyle(val brush: GlyphQuoteBrush?, val modifier: Modifier) {
+internal data class PositionedQuoteStyle(val brush: QuoteMaskBrush?, val modifier: Modifier) {
     fun onTextLayout(layout: androidx.compose.ui.text.TextLayoutResult) { brush?.onLayout(layout) }
 }
 
@@ -167,30 +208,37 @@ internal fun rememberQuoteColorField(enabled: Boolean, needsTexture: Boolean = t
 }
 
 @Composable
-internal fun rememberPositionedQuoteStyle(enabled: Boolean): PositionedQuoteStyle {
-    val hardware = LocalView.current.isHardwareAccelerated
+internal fun rememberPositionedQuoteStyle(enabled: Boolean, emPx: Float = 48f): PositionedQuoteStyle {
     val (palette, field) = rememberQuoteColorField(enabled, false) ?: return PositionedQuoteStyle(null, Modifier)
-    val sampler by produceState<QuoteGlyphSampler?>(null, palette) {
-        try { value = palette.glyphSampler() }
+    val gradient by produceState<QuoteGradientField?>(null, palette, field.tint, emPx) {
+        try { value = palette.gradient(field.tint,emPx) }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: RuntimeException) { value = null }
         catch (_: OutOfMemoryError) { value = null }
     }
-    val statistics = sampler ?: return PositionedQuoteStyle(null, Modifier)
-    val brush = remember(field, palette, hardware, statistics, QuoteShaderRuntime.failed) {
-        GlyphQuoteBrush(field, statistics, palette.geometry, hardware)
+    val texture = gradient ?: return PositionedQuoteStyle(null, Modifier)
+    val brush = remember(field, palette, texture) {
+        QuoteMaskBrush(field.lut.color(field.fallbackHue,.1,field.preferLight),texture,palette.geometry)
     }
     val target = remember(brush) { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    val movement = remember(brush) { mutableStateOf<Pair<Offset,Offset>?>(null) }
     return PositionedQuoteStyle(brush, Modifier.onGloballyPositioned { coordinates ->
         target.value = coordinates
+        // LayoutCoordinates is a stable object even when a scrolling parent
+        // moves it. Observe numeric positions to invalidate the cached drawing.
+        movement.value = coordinates.positionOnScreen() to coordinates.localToScreen(
+            Offset(coordinates.size.width.toFloat(),coordinates.size.height.toFloat()))
     }.drawWithContent {
-        target.value?.takeIf { it.isAttached }?.let { coordinates ->
+        val coordinates = target.value?.takeIf { it.isAttached && movement.value != null }
+        if (coordinates != null) {
             val origin = coordinates.positionOnScreen()
             val scale = me.rerere.rikkahub.ui.components.ui.glassScreenScale(origin,
                 coordinates.localToScreen(Offset(coordinates.size.width.toFloat(), 0f)),
                 coordinates.localToScreen(Offset(0f, coordinates.size.height.toFloat())), coordinates.size)
-            brush.position(origin, scale)
+            brush.draw(this,origin,scale) { drawContent() }
+        } else {
+            brush.fallback()
+            drawContent()
         }
-        drawContent()
     })
 }

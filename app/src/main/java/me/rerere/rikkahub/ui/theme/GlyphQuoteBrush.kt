@@ -138,13 +138,14 @@ private class GlyphSolidBrush(val owner: GlyphQuoteBrush, initial: Int, hardware
         try { SolidShader33(initial) } catch (_: RuntimeException) { QuoteShaderRuntime.failed=true; null }
     } else null
     private val bitmap = if (native == null) Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888).apply { eraseColor(initial) } else null
-    private val shader = native?.shader ?: BitmapShader(requireNotNull(bitmap),Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
+    private val shader = if (Build.VERSION.SDK_INT >= 33 && native != null) native.shader
+        else BitmapShader(requireNotNull(bitmap),Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
     private var argb=initial
     val usesAgsl get() = native != null
     fun color(value: Int) {
         if (argb == value) return
         argb=value
-        if (native != null) native.color(value) else bitmap?.eraseColor(value)
+        if (Build.VERSION.SDK_INT >= 33 && native != null) native.color(value) else bitmap?.eraseColor(value)
     }
     override fun createShader(size: Size): Shader = shader
 }

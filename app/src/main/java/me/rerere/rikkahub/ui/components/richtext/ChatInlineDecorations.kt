@@ -71,7 +71,12 @@ internal fun AnnotatedString.withChatQuoteHighlights(
                 chatQuoteAccent(seed, painted, resolved.color)
             }
             val weight = FontWeight(maxOf(600, resolved.fontWeight?.weight ?: 400))
-            if (brush is me.rerere.rikkahub.ui.theme.GlyphQuoteBrush &&
+            if (brush is me.rerere.rikkahub.ui.theme.QuoteMaskBrush &&
+                (resolved.background == Color.Unspecified || resolved.background.alpha < .05f)) {
+                brush.ranges(this@withChatQuoteHighlights.text,start,end).forEach { range ->
+                    addStyle(SpanStyle(brush=brush,fontWeight=weight),range.first,range.last+1)
+                }
+            } else if (brush is me.rerere.rikkahub.ui.theme.GlyphQuoteBrush &&
                 (resolved.background == Color.Unspecified || resolved.background.alpha < .05f)) {
                 brush.ranges(this@withChatQuoteHighlights.text,start,end).forEach { range ->
                     addStyle(SpanStyle(brush=range.brush,fontWeight=weight),range.start,range.end)

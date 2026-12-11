@@ -99,7 +99,8 @@ fun LinkText(
     }
     val options = if (LocalChatProseDecorationsEnabled.current) LocalChatInlineOptions.current else ChatInlineOptions()
     val plan = remember(text, options) { analyzeChatInline(text, options) }
-    val quoteStyle = me.rerere.rikkahub.ui.theme.rememberPositionedQuoteStyle(plan.quotes.isNotEmpty() && !LocalExportContext.current)
+    val quoteEm = with(density) { if (style.fontSize.isSpecified) style.fontSize.toPx() else 16f * this.density * fontScale }
+    val quoteStyle = me.rerere.rikkahub.ui.theme.rememberPositionedQuoteStyle(plan.quotes.isNotEmpty() && !LocalExportContext.current,quoteEm)
     val styled = if (plan.quotes.isEmpty()) readableText else {
         val paletteSeed = currentTextPaletteSeed()
         val themeAccent = MaterialTheme.colorScheme.primary

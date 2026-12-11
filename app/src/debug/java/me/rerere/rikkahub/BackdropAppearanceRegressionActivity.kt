@@ -132,7 +132,7 @@ private fun QuoteProbe(settings: Settings, web: Boolean, dynamic: Boolean) {
         Box(Modifier.fillMaxSize()) {
             AssistantBackground(settings, Modifier.fillMaxSize())
             LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text("QUOTE FIELD / ${if (palette == null) "STATIC" else "READY"} / ${if (QuoteShaderRuntime.failed) "TEXTURE" else "AGSL"}", color = Color.White) }
+                item { Text("QUOTE FIELD / ${if (palette == null) "STATIC" else "READY"} / CANVAS MASK", color = Color.White) }
                 items(48, key = { it }) { index ->
                     val sample = if (web) "<vertical>古文</vertical>\n\n“区域色彩 Quote $index，正文与注释。” <ruby data-position=\"under\">字<rt>じ</rt></ruby>"
                     else "正文 $index：“ABCDEFGHIJKLMN，区域色彩测试，中文与外文。” 普通正文。\n\n`\"code stays literal\"`"
