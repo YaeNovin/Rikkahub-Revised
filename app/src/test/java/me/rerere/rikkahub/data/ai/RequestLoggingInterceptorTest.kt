@@ -13,6 +13,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RequestLoggingInterceptorTest {
+    @Test fun `balance metadata persists with body recording disabled without exposing query credentials`() {
+        val logging = me.rerere.common.android.Logging
+        logging.clear(); logging.setRequestLoggingEnabled(false)
+        val client = okhttp3.OkHttpClient.Builder().addInterceptor(RequestLoggingInterceptor()).addInterceptor { chain ->
+            assertEquals("fixture-secret", chain.request().header("x-api-key"))
+            okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200).message("OK")
+                .body("{\"amount\":12}".let { with(okhttp3.ResponseBody.Companion) { it.toResponseBody() } }).build()
+        }.build()
+        try {
+            val request = okhttp3.Request.Builder().url("https://relay.test/private-balance?key=fixture-secret")
+                .header("x-api-key", "fixture-secret")
+                .tag(me.rerere.common.android.BalanceLogContext::class.java,
+                    me.rerere.common.android.BalanceLogContext("https://relay.test/v1", "Group"))
+                .build()
+            client.newCall(request).execute().use { it.body.string() }
+            val entry = logging.getRequestLogs().single()
+            assertEquals("https://relay.test", entry.balance?.baseUrl)
+            assertFalse(entry.url.contains("fixture-secret"))
+            assertTrue(entry.requestHeaders.isEmpty()); assertNull(entry.requestBody); assertNull(entry.responseBody)
+            assertEquals("body_complete", entry.durationPhase)
+        } finally { logging.clear(); client.dispatcher.executorService.shutdownNow(); client.connectionPool.evictAll() }
+    }
     private val diagnostics = ProviderRequestDiagnostics(
         provider = "OpenAI",
         model = "gpt-test",

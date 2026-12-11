@@ -50,6 +50,7 @@ sealed class LogEntry {
         val responseHeaders: Map<String, String> = emptyMap(),
         val durationMs: Long? = null,
         val error: String? = null,
+        val balance: BalanceLogContext? = null,
         override val preciseTimestamp: String? = null,
         val firstTokenMs: Double? = null,
         val durationPhase: String? = null,
@@ -98,6 +99,9 @@ sealed class LogEntry {
 
 object Logging {
     private val writer = DiagnosticWriter()
+    private val retentionTimer = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { task ->
+        Thread(task, "diagnostic-retention").apply { isDaemon = true }
+    }
     private val session = Uuid.random().toString()
     private val healthId = Uuid.random()
     private val recent = linkedMapOf<Uuid, LogEntry>()
@@ -108,6 +112,18 @@ object Logging {
     private var loggingPreferences: SharedPreferences? = null
     @Volatile private var requestLoggingEnabled = false
     @Volatile private var clientIdentity: DiagnosticClient? = null
+
+    init {
+        retentionTimer.scheduleWithFixedDelay({ writer.write { pruneExpiredBalanceLogs() } },
+            1, 1, java.util.concurrent.TimeUnit.MINUTES)
+    }
+
+    private fun pruneExpiredBalanceLogs() {
+        val now = System.currentTimeMillis()
+        recent.entries.removeAll { it.value.isExpiredBalanceLog(now) }
+        details.entries.removeAll { it.value.isExpiredBalanceLog(now) }
+        requestStore?.pruneExpired()
+    }
 
     fun initialize(context: Context, client: DiagnosticClient? = null) {
         clientIdentity = client ?: clientIdentity?.takeIf { it.packageName == context.packageName }
@@ -182,6 +198,7 @@ object Logging {
         while(details.size > 16 || details.values.sumOf { weight(it).toLong()*2 } > 1024*1024) details.remove(details.keys.first())
     }
     private fun persist(entry: LogEntry) {
+        if (entry.isExpiredBalanceLog()) return
         val related = if(entry.diagnostic?.source == DiagnosticSource.PROCESS_EXIT &&
             entry.diagnostic?.attributes?.get("reason_code") == "4") {
             eventStore?.summaries().orEmpty().firstOrNull { it.diagnostic?.source == DiagnosticSource.JAVA_CRASH &&
@@ -209,18 +226,18 @@ object Logging {
         record(entry)
         return entry.id
     }
-    fun logRequest(entry: LogEntry.RequestLog) { if(requestLoggingEnabled) record(entry) }
+    fun logRequest(entry: LogEntry.RequestLog) { if(requestLoggingEnabled || entry.isBalanceRequest()) record(entry) }
     fun logProviderRequest(entry: LogEntry.ProviderRequestLog) = record(entry)
-    private fun find(id: Uuid): LogEntry? = details[id] ?: requestStore?.detail(id) ?: eventStore?.detail(id) ?: recent[id]?.let {
+    private fun find(id: Uuid): LogEntry? = (details[id] ?: requestStore?.detail(id) ?: eventStore?.detail(id) ?: recent[id]?.let {
         when(it) {
             is LogEntry.RequestLog -> it.copy(responseBody="[日志详情已过期或无法读取；不影响会话文件]")
             is LogEntry.ProviderRequestLog -> it.copy(responseBody="[日志详情已过期或无法读取；不影响会话文件]")
             is LogEntry.ErrorLog -> it.copy(details="日志详情已过期或无法读取")
             is LogEntry.TextLog -> it
         }
-    }
+    })?.takeUnless { it.isExpiredBalanceLog() }
     /** Must be called on an IO dispatcher. Null means evicted/unavailable, not an application file error. */
-    fun getLog(id: Uuid): LogEntry? = runCatching { writer.read { find(id) } }.getOrNull()
+    fun getLog(id: Uuid): LogEntry? = runCatching { writer.read { pruneExpiredBalanceLogs(); find(id) } }.getOrNull()
     fun updateResponseBody(id: Uuid, body: String) {
         writer.write(body.length.toLong()*2) {
             val updated=when(val original=find(id)) {
@@ -294,6 +311,7 @@ object Logging {
         loggingPreferences?.edit()?.putBoolean(REQUEST_LOGGING_ENABLED_KEY,enabled)?.apply()
     }
     fun getRecentLogs(): List<LogEntry> = writer.read {
+        pruneExpiredBalanceLogs()
         val health = if(writer.dropped.get()>0 || writer.failures.get()>0) listOf(LogEntry.TextLog(id=healthId,tag="LOG_STORAGE",
             message="本进程日志采集：dropped=${writer.dropped.get()}; persistence_failures=${writer.failures.get()}。部分诊断证据可能不可用。",
             diagnostic=DiagnosticMetadata(source=DiagnosticSource.LOG_STORAGE,severity=DiagnosticSeverity.WARNING,outcome=DiagnosticOutcome.UNKNOWN,

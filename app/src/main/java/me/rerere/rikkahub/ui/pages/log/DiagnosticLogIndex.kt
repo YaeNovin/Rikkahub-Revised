@@ -1,6 +1,9 @@
 package me.rerere.rikkahub.ui.pages.log
 
 import me.rerere.common.android.LogEntry
+import me.rerere.common.android.isBalanceRequest
+import me.rerere.common.android.balanceLogBaseUrl
+import me.rerere.common.android.isExpiredBalanceLog
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -21,7 +24,11 @@ internal data class DiagnosticFilter(
 )
 internal data class DiagnosticProvider(val key: String, val name: String, val endpoint: String, val logs: List<LogEntry>)
 internal data class DiagnosticIndex(val providers: List<DiagnosticProvider> = emptyList(), val requests: List<LogEntry> = emptyList(),
-    val software: List<LogEntry> = emptyList(), val models: List<String> = emptyList(), val types: List<String> = emptyList())
+    val software: List<LogEntry> = emptyList(), val models: List<String> = emptyList(), val types: List<String> = emptyList(),
+    val balanceProviders: List<DiagnosticProvider> = emptyList())
+
+internal const val BALANCE_REQUESTS_KEY = "requests:balance"
+internal fun isBalanceProviderKey(key: String?): Boolean = key?.startsWith("balance:") == true
 
 internal fun LogEntry.endpoint(): String = runCatching {
     val uri = java.net.URI(when (this) {
@@ -42,11 +49,13 @@ internal fun LogEntry.isGitHubRequest(): Boolean = runCatching {
     host == "github.com" || host.endsWith(".github.com") || host == "githubusercontent.com" || host.endsWith(".githubusercontent.com")
 }.getOrDefault(false)
 internal fun LogEntry.providerLabel(): String = when {
+    isBalanceRequest() -> "余额查询"
     isModelRequest() -> (this as LogEntry.ProviderRequestLog).provider
     isGitHubRequest() -> "GitHub"
     else -> "其他请求"
 }
 internal fun LogEntry.providerKey(): String = when {
+    isBalanceRequest() -> "balance:${balanceLogBaseUrl()}"
     isModelRequest() -> "${providerLabel().length}:${providerLabel()}${endpoint()}"
     isGitHubRequest() -> "requests:github"
     else -> "requests:other"
@@ -111,17 +120,25 @@ internal fun DiagnosticFilter.matches(log: LogEntry, now: Long, zone: ZoneId = Z
 
 internal fun buildDiagnosticIndex(logs: List<LogEntry>, provider: String?, requestFilter: DiagnosticFilter,
     softwareFilter: DiagnosticFilter, now: Long = System.currentTimeMillis()): DiagnosticIndex {
-    val requests = logs.filter { it.section() == LogSection.REQUESTS }.sortedByDescending { it.timestamp }
+    val requests = logs.filter { it.section() == LogSection.REQUESTS && !it.isExpiredBalanceLog(now) }.sortedByDescending { it.timestamp }
     val software = logs.filter { it.section() == LogSection.SOFTWARE }.sortedByDescending { it.timestamp }
-    val scoped = requests.filter { provider == null || it.providerKey() == provider }
+    val scoped = requests.filter { provider == null ||
+        if (provider == BALANCE_REQUESTS_KEY) it.isBalanceRequest() else it.providerKey() == provider }
+    val balances = requests.filter { it.isBalanceRequest() }
     return DiagnosticIndex(
-        providers = requests.groupBy { it.providerKey() }.map { (key, entries) ->
+        providers = (requests.filterNot { it.isBalanceRequest() }.groupBy { it.providerKey() }.map { (key, entries) ->
             DiagnosticProvider(key, entries.first().providerLabel(), entries.first().endpoint().takeIf { entries.first().isModelRequest() }.orEmpty(), entries)
-        }.sortedBy { it.name.lowercase() },
+        } + listOfNotNull(balances.takeIf { it.isNotEmpty() }?.let { DiagnosticProvider(BALANCE_REQUESTS_KEY, "余额查询", "", it) }))
+            .sortedBy { it.name.lowercase() },
         requests = scoped.filter { requestFilter.matches(it, now) },
         software = software.filter { softwareFilter.matches(it, now) },
         models = scoped.mapNotNull { it.modelId() }.distinct().sorted(),
         types = software.map { it.tag }.distinct().sorted(),
+        balanceProviders = balances.groupBy { it.providerKey() }.map { (key, entries) ->
+            val baseUrl = entries.first().balanceLogBaseUrl()
+            val host = runCatching { java.net.URI(baseUrl).host }.getOrNull()
+            DiagnosticProvider(key, host ?: "未记录供应商地址", baseUrl, entries)
+        }.sortedBy { it.endpoint },
     )
 }
 

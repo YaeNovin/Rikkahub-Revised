@@ -12,6 +12,7 @@ import kotlinx.serialization.json.put
 import me.rerere.ai.provider.ProviderRequestDiagnostics
 import me.rerere.common.android.LogEntry
 import me.rerere.common.android.Logging
+import me.rerere.common.android.BalanceLogContext
 import me.rerere.common.android.extractErrorReason
 import me.rerere.rikkahub.utils.JsonInstantPretty
 import okhttp3.Headers
@@ -32,8 +33,9 @@ class RequestLoggingInterceptor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val diagnostics = request.tag(ProviderRequestDiagnostics::class.java)
+        val balance = request.tag(BalanceLogContext::class.java)
         val recordHttpRequest = Logging.isRequestLoggingEnabled()
-        if (!recordHttpRequest && diagnostics == null) {
+        if (!recordHttpRequest && diagnostics == null && balance == null) {
             return chain.proceed(request)
         }
 
@@ -58,12 +60,13 @@ class RequestLoggingInterceptor(
             val durationMs = durationNanos / 1_000_000L
             buildUnifiedRequestLog(
                 diagnostics = diagnostics,
+                balance = balance,
                 recordHttpRequest = recordHttpRequest,
                 startedAt = startedAt,
                 endpointOrigin = "${request.url.scheme}://${request.url.host}:${request.url.port}",
                 durationPhase = "failed",
-                url = request.url.toSafeLogUrl().takeIf { recordHttpRequest },
-                method = request.method.takeIf { recordHttpRequest },
+                url = request.url.toSafeLogUrl().takeIf { recordHttpRequest || balance != null },
+                method = request.method.takeIf { recordHttpRequest || balance != null },
                 requestHeaders = requestHeaders,
                 requestBody = requestBody,
                 durationMs = durationMs,
@@ -88,12 +91,13 @@ class RequestLoggingInterceptor(
         }
         val entry = buildUnifiedRequestLog(
             diagnostics = diagnostics,
+            balance = balance,
             recordHttpRequest = recordHttpRequest,
             startedAt = startedAt,
             endpointOrigin = "${request.url.scheme}://${request.url.host}:${request.url.port}",
             durationPhase = "headers",
-            url = request.url.toSafeLogUrl().takeIf { recordHttpRequest },
-            method = request.method.takeIf { recordHttpRequest },
+            url = request.url.toSafeLogUrl().takeIf { recordHttpRequest || balance != null },
+            method = request.method.takeIf { recordHttpRequest || balance != null },
             requestHeaders = requestHeaders,
             requestBody = requestBody,
             responseCode = response.code,
@@ -151,6 +155,7 @@ internal fun extractLoggedResponseError(body: String?): String? {
 internal fun buildUnifiedRequestLog(
     diagnostics: ProviderRequestDiagnostics?,
     recordHttpRequest: Boolean,
+    balance: BalanceLogContext? = null,
     url: String? = null,
     method: String? = null,
     requestHeaders: Map<String, String> = emptyMap(),
@@ -187,17 +192,18 @@ internal fun buildUnifiedRequestLog(
                 responseHeaders = responseHeaders.takeIf { recordHttpRequest }.orEmpty(),
             )
 
-    recordHttpRequest -> LogEntry.RequestLog(
+    recordHttpRequest || balance != null -> LogEntry.RequestLog(
         timestamp = startedAt.toEpochMilli(),
         preciseTimestamp = startedAt.toString(),
         durationPhase = durationPhase,
         tag = "HTTP",
+        balance = balance,
         url = requireNotNull(url),
         method = requireNotNull(method),
-        requestHeaders = requestHeaders,
-        requestBody = requestBody,
+        requestHeaders = requestHeaders.takeIf { recordHttpRequest }.orEmpty(),
+        requestBody = requestBody.takeIf { recordHttpRequest },
         responseCode = responseCode,
-        responseHeaders = responseHeaders,
+        responseHeaders = responseHeaders.takeIf { recordHttpRequest }.orEmpty(),
         durationMs = durationMs,
         error = error,
     )

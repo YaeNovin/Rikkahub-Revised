@@ -113,6 +113,7 @@ internal fun LogEntry.sanitized(): LogEntry {
         is LogEntry.TextLog -> copy(message = s(message), tag = s(tag).take(80), diagnostic = metadata)
         is LogEntry.ErrorLog -> copy(name = s(name).take(256), summary = s(summary).take(2048), details = s(details), reason = reason?.let(::s)?.take(2048), diagnostic = metadata?.copy(truncated = metadata.truncated || details.length > 32768))
         is LogEntry.RequestLog -> copy(url = DiagnosticSanitizer.url(url), error = error?.let(::s),
+            balance = balance?.let { it.copy(baseUrl = normalizeBalanceLogBaseUrl(it.baseUrl), provider = s(it.provider).take(256)) },
             requestHeaders = requestHeaders.mapValues { (key, value) -> if (DiagnosticSanitizer.sensitive(key)) "[REDACTED]" else s(value) },
             responseHeaders = responseHeaders.mapValues { (key, value) -> if (DiagnosticSanitizer.sensitive(key)) "[REDACTED]" else s(value) },
             requestBody = requestBody?.let { DiagnosticSanitizer.body(it) }, responseBody = responseBody?.let { DiagnosticSanitizer.body(it) }, diagnostic = metadata)

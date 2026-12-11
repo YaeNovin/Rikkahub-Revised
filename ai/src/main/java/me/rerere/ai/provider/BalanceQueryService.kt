@@ -3,6 +3,7 @@ package me.rerere.ai.provider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
+import me.rerere.common.android.BalanceLogContext
 import me.rerere.common.http.awaitAndUse
 import me.rerere.common.http.evaluateJsonExprStrict
 import okhttp3.HttpUrl
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit
 class BalanceQueryService(private val client: OkHttpClient, private val gateways: Sub2ApiGateway = Sub2ApiGateway(client)) {
     suspend fun query(setting: ProviderSetting): String = withContext(Dispatchers.IO) {
         val option = setting.balanceOption
+        val logContext = setting.balanceLogContext()
         val effective = setting.withBalanceConnection(option)
         val base = checkedBalanceUrl(effective.gatewayBaseUrl())
         val configured = option.queryType.balanceQuerySelection()
@@ -33,7 +35,7 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
         val hasCustomRequest = (!legacyPreset && (option.apiPath != "/credits" || option.resultPath != "data.total_usage")) ||
             option.method != "GET" || option.headers.isNotEmpty() || option.requestBody != "{}"
         if (configured == BalanceQueryType.AUTO && automatic?.isModelProviderBalance() != true && effective.gatewayType !in setOf(GatewayType.AUTO, GatewayType.GENERIC)) {
-            gateways.fixedBalance(effective)?.let { return@withContext it }
+            gateways.fixedBalance(effective, logContext)?.let { return@withContext it }
         }
         // AUTO follows official model-provider URLs; explicit CUSTOM keeps manual requests available.
         // Non-standard legacy requests on other endpoints retain their previous behavior.
@@ -42,7 +44,7 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
             else if (hasCustomRequest) BalanceQueryType.CUSTOM else automatic ?: BalanceQueryType.AUTO
         } else configured
         if (type == BalanceQueryType.AUTO) {
-            gateways.fixedBalance(effective)?.let { return@withContext it }
+            gateways.fixedBalance(effective, logContext)?.let { return@withContext it }
         }
         val key = effective.gatewayApiKey()
         val token = if (type == BalanceQueryType.NEWAPI_ACCOUNT) option.accessToken.trim() else key
@@ -62,6 +64,7 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
         val variables = mapOf("apiKey" to key, "accessToken" to option.accessToken, "userId" to option.userId, "baseUrl" to base.toString().trimEnd('/'))
         fun expand(value: String): String = Regex("\\{\\{(apiKey|accessToken|userId|baseUrl)\\}\\}").replace(value) { variables.getValue(it.groupValues[1]) }
         val builder = Request.Builder().url(url).header("Accept", "application/json")
+            .tag(BalanceLogContext::class.java, logContext)
         if (token.isNotBlank()) builder.header("Authorization", "Bearer $token")
         if (type == BalanceQueryType.NEWAPI_ACCOUNT) {
             require(token.isNotBlank() && option.userId.isNotBlank()) { "账户余额需要访问令牌和用户 ID；推理 API Key 与访问令牌不同" }
@@ -105,7 +108,7 @@ class BalanceQueryService(private val client: OkHttpClient, private val gateways
         } catch (error: ProviderRequestException) {
             // Old/private gateways can hide /api/status. Only endpoint absence permits this fallback.
             if (type == BalanceQueryType.AUTO && error.statusCode in setOf(404, 405)) {
-                return@withContext OneApiGateways(client).balance(effective, GatewayType.NEWAPI)
+                return@withContext OneApiGateways(client).balance(effective, GatewayType.NEWAPI, logContext)
             }
             throw error
         }

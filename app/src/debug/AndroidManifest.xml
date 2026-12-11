@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <activity android:name="me.rerere.rikkahub.BalanceLogRegressionActivity" android:exported="true" />
+        <activity android:name="me.rerere.rikkahub.BalanceDisplayRegressionActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.BananaMcpPreviewActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.FontFoundationQaActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.OfflineRenderingQaActivity" android:exported="true" />

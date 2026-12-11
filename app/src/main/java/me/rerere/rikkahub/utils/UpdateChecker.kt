@@ -56,7 +56,7 @@ class UpdateChecker(
                         .addHeader("X-GitHub-Api-Version", "2022-11-28")
                         .addHeader(
                             "User-Agent",
-                            "Rikkahub-Revised ${BuildConfig.VERSION_NAME} #${BuildConfig.VERSION_CODE}",
+                            revisedUserAgent(BuildConfig.VERSION_NAME),
                         )
                         .build()
                 ).await()

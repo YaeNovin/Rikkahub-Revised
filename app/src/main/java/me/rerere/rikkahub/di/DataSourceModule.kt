@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.di
 
+import me.rerere.rikkahub.utils.withDefaultRevisedUserAgent
+
 import android.content.Context
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -217,13 +219,10 @@ val dataSourceModule = module {
             .followRedirects(true)
             .retryOnConnectionFailure(true)
             .addInterceptor { chain ->
-                val originalRequest = chain.request()
+                val originalRequest = chain.request().withDefaultRevisedUserAgent(BuildConfig.VERSION_NAME)
                 val requestBuilder = originalRequest.newBuilder()
                     .addHeader(HttpHeaders.AcceptLanguage, acceptLang)
 
-                if (originalRequest.header(HttpHeaders.UserAgent) == null) {
-                    requestBuilder.addHeader(HttpHeaders.UserAgent, "RikkaHub-Android/${BuildConfig.VERSION_NAME}")
-                }
                 if (originalRequest.header(HttpHeaders.Accept)
                         ?.contains("text/event-stream", ignoreCase = true) == true
                 ) {

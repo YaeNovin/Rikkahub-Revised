@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.data.github
 
+import me.rerere.rikkahub.utils.revisedUserAgent
+import me.rerere.rikkahub.BuildConfig
+
 import java.io.IOException
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -163,7 +166,7 @@ class GitHubRepository(
                     .addPathSegment(key.substringBefore('/')).addPathSegment(key.substringAfter('/')).build())
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2026-03-10")
-                .header("User-Agent", "RikkaHub-GitHubCards")
+                .header("User-Agent", revisedUserAgent(BuildConfig.VERSION_NAME))
                 .apply { auth.token?.let { header("Authorization", "Bearer $it") } }
                 .apply { if (!validate && data != null) cached?.etag?.let { header("If-None-Match", it) } }
                 .build()
@@ -266,7 +269,7 @@ class GitHubRepository(
                 .addPathSegment("repos").addPathSegment(canonical.substringBefore('/')).addPathSegment(canonical.substringAfter('/'))
                 .addPathSegment("languages").build())
                 .header("Accept", "application/vnd.github+json").header("X-GitHub-Api-Version", "2026-03-10")
-                .header("User-Agent", "RikkaHub-GitHubCards").apply { auth.token?.let { header("Authorization", "Bearer $it") } }.build()
+                .header("User-Agent", revisedUserAgent(BuildConfig.VERSION_NAME)).apply { auth.token?.let { header("Authorization", "Bearer $it") } }.build()
             var updated = data.copy(languageBreakdownAttemptedAt = now, languageBreakdownComplete = false)
             try {
                 // Redirects are disabled; no credential can escape to another host or endpoint.

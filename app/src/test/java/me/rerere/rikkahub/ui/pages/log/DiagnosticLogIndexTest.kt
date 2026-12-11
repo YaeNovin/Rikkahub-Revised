@@ -13,7 +13,7 @@ class DiagnosticLogIndexTest {
             responseCode = code, durationPhase = phase, timestamp = 0, firstTokenMs = 12.345,
             preciseTimestamp = "1970-01-01T00:00:00.123456789Z")
 
-    @Test fun `search balance MCP and ordinary HTTP group under other requests while GitHub stays separate`() {
+    @Test fun `balance has its own category while search MCP HTTP and GitHub keep existing groups`() {
         val entries = listOf(
             log().copy(operation = "MODEL_LIST", url = "https://provider.test/v1/models"),
             log().copy(operation = "BALANCE", url = "https://provider.test/balance"),
@@ -24,13 +24,37 @@ class DiagnosticLogIndexTest {
             LogEntry.RequestLog(tag = "HTTP", url = "https://github.com.evil.test/", method = "GET"),
             log().copy(url = "https://provider.test/v1/chat/completions"),
         )
-        val index = buildDiagnosticIndex(entries, null, DiagnosticFilter(), DiagnosticFilter())
-        assertEquals(3, index.providers.size)
-        assertEquals(5, index.providers.single { it.name == "其他请求" }.logs.size)
+        val index = buildDiagnosticIndex(entries, null, DiagnosticFilter(), DiagnosticFilter(), now = 0)
+        assertEquals(4, index.providers.size)
+        assertEquals(4, index.providers.single { it.name == "其他请求" }.logs.size)
+        assertEquals(1, index.providers.single { it.key == BALANCE_REQUESTS_KEY }.logs.size)
         assertEquals(2, index.providers.single { it.name == "GitHub" }.logs.size)
         assertEquals("", index.providers.single { it.name == "其他请求" }.endpoint)
         assertEquals(listOf("m"), index.models)
         assertEquals(entries.toSet(), index.requests.toSet())
+    }
+
+    @Test fun `balance category drills down by canonical Base URL rather than configured group or query origin`() {
+        val now = System.currentTimeMillis()
+        fun balance(base: String, group: String) = LogEntry.RequestLog(timestamp = now, tag = "HTTP", method = "POST",
+            url = "https://console.test/custom/balance", balance = me.rerere.common.android.BalanceLogContext(base, group))
+        val first = balance("https://RELAY.test:443/mount/v1", "Google group")
+        val second = balance("https://relay.test/mount/v1beta/", "Claude group")
+        val third = balance("https://relay.test/other/v1", "Another mount")
+        val expired = first.copy(timestamp = now - me.rerere.common.android.BALANCE_LOG_RETENTION_MILLIS)
+        val entries = listOf(first, second, third, expired, log().copy(timestamp = now))
+        val root = buildDiagnosticIndex(entries, null, DiagnosticFilter(), DiagnosticFilter(), now)
+        assertEquals(2, root.balanceProviders.size)
+        assertEquals(3, root.providers.single { it.key == BALANCE_REQUESTS_KEY }.logs.size)
+        val group = root.balanceProviders.single { it.endpoint == "https://relay.test/mount" }
+        assertEquals(setOf(first, second), group.logs.toSet())
+        val category = buildDiagnosticIndex(entries, BALANCE_REQUESTS_KEY, DiagnosticFilter(), DiagnosticFilter(), now)
+        assertEquals(setOf(first, second, third), category.requests.toSet())
+        val detail = buildDiagnosticIndex(entries, group.key, DiagnosticFilter(), DiagnosticFilter(), now)
+        assertEquals(setOf(first, second), detail.requests.toSet())
+        assertTrue(detail.models.isEmpty())
+        assertTrue(isBalanceProviderKey(group.key))
+        assertFalse(isBalanceProviderKey(BALANCE_REQUESTS_KEY))
     }
 
     @Test fun `provider drilldown keeps models and excludes other endpoints`() {

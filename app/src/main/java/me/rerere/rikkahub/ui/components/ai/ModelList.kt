@@ -543,26 +543,7 @@ private fun ColumnScope.ModelList(
 
         providers.fastForEach { providerSetting ->
             stickyHeader(key = "header:${providerSetting.id}") {
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .padding(bottom = 4.dp, top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = providerSetting.name,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    ProviderBalanceText(
-                        providerSetting = providerSetting,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                ModelProviderHeader(providerSetting)
             }
 
             items(
@@ -666,6 +647,24 @@ private fun ColumnScope.ModelList(
                 )
             }
         }
+    }
+}
+
+/** Give balances their own bounded line, including long provider/group names on narrow screens. */
+@Composable
+internal fun ModelProviderHeader(
+    provider: ProviderSetting,
+    modifier: Modifier = Modifier,
+    balanceContent: @Composable () -> Unit = {
+        ProviderBalanceText(providerSetting = provider, modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 2)
+    },
+) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 4.dp, top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(provider.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        balanceContent()
     }
 }
 

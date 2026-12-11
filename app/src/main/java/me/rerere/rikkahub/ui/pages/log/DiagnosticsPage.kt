@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.rerere.common.android.LogEntry
 import me.rerere.common.android.Logging
+import me.rerere.common.android.isBalanceRequest
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.LargeFlexibleTopAppBar
@@ -70,8 +72,10 @@ fun LogPage(vm: LogVM = koinViewModel()) {
     LaunchedEffect(message) {
         message?.let { snackbar.showSnackbar(context.getString(it)); vm.message.value = null }
     }
-    BackHandler(section == LogSection.REQUESTS && provider != null && selectedId == null) { provider = null }
-    val providerTitle = index.providers.firstOrNull { it.key == provider }?.name ?: "供应商请求"
+    fun navigateBack() { provider = if (isBalanceProviderKey(provider)) BALANCE_REQUESTS_KEY else null }
+    BackHandler(section == LogSection.REQUESTS && provider != null && selectedId == null) { navigateBack() }
+    val providerTitle = (index.providers + index.balanceProviders).firstOrNull { it.key == provider }?.name
+        ?: if (provider == BALANCE_REQUESTS_KEY) "余额查询" else "供应商请求"
     fun singleExport(log: LogEntry) { exportKind = DiagnosticExportKind.DETAIL; exportSnapshot = listOf(log) }
     Scaffold(
         containerColor = CustomColors.scaffoldContainerColor,
@@ -79,7 +83,7 @@ fun LogPage(vm: LogVM = koinViewModel()) {
             LargeFlexibleTopAppBar(
                 title = { Text(if (section == LogSection.REQUESTS && provider != null) providerTitle else "错误与诊断日志") },
                 navigationIcon = {
-                    if (section == LogSection.REQUESTS && provider != null) TextButton(onClick = { provider = null }) { Text("返回") }
+                    if (section == LogSection.REQUESTS && provider != null) TextButton(onClick = ::navigateBack) { Text("返回") }
                     else BackButton()
                 },
                 actions = {
@@ -116,23 +120,19 @@ fun LogPage(vm: LogVM = koinViewModel()) {
                 TextButton(onClick = vm::openAnalysisHistory) { Text("诊断分析历史") }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
-            if (section == LogSection.REQUESTS && provider == null) {
-                item("capture") { RequestLoggingSwitchCard(requestLogging) { requestLogging = it; Logging.setRequestLoggingEnabled(it) } }
-                item("help") {
-                    Text("按供应商查看已调用模型。正文记录可关闭；基础请求信息仍保留。", style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.log_page_retention), style = MaterialTheme.typography.bodySmall)
-                }
-                if (index.providers.isEmpty()) item { Text("暂无请求日志") }
-                items(index.providers, key = { it.key }) { group ->
-                    Column(Modifier.fillMaxWidth().clickable {
-                        provider = group.key; requestFilter = DiagnosticFilter()
-                    }.padding(vertical = 12.dp)) {
-                        Text(group.name, style = MaterialTheme.typography.titleMedium)
-                        if (group.endpoint.isNotBlank()) Text(group.endpoint, style = MaterialTheme.typography.bodySmall)
-                        Text("${group.logs.size} 次请求 · ${group.logs.mapNotNull { it.modelId() }.distinct().size} 个模型 · ${group.logs.count { it.isFailure() }} 个错误")
+            if (section == LogSection.REQUESTS && (provider == null || provider == BALANCE_REQUESTS_KEY)) {
+                if (provider == null) {
+                    item("capture") { RequestLoggingSwitchCard(requestLogging) { requestLogging = it; Logging.setRequestLoggingEnabled(it) } }
+                    item("help") {
+                        Text("按供应商查看已调用模型。正文记录可关闭；基础请求信息仍保留。", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.log_page_retention), style = MaterialTheme.typography.bodySmall)
                     }
-                    HorizontalDivider()
+                } else item("balance-retention") {
+                    Text("按 Base URL 合并供应商；不同配置名称和密钥分组归入同一地址。余额查询日志在 36 小时后自动删除。",
+                        style = MaterialTheme.typography.bodySmall)
                 }
+                val groups = if (provider == BALANCE_REQUESTS_KEY) index.balanceProviders else index.providers
+                diagnosticProviderGroups(groups) { provider = it; requestFilter = DiagnosticFilter() }
             } else {
                 val requestSection = section == LogSection.REQUESTS
                 val shown = if (requestSection) index.requests else index.software
@@ -140,7 +140,8 @@ fun LogPage(vm: LogVM = koinViewModel()) {
                     DiagnosticFilters(
                         filter = if (requestSection) requestFilter else softwareFilter,
                         onChange = { if (requestSection) requestFilter = it else softwareFilter = it },
-                        models = if (requestSection) index.models else null, types = index.types,
+                        models = if (requestSection && !isBalanceProviderKey(provider)) index.models else null,
+                        types = if (requestSection) index.requests.map { it.tag }.distinct().sorted() else index.types,
                         modelLabel = { id ->
                             val name = settings.providers.asSequence().flatMap { it.models.asSequence() }
                                 .firstOrNull { it.modelId == id }?.displayName.orEmpty()
@@ -148,6 +149,10 @@ fun LogPage(vm: LogVM = koinViewModel()) {
                         },
                     )
                     Text("${shown.size} 条日志", style = MaterialTheme.typography.labelMedium)
+                    if (requestSection && isBalanceProviderKey(provider)) {
+                        index.balanceProviders.firstOrNull { it.key == provider }?.endpoint?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        Text("余额查询日志保留 36 小时；到期自动删除。", style = MaterialTheme.typography.bodySmall)
+                    }
                     if(!requestSection) Text("仅包含本应用事件与系统提供的本应用退出信息，不含完整设备 logcat。", style = MaterialTheme.typography.bodySmall)
                     Text(if (requestSection) "时间以 9 位小数展示；实际精度取决于设备，旧记录仅毫秒精度。首字未知时为 —；耗时标注测量阶段。"
                         else "点击条目查看分项详情；详细日志可展开。时间精度取决于设备，旧记录仅毫秒精度；未采集的客户端信息显示为未记录。",
@@ -202,9 +207,12 @@ fun LogPage(vm: LogVM = koinViewModel()) {
 }
 
 @Composable
-private fun RequestDiagnosticRow(log: LogEntry, onClick: () -> Unit) {
+internal fun RequestDiagnosticRow(log: LogEntry, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(log.modelId() ?: "—", style = MaterialTheme.typography.titleSmall)
+        Text(if (log.isBalanceRequest()) when (log) {
+            is LogEntry.RequestLog -> "${log.method} ${runCatching { java.net.URI(log.url).path }.getOrNull().orEmpty()}"
+            else -> "余额查询"
+        } else log.modelId() ?: "—", style = MaterialTheme.typography.titleSmall)
         Text(log.diagnosticTime(), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         Text(log.diagnosticType(), style = MaterialTheme.typography.bodySmall)
         Text("${log.statusLabel()} · HTTP ${log.requestCode() ?: "—"}", color = if (log.isFailure()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
@@ -214,6 +222,19 @@ private fun RequestDiagnosticRow(log: LogEntry, onClick: () -> Unit) {
             "failed" -> "失败时"; else -> "旧记录"
         }
         Text("首字 $first ms · 耗时 ${log.elapsedMs() ?: "—"} ms（$phase）", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+internal fun LazyListScope.diagnosticProviderGroups(groups: List<DiagnosticProvider>, onSelect: (String) -> Unit) {
+    if (groups.isEmpty()) item { Text("暂无请求日志") }
+    items(groups, key = { it.key }) { group ->
+        Column(Modifier.fillMaxWidth().clickable { onSelect(group.key) }.padding(vertical = 12.dp)) {
+            Text(group.name, style = MaterialTheme.typography.titleMedium)
+            if (group.endpoint.isNotBlank()) Text(group.endpoint, style = MaterialTheme.typography.bodySmall)
+            val modelCount = if (group.logs.all { it.isBalanceRequest() }) "" else "${group.logs.mapNotNull { it.modelId() }.distinct().size} 个模型 · "
+            Text("${group.logs.size} 次请求 · $modelCount${group.logs.count { it.isFailure() }} 个错误")
+        }
+        HorizontalDivider()
     }
 }
 

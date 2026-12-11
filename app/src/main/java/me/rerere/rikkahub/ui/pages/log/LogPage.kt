@@ -77,6 +77,8 @@ import me.rerere.ai.provider.ProviderRequestChannel
 import me.rerere.ai.provider.ProviderRequestOperation
 import me.rerere.common.android.LogEntry
 import me.rerere.common.android.Logging
+import me.rerere.common.android.balanceLogBaseUrl
+import me.rerere.common.android.isBalanceRequest
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.ui.JsonTree
@@ -808,6 +810,11 @@ internal fun RequestLogDetail(log: LogEntry.RequestLog) {
             item {
                 DetailSection(stringResource(R.string.log_page_url), log.url)
             }
+
+              if (log.isBalanceRequest()) item {
+                  DetailSection("查询类型", "余额查询")
+                  DetailSection("供应商 Base URL", log.balanceLogBaseUrl().ifBlank { "未记录" })
+              }
 
             item {
                 DetailSection(stringResource(R.string.log_page_method), log.method)

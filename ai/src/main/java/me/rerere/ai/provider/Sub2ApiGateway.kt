@@ -64,10 +64,11 @@ class Sub2ApiGateway(client: OkHttpClient) {
     private data class Detection(val supported: Boolean, val expiresAt: Long)
     private val detections = LinkedHashMap<String, Detection>()
     private val detectionLock = Mutex()
-    suspend fun isSub2Api(setting: ProviderSetting, key: String = setting.gatewayApiKey()): Boolean =
-        withContext(Dispatchers.IO) { detect(setting, key) }
+    suspend fun isSub2Api(setting: ProviderSetting, key: String = setting.gatewayApiKey(),
+        logContext: me.rerere.common.android.BalanceLogContext? = null): Boolean =
+        withContext(Dispatchers.IO) { detect(setting, key, logContext) }
 
-    private suspend fun detect(setting: ProviderSetting, key: String): Boolean {
+    private suspend fun detect(setting: ProviderSetting, key: String, logContext: me.rerere.common.android.BalanceLogContext?): Boolean {
         if (setting is ProviderSetting.Google && (setting.vertexAI || setting.useInteractionsApi)) return false
         when (setting.gatewayType) {
             GatewayType.SUB2API -> return true
@@ -81,7 +82,8 @@ class Sub2ApiGateway(client: OkHttpClient) {
             val now = System.nanoTime()
             detections[identity]?.takeIf { it.expiresAt > now }?.let { return@withLock it.supported }
             val supported = try {
-                probeClient.newCall(Request.Builder().url(url).header("Authorization", "Bearer $key").get().build())
+                probeClient.newCall(Request.Builder().url(url).header("Authorization", "Bearer $key")
+                    .tag(me.rerere.common.android.BalanceLogContext::class.java, logContext).get().build())
                     .awaitAndUse { response ->
                         if (!response.isSuccessful) false else {
                             val body = response.peekBody(16 * 1024).string()
@@ -98,16 +100,16 @@ class Sub2ApiGateway(client: OkHttpClient) {
         }
     }
 
-    suspend fun resolve(setting: ProviderSetting): GatewayType {
+    suspend fun resolve(setting: ProviderSetting, logContext: me.rerere.common.android.BalanceLogContext? = null): GatewayType {
         if (setting.gatewayType != GatewayType.AUTO) return setting.gatewayType
         val host = setting.gatewayBaseUrl().toHttpUrlOrNull()?.host ?: return GatewayType.GENERIC
         if (isOfficialHost(host)) return GatewayType.GENERIC
-        return if (isSub2Api(setting)) GatewayType.SUB2API else compatible.identify(setting)
+        return if (isSub2Api(setting, logContext = logContext)) GatewayType.SUB2API else compatible.identify(setting, logContext)
     }
 
-    suspend fun fixedBalance(setting: ProviderSetting): String? = when (val type = resolve(setting)) {
-        GatewayType.SUB2API -> balance(setting)
-        GatewayType.NEWAPI, GatewayType.ONEAPI -> compatible.balance(setting, type)
+    suspend fun fixedBalance(setting: ProviderSetting, logContext: me.rerere.common.android.BalanceLogContext = setting.balanceLogContext()): String? = when (val type = resolve(setting, logContext)) {
+        GatewayType.SUB2API -> balance(setting, logContext)
+        GatewayType.NEWAPI, GatewayType.ONEAPI -> compatible.balance(setting, type, logContext)
         else -> null
     }
 
@@ -139,13 +141,15 @@ class Sub2ApiGateway(client: OkHttpClient) {
         ), type)
     }
 
-    suspend fun balance(setting: ProviderSetting): String = withContext(Dispatchers.IO) { loadBalance(setting) }
+    suspend fun balance(setting: ProviderSetting, logContext: me.rerere.common.android.BalanceLogContext = setting.balanceLogContext()): String =
+        withContext(Dispatchers.IO) { loadBalance(setting, logContext) }
 
-    private suspend fun loadBalance(setting: ProviderSetting): String {
+    private suspend fun loadBalance(setting: ProviderSetting, logContext: me.rerere.common.android.BalanceLogContext): String {
         val key = setting.sub2ApiCredential()
         val url = sub2ApiUrl(setting.gatewayBaseUrl(), "usage") ?: error("无效的 Base URL")
         return usageClient.newCall(Request.Builder().url(url.newBuilder().addQueryParameter("days", "1").build())
-            .header("Authorization", "Bearer $key").get().build()).awaitAndUse { response ->
+            .header("Authorization", "Bearer $key").tag(me.rerere.common.android.BalanceLogContext::class.java, logContext)
+            .get().build()).awaitAndUse { response ->
                 check(response.isSuccessful) { "Sub2API 余额查询失败（HTTP ${response.code}）" }
                 val text = response.peekBody(1024 * 1024 + 1).string()
                 check(text.toByteArray(Charsets.UTF_8).size <= 1024 * 1024) { "Sub2API 余额响应过大" }

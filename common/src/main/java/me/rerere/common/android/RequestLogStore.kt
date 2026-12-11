@@ -18,6 +18,7 @@ internal class RequestLogStore(
     private val onFailure: (Exception) -> Unit = {},
     private val acceptEvents: Boolean = false,
     private val retentionMillis: Long? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private data class Record(val entry: LogEntry, val bytes: Long)
@@ -32,20 +33,23 @@ internal class RequestLogStore(
     @Synchronized
     fun summaries(): List<LogEntry> {
         load()
-        return records.values.map { it.entry }.sortedByDescending { it.timestamp }
+        pruneExpired()
+        return records.values.map { it.entry }.filterNot { it.isExpiredBalanceLog(clock()) }.sortedByDescending { it.timestamp }
     }
 
     @Synchronized
     fun detail(id: Uuid): LogEntry? {
         load()
+        pruneExpired()
         if (id !in records) return null
-        return try { decode(File(directory, "$id.json")) } catch (error: Exception) { onFailure(error); null }
+        return try { decode(File(directory, "$id.json")).takeUnless { it.isExpiredBalanceLog(clock()) } } catch (error: Exception) { onFailure(error); null }
     }
 
     @Synchronized
     fun save(entry: LogEntry) {
         require(acceptEvents || entry is LogEntry.RequestLog || entry is LogEntry.ProviderRequestLog)
         load()
+        if (entry.isExpiredBalanceLog(clock())) { deleteRecord(entry.id); return }
         try {
             val bytes = json.encodeToString<LogEntry>(entry).toByteArray(Charsets.UTF_8)
             require(bytes.size <= maxBytes) { "Request log exceeds storage limit" }
@@ -87,6 +91,8 @@ internal class RequestLogStore(
                     } else decode(file).summaryOnly().also {
                         atomicWrite(index, json.encodeToString<LogEntry>(it).toByteArray(Charsets.UTF_8))
                     }
+                    require(file.name == "${entry.id}.json") { "Log identity does not match its file" }
+                    if (entry.isExpiredBalanceLog(clock())) { deleteRecord(entry.id); return@forEach }
                     if ((acceptEvents || entry is LogEntry.RequestLog || entry is LogEntry.ProviderRequestLog) && file.name == "${entry.id}.json") {
                         records[entry.id] = Record(entry, length)
                         loadedBytes += length
@@ -107,13 +113,29 @@ internal class RequestLogStore(
             val index = File(directory, "${file.nameWithoutExtension}.index")
             val weight = file.length() + index.length()
             if (count >= maxEntries || bytes + weight > maxBytes ||
-                retentionMillis?.let { file.lastModified() < System.currentTimeMillis() - it } == true) {
+                retentionMillis?.let { file.lastModified() < clock() - it } == true) {
                 check(file.delete() || !file.exists()) { "Unable to prune request log" }
                 records.remove(Uuid.parse(file.nameWithoutExtension))
                 index.delete()
             } else { count++; bytes += weight }
         }
         directory.listFiles().orEmpty().filter { isIndexFile(it) && !File(directory, "${it.nameWithoutExtension}.json").exists() }.forEach { it.delete() }
+    }
+
+    @Synchronized
+    fun pruneExpired() {
+        load()
+        records.values.map { it.entry }.filter { it.isExpiredBalanceLog(clock()) }.forEach { deleteRecord(it.id) }
+    }
+
+    private fun deleteRecord(id: Uuid) {
+        try {
+            val file = File(directory, "$id.json")
+            val index = File(directory, "$id.index")
+            check(file.delete() || !file.exists()) { "Unable to expire request log" }
+            check(index.delete() || !index.exists()) { "Unable to expire request index" }
+            records.remove(id)
+        } catch (error: Exception) { onFailure(error) }
     }
 
     private fun isRecordFile(file: File): Boolean = file.isFile && file.extension == "json" &&

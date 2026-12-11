@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
+import me.rerere.common.android.BalanceLogContext
 import me.rerere.common.http.awaitAndUse
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -20,12 +21,12 @@ class OneApiGateways(client: OkHttpClient) {
     private data class Status(val data: JsonObject?, val expires: Long)
     private val statuses = LinkedHashMap<String, Status>(16, .75f, true)
 
-    suspend fun status(setting: ProviderSetting): JsonObject? = withContext(Dispatchers.IO) {
+    suspend fun status(setting: ProviderSetting, logContext: BalanceLogContext? = null): JsonObject? = withContext(Dispatchers.IO) {
         val identity = setting.connectionCacheIdentity()
         synchronized(statuses) { statuses[identity]?.takeIf { it.expires > System.nanoTime() } }?.let { return@withContext it.data }
         val url = oneApiUrl(setting.gatewayBaseUrl(), "api/status") ?: return@withContext null
         val data = try {
-            statusClient.newCall(Request.Builder().url(url).get().build()).awaitAndUse { response ->
+            statusClient.newCall(Request.Builder().url(url).tag(BalanceLogContext::class.java, logContext).get().build()).awaitAndUse { response ->
                 if (!response.isSuccessful) null else {
                     val root = Json.parseToJsonElement(response.peekBody(128 * 1024).string()) as? JsonObject
                     (root?.get("data") as? JsonObject)?.takeIf { root["success"] == JsonPrimitive(true) &&
@@ -42,8 +43,8 @@ class OneApiGateways(client: OkHttpClient) {
         data
     }
 
-    suspend fun identify(setting: ProviderSetting): GatewayType {
-        val data = status(setting) ?: return GatewayType.GENERIC
+    suspend fun identify(setting: ProviderSetting, logContext: BalanceLogContext? = null): GatewayType {
+        val data = status(setting, logContext) ?: return GatewayType.GENERIC
         return when {
             (data["quota_display_type"] as? JsonPrimitive)?.contentOrNull in setOf("USD", "CNY", "TOKENS", "CUSTOM") -> GatewayType.NEWAPI
             data["display_in_currency"] is JsonPrimitive && (data["display_in_currency"] as JsonPrimitive).booleanOrNull != null -> GatewayType.ONEAPI
@@ -51,28 +52,29 @@ class OneApiGateways(client: OkHttpClient) {
         }
     }
 
-    suspend fun balance(setting: ProviderSetting, type: GatewayType): String = withContext(Dispatchers.IO) {
+    suspend fun balance(setting: ProviderSetting, type: GatewayType, logContext: BalanceLogContext = setting.balanceLogContext()): String = withContext(Dispatchers.IO) {
         require(type == GatewayType.NEWAPI || type == GatewayType.ONEAPI) { "不支持的额度查询类型" }
         val key = setting.gatewayApiKey()
         require(key.isNotBlank() && key.none { it.isWhitespace() || it == ',' }) { "请填写一个有效的 API 密钥" }
-        val status = status(setting)
+        val status = status(setting, logContext)
         if (type == GatewayType.NEWAPI) {
-            try { formatNewApiBalance(get(setting, "api/usage/token/", key), status) }
+            try { formatNewApiBalance(get(setting, "api/usage/token/", key, logContext), status) }
             catch (error: ProviderRequestException) {
                 if (error.statusCode !in setOf(404, 405)) throw error
-                balance(setting, GatewayType.ONEAPI)
+                balance(setting, GatewayType.ONEAPI, logContext)
             }
         } else {
-            val grant = get(setting, "dashboard/billing/subscription", key)
+            val grant = get(setting, "dashboard/billing/subscription", key, logContext)
             check(grant["object"] == JsonPrimitive("billing_subscription")) { "无法识别 OneAPI Billing 余额格式" }
             if (grant.decimal("hard_limit_usd")?.compareTo(BigDecimal("100000000")) == 0) "站点展示：不限额"
-            else formatOneApiBalance(grant, get(setting, "dashboard/billing/usage", key), status)
+            else formatOneApiBalance(grant, get(setting, "dashboard/billing/usage", key, logContext), status)
         }
     }
 
-    private suspend fun get(setting: ProviderSetting, path: String, key: String): JsonObject {
+    private suspend fun get(setting: ProviderSetting, path: String, key: String, logContext: BalanceLogContext): JsonObject {
         val url = oneApiUrl(setting.gatewayBaseUrl(), path) ?: error("无效的 Base URL")
-        return balanceClient.newCall(Request.Builder().url(url).header("Authorization", "Bearer $key").get().build()).awaitAndUse { response ->
+        return balanceClient.newCall(Request.Builder().url(url).header("Authorization", "Bearer $key")
+            .tag(BalanceLogContext::class.java, logContext).get().build()).awaitAndUse { response ->
             if (!response.isSuccessful) throw ProviderRequestException(response.code, null, when (response.code) {
                 401, 403 -> "余额查询鉴权失败（HTTP ${response.code}），请检查当前 API 密钥与查询权限"
                 429 -> "余额查询受到站点限流（HTTP 429），请稍后重试"
