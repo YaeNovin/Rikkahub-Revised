@@ -38,6 +38,8 @@ Release 单元测试共 2,618 项，2,614 项通过、4 项沿用既有平台条
 
 最终 Linux CI 为 App 1,732 Error、580 Warning、8 Hint，OAuth 0 Error、5 Warning。下载原始 XML 后保留原件，仅在独立副本中将已知 CI 工作目录前缀转换为仓库相对路径，再按可信错误指纹逐项核对：1,732 项均为既有错误，无新增。与上述 Windows 报告的总数存在平台差异，未扩大基线或删改错误内容。CI 的 2,574 项 Debug 单元测试全部通过，无失败、错误或跳过。
 
-运行时代码提交的[版本检查](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48858805189)、[Android CI](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48858805255)和[正式构建](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48859200507)全部通过。最后的验证文档提交只更新本文件，运行时代码与这些检查使用的提交一致；该文档提交另核对版本检查及远端分支。CI 原始证据保存在 `build/release-3.1.1/final-ci-reports/`。
+运行时代码提交的[版本检查](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48858805189)、[Android CI](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48858805255)和[正式构建](https://github.com/YaeNovin/Rikkahub-Revised/actions/runs/48859200507)全部通过。后续提交仅更新文档，运行时代码与这些检查使用的提交一致；文档提交另核对版本检查及远端分支。CI 原始证据保存在 `build/release-3.1.1/final-ci-reports/`。
+
+发布前按用户要求对照 3.1.0 更新说明，补齐原始音频格式、金额／币种／服务额度区分、模型选择页余额显示及多层浮层背景说明，并保留 3.1.1 的新增开关、图片详情和工具取消修正。中英文各五项，沿用上述已签名及完成真机验证的安装包。
 
 Desktop、Three.js、下载技能与私密素材继续排除；仅发布 ARM64 正式 APK 及校验文件。原始证据保存在忽略目录 `build/content-preferences-device/`、`build/content-preferences-device-effects/`、`build/quote-modes-3.1.1/` 与 `build/release-3.1.1/`，不作为源码或附件上传。
