@@ -15,12 +15,12 @@ import me.rerere.rikkahub.data.datastore.QuoteHighlightStyle
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 
 @Composable
-internal fun QuoteHighlightSettings(display: DisplaySetting, onChange: (DisplaySetting) -> Unit) {
+internal fun QuoteHighlightSettings(display: DisplaySetting, onChange: (DisplaySetting.() -> DisplaySetting) -> Unit) {
     CardGroup {
         item(headlineContent = { Text("引号文字高亮") },
             supportingContent = { Text("总开关：用于用户和模型正文中的双引号内容，代码不受影响") },
             trailingContent = { Switch(checked=display.highlightQuotedText,
-                onCheckedChange={ onChange(display.copy(highlightQuotedText=it)) }) })
+                onCheckedChange={ onChange { copy(highlightQuotedText = !highlightQuotedText) } }) })
         item(headlineContent = { Text("高亮颜色样式") }, supportingContent = {
             Column {
                 Text("纯色使用统一强调色；渐变在跟随图片背景配色时随文字位置变化，其他情况使用纯色")
@@ -28,7 +28,7 @@ internal fun QuoteHighlightSettings(display: DisplaySetting, onChange: (DisplayS
                     for (style in QuoteHighlightStyle.entries) FilterChip(
                         selected=display.quoteHighlightStyle == style,
                         enabled=display.highlightQuotedText,
-                        onClick={ onChange(display.copy(quoteHighlightStyle=style)) },
+                        onClick={ onChange { copy(quoteHighlightStyle = style) } },
                         label={ Text(if(style == QuoteHighlightStyle.SOLID) "纯色" else "渐变色") },
                     )
                 }

@@ -98,10 +98,13 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
     var searchQuery by remember { mutableStateOf("") }
     val lazyListState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        val newProviders = settings.providers.toMutableList().apply {
-            add(to.index, removeAt(from.index))
+        vm.updateSettings { current ->
+            val providers = current.providers.toMutableList()
+            if (from.index in providers.indices && to.index in providers.indices) {
+                providers.add(to.index, providers.removeAt(from.index))
+            }
+            current.copy(providers = providers)
         }
-        vm.updateSettings(settings.copy(providers = newProviders))
     }
 
     val filteredProviders = remember(settings.providers, searchQuery) {
@@ -125,25 +128,19 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
                 },
                 actions = {
                     RecommendProviderButton { provider ->
-                        vm.updateSettings(
-                            settings.copy(
-                                providers = listOf(provider.copyProvider(Uuid.random())) + settings.providers
-                            )
-                        )
+                        vm.updateSettings { current -> current.copy(
+                                providers = listOf(provider.copyProvider(Uuid.random())) + current.providers
+                            ) }
                     }
                     ImportProviderButton {
-                        vm.updateSettings(
-                            settings.copy(
-                                providers = listOf(it.copyProvider(Uuid.random())) + settings.providers
-                            )
-                        )
+                        vm.updateSettings { current -> current.copy(
+                                providers = listOf(it.copyProvider(Uuid.random())) + current.providers
+                            ) }
                     }
                     AddButton {
-                        vm.updateSettings(
-                            settings.copy(
-                                providers = listOf(it) + settings.providers
-                            )
-                        )
+                        vm.updateSettings { current -> current.copy(
+                                providers = listOf(it) + current.providers
+                            ) }
                     }
                 },
                 scrollBehavior = scrollBehavior,

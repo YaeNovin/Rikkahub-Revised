@@ -25,6 +25,10 @@ internal fun adaptiveBackgroundReadability(samples: List<Color>, dark: Boolean):
     return BackgroundReadability(readableForegroundColor(colors), colors)
 }
 
+/** Light mode should preserve wallpaper color and brightness instead of painting a white veil. */
+internal fun backgroundImageScrim(dark: Boolean): Pair<Float, Float> =
+    if (dark) 0.28f to 0.42f else 0.06f to 0.12f
+
 /** Samples the original vertical theme overlay without introducing any new render layer. */
 internal fun backgroundSamplesWithOverlay(samples: List<Color>, base: Color, topAlpha: Float, bottomAlpha: Float): List<Color> =
     samples.mapIndexed { index, color ->

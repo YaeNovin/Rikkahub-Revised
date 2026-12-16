@@ -146,10 +146,13 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
             val isFiltering = selectedTagIds.isNotEmpty() || searchQuery.isNotBlank()
             val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
                 if (!isFiltering) {
-                    val newAssistants = settings.assistants.toMutableList().apply {
-                        add(to.index, removeAt(from.index))
+                    vm.updateSettings { current ->
+                        val newAssistants = current.assistants.toMutableList()
+                        if (from.index in newAssistants.indices && to.index in newAssistants.indices) {
+                            newAssistants.add(to.index, newAssistants.removeAt(from.index))
+                        }
+                        current.copy(assistants = newAssistants)
                     }
-                    vm.updateSettings(settings.copy(assistants = newAssistants))
                 }
             }
             val haptic = LocalHapticFeedback.current
@@ -267,10 +270,13 @@ private fun AssistantTagsFilterRow(
     if (settings.assistantTags.isNotEmpty()) {
         val tagsListState = rememberLazyListState()
         val tagsReorderableState = rememberReorderableLazyListState(tagsListState) { from, to ->
-            val newTags = settings.assistantTags.toMutableList().apply {
-                add(to.index, removeAt(from.index))
+            vm.updateSettings { current ->
+                val newTags = current.assistantTags.toMutableList()
+                if (from.index in newTags.indices && to.index in newTags.indices) {
+                    newTags.add(to.index, newTags.removeAt(from.index))
+                }
+                current.copy(assistantTags = newTags)
             }
-            vm.updateSettings(settings.copy(assistantTags = newTags))
         }
 
         LazyRow(

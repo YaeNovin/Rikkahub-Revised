@@ -70,9 +70,9 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
     val chatFontFamily = rememberChatFontFamily(displaySetting)
     val handwriting = remember(context) { me.rerere.rikkahub.ui.theme.handwritingFont(context) }
 
-    fun updateDisplaySetting(setting: DisplaySetting) {
-        displaySetting = setting
-        vm.updateDisplaySetting { setting }
+    fun updateDisplaySetting(transform: DisplaySetting.() -> DisplaySetting) {
+        displaySetting = displaySetting.transform()
+        vm.updateDisplaySetting(transform)
     }
 
     val importSuccessMsg = stringResource(R.string.setting_display_page_custom_font_import_success)
@@ -86,13 +86,9 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                     importCustomChatFontInternal(context, uri)
                 }
             }.onSuccess { importedFont ->
-                updateDisplaySetting(
-                    displaySetting.copy(
-                        chatFontFamily = ChatFontFamily.CUSTOM,
+                updateDisplaySetting { copy(chatFontFamily = ChatFontFamily.CUSTOM,
                         chatCustomFontPath = importedFont.relativePath,
-                        chatCustomFontName = importedFont.displayName,
-                    )
-                )
+                        chatCustomFontName = importedFont.displayName,) }
                 toaster.show(importSuccessMsg, type = ToastType.Success)
             }.onFailure { error ->
                 toaster.show(context.formatUserFacingError(error), type = ToastType.Error)
@@ -135,7 +131,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showUserAvatar,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showUserAvatar = it))
+                                    updateDisplaySetting { copy(showUserAvatar = it) }
                                 }
                             )
                         },
@@ -147,7 +143,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showAssistantBubble,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showAssistantBubble = it))
+                                    updateDisplaySetting { copy(showAssistantBubble = it) }
                                 }
                             )
                         },
@@ -185,7 +181,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showModelIcon,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showModelIcon = it))
+                                    updateDisplaySetting { copy(showModelIcon = it) }
                                 }
                             )
                         },
@@ -197,7 +193,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showModelName,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showModelName = it))
+                                    updateDisplaySetting { copy(showModelName = it) }
                                 }
                             )
                         },
@@ -209,7 +205,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showDateTimeInMessage,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showDateTimeInMessage = it))
+                                    updateDisplaySetting { copy(showDateTimeInMessage = it) }
                                 }
                             )
                         },
@@ -221,7 +217,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showTokenUsage,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showTokenUsage = it))
+                                    updateDisplaySetting { copy(showTokenUsage = it) }
                                 }
                             )
                         },
@@ -233,7 +229,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showThinkingContent,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showThinkingContent = it))
+                                    updateDisplaySetting { copy(showThinkingContent = it) }
                                 }
                             )
                         },
@@ -245,7 +241,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.autoCloseThinking,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(autoCloseThinking = it))
+                                    updateDisplaySetting { copy(autoCloseThinking = it) }
                                 }
                             )
                         },
@@ -257,7 +253,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.enableLatexRendering,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(enableLatexRendering = it))
+                                    updateDisplaySetting { copy(enableLatexRendering = it) }
                                 }
                             )
                         },
@@ -272,7 +268,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                                     if (family == ChatFontFamily.CUSTOM && displaySetting.chatCustomFontPath.isBlank()) {
                                         fontPickerLauncher.launch(CustomFontMimeTypesUI)
                                     } else {
-                                        updateDisplaySetting(displaySetting.copy(chatFontFamily = family))
+                                        updateDisplaySetting { copy(chatFontFamily = family) }
                                     }
                                 },
                                 modifier = Modifier
@@ -293,7 +289,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text("使用随包 Noto Emoji 2D 2.057（Emoji 18.0）；关闭后优先系统字形，缺字仍由随包字体补齐。") },
                         trailingContent = {
                             Switch(displaySetting.useBundledEmoji, onCheckedChange = {
-                                updateDisplaySetting(displaySetting.copy(useBundledEmoji = it))
+                                updateDisplaySetting { copy(useBundledEmoji = it) }
                             })
                         },
                     )
@@ -324,13 +320,9 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                                     IconButton(
                                         onClick = {
                                             deleteCustomChatFontInternal(context, displaySetting.chatCustomFontPath)
-                                            updateDisplaySetting(
-                                                displaySetting.copy(
-                                                    chatFontFamily = ChatFontFamily.DEFAULT,
+                                            updateDisplaySetting { copy(chatFontFamily = ChatFontFamily.DEFAULT,
                                                     chatCustomFontPath = "",
-                                                    chatCustomFontName = "",
-                                                )
-                                            )
+                                                    chatCustomFontName = "",) }
                                         }
                                     ) {
                                         Icon(
@@ -395,7 +387,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.codeBlockAutoWrap,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(codeBlockAutoWrap = it))
+                                    updateDisplaySetting { copy(codeBlockAutoWrap = it) }
                                 }
                             )
                         },
@@ -407,7 +399,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.codeBlockAutoCollapse,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(codeBlockAutoCollapse = it))
+                                    updateDisplaySetting { copy(codeBlockAutoCollapse = it) }
                                 }
                             )
                         },
@@ -419,7 +411,7 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showLineNumbers,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showLineNumbers = it))
+                                    updateDisplaySetting { copy(showLineNumbers = it) }
                                 }
                             )
                         },

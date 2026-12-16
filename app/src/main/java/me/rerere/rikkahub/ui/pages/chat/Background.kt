@@ -19,6 +19,8 @@ import me.rerere.rikkahub.ui.components.ui.BlurredBackgroundImage
 import me.rerere.rikkahub.ui.components.ui.GradientBackgroundSpec
 import me.rerere.rikkahub.ui.components.ui.LocalGlassBackdrop
 import me.rerere.rikkahub.ui.components.ui.glassBackdropSource
+import me.rerere.rikkahub.ui.theme.LocalDarkMode
+import me.rerere.rikkahub.ui.theme.backgroundImageScrim
 
 @Composable
 fun AssistantBackground(
@@ -29,6 +31,7 @@ fun AssistantBackground(
     val background = setting.resolveChatBackground()
     val latestBackground = rememberUpdatedState(background)
     val backdrop = LocalGlassBackdrop.current
+    val (scrimTop, scrimBottom) = backgroundImageScrim(LocalDarkMode.current)
     if (setting.advancedAppearanceSetting.pageSurfaceStyle == me.rerere.rikkahub.data.datastore.BackgroundSurfaceStyle.MICA &&
         (!(background.opacity > 0f) || (background.background.isNullOrBlank() && !background.useGradientBackground))) {
         me.rerere.rikkahub.ui.components.ui.MicaBackdrop(modifier.fillMaxSize())
@@ -87,8 +90,8 @@ fun AssistantBackground(
                 background = target.background,
                 opacity = target.opacity,
                 blurRadius = target.blurRadius,
-                overlayTopAlpha = 0.32f,
-                overlayBottomAlpha = 0.52f,
+                overlayTopAlpha = scrimTop,
+                overlayBottomAlpha = scrimBottom,
                 modifier = Modifier.fillMaxSize(),
                 onImageLoaded = { loaded ->
                     if (loaded && target == latestBackground.value) {

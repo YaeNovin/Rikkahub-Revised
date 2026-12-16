@@ -87,8 +87,8 @@ fun S3Tab(
     var restoringItemId by remember { mutableStateOf<String?>(null) }
     var isBackingUp by remember { mutableStateOf(false) }
 
-    fun updateS3Config(newConfig: S3Config) {
-        vm.updateSettings(settings.copy(s3Config = newConfig))
+    fun updateS3Config(update: (S3Config) -> S3Config) {
+        vm.updateSettings { current -> current.copy(s3Config = update(current.s3Config)) }
     }
 
     val lastBackupText = if (settings.backupReminderConfig.lastBackupTime == 0L) {
@@ -131,7 +131,7 @@ fun S3Tab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = s3Config.endpoint,
-                            onValueChange = { updateS3Config(s3Config.copy(endpoint = it.trim())) },
+                            onValueChange = { value -> updateS3Config { it.copy(endpoint = value.trim()) } },
                             placeholder = { Text("https://s3.amazonaws.com") },
                             singleLine = true
                         )
@@ -143,7 +143,7 @@ fun S3Tab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = s3Config.accessKeyId,
-                            onValueChange = { updateS3Config(s3Config.copy(accessKeyId = it.trim())) },
+                            onValueChange = { value -> updateS3Config { it.copy(accessKeyId = value.trim()) } },
                             singleLine = true
                         )
                     },
@@ -155,7 +155,7 @@ fun S3Tab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = s3Config.secretAccessKey,
-                            onValueChange = { updateS3Config(s3Config.copy(secretAccessKey = it.trim())) },
+                            onValueChange = { value -> updateS3Config { it.copy(secretAccessKey = value.trim()) } },
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 val image = if (passwordVisible) {
@@ -177,7 +177,7 @@ fun S3Tab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = s3Config.bucket,
-                            onValueChange = { updateS3Config(s3Config.copy(bucket = it.trim())) },
+                            onValueChange = { value -> updateS3Config { it.copy(bucket = value.trim()) } },
                             placeholder = { Text("my-bucket") },
                             singleLine = true
                         )
@@ -189,7 +189,7 @@ fun S3Tab(
                     trailingContent = {
                         Switch(
                             checked = s3Config.pathStyle,
-                            onCheckedChange = { updateS3Config(s3Config.copy(pathStyle = it)) },
+                            onCheckedChange = { value -> updateS3Config { it.copy(pathStyle = value) } },
                         )
                     },
                 )
@@ -199,7 +199,7 @@ fun S3Tab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = s3Config.region,
-                            onValueChange = { updateS3Config(s3Config.copy(region = it.trim())) },
+                            onValueChange = { value -> updateS3Config { it.copy(region = value.trim()) } },
                             placeholder = { Text("auto") },
                             singleLine = true
                         )
@@ -233,11 +233,9 @@ fun S3Tab(
                                             BackupScope.valueOf(item.name),
                                         ),
                                         onCheckedChange = { checked ->
-                                            updateS3Config(
-                                                s3Config.copy(
-                                                    items = s3Config.items.withS3Scope(item, checked),
-                                                )
-                                            )
+                                            updateS3Config { config ->
+                                                config.copy(items = config.items.withS3Scope(item, checked))
+                                            }
                                         },
                                     )
                                 }

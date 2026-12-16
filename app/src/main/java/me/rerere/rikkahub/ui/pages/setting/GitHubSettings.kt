@@ -18,7 +18,7 @@ import me.rerere.rikkahub.ui.components.richtext.gitHubCardFailureText
 import org.koin.compose.koinInject
 
 @Composable
-internal fun GitHubSettings(display: DisplaySetting, onUpdate: (DisplaySetting) -> Unit) {
+internal fun GitHubSettings(display: DisplaySetting, onUpdate: (DisplaySetting.() -> DisplaySetting) -> Unit) {
     val store: GitHubTokenStore = koinInject()
     val repository: GitHubRepository = koinInject()
     val state by store.state.collectAsStateWithLifecycle()
@@ -40,7 +40,7 @@ internal fun GitHubSettings(display: DisplaySetting, onUpdate: (DisplaySetting) 
                 Text("关闭后使用原有卡片样式", style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = display.gitHubCardStyle == GitHubCardStyle.NATIVE,
-                onCheckedChange = { onUpdate(display.copy(gitHubCardStyle = if (it) GitHubCardStyle.NATIVE else GitHubCardStyle.CLASSIC)) })
+                onCheckedChange = { onUpdate { copy(gitHubCardStyle = if (gitHubCardStyle == GitHubCardStyle.NATIVE) GitHubCardStyle.CLASSIC else GitHubCardStyle.NATIVE) } })
         }
         Text(when { state.unreadable -> "本机密钥不可用，请重新填写或移除 Token"; state.configured -> "Token 已保存在此设备"; else -> "未填写 Token，使用匿名公开仓库预览" },
             style = MaterialTheme.typography.bodySmall)
@@ -92,7 +92,7 @@ internal fun GitHubSettings(display: DisplaySetting, onUpdate: (DisplaySetting) 
         TextButton(onClick = {
             val a = anonymous.toIntOrNull(); val b = authenticated.toIntOrNull()
             if (a == null || a !in 1..60 || b == null || b !in 1..5000) message = "请填写范围内的整数"
-            else { onUpdate(display.copy(gitHubAnonymousHourlyBudget = a, gitHubAuthenticatedHourlyBudget = b)); message = "预算已更新；仍遵守 GitHub 服务端限流" }
+            else { onUpdate { copy(gitHubAnonymousHourlyBudget = a, gitHubAuthenticatedHourlyBudget = b) }; message = "预算已更新；仍遵守 GitHub 服务端限流" }
         }) { Text("应用预算") }
         Text("GitHub 通常提供匿名每小时 60 次、个人 Token 每小时 5000 次，额度会与其他客户端共享；本地默认分别为 50 和 4500，次级限流仍可能发生。",
             style = MaterialTheme.typography.bodySmall)

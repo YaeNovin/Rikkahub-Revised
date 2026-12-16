@@ -102,20 +102,16 @@ fun SettingSpeechPage(vm: SettingVM = koinViewModel()) {
                 actions = {
                     if (selectedPage == 0) {
                         AddTTSProviderButton {
-                            vm.updateSettings(
-                                settings.copy(
-                                    ttsProviders = listOf(it) + settings.ttsProviders
-                                )
-                            )
+                            vm.updateSettings { current -> current.copy(
+                                    ttsProviders = listOf(it) + current.ttsProviders
+                                ) }
                         }
                     } else {
                         AddASRProviderButton {
-                            vm.updateSettings(
-                                settings.copy(
-                                    asrProviders = listOf(it) + settings.asrProviders,
-                                    selectedASRProviderId = settings.selectedASRProviderId ?: it.id
-                                )
-                            )
+                            vm.updateSettings { current -> current.copy(
+                                    asrProviders = listOf(it) + current.asrProviders,
+                                    selectedASRProviderId = current.selectedASRProviderId ?: it.id
+                                ) }
                         }
                     }
                 },
@@ -149,7 +145,7 @@ fun SettingSpeechPage(vm: SettingVM = koinViewModel()) {
                 TTSPlaybackSpeedSetting(
                     speed = settings.defaultTTSPlaybackSpeed,
                     onSpeedChange = {
-                        vm.updateSettings(settings.copy(defaultTTSPlaybackSpeed = it))
+                        vm.updateSettings { current -> current.copy(defaultTTSPlaybackSpeed = it) }
                     },
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
                 )
@@ -216,14 +212,14 @@ fun SettingSpeechPage(vm: SettingVM = koinViewModel()) {
 
                     TextButton(
                         onClick = {
-                            val newProviders = settings.ttsProviders.map {
-                                if (it.id == provider.id) when (val value = currentProvider) {
-                                    is TTSProviderSetting.MiniMax -> value.normalized()
-                                    is TTSProviderSetting.MiMo -> value.normalized()
-                                    else -> value
-                                } else it
+                            val updatedProvider = when (val value = currentProvider) {
+                                is TTSProviderSetting.MiniMax -> value.normalized()
+                                is TTSProviderSetting.MiMo -> value.normalized()
+                                else -> value
                             }
-                            vm.updateSettings(settings.copy(ttsProviders = newProviders))
+                            vm.updateSettings { current -> current.copy(ttsProviders = current.ttsProviders.map {
+                                if (it.id == provider.id) updatedProvider else it
+                            }) }
                             editingTTSProvider = null
                         },
                         modifier = Modifier.weight(1f)
@@ -280,10 +276,10 @@ fun SettingSpeechPage(vm: SettingVM = koinViewModel()) {
 
                     TextButton(
                         onClick = {
-                            val newProviders = settings.asrProviders.map {
-                                if (it.id == provider.id) (currentProvider as? ASRProviderSetting.MiMo)?.normalized() ?: currentProvider else it
-                            }
-                            vm.updateSettings(settings.copy(asrProviders = newProviders))
+                            val updatedProvider = (currentProvider as? ASRProviderSetting.MiMo)?.normalized() ?: currentProvider
+                            vm.updateSettings { current -> current.copy(asrProviders = current.asrProviders.map {
+                                if (it.id == provider.id) updatedProvider else it
+                            }) }
                             editingASRProvider = null
                         },
                         modifier = Modifier.weight(1f)
@@ -299,16 +295,19 @@ fun SettingSpeechPage(vm: SettingVM = koinViewModel()) {
 @Composable
 private fun TTSProviderList(
     settings: Settings,
-    onUpdateSettings: (Settings) -> Unit,
+    onUpdateSettings: ((Settings) -> Settings) -> Unit,
     onEdit: (TTSProviderSetting) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val lazyListState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        val newProviders = settings.ttsProviders.toMutableList().apply {
-            add(to.index, removeAt(from.index))
+        onUpdateSettings { current ->
+            val providers = current.ttsProviders.toMutableList()
+            if (from.index in providers.indices && to.index in providers.indices) {
+                providers.add(to.index, providers.removeAt(from.index))
+            }
+            current.copy(ttsProviders = providers)
         }
-        onUpdateSettings(settings.copy(ttsProviders = newProviders))
     }
 
     LazyColumn(
@@ -351,21 +350,17 @@ private fun TTSProviderList(
                     },
                     isSelected = settings.selectedTTSProviderId == provider.id,
                     onSelect = {
-                        onUpdateSettings(settings.copy(selectedTTSProviderId = provider.id))
+                        onUpdateSettings { current -> current.copy(selectedTTSProviderId = provider.id) }
                     },
                     onEdit = {
                         onEdit(provider)
                     },
                     onDelete = {
-                        val newProviders = settings.ttsProviders - provider
-                        val newSelectedId =
-                            if (settings.selectedTTSProviderId == provider.id) DEFAULT_SYSTEM_TTS_ID else settings.selectedTTSProviderId
-                        onUpdateSettings(
-                            settings.copy(
-                                ttsProviders = newProviders,
-                                selectedTTSProviderId = newSelectedId
-                            )
-                        )
+                        onUpdateSettings { current ->
+                            val providers = current.ttsProviders.filterNot { it.id == provider.id }
+                            current.copy(ttsProviders = providers,
+                                selectedTTSProviderId = if (current.selectedTTSProviderId == provider.id) DEFAULT_SYSTEM_TTS_ID else current.selectedTTSProviderId)
+                        }
                     }
                 )
             }
@@ -421,16 +416,19 @@ private fun TTSPlaybackSpeedSetting(
 @Composable
 private fun ASRProviderList(
     settings: Settings,
-    onUpdateSettings: (Settings) -> Unit,
+    onUpdateSettings: ((Settings) -> Settings) -> Unit,
     onEdit: (ASRProviderSetting) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val lazyListState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        val newProviders = settings.asrProviders.toMutableList().apply {
-            add(to.index, removeAt(from.index))
+        onUpdateSettings { current ->
+            val providers = current.asrProviders.toMutableList()
+            if (from.index in providers.indices && to.index in providers.indices) {
+                providers.add(to.index, providers.removeAt(from.index))
+            }
+            current.copy(asrProviders = providers)
         }
-        onUpdateSettings(settings.copy(asrProviders = newProviders))
     }
 
     LazyColumn(
@@ -473,25 +471,17 @@ private fun ASRProviderList(
                     },
                     isSelected = settings.selectedASRProviderId == provider.id,
                     onSelect = {
-                        onUpdateSettings(settings.copy(selectedASRProviderId = provider.id))
+                        onUpdateSettings { current -> current.copy(selectedASRProviderId = provider.id) }
                     },
                     onEdit = {
                         onEdit(provider)
                     },
                     onDelete = {
-                        val newProviders = settings.asrProviders - provider
-                        val newSelectedId =
-                            if (settings.selectedASRProviderId == provider.id) {
-                                newProviders.firstOrNull()?.id
-                            } else {
-                                settings.selectedASRProviderId
-                            }
-                        onUpdateSettings(
-                            settings.copy(
-                                asrProviders = newProviders,
-                                selectedASRProviderId = newSelectedId
-                            )
-                        )
+                        onUpdateSettings { current ->
+                            val providers = current.asrProviders.filterNot { it.id == provider.id }
+                            current.copy(asrProviders = providers,
+                                selectedASRProviderId = if (current.selectedASRProviderId == provider.id) providers.firstOrNull()?.id else current.selectedASRProviderId)
+                        }
                     }
                 )
             }

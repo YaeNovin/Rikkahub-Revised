@@ -35,8 +35,9 @@ internal fun RouteAppearance(settings: Settings, chat: Boolean, content: @Compos
     val haze = rememberHazeState()
     val backdrop = rememberGlassBackdrop()
     val powerSave = rememberGlassPowerSave()
+    val (scrimTop, scrimBottom) = backgroundImageScrim(LocalDarkMode.current)
     val readability = rememberBackgroundReadability(appearance.globalBackground.takeIf { active },
-        appearance.globalBackgroundOpacity, false, overlayTopAlpha = .28f, overlayBottomAlpha = .42f)
+        appearance.globalBackgroundOpacity, false, overlayTopAlpha = scrimTop, overlayBottomAlpha = scrimBottom)
     val spec = if (active) AppearanceBackgroundSpec(appearance.globalBackground, appearance.globalBackgroundOpacity,
         appearance.globalBackgroundBlurRadius, foreground = readability.foreground, readability = readability) else null
     CompositionLocalProvider(

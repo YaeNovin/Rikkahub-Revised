@@ -25,6 +25,8 @@ import me.rerere.rikkahub.data.datastore.MIN_GLOBAL_BACKGROUND_BLUR_RADIUS
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.isGlobalBackgroundActive
 import me.rerere.rikkahub.ui.theme.withTextPalette
+import me.rerere.rikkahub.ui.theme.LocalDarkMode
+import me.rerere.rikkahub.ui.theme.backgroundImageScrim
 
 @Composable
 fun GlobalAppBackground(
@@ -38,6 +40,7 @@ fun GlobalAppBackground(
         return
     }
     if (!settings.isGlobalBackgroundActive()) return
+    val (scrimTop, scrimBottom) = backgroundImageScrim(LocalDarkMode.current)
     val appearance = settings.advancedAppearanceSetting
     val capabilities = LocalAdvancedAppearanceCapabilities.current
     val pageSurfaceStyle = capabilities.effectiveSurfaceStyle(appearance.pageSurfaceStyle)
@@ -67,8 +70,8 @@ fun GlobalAppBackground(
             // weaker global scrim made icons and secondary text disappear on
             // high-contrast images even though the foreground was selected
             // correctly.
-            overlayTopAlpha = 0.28f,
-            overlayBottomAlpha = 0.42f,
+            overlayTopAlpha = scrimTop,
+            overlayBottomAlpha = scrimBottom,
             modifier = Modifier.fillMaxSize(),
         )
     }

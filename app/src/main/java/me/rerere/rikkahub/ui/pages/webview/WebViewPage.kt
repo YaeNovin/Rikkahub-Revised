@@ -257,9 +257,12 @@ fun WebViewPage(url: String, contentId: String, onClose: (() -> Unit)? = null) {
     val appearance = settings.advancedAppearanceSetting
     val active = settings.isFullscreenPreviewBackgroundActive()
     val baseScheme = LocalBackgroundBaseColorScheme.current ?: MaterialTheme.colorScheme
+    val (scrimTop, scrimBottom) = me.rerere.rikkahub.ui.theme.backgroundImageScrim(
+        me.rerere.rikkahub.ui.theme.LocalDarkMode.current,
+    )
     val readability = me.rerere.rikkahub.ui.theme.rememberBackgroundReadability(
         appearance.globalBackground.takeIf { active }, appearance.globalBackgroundOpacity, false,
-        overlayTopAlpha = .28f, overlayBottomAlpha = .42f,
+        overlayTopAlpha = scrimTop, overlayBottomAlpha = scrimBottom,
     )
     val spec = if (active) AppearanceBackgroundSpec(appearance.globalBackground,
         appearance.globalBackgroundOpacity, appearance.globalBackgroundBlurRadius,

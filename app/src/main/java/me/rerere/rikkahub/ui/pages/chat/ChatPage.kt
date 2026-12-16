@@ -421,6 +421,9 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     )
     val glassBackdrop = me.rerere.rikkahub.ui.components.ui.rememberGlassBackdrop()
     val drawerBackdrop = me.rerere.rikkahub.ui.components.ui.rememberGlassBackdrop()
+    val (backgroundScrimTop, backgroundScrimBottom) = me.rerere.rikkahub.ui.theme.backgroundImageScrim(
+        me.rerere.rikkahub.ui.theme.LocalDarkMode.current,
+    )
     val chatReadability = rememberBackgroundReadability(
         background = resolvedChatBackground.background,
         backgroundOpacity = resolvedChatBackground.opacity,
@@ -430,6 +433,8 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         gradientCustomColors = resolvedChatBackground.gradientCustomColors,
         gradientIntensity = resolvedChatBackground.gradientIntensity,
         gradientVignette = resolvedChatBackground.gradientVignette,
+        overlayTopAlpha = backgroundScrimTop,
+        overlayBottomAlpha = backgroundScrimBottom,
     )
     val appearanceForeground = chatReadability.foreground
     val assistantBackgroundSpec = AppearanceBackgroundSpec(
@@ -869,10 +874,10 @@ private fun ChatPageContent(
                     },
                     enableSearch = enableWebSearch,
                     onUpdateSearchMode = { mode ->
-                        vm.updateSettings(setting.withChatSearchMode(
+                        vm.updateSettings { current -> current.withChatSearchMode(
                             builtIn = mode == SearchMode.BUILT_IN,
                             external = mode == SearchMode.LOCAL,
-                        ))
+                        ) }
                     },
                     onSendClick = {
                         if (currentChatModel == null) {
@@ -896,24 +901,18 @@ private fun ChatPageContent(
                         vm.setChatModel(assistant = setting.getCurrentAssistant(), model = it)
                     },
                     onUpdateAssistant = {
-                        vm.updateSettings(
-                            setting.copy(
-                                assistants = setting.assistants.map { assistant ->
+                        vm.updateSettings { current ->
+                            current.copy(assistants = current.assistants.map { assistant ->
                                     if (assistant.id == it.id) {
                                         it
                                     } else {
                                         assistant
                                     }
-                                }
-                            )
-                        )
+                                })
+                        }
                     },
                     onUpdateSearchService = { index ->
-                        vm.updateSettings(
-                            setting.copy(
-                                searchServiceSelected = index
-                            )
-                        )
+                        vm.updateSettings { current -> current.copy(searchServiceSelected = index) }
                     },
                     onMoreClick = {
                         showFilesSheet = true
@@ -2070,17 +2069,15 @@ private fun ChatFilesPickerSheet(
                 vm.handleRefreshRollingContext(additionalPrompt, targetTokens)
             },
             onUpdateAssistant = {
-                vm.updateSettings(
-                    setting.copy(
-                        assistants = setting.assistants.map { assistant ->
+                vm.updateSettings { current ->
+                    current.copy(assistants = current.assistants.map { assistant ->
                             if (assistant.id == it.id) {
                                 it
                             } else {
                                 assistant
                             }
-                        }
-                    )
-                )
+                        })
+                }
             },
             onUpdateConversation = {
                 vm.updateConversation(it)

@@ -87,8 +87,8 @@ fun WebDavTab(
     var restoringItemId by remember { mutableStateOf<String?>(null) }
     var isBackingUp by remember { mutableStateOf(false) }
 
-    fun updateWebDavConfig(newConfig: WebDavConfig) {
-        vm.updateSettings(settings.copy(webDavConfig = newConfig))
+    fun updateWebDavConfig(update: (WebDavConfig) -> WebDavConfig) {
+        vm.updateSettings { current -> current.copy(webDavConfig = update(current.webDavConfig)) }
     }
 
     val lastBackupText = if (settings.backupReminderConfig.lastBackupTime == 0L) {
@@ -131,7 +131,7 @@ fun WebDavTab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = webDavConfig.url,
-                            onValueChange = { updateWebDavConfig(webDavConfig.copy(url = it.trim())) },
+                            onValueChange = { value -> updateWebDavConfig { it.copy(url = value.trim()) } },
                             placeholder = { Text("https://example.com/dav") },
                             singleLine = true
                         )
@@ -144,11 +144,8 @@ fun WebDavTab(
                             modifier = Modifier.fillMaxWidth(),
                             value = webDavConfig.username,
                             onValueChange = {
-                                updateWebDavConfig(
-                                    webDavConfig.copy(
-                                        username = it.trim()
-                                    )
-                                )
+                                val value = it
+                                updateWebDavConfig { config -> config.copy(username = value.trim()) }
                             },
                             singleLine = true
                         )
@@ -161,7 +158,7 @@ fun WebDavTab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = webDavConfig.password,
-                            onValueChange = { updateWebDavConfig(webDavConfig.copy(password = it.trim())) },
+                            onValueChange = { value -> updateWebDavConfig { it.copy(password = value.trim()) } },
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 val image = if (passwordVisible) {
@@ -183,7 +180,7 @@ fun WebDavTab(
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth(),
                             value = webDavConfig.path,
-                            onValueChange = { updateWebDavConfig(webDavConfig.copy(path = it.trim())) },
+                            onValueChange = { value -> updateWebDavConfig { it.copy(path = value.trim()) } },
                             singleLine = true
                         )
                     },
@@ -216,11 +213,9 @@ fun WebDavTab(
                                         BackupScope.valueOf(item.name),
                                     ),
                                     onCheckedChange = { checked ->
-                                        updateWebDavConfig(
-                                            webDavConfig.copy(
-                                                items = webDavConfig.items.withWebDavScope(item, checked),
-                                            )
-                                        )
+                                        updateWebDavConfig { config ->
+                                            config.copy(items = config.items.withWebDavScope(item, checked))
+                                        }
                                     },
                                 )
                             }

@@ -2,10 +2,7 @@ package me.rerere.rikkahub.ui.pages.setting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import me.rerere.rikkahub.data.datastore.AdvancedAppearanceSetting
 import me.rerere.rikkahub.data.datastore.DisplaySetting
 import me.rerere.rikkahub.data.datastore.Settings
@@ -15,6 +12,7 @@ import me.rerere.rikkahub.ui.theme.selectTheme
 import me.rerere.rikkahub.ui.theme.selectDynamicColors
 import me.rerere.rikkahub.ui.theme.selectBackgroundAccent
 import me.rerere.rikkahub.data.model.withMicaAcrylicAppearance
+import me.rerere.rikkahub.data.model.withChatComposerMaterial
 
 class SettingVM(
     private val settingsStore: SettingsStore,
@@ -22,19 +20,14 @@ class SettingVM(
 ) :
     ViewModel() {
     val appearanceSaveError = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    val settings: StateFlow<Settings> = settingsStore.settingsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, Settings(init = true, providers = emptyList()))
-
-    fun updateSettings(settings: Settings) {
-        viewModelScope.launch {
-            settingsStore.update(settings)
-        }
-    }
+    private val edits = SettingsEditQueue(viewModelScope, settingsStore.settingsFlow,
+        persist = { settingsStore.update(it) },
+        onFailure = { appearanceSaveError.value = "设置保存失败，请检查剩余存储空间后重试。" })
+    val settings: StateFlow<Settings> = edits.state
 
     fun updateSettings(transform: (Settings) -> Settings) {
-        viewModelScope.launch {
-            settingsStore.update(transform)
-        }
+        appearanceSaveError.value = null
+        edits.submit(transform)
     }
 
     fun selectTheme(id: String) = updateThemeSelection { it.selectTheme(id) }
@@ -44,39 +37,26 @@ class SettingVM(
     fun selectBackgroundAccent(enabled: Boolean) = updateThemeSelection { it.selectBackgroundAccent(enabled) }
 
     private fun updateThemeSelection(transform: (Settings) -> Settings) {
-        viewModelScope.launch { saveAppearance { settingsStore.updateThemeSelection(transform) } }
+        updateSettings(transform)
     }
 
     fun updateAdvancedAppearance(
         transform: (AdvancedAppearanceSetting) -> AdvancedAppearanceSetting,
     ) {
-        viewModelScope.launch {
-            saveAppearance { settingsStore.updateAdvancedAppearance(transform) }
-        }
+        updateSettings { it.copy(advancedAppearanceSetting = transform(it.advancedAppearanceSetting)) }
     }
 
     fun updateDisplaySetting(
         transform: (DisplaySetting) -> DisplaySetting,
     ) {
-        viewModelScope.launch {
-            saveAppearance { settingsStore.updateDisplaySetting(transform) }
-        }
+        updateSettings { it.copy(displaySetting = transform(it.displaySetting)) }
     }
 
     internal fun updateComposerMaterial(material: me.rerere.rikkahub.data.model.ChatComposerMaterial) {
-        viewModelScope.launch {
-            saveAppearance { settingsStore.updateComposerMaterial(material) }
-        }
+        updateSettings { it.withChatComposerMaterial(material) }
     }
 
     internal fun useMicaAcrylicAppearance() {
-        viewModelScope.launch { saveAppearance { settingsStore.update { it.withMicaAcrylicAppearance() } } }
-    }
-
-    private suspend fun saveAppearance(action: suspend () -> Unit) {
-        appearanceSaveError.value = null
-        try { action() }
-        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-        catch (_: Exception) { appearanceSaveError.value = "外观设置保存失败，请检查剩余存储空间后重试。" }
+        updateSettings { it.withMicaAcrylicAppearance() }
     }
 }

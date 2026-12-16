@@ -51,9 +51,9 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     var displaySetting by remember(settings) { mutableStateOf(settings.displaySetting) }
 
-    fun updateDisplaySetting(setting: DisplaySetting) {
-        displaySetting = setting
-        vm.updateDisplaySetting { setting }
+    fun updateDisplaySetting(transform: DisplaySetting.() -> DisplaySetting) {
+        displaySetting = displaySetting.transform()
+        vm.updateDisplaySetting(transform)
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -85,7 +85,9 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
             item(key = "media-import") {
                 GeminiAudioPreprocessingSettings(
                     enabled = displaySetting.preprocessGeminiAudio ?: settings.geminiAudioPreprocessingEnabled(),
-                    onChange = { updateDisplaySetting(displaySetting.copy(preprocessGeminiAudio = it)) },
+                    onChange = { updateDisplaySetting {
+                        copy(preprocessGeminiAudio = !(preprocessGeminiAudio ?: settings.geminiAudioPreprocessingEnabled()))
+                    } },
                 )
             }
             item(key = "github-settings") {
@@ -164,7 +166,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.sendOnEnter,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(sendOnEnter = it))
+                                    updateDisplaySetting { copy(sendOnEnter = it) }
                                 }
                             )
                         },
@@ -186,7 +188,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.showMessageJumper,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(showMessageJumper = it))
+                                    updateDisplaySetting { copy(showMessageJumper = it) }
                                 }
                             )
                         },
@@ -199,7 +201,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                 Switch(
                                     checked = displaySetting.messageJumperOnLeft,
                                     onCheckedChange = {
-                                        updateDisplaySetting(displaySetting.copy(messageJumperOnLeft = it))
+                                        updateDisplaySetting { copy(messageJumperOnLeft = it) }
                                     }
                                 )
                             },
@@ -212,7 +214,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.enableAutoScroll,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(enableAutoScroll = it))
+                                    updateDisplaySetting { copy(enableAutoScroll = it) }
                                 }
                             )
                         },
@@ -226,7 +228,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.useAppIconStyleLoadingIndicator,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(useAppIconStyleLoadingIndicator = it))
+                                    updateDisplaySetting { copy(useAppIconStyleLoadingIndicator = it) }
                                 }
                             )
                         },
@@ -257,7 +259,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.enableMessageGenerationHapticEffect,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(enableMessageGenerationHapticEffect = it))
+                                    updateDisplaySetting { copy(enableMessageGenerationHapticEffect = it) }
                                 }
                             )
                         },
@@ -269,7 +271,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.skipCropImage,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(skipCropImage = it))
+                                    updateDisplaySetting { copy(skipCropImage = it) }
                                 }
                             )
                         },
@@ -281,7 +283,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.pasteLongTextAsFile,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(pasteLongTextAsFile = it))
+                                    updateDisplaySetting { copy(pasteLongTextAsFile = it) }
                                 }
                             )
                         },
@@ -321,7 +323,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.enableVolumeKeyScroll,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(enableVolumeKeyScroll = it))
+                                    updateDisplaySetting { copy(enableVolumeKeyScroll = it) }
                                 }
                             )
                         },
@@ -374,7 +376,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = settings.enableGenerationRetry,
                                 onCheckedChange = {
-                                    vm.updateSettings(settings.copy(enableGenerationRetry = it))
+                                    vm.updateSettings { current -> current.copy(enableGenerationRetry = !current.enableGenerationRetry) }
                                 }
                             )
                         },
@@ -395,7 +397,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                     ),
                                     enabled = settings.enableGenerationRetry,
                                     onValueChange = {
-                                        vm.updateSettings(settings.copy(generationRetryMaxRetries = it))
+                                        vm.updateSettings { current -> current.copy(generationRetryMaxRetries = it) }
                                     },
                                 )
                             }
@@ -418,9 +420,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                     ),
                                     enabled = settings.enableGenerationRetry,
                                     onValueChange = {
-                                        vm.updateSettings(
-                                            settings.copy(generationRetryInitialIntervalSeconds = it)
-                                        )
+                                        vm.updateSettings { current -> current.copy(generationRetryInitialIntervalSeconds = it) }
                                     },
                                 )
                             }
@@ -444,9 +444,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                                     enabled = settings.enableGenerationRetry,
                                     step = 10,
                                     onValueChange = {
-                                        vm.updateSettings(
-                                            settings.copy(generationRetryMaxDurationSeconds = it)
-                                        )
+                                        vm.updateSettings { current -> current.copy(generationRetryMaxDurationSeconds = it) }
                                     },
                                 )
                             }
@@ -467,7 +465,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.ttsOnlyReadQuoted,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(ttsOnlyReadQuoted = it))
+                                    updateDisplaySetting { copy(ttsOnlyReadQuoted = it) }
                                 }
                             )
                         },
@@ -479,7 +477,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.ttsOnlyReadOutsideBrackets,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(ttsOnlyReadOutsideBrackets = it))
+                                    updateDisplaySetting { copy(ttsOnlyReadOutsideBrackets = it) }
                                 }
                             )
                         },
@@ -491,7 +489,7 @@ fun SettingPreferencesGeneralPage(vm: SettingVM = koinViewModel()) {
                             Switch(
                                 checked = displaySetting.autoPlayTTSAfterGeneration,
                                 onCheckedChange = {
-                                    updateDisplaySetting(displaySetting.copy(autoPlayTTSAfterGeneration = it))
+                                    updateDisplaySetting { copy(autoPlayTTSAfterGeneration = it) }
                                 }
                             )
                         },

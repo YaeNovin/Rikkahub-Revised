@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -67,6 +68,9 @@ import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ModelAbility
 import me.rerere.ai.provider.ModelType
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.gatewayApiKey
+import me.rerere.ai.provider.gatewayBaseUrl
+import me.rerere.ai.provider.balanceCacheIdentity
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Brain02
@@ -95,6 +99,7 @@ import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.uuid.Uuid
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 class ModelListState internal constructor(
     modelId: Uuid?,
@@ -358,9 +363,18 @@ private fun ColumnScope.ModelList(
             }
         }
     }
+    val providerBalanceGroups = remember(providers, settings.value.providers, searchFilteredModelsByProvider) {
+        providers.associate { provider ->
+            provider.id to groupModelsByProviderBalance(
+                provider,
+                searchFilteredModelsByProvider[provider.id].orEmpty(),
+                settings.value.providers,
+            )
+        }
+    }
 
     // 计算当前选中模型的位置
-    val selectedModelPosition = remember(currentModel, favoriteModels, providers, typeFilteredModelsByProvider) {
+    val selectedModelPosition = remember(currentModel, favoriteModels, providers, settings.value.providers, typeFilteredModelsByProvider) {
         if (currentModel == null) return@remember 0
 
         var position = 0
@@ -388,14 +402,17 @@ private fun ColumnScope.ModelList(
 
         // 在providers中查找
         for (provider in providers) {
-            position += 1 // provider header
             val models = typeFilteredModelsByProvider[provider.id].orEmpty()
-            val modelIndex = models.indexOfFirst { it.id == currentModel }
-            if (modelIndex >= 0) {
-                position += modelIndex
-                return@remember position
+            val groups = groupModelsByProviderBalance(provider, models, settings.value.providers)
+            for (group in groups) {
+                position += 1 // provider or protocol-overwrite header
+                val modelIndex = group.models.indexOfFirst { it.id == currentModel }
+                if (modelIndex >= 0) {
+                    position += modelIndex
+                    return@remember position
+                }
+                position += group.models.size
             }
-            position += models.size
         }
 
         0
@@ -433,7 +450,7 @@ private fun ColumnScope.ModelList(
     }
     val haptic = LocalHapticFeedback.current
 
-    val providerPositions = remember(providers, favoriteModels, searchFilteredModelsByProvider) {
+    val providerPositions = remember(providers, favoriteModels, settings.value.providers, searchFilteredModelsByProvider) {
         var currentIndex = 0
         if (providers.isEmpty()) {
             currentIndex = 1 // no providers item
@@ -445,8 +462,12 @@ private fun ColumnScope.ModelList(
 
         providers.map { provider ->
             val position = currentIndex
-            currentIndex += 1 // provider header
-            currentIndex += searchFilteredModelsByProvider[provider.id].orEmpty().size
+            val groups = groupModelsByProviderBalance(
+                provider,
+                searchFilteredModelsByProvider[provider.id].orEmpty(),
+                settings.value.providers,
+            )
+            currentIndex += groups.sumOf { 1 + it.models.size }
             provider.id to position
         }.toMap()
     }
@@ -542,13 +563,14 @@ private fun ColumnScope.ModelList(
         }
 
         providers.fastForEach { providerSetting ->
-            stickyHeader(key = "header:${providerSetting.id}") {
-                ModelProviderHeader(providerSetting)
+            providerBalanceGroups[providerSetting.id].orEmpty().forEach { group ->
+            stickyHeader(key = "header:${providerSetting.id}:${group.key}") {
+                ModelProviderHeader(provider = group.displayProvider, balanceProvider = group.balanceProvider)
             }
 
             items(
-                items = searchFilteredModelsByProvider[providerSetting.id].orEmpty(),
-                key = { it.id }
+                items = group.models,
+                key = { "${providerSetting.id}:${group.key}:${it.id}" }
             ) { model ->
                 val favorite = settings.value.favoriteModels.contains(model.id)
                 ModelItem(
@@ -596,6 +618,7 @@ private fun ColumnScope.ModelList(
                         }
                     }
                 )
+            }
             }
         }
     }
@@ -650,23 +673,67 @@ private fun ColumnScope.ModelList(
     }
 }
 
-/** Give balances their own bounded line, including long provider/group names on narrow screens. */
+/** Keep the account balance aligned at the trailing edge of every provider group. */
 @Composable
 internal fun ModelProviderHeader(
     provider: ProviderSetting,
+    balanceProvider: ProviderSetting = provider,
     modifier: Modifier = Modifier,
-    balanceContent: @Composable () -> Unit = {
-        ProviderBalanceText(providerSetting = provider, modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 2)
-    },
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 4.dp, top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(provider.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
-        balanceContent()
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 4.dp, top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(provider.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        ProviderBalanceText(providerSetting = balanceProvider, modifier = Modifier.widthIn(max = 164.dp),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
     }
 }
+
+internal fun resolveModelGroupBalanceProvider(
+    displayedProvider: ProviderSetting,
+    configuredProviders: List<ProviderSetting>,
+): ProviderSetting {
+    val configured = configuredProviders.firstOrNull { it.id == displayedProvider.id }
+        ?: configuredProviders.firstOrNull { it.sameBalanceAccount(displayedProvider) }
+    return if (configured != null && configured.balanceOption.enabled) {
+        displayedProvider.copyProvider(
+            balanceOption = configured.balanceOption,
+            gatewayType = configured.gatewayType,
+        )
+    } else displayedProvider
+}
+
+private fun ProviderSetting.sameBalanceAccount(other: ProviderSetting): Boolean {
+    fun normalizedEndpoint(provider: ProviderSetting): String = provider.gatewayBaseUrl().trim()
+        .let { it.toHttpUrlOrNull()?.toString() ?: it }
+        .trimEnd('/')
+    return normalizedEndpoint(this) == normalizedEndpoint(other) &&
+        gatewayApiKey() == other.gatewayApiKey()
+}
+
+internal data class ModelProviderBalanceGroup(
+    val key: String,
+    val displayProvider: ProviderSetting,
+    val balanceProvider: ProviderSetting,
+    val models: List<Model>,
+)
+
+internal fun groupModelsByProviderBalance(
+    provider: ProviderSetting,
+    models: List<Model>,
+    configuredProviders: List<ProviderSetting> = listOf(provider),
+): List<ModelProviderBalanceGroup> = models.groupBy { model ->
+    resolveModelGroupBalanceProvider(model.providerOverwrite ?: provider, configuredProviders).balanceCacheIdentity()
+    }.map { (key, modelsInGroup) ->
+        val effective = modelsInGroup.first().providerOverwrite ?: provider
+        val display = if (effective === provider || effective == provider) provider
+            else provider.copyProvider(name = "${provider.name} · ${effective.name}")
+        val balanceProvider = resolveModelGroupBalanceProvider(effective, configuredProviders)
+        ModelProviderBalanceGroup(key, display, balanceProvider, modelsInGroup)
+    }
 
 @Composable
 private fun ModelItem(

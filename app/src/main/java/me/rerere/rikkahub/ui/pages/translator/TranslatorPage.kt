@@ -99,7 +99,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
                     ModelSelector(
                         modelId = settings.translateModeId,
                         onSelect = {
-                            vm.updateSettings(settings.copy(translateModeId = it.id))
+                            vm.updateSettings { current -> current.copy(translateModeId = it.id) }
                         },
                         providers = settings.providers,
                         type = ModelType.CHAT,

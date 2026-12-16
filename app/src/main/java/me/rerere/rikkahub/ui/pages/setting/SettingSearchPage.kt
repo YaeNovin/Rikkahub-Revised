@@ -108,12 +108,13 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
             val toIndex = to.index
 
             if (fromIndex >= 0 && toIndex >= 0 && fromIndex < settings.searchServices.size && toIndex < settings.searchServices.size) {
-                val newServices = settings.searchServices.toMutableList().apply {
-                    add(toIndex, removeAt(fromIndex))
+                vm.updateSettings { current ->
+                    val services = current.searchServices.toMutableList()
+                    if (fromIndex in services.indices && toIndex in services.indices) {
+                        services.add(toIndex, services.removeAt(fromIndex))
+                    }
+                    current.copy(searchServices = services)
                 }
-                vm.updateSettings(
-                    settings.copy(searchServices = newServices)
-                )
             }
         }
         val haptic = LocalHapticFeedback.current
@@ -138,12 +139,9 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
                         },
                         onDelete = {
                             if (settings.searchServices.size > 1) {
-                                val index = settings.searchServices.indexOf(service)
-                                val newServices = settings.searchServices.toMutableList()
-                                newServices.removeAt(index)
-                                vm.updateSettings(
-                                    settings.copy(searchServices = newServices)
-                                )
+                                vm.updateSettings { current -> current.copy(
+                                    searchServices = current.searchServices.filterNot { it.id == service.id })
+                                }
                             }
                         },
                         canDelete = settings.searchServices.size > 1,
@@ -169,9 +167,7 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
                 CommonOptions(
                     settings = settings,
                     onUpdate = { options ->
-                        vm.updateSettings(
-                            settings.copy(searchCommonOptions = options)
-                        )
+                        vm.updateSettings { current -> current.copy(searchCommonOptions = options) }
                     }
                 )
             }
@@ -183,11 +179,9 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
             onDismiss = { showAddDialog = false },
             onConfirm = { options ->
                 showAddDialog = false
-                vm.updateSettings(
-                    settings.copy(
-                        searchServices = listOf(options) + settings.searchServices
-                    )
-                )
+                vm.updateSettings { current -> current.copy(
+                        searchServices = listOf(options) + current.searchServices
+                    ) }
                 scope.launch {
                     lazyListState.animateScrollToItem(0)
                 }

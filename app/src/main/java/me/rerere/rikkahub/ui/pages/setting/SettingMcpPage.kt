@@ -130,23 +130,20 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val mcpConfigs = settings.mcpServers
     val creationState = useEditState<McpServerConfig> {
-        vm.updateSettings(
-            settings.copy(
-                mcpServers = mcpConfigs + it
-            )
-        )
+        vm.updateSettings { current -> current.copy(
+                mcpServers = current.mcpServers + it
+            ) }
     }
     val editState = useEditState<McpServerConfig> { newConfig ->
-        vm.updateSettings(
-            settings.copy(
-                mcpServers = mcpConfigs.map {
+        vm.updateSettings { current -> current.copy(
+                mcpServers = current.mcpServers.map {
                     if (it.id == newConfig.id) {
                         newConfig
                     } else {
                         it
                     }
                 }
-            ))
+            ) }
     }
     var showImportDialog by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -231,11 +228,9 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                             editState.open(mcpConfig)
                         },
                         onDelete = {
-                            vm.updateSettings(
-                                settings.copy(
-                                    mcpServers = mcpConfigs.filter { it.id != mcpConfig.id }
-                                )
-                            )
+                            vm.updateSettings { current -> current.copy(
+                            mcpServers = current.mcpServers.filterNot { it.id == mcpConfig.id }
+                                ) }
                         },
                         modifier = Modifier.animateItem()
                     )
@@ -250,9 +245,11 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
         McpImportModal(
             onDismiss = { showImportDialog = false },
             onImport = { newConfigs ->
-                val existingIds = mcpConfigs.map { it.commonOptions.name }.toSet()
-                val toAdd = newConfigs.filter { it.commonOptions.name.isNotBlank() && it.commonOptions.name !in existingIds }
-                vm.updateSettings(settings.copy(mcpServers = mcpConfigs + toAdd))
+                vm.updateSettings { current ->
+                    val existingIds = current.mcpServers.map { it.commonOptions.name }.toSet()
+                    val toAdd = newConfigs.filter { it.commonOptions.name.isNotBlank() && it.commonOptions.name !in existingIds }
+                    current.copy(mcpServers = current.mcpServers + toAdd)
+                }
                 showImportDialog = false
             }
         )

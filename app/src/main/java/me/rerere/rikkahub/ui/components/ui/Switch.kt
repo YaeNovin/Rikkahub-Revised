@@ -3,7 +3,7 @@ package me.rerere.rikkahub.ui.components.ui
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -48,6 +49,9 @@ fun Switch(
     thumbColor: Color = MaterialTheme.colorScheme.onPrimary,
     thumbColorUnchecked: Color = MaterialTheme.colorScheme.outline
 ) {
+    // Reconcile during composition. A deferred effect can run after a newer
+    // click and replace its pending value with an older rendered state.
+    var requestedChecked by remember(checked) { mutableStateOf(checked) }
     val dimensions = when (size) {
         SwitchSize.Small -> SwitchDimensions(
             trackWidth = 36.dp,
@@ -98,12 +102,16 @@ fun Switch(
             .size(width = dimensions.trackWidth, height = dimensions.trackHeight)
             .clip(RoundedCornerShape(50))
             .background(currentTrackColor)
-            .clickable(
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
                 enabled = enabled,
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
             ) {
-                onCheckedChange(!checked)
+                val next = !requestedChecked
+                requestedChecked = next
+                onCheckedChange(next)
             },
         contentAlignment = Alignment.CenterStart
     ) {

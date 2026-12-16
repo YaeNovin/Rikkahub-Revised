@@ -274,12 +274,18 @@ class ChatVM(
     val mcpManager = chatService.mcpManager
 
     // 更新设置
-    fun updateSettings(newSettings: Settings): Job {
+    fun updateSettings(transform: (Settings) -> Settings): Job {
         return viewModelScope.launch {
-            val oldSettings = settings.value
-            // 检查用户头像是否有变化，如果有则删除旧头像
-            checkUserAvatarDelete(oldSettings, newSettings)
-            settingsStore.update(newSettings)
+            var avatarToDelete: Avatar.Image? = null
+            settingsStore.update { current ->
+                transform(current).also { updated ->
+                    val oldAvatar = current.displaySetting.userAvatar
+                    if (oldAvatar is Avatar.Image && oldAvatar != updated.displaySetting.userAvatar) {
+                        avatarToDelete = oldAvatar
+                    }
+                }
+            }
+            avatarToDelete?.let { filesManager.deleteChatFiles(listOf(it.url.toUri())) }
         }
     }
 
@@ -309,16 +315,6 @@ class ChatVM(
                     }
                 },
             )
-        }
-    }
-
-    // 检查用户头像删除
-    private fun checkUserAvatarDelete(oldSettings: Settings, newSettings: Settings) {
-        val oldAvatar = oldSettings.displaySetting.userAvatar
-        val newAvatar = newSettings.displaySetting.userAvatar
-
-        if (oldAvatar is Avatar.Image && oldAvatar != newAvatar) {
-            filesManager.deleteChatFiles(listOf(oldAvatar.url.toUri()))
         }
     }
 

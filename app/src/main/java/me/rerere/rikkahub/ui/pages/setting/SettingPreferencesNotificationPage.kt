@@ -71,9 +71,9 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
     var showUpdatePauseDialog by remember { mutableStateOf(false) }
     var selectedUpdatePauseDays by remember { mutableStateOf(UPDATE_PAUSE_DAY_OPTIONS.first()) }
 
-    fun updateDisplaySetting(setting: DisplaySetting) {
-        displaySetting = setting
-        vm.updateDisplaySetting { setting }
+    fun updateDisplaySetting(transform: DisplaySetting.() -> DisplaySetting) {
+        displaySetting = displaySetting.transform()
+        vm.updateDisplaySetting(transform)
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -163,7 +163,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                                     if (it && !permissionState.allPermissionsGranted) {
                                         permissionState.requestPermissions()
                                     }
-                                    updateDisplaySetting(displaySetting.copy(enableNotificationOnMessageGeneration = it))
+                                    updateDisplaySetting { copy(enableNotificationOnMessageGeneration = it) }
                                 }
                             )
                         },
@@ -176,7 +176,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                                     Text("${displaySetting.liveUpdateIntervalSeconds.coerceIn(1, 10)} 秒")
                                     androidx.compose.material3.Slider(
                                         value = displaySetting.liveUpdateIntervalSeconds.coerceIn(1, 10).toFloat(),
-                                        onValueChange = { updateDisplaySetting(displaySetting.copy(liveUpdateIntervalSeconds = it.toInt())) },
+                                        onValueChange = { updateDisplaySetting { copy(liveUpdateIntervalSeconds = it.toInt()) } },
                                         valueRange = 1f..10f, steps = 8,
                                         enabled = displaySetting.enableLiveUpdateNotification,
                                     )
@@ -187,7 +187,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                             headlineContent = { Text("显示生成内容预览") },
                             supportingContent = { Text("关闭后通知仅显示状态，不展示模型输出文本") },
                             trailingContent = { Switch(checked = displaySetting.notificationContentPreview,
-                                onCheckedChange = { updateDisplaySetting(displaySetting.copy(notificationContentPreview = it)) }) },
+                                onCheckedChange = { updateDisplaySetting { copy(notificationContentPreview = it) } }) },
                         )
                         item(
                             headlineContent = { Text(stringResource(R.string.setting_display_page_live_update_notification)) },
@@ -196,7 +196,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                                 Switch(
                                     checked = displaySetting.enableLiveUpdateNotification,
                                     onCheckedChange = {
-                                        updateDisplaySetting(displaySetting.copy(enableLiveUpdateNotification = it))
+                                        updateDisplaySetting { copy(enableLiveUpdateNotification = it) }
                                     }
                                 )
                             },
@@ -208,7 +208,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                         trailingContent = { Switch(checked = displaySetting.backgroundGenerationProtection,
                             onCheckedChange = {
                                 if (it && !permissionState.allPermissionsGranted) permissionState.requestPermissions()
-                                updateDisplaySetting(displaySetting.copy(backgroundGenerationProtection = it))
+                                updateDisplaySetting { copy(backgroundGenerationProtection = it) }
                             }) },
                     )
                     item(
@@ -216,7 +216,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text("仅在有生成任务时生效，会增加耗电") },
                         trailingContent = { Switch(checked = displaySetting.generationWakeLock,
                             enabled = displaySetting.backgroundGenerationProtection,
-                            onCheckedChange = { updateDisplaySetting(displaySetting.copy(generationWakeLock = it)) }) },
+                            onCheckedChange = { updateDisplaySetting { copy(generationWakeLock = it) } }) },
                     )
                 }
             }
@@ -247,9 +247,7 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
                     if (!updateChecksEnabled) {
                         TextButton(
                             onClick = {
-                                updateDisplaySetting(
-                                    displaySetting.copy(updateCheckDisabledUntilEpochMillis = 0L)
-                                )
+                                updateDisplaySetting { copy(updateCheckDisabledUntilEpochMillis = 0L) }
                                 showUpdatePauseDialog = false
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -262,13 +260,9 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        updateDisplaySetting(
-                            displaySetting.copy(
-                                updateCheckDisabledUntilEpochMillis =
+                        updateDisplaySetting { copy(updateCheckDisabledUntilEpochMillis =
                                     System.currentTimeMillis() +
-                                        selectedUpdatePauseDays * MILLIS_PER_DAY,
-                            )
-                        )
+                                        selectedUpdatePauseDays * MILLIS_PER_DAY,) }
                         showUpdatePauseDialog = false
                     }
                 ) {

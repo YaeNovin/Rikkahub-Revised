@@ -82,7 +82,7 @@ internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPaddin
                 settings = settings,
                 onSavePrompt = { prompt -> vm.updateSettings { it.copy(translatePrompt = prompt) } },
                 reasoningLevel = ReasoningLevel.fromBudgetTokens(settings.translateThinkingBudget),
-                onUpdateReasoningLevel = { vm.updateSettings(settings.copy(translateThinkingBudget = it.budgetTokens)) },
+                onUpdateReasoningLevel = { vm.updateSettings { current -> current.copy(translateThinkingBudget = it.budgetTokens) } },
             )
         }
         item {
