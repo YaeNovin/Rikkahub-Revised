@@ -1,21 +1,54 @@
 name: Android PR validation
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths: ['.github/**', 'app/**', 'ai/**', 'common/**', 'document/**', 'highlight/**', 'material3/**', 'oauth/**', 'search/**', 'speech/**', 'web/**', 'web-ui/**', 'workspace/**', 'build-logic/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', 'gradlew', 'gradlew.bat', 'scripts/build-memory.init.gradle']
+    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: android-pr-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Let an active validation finish; GitHub keeps only the newest pending run in this group.
+  cancel-in-progress: false
 jobs:
+  scope:
+    name: Android CI scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.changed.outputs.android }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect Android and build source changes
+        id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            echo 'android=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          range="$PR_BASE...$PR_HEAD"
+          git diff --name-only "$range" > "$RUNNER_TEMP/android-changed-files.txt"
+          if grep -Eq '^(\.github/|app/|ai/|common/|document/|highlight/|material3/|oauth/|search/|speech/|web/|web-ui/|workspace/|build-logic/|gradle/|scripts/build-memory\.init\.gradle$|[^/]+\.gradle\.kts$|gradle\.properties$|gradlew(\.bat)?$)' "$RUNNER_TEMP/android-changed-files.txt"; then
+            echo 'android=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'android=false' >> "$GITHUB_OUTPUT"
+          fi
   android:
     name: Android PR CI
+    needs: scope
+    if: always() && !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.android == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Require a successful scope check
+        if: needs.scope.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0

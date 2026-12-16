@@ -1,0 +1,35 @@
+root = true
+
+[*.{kt,kts,java,xml,toml,yml,yaml,ts,tsx,js,cjs,py,gradle,properties}]
+end_of_line = lf
+
+[.github/**/*.json]
+end_of_line = lf
+
+[*.sh]
+end_of_line = lf
+
+# Preserve pinned third-party distributions and their recorded hashes.
+[{app/src/main/assets/html/renderers,app/src/main/assets/html/licenses,app/src/main/assets/text-generators,third_party}/**]
+end_of_line = unset
+
+[docs/**/*.md]
+end_of_line = lf
+
+[docs/**/*.json]
+end_of_line = lf
+
+[README*.md]
+end_of_line = lf
+
+[scripts/*.md]
+end_of_line = lf
+
+[scripts/*.py]
+end_of_line = lf
+
+[gradlew]
+end_of_line = lf
+
+[*.{bat,cmd}]
+end_of_line = crlf

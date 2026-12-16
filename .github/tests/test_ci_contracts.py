@@ -87,6 +87,16 @@ class LintContractTest(unittest.TestCase):
         self.assertTrue(review['require_last_push_approval'])
         checks = next(x for x in rule['rules'] if x['type'] == 'required_status_checks')['parameters']['required_status_checks']
         self.assertEqual({x['context'] for x in checks}, {'PR scope', 'Version check', 'Android PR CI', 'WebUI CI', 'Workflow CI'})
+
+    def test_android_pr_validation_is_path_scoped_and_keeps_running_jobs(self):
+        workflow = (ROOT / '.github/workflows/pr-ci.yml').read_text(encoding='utf-8')
+        self.assertRegex(workflow, r'(?m)^  pull_request:\s*$')
+        self.assertIn('name: Android CI scope', workflow)
+        self.assertNotRegex(workflow, r'(?m)^  push:')
+        self.assertIn('git diff --name-only "$range" >', workflow)
+        self.assertIn("needs.scope.outputs.android == 'true'", workflow)
+        self.assertIn("needs.scope.result != 'success'", workflow)
+        self.assertRegex(workflow, r'(?m)^  cancel-in-progress: false\s*$')
     def test_history_integrity_has_no_admin_bypass(self):
         rule = json.loads((ROOT / '.github/rulesets/main-integrity.json').read_text())
         self.assertEqual(rule['enforcement'], 'active')
