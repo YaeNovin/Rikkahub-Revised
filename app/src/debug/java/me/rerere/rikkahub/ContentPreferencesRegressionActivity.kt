@@ -48,7 +48,7 @@ class ContentPreferencesRegressionActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalSettings provides settings,LocalToaster provides toaster) {
                     if(scene=="settings") Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
                         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        QuoteHighlightSettings(display) { display=it }
+                        QuoteHighlightSettings(display) { update -> display=update(display) }
                         GeminiAudioPreprocessingSettings(display.preprocessGeminiAudio==true) {
                             display=display.copy(preprocessGeminiAudio=it)
                         }

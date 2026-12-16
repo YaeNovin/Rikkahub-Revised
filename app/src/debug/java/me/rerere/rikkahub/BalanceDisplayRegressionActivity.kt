@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
 import me.rerere.ai.provider.*
 import me.rerere.common.android.BalanceLogContext
 import me.rerere.rikkahub.ui.components.ai.ModelProviderHeader
+import me.rerere.rikkahub.ui.components.ai.groupModelsByProviderBalance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.koin.compose.KoinIsolatedContext
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -34,6 +37,16 @@ class BalanceDisplayRegressionActivity : ComponentActivity() {
             ProviderSetting.Google(name = "Google · $longName", models = listOf(model), baseUrl = "https://fixture.invalid/v1beta", balanceOption = option),
             ProviderSetting.Claude(name = "Claude · $longName", models = listOf(model), baseUrl = "https://fixture.invalid/v1", balanceOption = option),
         )
+        val gateway = ProviderSetting.OpenAI(name = "Gateway", baseUrl = "https://fixture.invalid/v1",
+            apiKey = "fixture-key", balanceOption = option)
+        val overrides = listOf<ProviderSetting>(
+            ProviderSetting.Google(name = "Gemini experimental", baseUrl = gateway.baseUrl, apiKey = gateway.apiKey),
+            ProviderSetting.Claude(name = "Claude experimental", baseUrl = gateway.baseUrl, apiKey = gateway.apiKey),
+        )
+        val groups = groupModelsByProviderBalance(gateway, overrides.mapIndexed { index, provider ->
+            Model(modelId = "override-$index", type = type, providerOverwrite = provider)
+        }, listOf(gateway))
+        check(groups.all { it.balanceProvider.balanceOption.enabled })
         client = OkHttpClient.Builder().addInterceptor { chain ->
             check(chain.request().url.host == "fixture.invalid")
             check(chain.request().tag(BalanceLogContext::class.java) != null)
@@ -47,8 +60,12 @@ class BalanceDisplayRegressionActivity : ComponentActivity() {
                     Surface(Modifier.fillMaxSize()) {
                         Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(if (image) "图片模型余额夹具" else "聊天模型余额夹具")
-                            Column(Modifier.width(220.dp)) {
-                                providers.forEach { ModelProviderHeader(it) }
+                            Column(Modifier.fillMaxWidth()) {
+                                providers.forEachIndexed { index, provider -> ModelProviderHeader(provider,
+                                    modifier = Modifier.semantics { contentDescription = "balance-row-$index" }) }
+                                groups.forEachIndexed { index, group -> ModelProviderHeader(group.displayProvider,
+                                    balanceProvider = group.balanceProvider,
+                                    modifier = Modifier.semantics { contentDescription = "override-row-$index" }) }
                             }
                         }
                     }
