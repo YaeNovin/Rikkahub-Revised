@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
 import me.rerere.material3.hctColorFromComponents
+import me.rerere.material3.hctColorFromArgb
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.math.abs
@@ -74,6 +75,54 @@ class QuoteGlyphSamplingTest {
         val sampler = QuoteGlyphSampler(10, 10, IntArray(100) { 0xFFFF0000.toInt() }, Color.Black)
         for (rect in listOf(Rect(-20f,-20f,-5f,-5f), Rect(20f,20f,30f,30f),Rect(-5f,-5f,20f,20f)))
             assertEquals(.2126, sampler.sample(rect).luminance, 1e-4)
+    }
+
+    @Test fun `small regions far from the integral origin do not invent chroma or texture`() {
+        val sampler=QuoteGlyphSampler(512,1024,IntArray(512*1024) { 0xFFB7A79F.toInt() },Color.Black)
+        val first=sampler.sample(Rect(1.25f,1.5f,3.75f,4.25f))
+        val last=sampler.sample(Rect(507.25f,1018.5f,509.75f,1021.25f))
+        assertEquals(first.mean.red,last.mean.red,1e-8)
+        assertEquals(first.mean.green,last.mean.green,1e-8)
+        assertEquals(first.mean.blue,last.mean.blue,1e-8)
+        assertTrue(last.deviation < .0001)
+    }
+
+    @Test fun `pale source colors stay colored without being forced to maximum saturation`() {
+        for(hue in listOf(25.0,130.0,260.0)) {
+            val pale=Color(hctColorFromComponents(hue,12.0,65.0).argb)
+            val vivid=Color(hctColorFromComponents(hue,65.0,65.0).argb)
+            val a=hctColorFromArgb(continuousQuoteColor(pale,.25,hue,lut,false).toArgb())
+            val b=hctColorFromArgb(continuousQuoteColor(vivid,.25,hue,lut,false).toArgb())
+            assertTrue("hue=$hue chroma=${a.chroma}",a.chroma in 15.0..36.0)
+            assertTrue("hue=$hue pale=${a.chroma} vivid=${b.chroma}",b.chroma > a.chroma+5)
+        }
+    }
+
+    @Test fun `neutral gradients retain luminance changes through previously clipped regions`() {
+        for(light in listOf(true,false)) {
+            val ranges=if(light) listOf(110..145,160..195,215..250) else listOf(8..40,45..75,80..110)
+            for(range in ranges) {
+                val colors=range.map { gray ->
+                    val source=QuoteRgb(gray/255.0,gray/255.0,gray/255.0)
+                    continuousQuoteRgb(source,source.luminance(),270.0,lut,light).toColor().toArgb()
+                }
+                val spread=listOf(0,8,16).maxOf { shift ->
+                    colors.maxOf { it ushr shift and 255 }-colors.minOf { it ushr shift and 255 }
+                }
+                assertTrue("light=$light gray=$range distinct=${colors.distinct().size} spread=$spread",spread>=3)
+            }
+        }
+    }
+
+    @Test fun `near neutral wallpaper does not acquire a vivid fallback color`() {
+        for(source in listOf(Color(0xFFB7B2AF),Color(0xFFCCD0D4),Color(0xFF787878))) {
+            for(light in listOf(true,false)) {
+                val input=quoteCam16(QuoteRgb.fromColor(source))
+                val ink=continuousQuoteColor(source,wcagRelativeLuminance(source).toDouble(),300.0,lut,light)
+                val actual=hctColorFromArgb(ink.toArgb())
+                assertTrue("source=$input inkChroma=${actual.chroma}",actual.chroma<=maxOf(12.0,input.second*1.25))
+            }
+        }
     }
 
     companion object { private val lut by lazy { MaterialQuoteLut.build() } }

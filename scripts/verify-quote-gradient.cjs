@@ -23,20 +23,26 @@ let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require(p
     ctx.putImageData(data,0,0);window.__field={pixels:[...data.data],width:320,height:320,url:c.toDataURL()};
     window.RikkaQuoteGlyphs.setField(window.__field.url);
    });
-   for(const move of [0,.25,17.5]){
-    await page.evaluate(move=>{
+   for(const {move,transform} of [0,.25,17.5].map(move=>({move,transform:{left:0,top:0,width:640,height:640}})).concat([
+    {move:0,transform:{left:100,top:100,width:260,height:160}},
+    {move:.25,transform:{left:100,top:100,width:260,height:160}},
+    {move:17.5,transform:{left:100,top:100,width:260,height:160}}
+   ])){
+    await page.evaluate(({move,transform})=>{
      document.getElementById('host').style.top=`${move}px`;
      window.dispatchEvent(new Event('resize'));
-     window.RikkaQuoteGlyphs.gradient({left:0,top:0,width:640,height:640});
-    },move);
+     window.RikkaQuoteGlyphs.gradient(transform);
+    },{move,transform});
     await page.waitForFunction(()=>[...document.querySelectorAll('.rikka-quote-glyph')].every(g=>g.style.backgroundClip==='text'));
     const boxes=await page.evaluate(()=>window.RikkaQuoteGlyphs.measure());
     const color=await page.screenshot();
-    await page.evaluate(()=>{for(const g of document.querySelectorAll('.rikka-quote-glyph')){
-     g.style.backgroundImage='none';g.style.backgroundColor='transparent';g.style.color='white';g.style.webkitTextFillColor='white';
-    }});
+    // Font/resize observers may finish during the screenshot. A test-only CSS
+    // mask must remain white even if the production observer repaints inline styles.
+    await page.addStyleTag({content:`.rikka-quote-glyph{background-image:none!important;
+     background-color:transparent!important;color:white!important;-webkit-text-fill-color:white!important}`});
     const mask=await page.screenshot();
-    const stats=await page.evaluate(async({color,mask,boxes,dpr})=>{
+    await page.locator('style').last().evaluate(element=>element.remove());
+    const stats=await page.evaluate(async({color,mask,boxes,dpr,transform})=>{
      async function decode(base64){const i=new Image();i.src='data:image/png;base64,'+base64;await i.decode();
       const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const ctx=c.getContext('2d');ctx.drawImage(i,0,0);
       return {pixels:ctx.getImageData(0,0,c.width,c.height).data,width:c.width,height:c.height};}
@@ -50,16 +56,17 @@ let chromium;try{({chromium}=require('playwright'));}catch{({chromium}=require(p
        for(let x=Math.max(0,Math.ceil(b[0]*dpr));x<Math.min(a.width,Math.floor(b[2]*dpr));x++){
         const i=(y*a.width+x)*4;if(m.pixels[i]<254||m.pixels[i+1]<254||m.pixels[i+2]<254)continue;
         let error=0;for(let ch=0;ch<3;ch++){
-         const expected=sample((x+.5)/dpr/2-.5,(y+.5)/dpr/2-.5,ch);
+         const expected=sample(((x+.5)/dpr-transform.left)*f.width/transform.width-.5,
+          ((y+.5)/dpr-transform.top)*f.height/transform.height-.5,ch);
          error=Math.max(error,Math.abs(a.pixels[i+ch]-Math.round(expected)));channels[ch].push(a.pixels[i+ch]);
         }samples++;maxError=Math.max(maxError,error);if(error>3)mismatch++;
        }
       if(channels.some(c=>c.length>10&&Math.max(...c)-Math.min(...c)>8))multi++;
      }
      return {samples,mismatch,maxError,multicolorGlyphs:multi};
-    },{color:color.toString('base64'),mask:mask.toString('base64'),boxes,dpr});
-    fs.writeFileSync(path.join(out,`dpr-${dpr}-move-${move}.png`),color);
-    const result={dpr,move,...stats};results.push(result);console.log(JSON.stringify(result));
+    },{color:color.toString('base64'),mask:mask.toString('base64'),boxes,dpr,transform});
+    fs.writeFileSync(path.join(out,`dpr-${dpr}-inset-${transform.left}-move-${move}.png`),color);
+    const result={dpr,move,transform,...stats};results.push(result);console.log(JSON.stringify(result));
     assert(stats.samples>1000);assert.equal(stats.mismatch,0,JSON.stringify(result));assert(stats.multicolorGlyphs>0);
    }
    assert.equal(await page.locator('#host').textContent(),original);

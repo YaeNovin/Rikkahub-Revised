@@ -16,9 +16,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -29,6 +31,10 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeout
 import me.rerere.rikkahub.ui.components.ui.GlassBackdrop
 import me.rerere.rikkahub.ui.components.ui.glassScreenScale
 import me.rerere.rikkahub.ui.theme.*
@@ -46,7 +52,48 @@ import kotlin.math.roundToInt
 class QuoteGradientRegressionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Probe() } }
+        setContent { MaterialTheme { if(intent.getBooleanExtra("cache",false)) CacheProbe() else Probe() } }
+    }
+    @Composable private fun CacheProbe() {
+        var status by remember { mutableStateOf("Preparing concurrent gradient checks") }
+        Text(status,modifier=Modifier.padding(24.dp))
+        LaunchedEffect(Unit) {
+            val bitmap=Bitmap.createBitmap(IntArray(240*480) { i ->
+                if(i%240<120) 0xFFB7A79F.toInt() else 0xFF407CAA.toInt()
+            },240,480,Bitmap.Config.ARGB_8888)
+            val geometry=GlassBackdrop().apply { size=IntSize(1260,2800) }
+            val owner=SpatialQuotePalette(bitmap.asImageBitmap(),MaterialQuoteLut.get(),Color.Black,Color.Magenta,geometry)
+            try {
+                owner.glyphSampler()
+                val results=withTimeout(120_000) {
+                    val sampler=owner.glyphSampler()
+                    listOf(false,true).flatMap { sameTint -> supervisorScope {
+                        (0..5).map { i -> async {
+                            val tint=if(sameTint) Color.Transparent else Color(i/6f,.3f,.6f,.15f)
+                            val em=if(sameTint) 30f+i*40f else 60f
+                            val result=JSONObject().put("request",i).put("sameTint",sameTint)
+                            try {
+                                val texture=owner.gradient(tint,em).bitmap
+                                val radius=quoteGradientRadius(em,geometry.size.width,sampler.width)
+                                val sample=quoteGradientSample(sampler,120.5f,240.5f,radius.toFloat())
+                                val expected=continuousQuoteRgb(sample.mean,
+                                    sample.mean.mix(QuoteRgb.fromColor(tint),tint.alpha.toDouble()).luminance(),
+                                    quoteCam16(QuoteRgb.fromColor(Color.Magenta)).first,MaterialQuoteLut.get(),true,
+                                    sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+                                val actual=texture.getPixel(120,240)
+                                val error=listOf(0,8,16).maxOf { abs((expected ushr it and 255)-(actual ushr it and 255)) }
+                                result.put("passed",error<=1).put("maxRgbError",error).put("radius",radius)
+                            } catch(error:Exception) { result.put("passed",false).put("error",error.javaClass.simpleName) }
+                            result
+                        } }.awaitAll()
+                    } }
+                }
+                val passed=results.all { it.getBoolean("passed") }
+                File(filesDir,"quote-cache-results.json").writeText(JSONObject().put("passed",passed)
+                    .put("cases",JSONArray(results)).toString(2))
+                status="CONCURRENT GRADIENT / ${if(passed) "PASS" else "FAIL"}"
+            } finally { owner.close() }
+        }
     }
     private suspend fun capture(): Bitmap = suspendCancellableCoroutine { c ->
         val bitmap=Bitmap.createBitmap(window.decorView.width,window.decorView.height,Bitmap.Config.ARGB_8888)
@@ -66,26 +113,38 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
         var actualOrigin by remember { mutableStateOf(Offset.Zero) }
         var actualScale by remember { mutableStateOf(Offset(1f,1f)) }
         var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+        var viewportTop by remember { mutableFloatStateOf(0f) }
         var status by remember { mutableStateOf("Preparing gradient checks") }
         val geometry=remember { GlassBackdrop().apply {
             origin=Offset(13.25f,29.5f); screenScale=Offset(1.1f,1.15f)
             size=IntSize(resources.displayMetrics.widthPixels,resources.displayMetrics.heightPixels)
+            if(intent.getBooleanExtra("inset",false)) {
+                origin=Offset(250.25f,300.5f); screenScale=Offset(.8f,.7f)
+                size=IntSize(500,600)
+            }
         } }
         LaunchedEffect(Unit) {
             val bitmap=Bitmap.createBitmap(IntArray(256*512) { i ->
                 val x=i%256; val y=i/256
-                if (intent.getBooleanExtra("photo",false)) 0xFF204070.toInt()
+                if (intent.getBooleanExtra("gray",false)) {
+                    val gray=32+x*223/255
+                    (0xFF shl 24) or (gray shl 16) or (gray shl 8) or gray
+                } else if (intent.getBooleanExtra("photo",false)) 0xFF204070.toInt()
                 else if (x<128) (if(y%128<64) 0xFF163878.toInt() else 0xFF754015.toInt())
                 else (if(y%128<64) 0xFFD06020.toInt() else 0xFF20785F.toInt())
             },256,512,Bitmap.Config.ARGB_8888)
             val source=if(intent.getBooleanExtra("photo",false)) {
                 android.graphics.BitmapFactory.decodeFile(File(filesDir,"quote-reference.jpeg").absolutePath)
-                    ?.let { Bitmap.createScaledBitmap(it,256,512,true).also { _ -> it.recycle() } } ?: bitmap
+                    ?: error("Missing local quote reference image")
             } else bitmap
-            val owner=SpatialQuotePalette(source.asImageBitmap(),MaterialQuoteLut.get(),Color.Black,Color.Magenta,geometry)
+            // Let the production sampler bound the original image. A separate
+            // 256px fixture resize erased exactly the small features under test.
+            File(filesDir,"quote-gradient-source.png").outputStream().use { source.compress(Bitmap.CompressFormat.PNG,100,it) }
+            val owner=SpatialQuotePalette(source.asImageBitmap(),MaterialQuoteLut.get(),Color.Black,Color.Magenta,geometry,
+                preferLight=!intent.getBooleanExtra("darkInk",false))
             try {
-                val texture=owner.gradient(Color.Transparent,150f)
-                field=texture; brush=QuoteMaskBrush(android.graphics.Color.WHITE,texture,geometry)
+                val texture=owner.gradient(Color.Transparent,intent.getFloatExtra("em",150f))
+                field=texture; brush=QuoteMaskBrush(android.graphics.Color.WHITE,texture,geometry,window.decorView)
                 File(filesDir,"quote-gradient-field.png").outputStream().use { texture.bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
             } finally { owner.close() }
         }
@@ -93,10 +152,14 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
             Text(status,color=Color.White,fontSize=12.sp)
             Spacer(Modifier.height(12.dp))
             brush?.let { b ->
+                Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().onGloballyPositioned {
+                    viewportTop=it.positionOnScreen().y
+                }) {
                 val text=remember(b) { buildAnnotatedString {
                     append("KEEP 田田田田\né a\u0308 ffi العربية\n区域😀→𠮷\n")
                     appendInlineContent("object","◻")
                     append(" 引用 link")
+                    if(intent.getBooleanExtra("long",false)) repeat(80) { append("\n长段落区域田田田田，渐变不会回退纯色。") }
                     val plain=toAnnotatedString().text
                     b.ranges(plain,5,length).forEach { addStyle(SpanStyle(brush=b),it.first,it.last+1) }
                     val start=plain.indexOf("link")
@@ -108,7 +171,8 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
                     inlineContent=mapOf("object" to InlineTextContent(Placeholder(1.em,1.em,PlaceholderVerticalAlign.Center)) {
                         Box(Modifier.fillMaxSize().background(Color.Magenta))
                     }),
-                    modifier=Modifier.graphicsLayer { translationY=shift; scaleX=zoom; scaleY=zoom }
+                    modifier=Modifier.wrapContentHeight(unbounded=true,align=androidx.compose.ui.Alignment.Top)
+                        .graphicsLayer { translationY=shift; scaleX=zoom; scaleY=zoom }
                         .padding(start=11.dp,top=7.dp).onGloballyPositioned { coordinates=it }
                         .drawWithContent {
                             val c=coordinates?.takeIf { it.isAttached }
@@ -125,14 +189,18 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
                             } else drawContent()
                         },
                     onTextLayout={ layout=it; b.onLayout(it) })
+                }
             }
         }
         LaunchedEffect(brush) {
             val b=brush ?: return@LaunchedEffect
             val texture=field?.bitmap ?: return@LaunchedEffect
             val cases=JSONArray()
-            for ((includePadding,scale,move) in listOf(Triple(true,1f,0f),Triple(true,1f,.25f),
-                Triple(true,1f,17.5f),Triple(false,1f,.5f),Triple(true,1.15f,3.25f))) {
+            val moves=if(intent.getBooleanExtra("long",false)) listOf(Triple(true,1f,0f),
+                Triple(true,1f,-4000.25f),Triple(true,1f,-8000.5f)) else
+                listOf(Triple(true,1f,0f),Triple(true,1f,.25f),
+                    Triple(true,1f,17.5f),Triple(false,1f,.5f),Triple(true,1.15f,3.25f))
+            for ((includePadding,scale,move) in moves) {
                 padded=includePadding; zoom=scale; shift=move; pass=0; delay(250)
                 val colored=capture(); val origin=actualOrigin; val textScale=actualScale
                 pass=1; delay(140); val original=capture()
@@ -154,7 +222,8 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
                 val colorsByGlyph=mutableMapOf<Int,MutableSet<Int>>()
                 // GPU clips own text to this paragraph. Derive screen sampling
                 // directly from real pixel centers, independent of production matrix.
-                for(y in 0 until colored.height) for(x in 0 until colored.width) {
+                for(y in 0 until colored.height step 2) for(x in 0 until colored.width step 2) {
+                    if(y+.5f < viewportTop) continue // The fixture's status label is not quote ink.
                     val w=original.getPixel(x,y); val m=mask.getPixel(x,y)
                     fun white(c: Int)= (c ushr 16 and 255)>250 && (c ushr 8 and 255)>250 && (c and 255)>250
                     if(!white(w) && !white(m)) continue
@@ -179,6 +248,7 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
                     .put("samples",tested).put("mismatch",wrong).put("maxRgbError",maximum)
                     .put("maskMissing",missing).put("maskExtra",extra).put("multicolorGlyphs",multicolor)
                     .put("layoutMismatch",b.layoutMismatch).put("maskReady",b.maskLayout != null)
+                    .put("gradientActive",b.lastDrawUsedGradient).put("paragraphHeight",input.size.height)
                 cases.put(result)
                 if(cases.length() == 1) for((name,image) in listOf("color" to colored,"original" to original,"mask" to mask))
                     File(filesDir,"quote-gradient-$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG,100,it) }
@@ -186,7 +256,8 @@ class QuoteGradientRegressionActivity : ComponentActivity() {
             }
             val passed=(0 until cases.length()).all { i -> val c=cases.getJSONObject(i)
                 c.getInt("samples")>1000 && c.getInt("mismatch")==0 && c.getInt("maskMissing")==0 &&
-                    c.getInt("maskExtra")==0 && c.getInt("multicolorGlyphs")>0 && c.getBoolean("maskReady") }
+                    c.getInt("maskExtra")==0 && c.getInt("multicolorGlyphs")>0 && c.getBoolean("maskReady") &&
+                    c.getBoolean("gradientActive") }
             val result=JSONObject().put("passed",passed).put("cases",cases)
             File(filesDir,"quote-gradient-results.json").writeText(result.toString(2))
             pass=0; status="GRADIENT CHECK / ${if(passed) "PASS" else "FAIL"}"

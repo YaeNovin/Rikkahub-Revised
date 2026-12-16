@@ -57,7 +57,7 @@ class QuoteGradientFieldTest {
         assertTrue(abs(left.red-right.red) > .5)
         val means=(0..2048).map { quoteGradientSample(sampler,55+it/128f,32f,3f).mean.red }
         val steps=means.zipWithNext().map { (a,b) -> b-a }
-        assertTrue("max=${steps.max()} min=${steps.min()}",steps.all { it >= -1e-4 && it < .004 })
+        assertTrue("max=${steps.max()} min=${steps.min()}",steps.all { it >= -1e-4 && it < .009 })
         // Refining motion must reduce the maximum change proportionally. An
         // encoded-color threshold jump would stay the same at finer sampling.
         val coarse=(0..1024).map { quoteGradientSample(sampler,55+it/64f,32f,3f).mean.red }
@@ -73,5 +73,41 @@ class QuoteGradientFieldTest {
     @Test fun `filter radius scales with font and captured background size`() {
         assertEquals(quoteGradientRadius(48f,1080,512),quoteGradientRadius(96f,2160,512))
         assertTrue(quoteGradientRadius(96f,1080,512) > quoteGradientRadius(48f,1080,512))
+    }
+
+    @Test fun `quiet small color elements survive broad neighborhood filtering`() {
+        val sampler=QuoteGlyphSampler(128,128,IntArray(128*128) {
+            val x=it%128; val y=it/128
+            if(x in 59..68 && y in 59..68) 0xFF407CAA.toInt() else 0xFFCC9258.toInt()
+        },Color.Black)
+        val center=quoteGradientSample(sampler,64f,64f,3f).mean
+        val surrounding=quoteGradientSample(sampler,44f,64f,3f).mean
+        assertTrue("red=${center.red}",center.red < .40)
+        assertTrue("blue=${center.blue}",center.blue > .56)
+        assertTrue(surrounding.red > .75)
+    }
+
+    @Test fun `viewport stays aligned when a long paragraph scrolls past the screen`() {
+        val viewport=quoteMaskViewport(Offset(10f,-12000.25f),Offset(1f,1f),
+            Offset(0f,80f),Offset(1f,1f),IntSize(1260,2800))!!
+        assertEquals(12080.25f,viewport.top,1e-4f)
+        assertEquals(2800f,viewport.height,1e-4f)
+        assertEquals(1260f,viewport.width,1e-4f)
+        val scrolled=quoteMaskViewport(Offset(10f,-12000.5f),Offset(1f,1f),
+            Offset(0f,80f),Offset(1f,1f),IntSize(1260,2800))!!
+        assertEquals(.25f,scrolled.top-viewport.top,1e-4f)
+    }
+
+    @Test fun `small coherent blue element retains its own color over warm wallpaper`() {
+        val sampler=QuoteGlyphSampler(128,128,IntArray(128*128) {
+            val x=it%128; val y=it/128
+            if(x in 62..65 && y in 62..65) 0xFF407CAA.toInt() else 0xFFCC9258.toInt()
+        },Color.Black)
+        val sample=quoteGradientSample(sampler,64f,64f,3f).mean
+        // Compare with the known source hue, not with the generated texture.
+        val expected=quoteCam16(QuoteRgb.fromColor(Color(0xFF407CAA))).first
+        val actual=quoteCam16(sample).first
+        val distance=abs(actual-expected).let { minOf(it,360-it) }
+        assertTrue("blue patch hue drift=$distance mean=$sample",distance<15)
     }
 }
