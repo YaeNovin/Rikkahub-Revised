@@ -576,11 +576,11 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                     )
                 }
             ) {
-                val drawerOccludesContent = visibleDrawerState.currentValue != DrawerValue.Closed ||
-                    visibleDrawerState.targetValue != DrawerValue.Closed
                 // Record only the underlying page. Capturing the drawer's parent
                 // would feed its own material back into its source on every draw.
-                Box(Modifier.fillMaxSize().glassBackdropSource(drawerBackdrop.takeIf { drawerOccludesContent })) {
+                // Keep this source attached during a drag as well: both enum
+                // values can still be Closed while the sheet is partly visible.
+                Box(Modifier.fillMaxSize().glassBackdropSource(drawerBackdrop)) {
                     ChatPageContent(
                     inputState = inputState,
                     loadingJob = loadingJob,

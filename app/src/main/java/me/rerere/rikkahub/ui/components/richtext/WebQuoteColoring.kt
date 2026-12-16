@@ -25,7 +25,7 @@ internal fun WebQuoteColoring(view: WebView?, loading: Boolean, origin: State<Of
         view?.addOnLayoutChangeListener(listener)
         onDispose { view?.removeOnLayoutChangeListener(listener) }
     }
-    LaunchedEffect(view, loading, palette, density) {
+    LaunchedEffect(view, loading, palette, density, emPx) {
         if (view == null || loading) return@LaunchedEffect
         if (palette == null) {
             view.evaluateJavascript("window.RikkaQuoteGlyphs?.reset();document.getElementById('rikka-spatial-quote-style')?.remove()", null)

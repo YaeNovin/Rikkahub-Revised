@@ -11,15 +11,21 @@ import kotlin.math.roundToInt
  * All calculations retain fractional RGB until the final texture is encoded. */
 internal fun quoteGradientSample(sampler: QuoteGlyphSampler, x: Float, y: Float, radius: Float): QuoteGlyphStatistics {
     val r = radius.coerceAtLeast(1f)
-    val fine = sampler.sample(Rect(x-r, y-r, x+r, y+r))
-    val wide = sampler.sample(Rect(x-r*3, y-r*3, x+r*3, y+r*3))
-    // Variance, rather than standard deviation, avoids a sqrt cusp where a
-    // uniform neighborhood first touches a hard edge.
-    // Confidence changes on the broad scale too; a fine window meeting an edge
-    // must not abruptly switch the weight of the two differently colored means.
-    val detail = .12 / (1 + wide.deviation * wide.deviation * 24)
-    val mean = wide.mean.mix(fine.mean, detail)
-    return QuoteGlyphStatistics(mean, mean.luminance(), wide.deviation*(1-detail)+fine.deviation*detail)
+    // Keep the core smaller than the glyph neighborhood. A coherent feature
+    // should not have to fill a whole glyph to retain its own hue. An integral
+    // half-width gives even-width kernels, suppressing one-pixel alternation.
+    val core = kotlin.math.ceil(r*.5f).coerceAtLeast(1f)
+    val fine = sampler.sample(Rect(x-core, y-core, x+core, y+core))
+    val middle = sampler.sample(Rect(x-r, y-r, x+r, y+r))
+    val wide = sampler.sample(Rect(x-r*2, y-r*2, x+r*2, y+r*2))
+    // A positive, fixed multiscale kernel preserves coherent small elements
+    // without threshold-dependent sharpening halos as an edge enters the core.
+    // Each sample still covers an area, never individual photographic strokes.
+    // The integral averages are linear-light statistics. Combining their sRGB
+    // encodings exaggerated the first dark samples crossing a bright edge.
+    val mean = wide.mean.mixLinear(middle.mean,.75).mixLinear(fine.mean,.84)
+    val deviation=.04*wide.deviation+.12*middle.deviation+.84*fine.deviation
+    return QuoteGlyphStatistics(mean, mean.luminance(), deviation)
 }
 
 internal data class QuoteGradientKey(val tint: androidx.compose.ui.graphics.Color, val radius: Int)
@@ -54,3 +60,13 @@ internal fun quoteGradientTransform(origin: Offset, scale: Offset, backgroundOri
 
 internal fun quoteGradientRadius(emPx: Float, backgroundWidth: Int, sampleWidth: Int): Int =
     (emPx.coerceIn(8f,256f)*.16f*sampleWidth/backgroundWidth.coerceAtLeast(1)).roundToInt().coerceIn(1,48)
+
+/** Display-list canvas clips may cover an entire long paragraph. Restrict masks
+ * to the actual window viewport before allocating any offscreen layers. */
+internal fun quoteMaskViewport(origin: Offset, scale: Offset, windowOrigin: Offset,
+    windowScale: Offset, windowSize: IntSize): Rect? {
+    if (quoteGradientTransform(origin,scale,windowOrigin,windowScale,windowSize,IntSize(1,1)) == null) return null
+    return Rect((windowOrigin.x-origin.x)/scale.x,(windowOrigin.y-origin.y)/scale.y,
+        (windowOrigin.x+windowSize.width*windowScale.x-origin.x)/scale.x,
+        (windowOrigin.y+windowSize.height*windowScale.y-origin.y)/scale.y)
+}

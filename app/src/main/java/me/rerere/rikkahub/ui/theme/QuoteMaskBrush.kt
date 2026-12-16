@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.isSpecified
 import me.rerere.rikkahub.ui.components.ui.GlassBackdrop
 import me.rerere.rikkahub.utils.textClusterRanges
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** Color Emoji retain their own paint; supplementary letters (e.g. 𠮷) do not
  * get mistaken for Emoji. This is conservative around explicit emoji sequences. */
@@ -33,7 +35,7 @@ internal fun quoteGradientText(value: String): Boolean = value.isNotBlank() &&
  * is evaluated outside Android's padded font canvas, in the enclosing paragraph.
  * Original Text retains selection, links, Emoji and inline composable children. */
 internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientField,
-    private val background: GlassBackdrop) : ShaderBrush() {
+    private val background: GlassBackdrop, private val view: android.view.View) : ShaderBrush() {
     private val pixel = Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888).apply { eraseColor(initial) }
     private val solid = BitmapShader(pixel,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
     // Keep the same ShaderSpan paint path as the original Text. Replacing a
@@ -49,6 +51,7 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
     private val matrix = Matrix()
     private val matrixValues = FloatArray(9)
     private val clip = android.graphics.Rect()
+    private val windowPosition = IntArray(2)
     private val bounds = android.graphics.RectF()
     private var failed = false
     private val fallbackColor = initial
@@ -57,6 +60,7 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
     internal var maskLayout: TextLayoutResult? = null; private set
     internal var lastTransform: QuoteGradientTransform? = null; private set
     internal var layoutMismatch = false; private set
+    internal var lastDrawUsedGradient = false; private set
     private var cachedText = ""
     private var clusters = emptyList<IntRange>()
 
@@ -119,38 +123,60 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
     }
 
     fun draw(scope: ContentDrawScope, origin: Offset, scale: Offset, content: () -> Unit) {
+        lastDrawUsedGradient=false
         val mask=maskLayout
         val transform=quoteGradientTransform(origin,scale,background.origin,background.screenScale,background.size,
             IntSize(field.bitmap.width,field.bitmap.height))
         lastTransform=transform
         val canvas=scope.drawContext.canvas.nativeCanvas
         val hasClip=canvas.getClipBounds(clip)
+        // Background bounds locate the texture, not the visible window. Pixels
+        // beyond a cropped/inset background still use BitmapShader's edge clamp.
+        val window=view.rootView
+        window.getLocationOnScreen(windowPosition)
+        val viewport=quoteMaskViewport(origin,scale,Offset(windowPosition[0].toFloat(),windowPosition[1].toFloat()),
+            Offset(1f,1f),IntSize(window.width,window.height))
         val ink=with(scope) { mask?.layoutInput?.style?.fontSize?.takeIf { it.isSpecified }?.toPx() ?: 96f }*2
         val visible=hasClip && mask != null && clip.intersect(-ink.toInt(),-ink.toInt(),
-            mask.size.width+ink.toInt(),mask.size.height+ink.toInt()) && clip.width().toLong()*clip.height() <= 4_000_000L
+            mask.size.width+ink.toInt(),mask.size.height+ink.toInt()) && viewport != null &&
+            clip.intersect(floor(viewport.left).toInt(),floor(viewport.top).toInt(),
+                ceil(viewport.right).toInt(),ceil(viewport.bottom).toInt())
         if (failed || mask == null || transform == null || !visible) { fallback(); content(); return }
         // BitmapShader maps source pixels to paragraph coordinates. Filtering
         // interpolates continuously at fractional positions without lagging text.
         matrixValues[0]=1/transform.step.x; matrixValues[2]=-transform.offset.x/transform.step.x
         matrixValues[4]=1/transform.step.y; matrixValues[5]=-transform.offset.y/transform.step.y; matrixValues[8]=1f
         matrix.setValues(matrixValues); colorShader.setLocalMatrix(matrix)
-        bounds.set(clip)
         // Both offscreen buffers are bounded by the visible canvas clip, never
         // by a potentially thousands-of-lines-long message's full height.
         setHidden(true)
         content()
-        val checkpoint=canvas.saveCount
         try {
-            canvas.saveLayer(bounds,null)
-            canvas.drawRect(bounds,colorPaint)
-            val inner=canvas.saveLayer(bounds,maskPaint)
-            try { with(scope) { drawText(mask) } }
-            finally { canvas.restoreToCount(inner) }
+            // Do not switch a long paragraph/high-resolution viewport to solid
+            // ink merely because its display-list clip exceeds a pixel budget.
+            // Bounded strips preserve the same screen-space transform throughout.
+            val stripHeight=(1_000_000/clip.width().coerceAtLeast(1)).coerceAtLeast(1)
+            var top=clip.top
+            while (top<clip.bottom) {
+                val bottom=minOf(top+stripHeight,clip.bottom)
+                bounds.set(clip.left.toFloat(),top.toFloat(),clip.right.toFloat(),bottom.toFloat())
+                val checkpoint=canvas.save()
+                try {
+                    canvas.clipRect(bounds)
+                    canvas.saveLayer(bounds,null)
+                    canvas.drawRect(bounds,colorPaint)
+                    val inner=canvas.saveLayer(bounds,maskPaint)
+                    try { with(scope) { drawText(mask) } }
+                    finally { canvas.restoreToCount(inner) }
+                } finally { canvas.restoreToCount(checkpoint) }
+                top=bottom
+            }
+            lastDrawUsedGradient=true
         } catch (_: RuntimeException) {
             failed=true
         } catch (_: OutOfMemoryError) {
             failed=true
-        } finally { canvas.restoreToCount(checkpoint) }
+        }
         if (failed) { fallback(); content() }
     }
 }

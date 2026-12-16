@@ -73,44 +73,49 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
     suspend fun gradient(tint: Color, emPx: Float): QuoteGradientField {
         val sampler = glyphSampler()
         val key = QuoteGradientKey(tint, quoteGradientRadius(emPx, geometry.size.width, sampler.width))
-        return mutex.withLock {
-            gradients[key]?.let { return@withLock it }
-            if (gradients.size >= 4) {
-                val completed=gradients.entries.firstOrNull { it.value.isCompleted }?.key
-                if (completed != null) gradients.remove(completed)
-                else {
-                    // A large block with many font sizes must not cancel the
-                    // field another visible paragraph is still awaiting.
-                    gradients.entries.filter { it.key.tint == tint }.minByOrNull {
-                        kotlin.math.abs(it.key.radius-key.radius)
-                    }?.let { return@withLock it.value }
-                    gradients.keys.firstOrNull()?.let { oldest -> gradients.remove(oldest)?.cancel() }
-                }
-            }
-            gradients[key] ?: scope.async {
-                val size = quoteFallbackSize(sampler.width, sampler.height)
-                val ratio = minOf(1f,512f/maxOf(size.first,size.second))
-                val width = (size.first*ratio).toInt().coerceAtLeast(1)
-                val height = (size.second*ratio).toInt().coerceAtLeast(1)
-                val pixels = IntArray(width*height)
-                val overlay = QuoteRgb.fromColor(tint)
-                for (y in 0 until height) {
-                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    for (x in 0 until width) {
-                        val sample = quoteGradientSample(sampler,(x+.5f)*sampler.width/width,
-                            (y+.5f)*sampler.height/height,key.radius.toFloat())
-                        pixels[y*width+x] = continuousQuoteRgb(sample.mean,
-                            sample.mean.mix(overlay,tint.alpha.toDouble()).luminance(), fallbackHue,lut,preferLight,
-                            sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+        while (true) {
+            var pending: Deferred<QuoteGradientField>? = null
+            val task = mutex.withLock {
+                gradients[key]?.let { return@withLock it }
+                if (gradients.size >= 4) {
+                    val completed=gradients.entries.firstOrNull { it.value.isCompleted }?.key
+                    if (completed != null) gradients.remove(completed)
+                    else {
+                        // Keep the exact tint and glyph radius. Borrowing the
+                        // nearest pending field changes the sampled neighborhood.
+                        // Wait outside the lock without cancelling visible text.
+                        pending = gradients.values.first()
+                        return@withLock null
                     }
                 }
-                QuoteGradientField(Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888))
-            }.also {
-                gradients[key] = it
-                // Owner tasks survive lazy paragraph disposal. Bound the shared
-                // cache, including queued work, instead of caching per message.
+                gradients[key] ?: scope.async {
+                    val size = quoteFallbackSize(sampler.width, sampler.height)
+                    // Reuse the bounded sampler resolution. A second 512px resize
+                    // erased narrow coherent regions after glyph-area filtering.
+                    val width = size.first
+                    val height = size.second
+                    val pixels = IntArray(width*height)
+                    val overlay = QuoteRgb.fromColor(tint)
+                    for (y in 0 until height) {
+                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                        for (x in 0 until width) {
+                            val sample = quoteGradientSample(sampler,(x+.5f)*sampler.width/width,
+                                (y+.5f)*sampler.height/height,key.radius.toFloat())
+                            pixels[y*width+x] = continuousQuoteRgb(sample.mean,
+                                sample.mean.mix(overlay,tint.alpha.toDouble()).luminance(), fallbackHue,lut,preferLight,
+                                sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+                        }
+                    }
+                    QuoteGradientField(Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888))
+                }.also {
+                    gradients[key] = it
+                    // Owner tasks survive lazy paragraph disposal. Bound the shared
+                    // cache, including queued work, instead of caching per message.
+                }
             }
-        }.await()
+            if (task != null) return task.await()
+            pending!!.join()
+        }
     }
     suspend fun field(tint: Color, needsTexture: Boolean = true): QuoteColorField {
         if (!needsTexture) return QuoteColorField(image.asAndroidBitmap(), lut, tint, base, fallbackHue, null, preferLight)
@@ -219,8 +224,9 @@ internal fun rememberPositionedQuoteStyle(enabled: Boolean, emPx: Float = 48f): 
         catch (_: OutOfMemoryError) { value = null }
     }
     val texture = gradient ?: return PositionedQuoteStyle(null, Modifier)
-    val brush = remember(field, palette, texture) {
-        QuoteMaskBrush(field.lut.color(field.fallbackHue,.1,field.preferLight),texture,palette.geometry)
+    val view = androidx.compose.ui.platform.LocalView.current
+    val brush = remember(field, palette, texture, view) {
+        QuoteMaskBrush(field.lut.color(field.fallbackHue,.1,field.preferLight),texture,palette.geometry,view)
     }
     val target = remember(brush) { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     val movement = remember(brush) { mutableStateOf<Pair<Offset,Offset>?>(null) }

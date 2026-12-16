@@ -37,14 +37,40 @@ internal fun quoteForegroundTone(luminance: Double, preferLight: Boolean): Doubl
     return if (preferLight) tone.coerceIn(60.0, 90.0) else tone.coerceIn(25.0, 50.0)
 }
 
+/** Retain a monotone local response after the contrast bank reaches its limit.
+ * Hard clipping erased all luminance detail in neutral/light wallpaper. Keep
+ * the common ink polarity, but mix in a bounded perceptual luminance ramp. */
+internal fun quoteGradientForegroundTone(luminance: Double, preferLight: Boolean): Double {
+    val y=luminance.coerceIn(0.0,1.0)
+    val ramp=(if(preferLight) 60.0 else 20.0)+36.0*quoteToneFromLuminance(y)/100.0
+    return .7*quoteForegroundTone(y,preferLight)+.3*ramp
+}
+
 /** This table is indexed by color, not screen position. Its resolution does not
  * define the glyph/background region; no spatial sampling grid is enlarged. */
 internal class MaterialQuoteLut private constructor(val pixels: IntArray) {
     val bitmap: Bitmap by lazy { Bitmap.createBitmap(pixels, QUOTE_LUT_WIDTH, QUOTE_LUT_HEIGHT, Bitmap.Config.ARGB_8888) }
 
-    fun continuousColor(hue: Double, luminance: Double, preferLight: Boolean): QuoteRgb {
+    private val neutral by lazy { buildPixels(0.0) }
+    private val moderate by lazy { buildPixels(24.0) }
+    private val colorful by lazy { buildPixels(64.0) }
+
+    fun continuousColor(hue: Double, luminance: Double, preferLight: Boolean, chroma: Double = 120.0): QuoteRgb {
+        if(chroma<24.0) return interpolate(neutral,hue,luminance,preferLight).mix(
+            interpolate(moderate,hue,luminance,preferLight),(chroma/24.0).coerceIn(0.0,1.0))
+        if (chroma < 120.0) {
+            if(chroma>=64.0) return interpolate(colorful,hue,luminance,preferLight).mix(
+                interpolate(pixels,hue,luminance,preferLight),(chroma-64.0)/56.0)
+            val fraction = ((chroma-24.0)/40.0).coerceIn(0.0,1.0)
+            return interpolate(moderate,hue,luminance,preferLight).mix(
+                interpolate(colorful,hue,luminance,preferLight),fraction)
+        }
+        return interpolate(pixels,hue,luminance,preferLight)
+    }
+
+    private fun interpolate(pixels: IntArray, hue: Double, luminance: Double, preferLight: Boolean): QuoteRgb {
         val x = ((hue % 360 + 360) % 360) + 1
-        val y = quoteForegroundTone(luminance, preferLight) / 100 * (QUOTE_LUT_HEIGHT - 1)
+        val y = quoteGradientForegroundTone(luminance, preferLight) / 100 * (QUOTE_LUT_HEIGHT - 1)
         val left = floor(x).toInt(); val top = floor(y).toInt(); val bottom = (top + 1).coerceAtMost(255)
         val fx = x - left; val fy = y - top
         fun channel(shift: Int): Double {
@@ -68,22 +94,25 @@ internal class MaterialQuoteLut private constructor(val pixels: IntArray) {
     }
 
     companion object {
-        // One bounded ~362 KiB table shared by images, paragraphs and protocols.
+        // Shared color tables stay bounded and are reused by every paragraph.
         private val shared by lazy { build() }
         suspend fun get(): MaterialQuoteLut = withContext(Dispatchers.Default) { shared }
         internal fun build(): MaterialQuoteLut {
+            return MaterialQuoteLut(buildPixels(120.0))
+        }
+        private fun buildPixels(chroma: Double): IntArray {
             val pixels = IntArray(QUOTE_LUT_WIDTH * QUOTE_LUT_HEIGHT)
             for (hue in 0 until 360) {
                 for (row in 0 until QUOTE_LUT_HEIGHT) {
                     val tone = row * 100.0 / (QUOTE_LUT_HEIGHT - 1)
-                    pixels[row * QUOTE_LUT_WIDTH + hue + 1] = hctColorFromComponents(hue.toDouble(), 120.0, tone).argb
+                    pixels[row * QUOTE_LUT_WIDTH + hue + 1] = hctColorFromComponents(hue.toDouble(), chroma, tone).argb
                 }
             }
             for (row in 0 until QUOTE_LUT_HEIGHT) {
                 pixels[row * QUOTE_LUT_WIDTH] = pixels[row * QUOTE_LUT_WIDTH + 360]
                 pixels[row * QUOTE_LUT_WIDTH + 361] = pixels[row * QUOTE_LUT_WIDTH + 1]
             }
-            return MaterialQuoteLut(pixels)
+            return pixels
         }
     }
 }

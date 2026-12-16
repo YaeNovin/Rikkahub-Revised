@@ -57,7 +57,18 @@
     const version=++generation, image=new Image(); image.src=url;
     image.decode().then(() => {
       if (version !== generation) return;
-      field = `url("${url}")`;
+      // CSS no-repeat exposes the solid fallback outside the wallpaper bounds,
+      // unlike native BitmapShader.CLAMP. Encode its edge rows/columns once and
+      // stretch only those edges; never repeat/wrap the wallpaper or read a URL.
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      const xs=[0,0,image.width-1],ys=[0,0,image.height-1];
+      const widths=[1,image.width,1],heights=[1,image.height,1];
+      field=heights.map((height,row)=>widths.map((width,column)=>{
+        if(row===1&&column===1)return `url("${url}")`;
+        canvas.width=width;canvas.height=height;
+        ctx.drawImage(image,xs[column],ys[row],width,height,0,0,width,height);
+        return `url("${canvas.toDataURL('image/png')}")`;
+      }));
       if (transform) gradient(transform);
     }).catch(() => { /* Keep readable solid text on decoding failure. */ });
   }
@@ -69,10 +80,20 @@
     for (let i=0;i<glyphs.length;i++) {
       const g=glyphs[i], box=positions[i];
       if (!g.dataset.quoteFallback) g.dataset.quoteFallback=getComputedStyle(g).color;
+      const margin=Math.max(2,box[3]-box[1]); // Include glyph ink overhangs.
+      const widths=[Math.max(0,t.left-box[0]+margin),t.width,Math.max(0,box[2]+margin-t.left-t.width)];
+      const heights=[Math.max(0,t.top-box[1]+margin),t.height,Math.max(0,box[3]+margin-t.top-t.height)];
+      const xs=[t.left-widths[0],t.left,t.left+t.width],ys=[t.top-heights[0],t.top,t.top+t.height];
+      const images=[],sizes=[],offsets=[];
+      for(const row of [1,0,2])for(const column of [1,0,2]){
+        if(widths[column]<=0||heights[row]<=0)continue;
+        images.push(field[row][column]);sizes.push(`${widths[column]}px ${heights[row]}px`);
+        offsets.push(`${xs[column]-box[0]}px ${ys[row]-box[1]}px`);
+      }
       g.style.backgroundColor=g.dataset.quoteFallback;
-      g.style.backgroundImage=field;
-      g.style.backgroundSize=`${t.width}px ${t.height}px`;
-      g.style.backgroundPosition=`${t.left-box[0]}px ${t.top-box[1]}px`;
+      g.style.backgroundImage=images.join(',');
+      g.style.backgroundSize=sizes.join(',');
+      g.style.backgroundPosition=offsets.join(',');
       g.style.backgroundRepeat='no-repeat';
       g.style.backgroundClip='text'; g.style.webkitBackgroundClip='text';
       g.style.color='transparent'; g.style.webkitTextFillColor='transparent';
@@ -82,6 +103,7 @@
     transform=null; field=null; generation++;
     for (const g of glyphs) for (const key of ['color','background-color','background-image','background-size','background-position',
       'background-repeat','background-clip','-webkit-background-clip','-webkit-text-fill-color']) g.style.removeProperty(key);
+    for(const g of glyphs)delete g.dataset.quoteFallback;
   }
   window.RikkaQuoteGlyphs = { measure, paint, reset, setField, gradient };
 })();

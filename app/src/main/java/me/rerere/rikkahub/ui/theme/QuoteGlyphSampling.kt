@@ -17,7 +17,9 @@ import me.rerere.material3.hctColorFromArgb
  * per-stroke hue choice, angular fallback branch, or delayed position is used. */
 internal class QuoteGlyphSampler(val width: Int, val height: Int, pixels: IntArray, base: Color) {
     private val stride = width + 1
-    private val sums = Array(4) { FloatArray(stride * (height + 1)) }
+    // Small neighborhoods near the bottom of a large image subtract large
+    // prefixes. Float rounding there can invent chroma/variance in flat areas.
+    private val sums = Array(4) { DoubleArray(stride * (height + 1)) }
     init {
         require(width > 0 && height > 0 && pixels.size == width * height)
         for (y in 0 until height) {
@@ -27,9 +29,9 @@ internal class QuoteGlyphSampler(val width: Int, val height: Int, pixels: IntArr
                 val r = linear(c.red); val g = linear(c.green); val b = linear(c.blue)
                 val luma = .2126 * r + .7152 * g + .0722 * b
                 for (channel in 0..3) {
-                    row[channel] += when(channel) { 0 -> r; 1 -> g; 2 -> b; else -> luma * luma }
+                    row[channel] += when(channel) { 0 -> r; 1 -> g; 2 -> b; else -> luma*luma }
                     val i = (y + 1) * stride + x + 1
-                    sums[channel][i] = (sums[channel][i - stride] + row[channel]).toFloat()
+                    sums[channel][i] = sums[channel][i - stride] + row[channel]
                 }
             }
         }
@@ -66,6 +68,14 @@ internal class QuoteGlyphSampler(val width: Int, val height: Int, pixels: IntArr
 internal data class QuoteRgb(val red: Double, val green: Double, val blue: Double) {
     fun mix(other: QuoteRgb, fraction: Double) = QuoteRgb(red+(other.red-red)*fraction,
         green+(other.green-green)*fraction,blue+(other.blue-blue)*fraction)
+    fun mixLinear(other: QuoteRgb, fraction: Double): QuoteRgb {
+        fun channel(a: Double,b: Double): Double {
+            fun linear(v: Double)=if(v<=.04045) v/12.92 else ((v+.055)/1.055).pow(2.4)
+            val value=linear(a)*(1-fraction)+linear(b)*fraction
+            return if(value<=.0031308) 12.92*value else 1.055*value.pow(1/2.4)-.055
+        }
+        return QuoteRgb(channel(red,other.red),channel(green,other.green),channel(blue,other.blue))
+    }
     fun toColor() = Color(red.toFloat().coerceIn(0f,1f),green.toFloat().coerceIn(0f,1f),blue.toFloat().coerceIn(0f,1f))
     fun luminance(): Double {
         fun linear(x: Double) = if (x <= .04045) x/12.92 else ((x+.055)/1.055).pow(2.4)
@@ -85,10 +95,13 @@ internal fun continuousQuoteColor(source: Color, luminance: Double, fallbackHue:
 internal fun continuousQuoteRgb(source: QuoteRgb, luminance: Double, fallbackHue: Double,
     lut: MaterialQuoteLut, preferLight: Boolean, texture: Double = 0.0): QuoteRgb {
     val hct = quoteCam16(source)
-    val confidence = ((hct.second - 4.0) / 12.0).coerceIn(0.0, 1.0).let { it * it * (3 - 2 * it) }
+    val confidence = ((hct.second - 2.0) / 8.0).coerceIn(0.0, 1.0).let { it * it * (3 - 2 * it) }
     val y = (luminance + (if (preferLight) 1 else -1) * texture * .35).coerceIn(0.0, 1.0)
-    val actual = lut.continuousColor(hct.first, y, preferLight)
-    val fallback = lut.continuousColor(fallbackHue, y, preferLight)
+    // Local pale colors must not be promoted to the maximum-gamut LUT bank.
+    // Keep a colored neutral fallback, and let saturation track source chroma.
+    val chroma = (6.0 + hct.second*.85).coerceIn(8.0,56.0)
+    val actual = lut.continuousColor(hct.first, y, preferLight, chroma)
+    val fallback = lut.continuousColor(fallbackHue, y, preferLight, 8.0)
     return fallback.mix(actual, confidence)
 }
 
