@@ -83,7 +83,11 @@ class BundledFontsDeviceTest {
                 pushStringAnnotation(LOCAL_FONT_TAG, font.id); append("错误混排 🫫 →"); pop(); pop()
             }
             compose.runOnUiThread { host.setContent {
-                CompositionLocalProvider(LocalSettings provides Settings()) {
+                // Isolate explicit local spans from the user's new regional prose defaults.
+                CompositionLocalProvider(LocalSettings provides Settings().let { settings ->
+                    settings.copy(displaySetting = settings.displaySetting.copy(
+                        regionalFontZhHans = "", regionalFontZhHant = "", regionalFontJapanese = ""))
+                }) {
                     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                         Surface { Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
                             Text(font.title)

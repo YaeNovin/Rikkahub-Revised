@@ -67,6 +67,18 @@ class GitHubRepositoryTest {
         assertTrue(runCatching { parseGitHubRepositoryData(metadata.replace("false", "true")) }.isFailure)
     }
 
+    @Test fun `owner avatar only accepts canonical public GitHub avatar URLs`() {
+        val avatar = "https://avatars.githubusercontent.com/u/12345?v=4&s=80"
+        assertEquals(avatar, safeGitHubAvatarUrl(avatar))
+        listOf(
+            "http://avatars.githubusercontent.com/u/12345",
+            "https://github.com/u/12345.png",
+            "https://avatars.githubusercontent.com.evil.test/u/12345",
+            "https://user:secret@avatars.githubusercontent.com/u/12345",
+            "https://avatars.githubusercontent.com/u/12345?token=secret",
+        ).forEach { assertNull(it, safeGitHubAvatarUrl(it)) }
+    }
+
     @Test fun `concurrent repeated links and repository restart use one persisted fetch`() = runBlocking {
         val dao = MemoryGitHubDAO()
         val count = AtomicInteger()

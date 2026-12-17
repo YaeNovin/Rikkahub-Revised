@@ -83,14 +83,65 @@ class LocalFontStylesTest {
 
     @Test fun `font markers in code do not activate or steal a closing tag from surrounding prose`() {
         val literal = "<span data-font='caveat'>source</span>"
-        for (source in listOf("`$literal`", "```html\n$literal\n```")) {
-            assertTrue(localFontTagOffsets(source).isEmpty())
-            assertTrue(safe(source).select("[data-font]").isEmpty())
-        }
+        assertTrue(localFontTagOffsets("`$literal`").isEmpty())
+        assertTrue(safe("`$literal`").select("[data-font]").isEmpty())
+        val fencedFont = "```html\n$literal\n```"
+        assertTrue(localFontTagOffsets(fencedFont).isEmpty())
+        val restoredFence = buildMarkdownDocument(fencedFont)
+        assertTrue(restoredFence.select("pre,code").isEmpty())
+        assertTrue(restoredFence.body().text().contains("source"))
         val source = "<span data-font='caveat'>前 `</span>` 后</span>"
         assertEquals(2, localFontTagOffsets(source).size)
         assertTrue(safe(source).select("[data-font]").isEmpty())
         assertTrue(safe(source).selectFirst("code")!!.text().contains("</span>"))
+    }
+
+    @Test fun `fence containing only valid local font prose is rendered while mixed source stays code`() {
+        val source = "```html\n<span data-font=\"caveat\">A handwritten note</span>\n```"
+        val rendered = buildMarkdownDocument(source)
+        assertTrue(rendered.select("pre,code").isEmpty())
+        assertTrue(rendered.body().text().contains("A handwritten note"))
+
+        val plainText = "~~~plaintext\n<span data-font=\"lxgw-wenkai-gb\" lang=\"zh-Hans\">中文正文</span>\n~~~"
+        val prose = buildMarkdownDocument(plainText)
+        assertTrue(prose.select("pre,code").isEmpty())
+        assertTrue(prose.body().text().contains("中文正文"))
+
+        for (mixed in listOf(
+            "```html\n<div><span data-font=\"caveat\">A note</span></div>\n```",
+            "```html\n<span data-font=\"caveat\">A note</span>\n<script>alert(1)</script>\n```",
+        )) assertEquals(1, buildMarkdownDocument(mixed).select("pre code").size)
+    }
+
+    @Test fun `html and plaintext fences with ordinary prose around regional font spans are restored`() {
+        for ((source, tail) in listOf(
+            "```html\n普通正文，<span data-font=\"lxgw-wenkai-gb\" lang=\"zh-Hans\">中文正文</span>，正文继续。\n```" to "正文继续",
+            "~~~plaintext\n<p>普通正文 <span data-font='lxgw-wenkai-gb' lang='zh-Hans'>中文正文</span> 继续正文。</p>\n~~~" to "继续正文",
+        )) {
+            val doc = buildMarkdownDocument(source)
+            assertTrue("${doc.html()}", doc.select("pre,code").isEmpty())
+            assertTrue(doc.body().text().contains("普通正文"))
+            assertTrue("${doc.body().text()}", doc.body().text().contains(tail))
+            assertTrue(doc.select("[data-font]").isNotEmpty())
+        }
+        for (unsafe in listOf(
+            "```html\n<p>before</p><script>alert(1)</script><span data-font='klee-one' lang='ja'>日本語</span>\n```",
+            "```html\n<p>普通正文 <span data-font='unknown-font'>文本</span></p>\n```",
+        )) assertEquals(1, buildMarkdownDocument(unsafe).select("pre code").size)
+    }
+
+    @Test fun `regional font ranges retain sentence language across Markdown inline boundaries`() {
+        val source = Jsoup.parseBodyFragment("<p>これは <strong>漢字</strong> です。简体中文。</p>").body().childNodes()
+        val rendered = Jsoup.parseBodyFragment(academicProseHtml(
+            source,
+            LinguisticRenderingSettings(),
+            math = true,
+            regionalFonts = RegionalFontPreferences(),
+            appLanguageTag = "zh-Hans-CN",
+        ))
+        assertTrue(rendered.select(".rikka-local-font-klee-one").text().contains("漢字"))
+        assertTrue(rendered.select(".rikka-local-font-lxgw-wenkai-gb").text().contains("简体中文"))
+        assertFalse(rendered.select(".rikka-local-font-klee-one").text().contains("简体中文"))
     }
 
     @Test fun `native local styles respect literal and inline-object islands`() {

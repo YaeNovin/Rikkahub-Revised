@@ -25,12 +25,14 @@ class ModelIconMatchingTest {
             "阿里云百炼" to "bailian-color.svg", "Alibaba Model Studio" to "bailian-color.svg",
             "DashScope" to "bailian-color.svg", "通義千問" to "qwen-color.svg", "通义" to "qwen-color.svg",
             "阿里云百炼 Qwen4 Max" to "qwen-color.svg", "Hy-MT3-Pro" to "hunyuan-color.svg",
+            "subq-savant-1.4" to "subq-color.svg", "SUBQ SAVANT LATEST" to "subq-color.svg",
+            "subquadratic/subq-savant-1.4" to "subq-color.svg", "Subquadratic" to "subq-color.svg",
         )
         examples.forEach { (name, icon) -> assertEquals(name, icon, computeAIIconByName(name)) }
     }
 
     @Test fun `ordinary words do not accidentally select a provider logo`() {
-        for (name in listOf("foo2", "string", "spring", "back3", "stepfather", "automatic", "clothing", "example"))
+        for (name in listOf("foo2", "string", "spring", "back3", "stepfather", "automatic", "clothing", "example", "subquery", "subquadratician"))
             assertNull(name, computeAIIconByName(name))
     }
 }

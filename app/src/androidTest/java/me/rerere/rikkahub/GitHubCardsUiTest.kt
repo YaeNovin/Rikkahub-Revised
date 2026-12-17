@@ -29,6 +29,8 @@ import me.rerere.rikkahub.data.db.AppDatabase
 import me.rerere.rikkahub.data.github.*
 import me.rerere.rikkahub.ui.components.richtext.GitHubRepositoryCard
 import me.rerere.rikkahub.ui.components.richtext.GitHubNativeCardContent
+import me.rerere.rikkahub.ui.components.richtext.GitHubSocialAvatar
+import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
 import me.rerere.rikkahub.ui.components.richtext.rememberGitHubSocialImageRenderer
 import me.rerere.rikkahub.ui.context.LocalSettings
 import okhttp3.*
@@ -231,7 +233,13 @@ class GitHubCardsUiTest {
         } finally { database.close() }
     }
 
-    @Test fun remoteImagesWaitForExplicitLoadAndReuseTheDecodedCache() {
+    @Test fun remoteImagesWaitForExplicitLoadAndReuseTheDecodedCache() =
+        verifyRemoteImageCache(automatic = false)
+
+    @Test fun searchImagesLoadAutomaticallyAndReuseDiskAfterMemoryEviction() =
+        verifyRemoteImageCache(automatic = true)
+
+    private fun verifyRemoteImageCache(automatic: Boolean) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val originalLoader = coil3.SingletonImageLoader.get(context)
         val fixtureId = java.util.UUID.randomUUID().toString()
@@ -243,6 +251,7 @@ class GitHubCardsUiTest {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             calls.incrementAndGet()
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("fixture")
+                .header("Cache-Control", "max-age=0")
                 .body(bytes.toResponseBody("image/png".toMediaType())).build()
         }.build()
         // The singleton disk cache may already contain an earlier run, and shutting
@@ -259,14 +268,16 @@ class GitHubCardsUiTest {
             compose.runOnUiThread { host.setContent {
                 CompositionLocalProvider(LocalSettings provides Settings()) {
                     MaterialTheme { Surface { if (visible) Column {
-                        me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage(fixtureUrl, "Remote fixture")
+                        me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage(fixtureUrl, "Remote fixture", autoLoad = automatic)
                     } } }
                 }
             } }
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("点击加载图片", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            assertEquals("An unclicked remote image must not fetch", 0, calls.get())
-            captureInteractionFixture("remote-image-awaiting-click")
-            compose.onNodeWithText("点击加载图片", substring = true).performClick()
+            if (!automatic) {
+                compose.waitUntil(10_000) { compose.onAllNodesWithText("点击加载图片", substring = true).fetchSemanticsNodes().isNotEmpty() }
+                assertEquals("An unclicked remote image must not fetch", 0, calls.get())
+                captureInteractionFixture("remote-image-awaiting-click")
+                compose.onNodeWithText("点击加载图片", substring = true).performClick()
+            }
             compose.waitUntil(10_000) { calls.get() == 1 }
             compose.waitUntil(10_000) { compose.onAllNodes(hasStateDescription("图片已加载")).fetchSemanticsNodes().isNotEmpty() }
             compose.runOnIdle { visible = false }
@@ -276,6 +287,80 @@ class GitHubCardsUiTest {
             compose.waitUntil(10_000) { compose.onAllNodes(hasStateDescription("图片已加载")).fetchSemanticsNodes().isNotEmpty() }
             compose.waitForIdle()
             assertEquals("Reentry must reuse image cache", 1, calls.get())
+        } finally {
+            coil3.SingletonImageLoader.setUnsafe(originalLoader)
+            loader.shutdown()
+            cacheDirectory.deleteRecursively()
+        }
+    }
+
+    @Test fun subqSavantModelIconRendersBundledOfficialMark() {
+        compose.runOnUiThread { host.setContent {
+            MaterialTheme { Surface { AutoAIIcon("subq-savant-1.4") } }
+        } }
+        compose.onNodeWithContentDescription("subq-savant-1.4").assertIsDisplayed()
+        // Semantics can be present before Coil has decoded the bundled SVG.
+        // Wait for real brand pixels rather than merely accepting a placeholder.
+        compose.waitUntil(10_000) {
+            val bitmap = compose.onNodeWithContentDescription("subq-savant-1.4")
+                .captureToImage().asAndroidBitmap()
+            try {
+                (0 until bitmap.height).any { y ->
+                    (0 until bitmap.width).any { x -> bitmap.getPixel(x, y) == 0xFFFFE237.toInt() }
+                }
+            } finally { bitmap.recycle() }
+        }
+        val output = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
+            "subq-savant-icon-qa.png")
+        compose.onNodeWithContentDescription("subq-savant-1.4").captureToImage().asAndroidBitmap().let { bitmap ->
+            output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            assertTrue("Bundled SubQ mark should contain its yellow brand tile", (0 until bitmap.height).any { y ->
+                (0 until bitmap.width).any { x -> bitmap.getPixel(x, y) == 0xFFFFE237.toInt() }
+            })
+            bitmap.recycle()
+        }
+    }
+
+    @Test fun githubOwnerAvatarLoadsAutomaticallyAndReusesDiskCacheAfterMemoryEviction() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val originalLoader = coil3.SingletonImageLoader.get(context)
+        val avatarUrl = "https://avatars.githubusercontent.com/u/92345678?v=4&s=80"
+        val calls = AtomicInteger()
+        val bitmap = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff36aa72.toInt()) }
+        val bytes = java.io.ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        bitmap.recycle()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            calls.incrementAndGet()
+            assertEquals(avatarUrl, chain.request().url.toString())
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("avatar fixture")
+                .header("Cache-Control", "max-age=3600")
+                .body(bytes.toResponseBody("image/png".toMediaType())).build()
+        }.build()
+        val cacheDirectory = File(context.cacheDir, "github-avatar-test-" + System.nanoTime())
+        val loader = coil3.ImageLoader.Builder(context).diskCache {
+            coil3.disk.DiskCache.Builder().directory(cacheDirectory.absolutePath.toPath()).maxSizeBytes(1024L * 1024).build()
+        }.components {
+            add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { client }))
+        }.build()
+        var visible by mutableStateOf(true)
+        try {
+            coil3.SingletonImageLoader.setUnsafe(loader)
+            compose.runOnUiThread { host.setContent {
+                MaterialTheme { Surface { if (visible) GitHubSocialAvatar("Owner/Repo", avatarUrl, 64.dp, allowNetwork = true) } }
+            } }
+            compose.waitUntil(10_000) { calls.get() == 1 }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasStateDescription("头像已加载")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.runOnIdle { visible = false }
+            compose.waitForIdle()
+            loader.memoryCache?.clear()
+            compose.runOnIdle { visible = true }
+            compose.waitUntil(10_000) {
+                compose.onAllNodes(hasStateDescription("头像已加载")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.waitForIdle()
+            assertEquals("Avatar should be loaded from disk after memory eviction", 1, calls.get())
         } finally {
             coil3.SingletonImageLoader.setUnsafe(originalLoader)
             loader.shutdown()
@@ -385,7 +470,7 @@ class GitHubCardsUiTest {
                     CompositionLocalProvider(LocalSettings provides Settings(displaySetting = display), LocalUriHandler provides object : UriHandler {
                         override fun openUri(uri: String) { opened = uri }
                     }) {
-                        Surface { Column { GitHubSettings(display) { display = it } } }
+                        Surface { Column { GitHubSettings(display) { display = it(display) } } }
                     }
                 }
             } }
