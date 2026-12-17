@@ -3,11 +3,16 @@ package me.rerere.rikkahub.data.ai.tools
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import me.rerere.ai.core.Tool
+import me.rerere.ai.core.InputSchema
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.utils.JsonInstant
@@ -15,12 +20,59 @@ import me.rerere.rikkahub.utils.JsonInstantPretty
 import me.rerere.rikkahub.utils.toLocalString
 import me.rerere.search.SearchService
 import me.rerere.search.SearchServiceOptions
+import me.rerere.search.SearchResult
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlin.uuid.Uuid
 
 internal const val SEARCH_WEB_TOOL_NAME = "search_web"
 private const val SEARCH_WEB_CITATIONS = "rikkahub_search_web_citations"
 
 internal data class SearchWebCitation(val id: String, val url: String, val title: String)
+
+private const val MAX_SEARCH_IMAGE_ATTACHMENTS = 4
+private const val MAX_SEARCH_IMAGE_URL_LENGTH = 8 * 1024
+private const val INCLUDE_SEARCH_IMAGES_ARGUMENT = "include_images"
+
+/**
+ * Keep image search results useful to a vision capable model without turning every
+ * web result into an unbounded media download. The provider request encoder decides
+ * whether a model can accept these parts; text-only models receive the JSON URLs.
+ */
+internal fun SearchResult.searchImageParts(maxCount: Int = MAX_SEARCH_IMAGE_ATTACHMENTS): List<UIMessagePart.Image> = images.asSequence()
+    .map(String::trim)
+    .filter { it.length in 1..MAX_SEARCH_IMAGE_URL_LENGTH }
+    .mapNotNull { value ->
+        val url = value.toHttpUrlOrNull() ?: return@mapNotNull null
+        if (url.scheme != "https" || url.host.isBlank() || url.username.isNotEmpty() || url.password.isNotEmpty()) return@mapNotNull null
+        val host = url.host.lowercase()
+        if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") ||
+            host.contains(':') || host.matches(Regex("\\d{1,3}(?:\\.\\d{1,3}){3}")) ||
+            host.endsWith(".test") || host.endsWith(".invalid")) return@mapNotNull null
+        url.toString()
+    }
+    .distinct()
+    .take(maxCount.coerceIn(0, MAX_SEARCH_IMAGE_URLS))
+    .map { url ->
+        UIMessagePart.Image(
+            url = url,
+            metadata = buildJsonObject {
+                put("source", SEARCH_WEB_TOOL_NAME)
+                put("remote", true)
+            },
+        )
+    }
+    .toList()
+
+internal fun String.safeSearchImageUrlOrNull(): String? =
+    SearchResult(items = emptyList(), images = listOf(this)).searchImageParts(maxCount = 1).firstOrNull()?.url
+
+private fun SearchResult.normalizedForModel(includeImages: Boolean): SearchResult {
+    val safeLimit = if (includeImages) MAX_SEARCH_IMAGE_ATTACHMENTS else MAX_SEARCH_IMAGE_URLS
+    val imageUrls = searchImageParts(maxCount = safeLimit).map { it.url }
+    return copy(images = imageUrls)
+}
+
+private const val MAX_SEARCH_IMAGE_URLS = 8
 
 private fun searchWebCitationItems(output: List<UIMessagePart>): JsonArray? {
     val text = output.filterIsInstance<UIMessagePart.Text>().joinToString("\n") { it.text }
@@ -51,6 +103,24 @@ internal fun UIMessagePart.Tool.searchWebCitations(): List<SearchWebCitation> {
     return items?.searchWebCitations().orEmpty()
 }
 
+/** Include historical JSON-only results as well as multimodal search outputs. */
+internal fun UIMessagePart.Tool.searchWebImageUrls(): Set<String> {
+    if (toolName != SEARCH_WEB_TOOL_NAME) return emptySet()
+    val candidates = output.flatMap { part ->
+        when (part) {
+            is UIMessagePart.Image -> listOf(part.url)
+            is UIMessagePart.Text -> runCatching {
+                (JsonInstantPretty.parseToJsonElement(part.text) as? JsonObject)?.get("images")
+                    ?.let { it as? JsonArray }?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                    .orEmpty()
+            }.getOrDefault(emptyList())
+            else -> emptyList()
+        }
+    }
+    return SearchResult(items = emptyList(), images = candidates).searchImageParts(MAX_SEARCH_IMAGE_URLS)
+        .mapTo(linkedSetOf()) { it.url }
+}
+
 fun createSearchTools(settings: Settings): Set<Tool> {
     return buildSet {
         add(
@@ -64,7 +134,7 @@ fun createSearchTools(settings: Settings): Set<Tool> {
 
                     Response format:
                     - items[].id (short id), title, url, text
-                    - images[]: image urls related to the query (may be empty)
+                    - images[]: image URLs related to the query (may be empty)
 
                     Citations:
                     - After using results, add `[citation,domain](id)` after the sentence.
@@ -73,6 +143,8 @@ fun createSearchTools(settings: Settings): Set<Tool> {
                     - If no results are cited, omit citations.
 
                     Images:
+                    - For visual research, call search_web with include_images=true; use search_type="images" when the selected provider offers it.
+                    - The app will attach up to four validated HTTPS image results as actual image input for vision-capable models.
                     - When images help the user understand the answer, embed relevant ones using Markdown: `![](url)`.
                     - Embed 2 to 4 images, and only use urls from `images[]` (never fabricate or alter urls).
                     - Usually place the images at the very beginning of your reply; skip them entirely if none are relevant.
@@ -86,20 +158,37 @@ fun createSearchTools(settings: Settings): Set<Tool> {
                         index = settings.searchServiceSelected,
                         defaultValue = { SearchServiceOptions.DEFAULT })
                     val service = SearchService.getService(options)
-                    service.parameters(options)
+                    val schema = service.parameters(options)
+                    if (schema is InputSchema.Obj) {
+                        schema.copy(properties = JsonObject(schema.properties + mapOf(
+                            INCLUDE_SEARCH_IMAGES_ARGUMENT to buildJsonObject {
+                                put("type", "boolean")
+                                put("description", "Attach up to four HTTPS image results to this tool response so a vision-capable model can inspect the actual images. Only enable for visual research.")
+                            }
+                        )))
+                    } else schema
                 },
                 execute = {
                     val options = settings.searchServices.getOrElse(
                         index = settings.searchServiceSelected,
                         defaultValue = { SearchServiceOptions.DEFAULT })
                     val service = SearchService.getService(options)
+                    val args = it.jsonObject
+                    val includeImages = args[INCLUDE_SEARCH_IMAGES_ARGUMENT]
+                        ?.jsonPrimitive?.booleanOrNull == true
+                    val serviceParams = JsonObject(args - INCLUDE_SEARCH_IMAGES_ARGUMENT).let { params ->
+                        if (options is SearchServiceOptions.TavilyOptions || options is SearchServiceOptions.ExaOptions) {
+                            JsonObject(params + (INCLUDE_SEARCH_IMAGES_ARGUMENT to JsonPrimitive(includeImages)))
+                        } else params
+                    }
                     val result = service.search(
-                        params = it.jsonObject,
+                        params = serviceParams,
                         commonOptions = settings.searchCommonOptions,
                         serviceOptions = options,
                     )
+                    val normalized = result.getOrThrow().normalizedForModel(includeImages)
                     val results =
-                        JsonInstantPretty.encodeToJsonElement(result.getOrThrow()).jsonObject.let { json ->
+                        JsonInstantPretty.encodeToJsonElement(normalized).jsonObject.let { json ->
                             val map = json.toMutableMap()
                             map["items"] =
                                 JsonArray(map["items"]!!.jsonArray.mapIndexed { index, item ->
@@ -110,7 +199,8 @@ fun createSearchTools(settings: Settings): Set<Tool> {
                                 })
                             JsonObject(map)
                         }
-                    listOf(UIMessagePart.Text(results.toString()))
+                    listOf(UIMessagePart.Text(results.toString())) +
+                        if (includeImages) normalized.searchImageParts() else emptyList()
                 }
             )
         )

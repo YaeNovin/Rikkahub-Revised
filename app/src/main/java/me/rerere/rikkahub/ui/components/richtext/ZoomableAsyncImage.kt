@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -42,6 +43,9 @@ import me.rerere.rikkahub.ui.components.ui.LocalExportContext
 import me.rerere.rikkahub.ui.modifier.shimmer
 import me.rerere.rikkahub.ui.theme.LocalDarkMode
 
+/** Only URLs supplied by the search tool may bypass Markdown's click-to-load policy. */
+internal val LocalSearchImageUrls = compositionLocalOf<Set<String>> { emptySet() }
+
 @Composable
 fun ZoomableAsyncImage(
     model: String?,
@@ -56,6 +60,7 @@ fun ZoomableAsyncImage(
     linkUrl: String? = null,
     requestedWidthDp: Float? = null,
     requestedHeightDp: Float? = null,
+    autoLoad: Boolean = false,
 ) {
     var showImageViewer by remember(model) { mutableStateOf(false) }
     var intrinsicSize by remember(model) { mutableStateOf(Size.Unspecified) }
@@ -64,13 +69,18 @@ fun ZoomableAsyncImage(
     val export = LocalExportContext.current
     val badge = isCompactBadgeImage(model, intrinsicSize)
     val sourceBadge = isBadgeImage(model)
+    val automatic = autoLoad || (model != null && model in LocalSearchImageUrls.current)
     val targetLink = safeImageLink(linkUrl)
     val remote = safeImageLink(model) != null
-    var networkAllowed by remember(model) { mutableStateOf(!remote) }
+    // Coil checks memory/disk first, then fetches automatically only for explicitly
+    // marked search images. Export stays cache-only and ordinary Markdown stays manual.
+    var networkAllowed by remember(model, automatic, export) {
+        mutableStateOf(!remote || (automatic && !export))
+    }
     val showLinkActions = LocalLinkActionHandler.current
     var retry by remember(model) { mutableIntStateOf(0) }
-    var loading by remember(model, retry) { mutableStateOf(true) }
-    var failure by remember(model, retry) { mutableStateOf<String?>(null) }
+    var loading by remember(model, retry, automatic, export) { mutableStateOf(true) }
+    var failure by remember(model, retry, automatic, export) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     fun loadImage() {
         if (loading) return
@@ -99,7 +109,8 @@ fun ZoomableAsyncImage(
                 if (sourceBadge) size(coil3.size.Size.ORIGINAL)
             }
             .crossfade(false)
-            // Plain rendering may use a disk/memory cache, but only an explicit gesture can fetch.
+            // Ordinary Markdown images stay click-to-load. Search tool results carry
+            // an explicit source marker and are fetched automatically into Coil's cache.
             .networkCachePolicy(if (export || !networkAllowed) CachePolicy.DISABLED else CachePolicy.ENABLED)
             .allowHardware(!export)
             .build()

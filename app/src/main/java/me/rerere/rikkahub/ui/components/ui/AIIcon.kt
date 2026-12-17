@@ -39,13 +39,15 @@ private fun AIIcon(
     val model = remember(path, contentColor, context) {
         ImageRequest.Builder(context)
             .data("file:///android_asset/icons/$path")
-            .css(
-                """
+            .apply {
+                if (path != "subq-color.svg") css(
+                    """
                 svg {
                   fill: ${contentColor.toCssHex()};
                 }
-            """.trimIndent()
-            )
+                    """.trimIndent()
+                )
+            }
             .build()
     }
     val shape = rememberAvatarShape(loading)
@@ -60,7 +62,7 @@ private fun AIIcon(
         AsyncImage(
             model = model,
             contentDescription = name,
-            modifier = Modifier.padding(4.dp)
+            modifier = Modifier.matchParentSize().padding(4.dp)
         )
     }
 }

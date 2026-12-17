@@ -623,7 +623,7 @@ class GenerationHandler(
 
                     else -> {
                         // Auto or Approved - execute the tool
-                        runCatching {
+                        val executed = try {
                             val args = json.parseToolArguments(tool.input, tool.toolName)
                             Log.i(TAG, "generateText: executing tool ${tool.toolName}")
                             val result = if (tool.toolName == CHAT_IMAGE_TOOL_NAME) {
@@ -639,31 +639,23 @@ class GenerationHandler(
                             val hasShellAccess = toolsInternal.any { it.name == "workspace_shell" }
                             val output = maybeTruncateToolOutput(tool.toolCallId, result, hasShellAccess)
                             val executed = tool.copy(output = output)
-                            executedTools += if (output !== result && tool.toolName == SEARCH_WEB_TOOL_NAME) {
+                            if (output !== result && tool.toolName == SEARCH_WEB_TOOL_NAME) {
                                 executed.withSearchWebCitationMetadata(result)
                             } else executed
-                        }.onFailure {
+                        } catch (error: CancellationException) {
                             // 取消必须向上传播，否则停止生成会被误报为工具执行错误
-                            if (it is CancellationException) throw it
-                            it.printStackTrace()
-                            executedTools += tool.copy(
+                            throw error
+                        } catch (error: Exception) {
+                            Log.w(TAG, "generateText: tool ${tool.toolName} failed (${error.javaClass.simpleName})")
+                            tool.copy(
                                 output = listOf(
                                     UIMessagePart.Text(
-                                        json.encodeToString(
-                                            buildJsonObject {
-                                                put(
-                                                    "error",
-                                                    JsonPrimitive(buildString {
-                                                        append("[${it.javaClass.name}] ${it.message}")
-                                                        append("\n${it.stackTraceToString()}")
-                                                    })
-                                                )
-                                            }
-                                        )
+                                        toolExecutionError(tool.toolName, error)
                                     )
                                 )
                             )
                         }
+                        executedTools += executed
                     }
                 }
             }

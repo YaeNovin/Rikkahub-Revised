@@ -25,6 +25,7 @@ fun computeAIIconByName(name: String): String? {
         PATTERN_KIMI.containsMatchIn(lowerName) -> "kimi-color.svg"
         PATTERN_KLING.containsMatchIn(lowerName) -> "kling-color.svg"
         PATTERN_HUNYUAN.containsMatchIn(lowerName) -> "hunyuan-color.svg"
+        PATTERN_SUBQ.containsMatchIn(lowerName) -> "subq-color.svg"
         PATTERN_OPENAI_PROVIDER.containsMatchIn(lowerName) -> "openai.svg"
         PATTERN_ANTHROPIC.containsMatchIn(lowerName) -> "anthropic.svg"
         PATTERN_GOOGLE.containsMatchIn(lowerName) -> "google-color.svg"
@@ -80,6 +81,7 @@ fun computeAIIconByName(name: String): String? {
 }
 
 private val PATTERN_RIKKAHUB = Regex("rikka|^auto$")
+private val PATTERN_SUBQ = Regex("(?:^|[^a-z0-9])(?:subq(?:[- _]?savant)?|subquadratic)(?=$|[^a-z0-9])")
 private val PATTERN_OPENAI = Regex("(?:^|[^a-z0-9])(?:gpt(?=[- ._\\d]|$)|chatgpt|o[1345](?=[- ._]|$))")
 private val PATTERN_OPENAI_PROVIDER = Regex("openai")
 private val PATTERN_GEMINI = Regex("(?:^|[^a-z0-9])(?:gemini|nano-banana|banana-(?:2\\.1|3))(?=[- ._\\d]|$)")

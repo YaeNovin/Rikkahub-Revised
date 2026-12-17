@@ -12,6 +12,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -78,12 +79,19 @@ object ExaSearchService : SearchService<SearchServiceOptions.ExaOptions> {
     ): Result<SearchResult> = withContext(Dispatchers.IO) {
         runCatching {
             val query = params["query"]?.jsonPrimitive?.content ?: error("query is required")
+            val includeImages = params["include_images"]?.jsonPrimitive?.booleanOrNull == true
             val body = buildJsonObject {
                 put("query", JsonPrimitive(query))
                 put("numResults", JsonPrimitive(commonOptions.resultSize))
                 put("type", JsonPrimitive(params["type"]?.jsonPrimitive?.content ?: "auto"))
                 put("contents", buildJsonObject {
                     put("text", JsonPrimitive(true))
+                    if (includeImages) {
+                        // Ask Exa for direct image links only when the model needs visual input.
+                        put("extras", buildJsonObject {
+                            put("imageLinks", commonOptions.resultSize.coerceIn(1, 4))
+                        })
+                    }
                 })
             }
             val apiKey = keyRoulette.next(serviceOptions.apiKey, serviceOptions.id.toString())
@@ -115,7 +123,7 @@ object ExaSearchService : SearchService<SearchServiceOptions.ExaOptions> {
                                 text = it.text ?: ""
                             )
                         },
-                        images = response.results.mapNotNull { it.image?.takeIf { url -> url.isNotBlank() } },
+                        images = response.imageUrls(),
                     ))
             } else {
                 // Raw network content is not written to stdout.
@@ -232,5 +240,23 @@ object ExaSearchService : SearchService<SearchServiceOptions.ExaOptions> {
         val text: String? = null,
         @SerialName("image")
         val image: String? = null,
+        @SerialName("extras")
+        val extras: ExaExtras? = null,
+    )
+
+    @Serializable
+    data class ExaExtras(
+        @SerialName("imageLinks")
+        val imageLinks: List<String> = emptyList(),
     )
 }
+
+internal fun ExaSearchService.ExaData.imageUrls(): List<String> = results.asSequence()
+    .flatMap { result ->
+        listOfNotNull(result.image?.takeIf(String::isNotBlank)).asSequence() +
+            result.extras?.imageLinks.orEmpty().asSequence()
+    }
+    .map(String::trim)
+    .distinct()
+    .take(4)
+    .toList()

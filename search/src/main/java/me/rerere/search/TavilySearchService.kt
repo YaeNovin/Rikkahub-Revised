@@ -11,6 +11,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -81,6 +82,7 @@ object TavilySearchService : SearchService<SearchServiceOptions.TavilyOptions> {
         runCatching {
             val query = params["query"]?.jsonPrimitive?.content ?: error("query is required")
             val topic = params["topic"]?.jsonPrimitive?.contentOrNull ?: "general"
+            val includeImages = params["include_images"]?.jsonPrimitive?.booleanOrNull == true
 
             // Validate topic
             if (topic !in listOf("general", "news", "finance")) {
@@ -93,7 +95,7 @@ object TavilySearchService : SearchService<SearchServiceOptions.TavilyOptions> {
                 put("search_depth", serviceOptions.depth.ifEmpty { "advanced" })
                 put("topic", topic)
                 put("include_answer", "advanced")
-                put("include_images", true)
+                put("include_images", includeImages)
             }
             val apiKey = keyRoulette.next(serviceOptions.apiKey, serviceOptions.id.toString())
 

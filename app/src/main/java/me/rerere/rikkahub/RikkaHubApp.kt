@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.first
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
+import coil3.disk.DiskCache
+import okio.Path.Companion.toOkioPath
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.network.cachecontrol.CacheControlCacheStrategy
@@ -76,6 +78,10 @@ class RikkaHubApp : Application(), SingletonImageLoader.Factory {
         val client = get<OkHttpClient>()
         return ImageLoader.Builder(context.applicationContext)
             .memoryCache { MemoryCache.Builder().maxSizeBytes(32L * 1024 * 1024).build() }
+            .diskCache {
+                DiskCache.Builder().directory(File(context.cacheDir, "image_cache").toOkioPath())
+                    .maxSizeBytes(128L * 1024 * 1024).build()
+            }
             .crossfade(true)
             .components {
                 add(OkHttpNetworkFetcherFactory(callFactory = { client }, cacheStrategy = { CacheControlCacheStrategy() }))

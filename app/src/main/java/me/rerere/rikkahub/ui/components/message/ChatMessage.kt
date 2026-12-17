@@ -107,6 +107,7 @@ import me.rerere.rikkahub.ui.theme.LocalChatFontFamily
 import me.rerere.rikkahub.ui.theme.rememberChatFontFamily
 import me.rerere.rikkahub.ui.theme.resolveChatBodyTextStyle
 import me.rerere.rikkahub.data.ai.tools.searchWebCitations
+import me.rerere.rikkahub.data.ai.tools.searchWebImageUrls
 import me.rerere.rikkahub.utils.webLinkUrl
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
@@ -161,6 +162,7 @@ fun ChatMessage(
     var showSelectCopySheet by remember { mutableStateOf(false) }
     val navController = LocalNavController.current
     val context = LocalContext.current
+    val appLanguageTag = me.rerere.rikkahub.ui.hooks.currentAppLocale().toLanguageTag()
     val openWebPreview = me.rerere.rikkahub.ui.components.webview.rememberWebPreviewLauncher()
     val colorScheme = MaterialTheme.colorScheme
     Column(
@@ -297,6 +299,10 @@ fun ChatMessage(
                         renderMode = if (message.role == MessageRole.USER) MarkdownRenderMode.USER_MESSAGE else MarkdownRenderMode.STANDARD,
                         chatFont = settings.chatFontFamily,
                         bundledEmoji = settings.useBundledEmoji,
+                        regionalFonts = me.rerere.rikkahub.data.render.RegionalFontPreferences(
+                            settings.regionalFontZhHans, settings.regionalFontZhHant, settings.regionalFontJapanese,
+                        ),
+                        appLanguageTag = appLanguageTag,
                     ) }
                 }
             },
@@ -498,7 +504,13 @@ internal fun MessagePartsBlock(
 
     // Render parts in original order (group thinking/tool as chain-of-thought)
     val groupedParts = remember(parts) { parts.groupMessageParts() }
-    CompositionLocalProvider(me.rerere.rikkahub.ui.components.richtext.LocalCitationPreviewAction provides previewCitation) {
+    val searchImageUrls = remember(parts) {
+        parts.filterIsInstance<UIMessagePart.Tool>().flatMap { it.searchWebImageUrls() }.toSet()
+    }
+    CompositionLocalProvider(
+        me.rerere.rikkahub.ui.components.richtext.LocalCitationPreviewAction provides previewCitation,
+        me.rerere.rikkahub.ui.components.richtext.LocalSearchImageUrls provides searchImageUrls,
+    ) {
     groupedParts.fastForEach { block ->
         when (block) {
             is MessagePartBlock.ThinkingBlock -> {

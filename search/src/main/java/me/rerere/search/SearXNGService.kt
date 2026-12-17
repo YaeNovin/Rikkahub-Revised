@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -39,6 +41,11 @@ object SearXNGService : SearchService<SearchServiceOptions.SearXNGOptions> {
                     put("type", "string")
                     put("description", "search keyword")
                 })
+                put("search_type", buildJsonObject {
+                    put("type", "string")
+                    put("description", "Use web for pages or images for image-category results.")
+                    put("enum", buildJsonArray { add("web"); add("images") })
+                })
             },
             required = listOf("query")
         )
@@ -56,6 +63,7 @@ object SearXNGService : SearchService<SearchServiceOptions.SearXNGOptions> {
             }
 
             val query = params["query"]?.jsonPrimitive?.content ?: error("query is required")
+            val imageSearch = params["search_type"]?.jsonPrimitive?.content == "images"
 
             // 构建查询URL
             val baseUrl = serviceOptions.url.trimEnd('/')
@@ -70,6 +78,7 @@ object SearXNGService : SearchService<SearchServiceOptions.SearXNGOptions> {
                     if (serviceOptions.language.isNotBlank()) {
                         addQueryParameter("language", serviceOptions.language)
                     }
+                    if (imageSearch) addQueryParameter("categories", "images")
                 }
                 .build()
 
@@ -98,18 +107,9 @@ object SearXNGService : SearchService<SearchServiceOptions.SearXNGOptions> {
                     error("Failed to decode SearXNG response: ${it.message}")
                 }.getOrThrow()
 
-                // 转换为标准格式，取前 N 个结果
-                val items = searchResponse.results
-                    .take(commonOptions.resultSize)
-                    .map { result ->
-                        SearchResultItem(
-                            title = result.title,
-                            url = result.url,
-                            text = result.content
-                        )
-                    }
-
-                return@withContext Result.success(SearchResult(items = items))
+                return@withContext Result.success(
+                    parseSearXNGSearchResponse(searchResponse, commonOptions.resultSize, imageSearch)
+                )
             } else {
                 val errorBody = response.body?.string()
                 // Raw network content is not written to stdout.
@@ -136,10 +136,33 @@ object SearXNGService : SearchService<SearchServiceOptions.SearXNGOptions> {
     @Serializable
     data class SearXNGResult(
         @SerialName("url")
-        val url: String,
+        val url: String = "",
         @SerialName("title")
-        val title: String,
+        val title: String = "",
         @SerialName("content")
-        val content: String,
+        val content: String? = null,
+        @SerialName("img_src")
+        val imageSource: String? = null,
+    )
+}
+
+internal fun parseSearXNGSearchResponse(
+    response: SearXNGService.SearXNGResponse,
+    resultSize: Int,
+    imageSearch: Boolean,
+): SearchResult {
+    val results = response.results.take(resultSize.coerceAtLeast(0))
+    return SearchResult(
+        items = results.mapNotNull { result ->
+            val url = result.url.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            SearchResultItem(
+                title = result.title.ifBlank { url },
+                url = url,
+                text = result.content.orEmpty(),
+            )
+        },
+        images = if (imageSearch) results.mapNotNull { result ->
+            result.imageSource?.takeIf(String::isNotBlank)
+        } else emptyList(),
     )
 }

@@ -64,6 +64,7 @@ import me.rerere.hugeicons.stroke.Time02
 import me.rerere.hugeicons.stroke.VolumeHigh
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.event.AppEvent
+import me.rerere.rikkahub.data.ai.tools.safeSearchImageUrlOrNull
 import me.rerere.rikkahub.data.event.AppEventBus
 import me.rerere.rikkahub.data.repository.MemoryRepository
 import me.rerere.rikkahub.ui.components.richtext.MarkdownBlock
@@ -728,8 +729,7 @@ private fun SearchWebPreview(
     val answer = content.getStringContent("answer")
     val query = arguments.getStringContent("query") ?: ""
     val images = content.jsonObject["images"]?.jsonArray
-        ?.mapNotNull { it.jsonPrimitive.contentOrNull }
-        ?.filter { it.isNotBlank() }
+        ?.mapNotNull { it.jsonPrimitive.contentOrNull?.safeSearchImageUrlOrNull() }
         ?: emptyList()
 
     LazyColumn(
@@ -769,6 +769,7 @@ private fun SearchWebPreview(
                     items(images) { imageUrl ->
                         me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage(
                             model = imageUrl,
+                            autoLoad = imageUrl.safeSearchImageUrlOrNull() != null,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier

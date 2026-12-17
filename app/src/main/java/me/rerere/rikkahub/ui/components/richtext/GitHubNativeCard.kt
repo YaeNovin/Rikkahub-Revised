@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
@@ -123,17 +124,32 @@ internal fun GitHubNativeCardContent(fullName: String, item: GitHubRepositoryDat
 }
 
 @Composable
-private fun GitHubSocialAvatar(name: String, url: String?, size: Dp, allowNetwork: Boolean) {
-    var ready by remember(url) { mutableStateOf(url == null) }
-    var shown by remember(url) { mutableStateOf(false) }
+internal fun GitHubSocialAvatar(name: String, url: String?, size: Dp, allowNetwork: Boolean) {
+    // Validate cached payloads too. Avatar requests never carry repository credentials.
+    val safeUrl = remember(url) { me.rerere.rikkahub.data.github.safeGitHubAvatarUrl(url) }
+    val context = LocalContext.current
+    val export = me.rerere.rikkahub.ui.components.ui.LocalExportContext.current
+    var networkAllowed by remember(safeUrl, allowNetwork, export) {
+        mutableStateOf(allowNetwork && !export)
+    }
+    var ready by remember(safeUrl) { mutableStateOf(safeUrl == null) }
+    var shown by remember(safeUrl) { mutableStateOf(false) }
+    val request = remember(context, safeUrl, networkAllowed, export) {
+        ImageRequest.Builder(context).data(safeUrl).allowHardware(false)
+            .apply { if (!networkAllowed || export) fetcherFactory(CacheOnlyImageFetcher) }
+            .networkCachePolicy(if (networkAllowed && !export) CachePolicy.ENABLED else CachePolicy.DISABLED)
+            .build()
+    }
     me.rerere.rikkahub.ui.components.ui.AwaitExportRender(!ready)
     Box(Modifier.size(size).clip(RoundedCornerShape(size * .12f)).background(MaterialTheme.colorScheme.surfaceContainerHighest)
-        .testTag("github-social-avatar"), contentAlignment = Alignment.Center) {
+        .testTag("github-social-avatar")
+        .semantics { stateDescription = if (shown) "头像已加载" else "头像占位" }, contentAlignment = Alignment.Center) {
         if (!shown) Text(name.take(1).uppercase(), fontSize = (size.value * .46f).sp)
-        if (url != null) AsyncImage(model = ImageRequest.Builder(LocalContext.current).data(url).allowHardware(false)
-            .apply { if (!allowNetwork) fetcherFactory(CacheOnlyImageFetcher) }
-            .networkCachePolicy(if (allowNetwork) CachePolicy.ENABLED else CachePolicy.DISABLED).build(),
-            onSuccess = { ready = true; shown = true }, onError = { ready = true; shown = false },
+        if (safeUrl != null) AsyncImage(model = request,
+            onSuccess = { ready = true; shown = true }, onError = {
+                ready = true
+                shown = false
+            },
             contentDescription = "仓库所有者头像", modifier = Modifier.fillMaxSize())
     }
 }

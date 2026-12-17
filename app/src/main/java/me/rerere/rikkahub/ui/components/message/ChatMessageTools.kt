@@ -71,6 +71,7 @@ import me.rerere.ai.ui.AskUserProtocol
 import me.rerere.ai.ui.AskUserInteraction
 import me.rerere.ai.ui.AskUserNumbers
 import me.rerere.ai.ui.UIMessagePart
+import me.rerere.rikkahub.data.ai.tools.searchWebImageUrls
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.BubbleChatQuestion
 import me.rerere.hugeicons.stroke.Cancel01
@@ -310,6 +311,7 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                             items(images) { image ->
                                 ZoomableAsyncImage(
                                     model = image.url,
+                                    autoLoad = tool.searchWebImageUrls().contains(image.url),
                                     contentDescription = null,
                                     modifier = Modifier
                                         .height(64.dp)

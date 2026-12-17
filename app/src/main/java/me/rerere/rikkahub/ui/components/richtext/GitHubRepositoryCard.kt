@@ -40,7 +40,6 @@ internal fun GitHubRepositoryCard(url: String, modifier: Modifier = Modifier, li
     var loading by remember(fullName, credentialState.revision) { mutableStateOf(false) }
     var retry by remember(fullName, credentialState.revision) { mutableIntStateOf(0) }
     var cacheReadComplete by remember(fullName, credentialState.revision) { mutableStateOf(false) }
-    var avatarNetworkAllowed by remember(fullName, credentialState.revision) { mutableStateOf(false) }
     me.rerere.rikkahub.ui.components.ui.AwaitExportRender(!cacheReadComplete)
     LaunchedEffect(repository, fullName, credentialState.revision) {
         try {
@@ -51,13 +50,12 @@ internal fun GitHubRepositoryCard(url: String, modifier: Modifier = Modifier, li
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { cacheReadComplete = true }
     }
-    // Rendering, lifecycle changes and stale cache entries never initiate a network request.
+    // Repository API requests remain explicit; cached public avatars load independently.
     LaunchedEffect(repository, fullName, credentialState.revision, retry) {
         if (retry == 0) return@LaunchedEffect
         try {
             loading = true
             result = repository.get(fullName, forceRefresh = true, enrichLanguages = native)
-            avatarNetworkAllowed = result?.data != null
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { result = GitHubCardResult(null, GitHubCardStatus.UNAVAILABLE) }
         finally { loading = false; cacheReadComplete = true }
@@ -83,14 +81,10 @@ internal fun GitHubRepositoryCard(url: String, modifier: Modifier = Modifier, li
     ) {
         Column(Modifier.padding(if (native) 0.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(if (native) 0.dp else 6.dp)) {
             val item = result?.data
-            if (native) GitHubNativeCardContent(fullName, item, linkLabel, avatarNetworkAllowed && !export, padding = 0.dp,
+            if (native) GitHubNativeCardContent(fullName, item, linkLabel, !export, padding = 0.dp,
                 placeholder = if (loading) "正在读取仓库信息…" else if (result?.failure != null) gitHubCardFailureText(result) else "点击加载仓库信息")
             else {
-            Text("GitHub · 仓库", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-            linkLabel?.takeIf { it.isNotBlank() && !it.equals(fullName, ignoreCase = true) && GitHubRepositoryUrl.parse(it) == null }
-                ?.let { Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-            Text(item?.fullName ?: fullName, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (item?.isPrivate == true) Text("Private", style = MaterialTheme.typography.labelSmall)
+                GitHubClassicHeading(fullName, item, linkLabel, allowAvatarNetwork = !export)
             }
             if (!native) {
             Text(item?.description?.takeIf(String::isNotBlank) ?: when {
@@ -130,11 +124,7 @@ internal fun GitHubRepositoryCard(url: String, modifier: Modifier = Modifier, li
             if (native) GitHubNativeCardContent(fullName, result?.data, linkLabel, false)
             else Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val item = result?.data
-                Text("GitHub · 仓库", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                linkLabel?.takeIf { it.isNotBlank() && !it.equals(fullName, true) && GitHubRepositoryUrl.parse(it) == null }
-                    ?.let { Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                Text(item?.fullName ?: fullName, style = MaterialTheme.typography.titleSmall)
-                if (item?.isPrivate == true) Text("Private", style = MaterialTheme.typography.labelSmall)
+                GitHubClassicHeading(fullName, item, linkLabel, allowAvatarNetwork = false)
                 Text(item?.description ?: if (item == null) gitHubCardFailureText(result) else "暂无仓库简介", style = MaterialTheme.typography.bodyMedium, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 item?.let {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -149,6 +139,25 @@ internal fun GitHubRepositoryCard(url: String, modifier: Modifier = Modifier, li
             }
         }
     }
+    }
+}
+
+@Composable
+private fun GitHubClassicHeading(
+    fullName: String,
+    item: me.rerere.rikkahub.data.github.GitHubRepositoryData?,
+    linkLabel: String?,
+    allowAvatarNetwork: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("GitHub · 仓库", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            linkLabel?.takeIf { it.isNotBlank() && !it.equals(fullName, true) && GitHubRepositoryUrl.parse(it) == null }
+                ?.let { Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            Text(item?.fullName ?: fullName, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (item?.isPrivate == true) Text("Private", style = MaterialTheme.typography.labelSmall)
+        }
+        GitHubSocialAvatar(item?.fullName ?: fullName, item?.ownerAvatarUrl, 44.dp, allowAvatarNetwork)
     }
 }
 
