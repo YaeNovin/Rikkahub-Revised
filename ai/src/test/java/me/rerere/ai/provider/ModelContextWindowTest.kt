@@ -69,6 +69,18 @@ class ModelContextWindowTest {
             empty.contextWindowTokensOrNull("chatgpt-6-astra", ModelDiscoveryProtocol.OPENAI),
         )
         assertEquals(
+            1_050_000,
+            empty.contextWindowTokensOrNull("gpt-6.3-astra", ModelDiscoveryProtocol.OPENAI),
+        )
+        assertEquals(
+            4_000_000,
+            empty.contextWindowTokensOrNull("subq-savant-1.4", ModelDiscoveryProtocol.OPENAI),
+        )
+        assertEquals(
+            4_000_000,
+            empty.contextWindowTokensOrNull("subq-savant-latest", ModelDiscoveryProtocol.OPENAI),
+        )
+        assertEquals(
             400_000,
             empty.contextWindowTokensOrNull("gpt-5.4-mini", ModelDiscoveryProtocol.OPENAI),
         )

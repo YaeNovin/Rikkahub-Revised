@@ -101,6 +101,68 @@ class OfficialProviderMediaTest {
         } catch (expected: IllegalArgumentException) { assertTrue(expected.message!!.contains("Content-Type")) }
     }
 
+    @Test fun `Google refuses private image hosts and redirects to insecure destinations`() = runBlocking {
+        val directClient = OkHttpClient.Builder().addInterceptor { chain ->
+            fail("Private IP images must be rejected before a request is issued")
+            reply(chain.request(), "unexpected", "image/png")
+        }.build()
+        try {
+            prepareGoogleRemoteImages(directClient, listOf(UIMessage(role = MessageRole.USER,
+                parts = listOf(UIMessagePart.Text("inspect"), UIMessagePart.Image("https://127.0.0.1/image.png")))))
+            fail("Expected private address rejection")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("本地或保留网络"))
+        }
+
+        val redirectClient = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(302).message("Found")
+                .header("Location", "http://127.0.0.1/private.png")
+                .body("".toResponseBody("text/plain".toMediaType())).build()
+        }.build()
+        try {
+            prepareGoogleRemoteImages(redirectClient, listOf(UIMessage(role = MessageRole.USER,
+                parts = listOf(UIMessagePart.Text("inspect"), UIMessagePart.Image("https://images.example.test/image.png")))))
+            fail("Expected unsafe redirect rejection")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("HTTPS"))
+        }
+    }
+
+    @Test fun `search image in a tool result is downloaded and replayed to Gemini`() = runBlocking {
+        var sent: JsonObject? = null
+        var imageFetches = 0
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            if (request.url.host == "images.example.test") {
+                imageFetches++
+                reply(request, "abc", "image/png")
+            } else {
+                sent = request.jsonBody()
+                reply(request, """{"candidates":[{"content":{"role":"model","parts":[{"text":"The image shows aurora."}]},"finishReason":"STOP"}]}""")
+            }
+        }.build()
+        val searchResult = UIMessagePart.Tool(
+            toolCallId = "search-call",
+            toolName = "search_web",
+            input = "{\"query\":\"aurora\",\"include_images\":true}",
+            output = listOf(
+                UIMessagePart.Text("{\"images\":[\"https://images.example.test/aurora.png\"]}"),
+                UIMessagePart.Image("https://images.example.test/aurora.png"),
+            ),
+        )
+        GoogleProvider(client).generateText(
+            ProviderSetting.Google(apiKey = "provider-key"),
+            listOf(UIMessage.user("What is in this image?"), UIMessage(role = MessageRole.ASSISTANT, parts = listOf(searchResult))),
+            TextGenerationParams(Model(modelId = "gemini-4-carbon", inputModalities = listOf(Modality.TEXT, Modality.IMAGE))),
+        )
+
+        assertEquals(1, imageFetches)
+        val response = sent!!["contents"]!!.jsonArray.last().jsonObject["parts"]!!.jsonArray
+            .single { it.jsonObject.containsKey("functionResponse") }.jsonObject["functionResponse"]!!.jsonObject
+        assertEquals("YWJj", response["parts"]!!.jsonArray.single().jsonObject
+            .getValue("inlineData").jsonObject.getValue("data").jsonPrimitive.content)
+    }
+
     @Test fun `Responses accepts GLM object content missing total usage and refusal content`() = runBlocking {
         for ((content, expected) in listOf("""{"type":"output_text","text":"ok"}""" to "ok",
             """{"type":"refusal","refusal":"Cannot comply"}""" to "Cannot comply")) {

@@ -68,6 +68,25 @@ class GoogleInteractionsTest {
         assertEquals("晴朗", result["result"]!!.jsonArray.single().jsonObject.string("text"))
     }
 
+    @Test fun `search image is replayed as image media in an Interactions function result`() {
+        val tool = UIMessagePart.Tool(
+            toolCallId = "search-call",
+            toolName = "search_web",
+            input = "{\"query\":\"aurora\",\"include_images\":true}",
+            output = listOf(
+                UIMessagePart.Text("{\"images\":[\"https://cdn.example/aurora.jpg\"]}"),
+                UIMessagePart.Image("https://cdn.example/aurora.jpg"),
+            ),
+        )
+
+        val result = body(listOf(UIMessage.user("Describe the search image"),
+            UIMessage(role = MessageRole.ASSISTANT, parts = listOf(tool))))["input"]!!.jsonArray
+        val functionResult = result.first { it.jsonObject.string("type") == "function_result" }.jsonObject
+        val media = functionResult["result"]!!.jsonArray.single { it.jsonObject.string("type") == "image" }.jsonObject
+
+        assertEquals("https://cdn.example/aurora.jpg", media.string("uri"))
+    }
+
     @Test fun `streamed unicode thought signature and split function arguments survive replay`() {
         val decoder = GoogleInteractionsStreamDecoder()
         val handler = StreamChunkHandler()

@@ -368,6 +368,16 @@ class ChatCompletionsAPI(
         messages: List<UIMessage>, params: TextGenerationParams, providerSetting: ProviderSetting.OpenAI,
         stream: Boolean = false, checkCancelled: () -> Unit = {},
     ): JsonObject {
+        if (isGpt63AstraModel(params.model.parameterModelId()) &&
+            messages.any { message -> message.parts.any { it is UIMessagePart.Audio || it is UIMessagePart.Video } }
+        ) {
+            error("GPT-6.3 Astra 的音频输入需要 OpenAI Responses API。请启用 Responses 并使用官方 OpenAI 端点。")
+        }
+        if (isSubQSavant14Model(params.model.parameterModelId())) {
+            require(!messages.any { message -> message.parts.any { it is UIMessagePart.Audio || it is UIMessagePart.Video } }) {
+                "SubQ Savant 1.4 仅支持文字和图片输入，不支持音频或视频。"
+            }
+        }
         if (providerSetting.usesDeepSeekBeta(params) && params.deepSeekOptions.experimentalMode == me.rerere.ai.provider.DeepSeekExperimentalMode.FIM) {
             providerSetting.deepSeekCompletionUrl(params) // Validate the route before replacing the body.
             return buildDeepSeekFimRequest(messages, params, stream)
@@ -776,6 +786,7 @@ class ChatCompletionsAPI(
                 ModelRegistry.KIMI_K3.match(model.parameterModelId()) ||
                 ModelRegistry.KIMI_K3_ALIAS.match(model.parameterModelId())
         return !ModelRegistry.OPENAI_O_MODELS.match(model.parameterModelId()) &&
+               !isSubQSavant14Model(model.parameterModelId()) &&
                !model.isGemini4Model() &&
                allowsOpenAISampling(params) &&
                !isMoonshotRestricted &&

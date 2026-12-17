@@ -98,6 +98,18 @@ object ModelRegistry {
         toolReasoningAbility()
     }
 
+    private val GPT_6_3_ASTRA = defineModel {
+        tokens("gpt|chatgpt", "6", "3", "astra")
+        input(Modality.TEXT, Modality.IMAGE, Modality.AUDIO)
+        toolReasoningAbility()
+    }
+
+    val SUBQ_SAVANT_14 = defineModel {
+        tokens("subq", "savant", "1", "4")
+        visionInput()
+        toolReasoningAbility()
+    }
+
     private val GEMINI_20_FLASH = defineModel {
         tokens("gemini", "2", "0", "flash")
         visionInput()
@@ -765,7 +777,9 @@ object ModelRegistry {
         GPT_5_4_NANO,
         GPT_5_5,
         GPT_5_6,
+        GPT_6_3_ASTRA,
         GPT_6,
+        SUBQ_SAVANT_14,
         GEMINI_20_FLASH,
         GEMINI_2_5_FLASH,
         GEMINI_2_5_PRO,
@@ -928,7 +942,7 @@ object ModelRegistry {
         return if (modalities.isEmpty()) {
             fallback
         } else {
-            listOf(Modality.TEXT, Modality.IMAGE, Modality.VIDEO).filter { it in modalities }
+            listOf(Modality.TEXT, Modality.IMAGE, Modality.VIDEO, Modality.AUDIO).filter { it in modalities }
         }
     }
 

@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
+import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.provider.*
 import me.rerere.ai.ui.UIMessage
@@ -51,6 +52,37 @@ class ResponsesMediaTest {
             assertFalse(host, resolveMediaInputSupport(params.model,
                 provider.copy(baseUrl = "https://$host/v1", responsesMediaMode = ResponsesMediaMode.GEMINI_EXTENSIONS)).audio)
         }
+    }
+
+    @Test fun `GPT six point three Astra accepts native audio only through official Responses`() {
+        val model = Model(modelId = "gpt-6.3-astra")
+        val officialResponses = ProviderSetting.OpenAI(baseUrl = "https://api.openai.com/v1", useResponseApi = true)
+        val support = resolveMediaInputSupport(model, officialResponses)
+        assertTrue(support.audio)
+        assertTrue(support.openAiAudio)
+        assertFalse(support.video)
+        assertFalse(resolveMediaInputSupport(model, officialResponses.copy(useResponseApi = false)).audio)
+        assertFalse(resolveMediaInputSupport(model, provider).audio)
+
+        val request = ResponseAPI(OkHttpClient()).buildRequestBody(
+            officialResponses,
+            listOf(message(UIMessagePart.Text("Describe this."), UIMessagePart.Audio("data:audio/mpeg;base64,YWJj"))),
+            TextGenerationParams(model = model, temperature = .2f, reasoningLevel = ReasoningLevel.LOW),
+            false,
+        )
+        val input = request["input"]!!.jsonArray.single().jsonObject["content"]!!.jsonArray
+        assertEquals("input_audio", input[1].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("data:audio/mpeg;base64,YWJj", input[1].jsonObject["audio_url"]!!.jsonPrimitive.content)
+        assertEquals("low", request["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
+        assertFalse(request.containsKey("temperature"))
+
+        val chatError = assertThrows(IllegalStateException::class.java) {
+            ChatCompletionsAPI(OkHttpClient(), me.rerere.ai.util.KeyRoulette.default()).buildMediaChatCompletionRequest(
+                listOf(message(UIMessagePart.Audio("data:audio/mpeg;base64,YWJj"))),
+                TextGenerationParams(model), officialResponses.copy(useResponseApi = false),
+            )
+        }
+        assertTrue(chatError.message!!.contains("Responses API"))
     }
 
     @Test fun `model override and native Google retain their own routing`() {

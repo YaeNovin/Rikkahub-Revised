@@ -194,6 +194,35 @@ class ChatCompletionsRequestMessageTest {
     }
 
     @Test
+    fun `image returned by a search tool is sent as tool result media to vision models`() {
+        val messages = listOf(
+            UIMessage(
+                role = MessageRole.ASSISTANT,
+                parts = listOf(
+                    UIMessagePart.Tool(
+                        toolCallId = "search-call",
+                        toolName = "search_web",
+                        input = "{\"query\":\"aurora\"}",
+                        output = listOf(
+                            UIMessagePart.Text("{\"images\":[\"https://cdn.example/aurora.jpg\"]}"),
+                            UIMessagePart.Image("https://cdn.example/aurora.jpg"),
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        val toolResult = invokeBuildMessages(messages).first {
+            it.jsonObject["role"]?.jsonPrimitive?.content == "tool"
+        }.jsonObject
+        val content = toolResult["content"]!!.jsonArray
+
+        assertEquals("search-call", toolResult["tool_call_id"]!!.jsonPrimitive.content)
+        assertEquals("https://cdn.example/aurora.jpg", content.last().jsonObject
+            .getValue("image_url").jsonObject.getValue("url").jsonPrimitive.content)
+    }
+
+    @Test
     fun `reasoning should be included for all assistant messages when history reasoning enabled`() {
         val messages = createMultiRoundReasoningMessages()
 

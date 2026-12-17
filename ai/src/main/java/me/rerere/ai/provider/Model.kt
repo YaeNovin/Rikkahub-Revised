@@ -38,6 +38,7 @@ enum class Modality {
     TEXT,
     IMAGE,
     VIDEO,
+    AUDIO,
 }
 
 @Serializable

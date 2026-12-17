@@ -878,6 +878,7 @@ private fun ServerToolStatus.toOpenAIStatus(): String = when (this) {
 
 private fun isModelAllowTemperature(params: TextGenerationParams): Boolean {
     return !ModelRegistry.OPENAI_O_MODELS.match(params.model.parameterModelId()) &&
+        !isSubQSavant14Model(params.model.parameterModelId()) &&
         allowsOpenAISampling(params) &&
         !params.usesDeepSeekThinkingMode()
 }

@@ -146,6 +146,7 @@ private fun JsonElement?.contextWindowTokenCountOrNull(): Int? {
 private fun knownOpenAIContextWindowTokens(modelId: String): Int? {
     val id = modelId.normalizedModelId()
     return when {
+        Regex("^subq-savant-(?:1[.-]4|latest)(?:$|[-.])").containsMatchIn(id) -> 4_000_000
         id.startsWith("gpt-6") || id.startsWith("chatgpt-6") -> 1_050_000
         id.startsWith("gpt-5.4-mini") || id.startsWith("gpt-5.4-nano") -> 400_000
         id.startsWith("gpt-5.4") || id.startsWith("gpt-5.5") || id.startsWith("gpt-5.6") -> 1_050_000

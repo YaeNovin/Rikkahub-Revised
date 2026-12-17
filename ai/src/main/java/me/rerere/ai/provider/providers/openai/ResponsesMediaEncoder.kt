@@ -30,6 +30,9 @@ internal fun prepareResponsesMedia(
                 put("type", "input_file")
                 put("filename", "audio.${source.format}")
                 put("file_data", "data:${if (source.format == "m4a") "audio/m4a" else source.mime};base64,$encoded")
+            } else if (support.openAiAudio && part is UIMessagePart.Audio) {
+                put("type", "input_audio")
+                put("audio_url", "data:${source.mime};base64,$encoded")
             } else if (part is UIMessagePart.Audio) {
                 put("type", "input_audio")
                 put("input_audio", buildJsonObject {
@@ -62,7 +65,9 @@ private fun describeResponsesMedia(
                 is UIMessagePart.Video -> part.url
                 else -> return@mapNotNull null
             }
-            require((support.responsesExtensions || support.sub2ApiAudio) && if (audio) support.audio else support.video) {
+            require((support.responsesExtensions || support.sub2ApiAudio || support.openAiAudio) &&
+                if (audio) support.audio else support.video
+            ) {
                 "当前模型或端点不支持此音视频附件，请切换到已适配的 Gemini 供应商与协议。"
             }
             require(message.role == MessageRole.USER) { "Responses 音视频附件仅支持用户消息。" }

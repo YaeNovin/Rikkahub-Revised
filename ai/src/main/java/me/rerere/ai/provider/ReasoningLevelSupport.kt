@@ -355,6 +355,7 @@ private fun resolveCompatibleReasoningLevelSupport(model: Model): ReasoningLevel
         ModelParameterFamily.GROK -> enabledEffortLevels(ReasoningLevel.HIGH)
         ModelParameterFamily.MINIMAX -> model.modernVendorReasoningLevels() ?: listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
         ModelParameterFamily.HUNYUAN -> listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
+        ModelParameterFamily.SUBQ -> listOf(ReasoningLevel.AUTO, ReasoningLevel.LOW, ReasoningLevel.HIGH, ReasoningLevel.MAX)
         null -> enabledEffortLevels(ReasoningLevel.HIGH)
     }
     return ReasoningLevelSupport(

@@ -1149,6 +1149,7 @@ private fun ModelModalitySelector(
                                 Modality.TEXT -> R.string.setting_provider_page_text
                                 Modality.IMAGE -> R.string.setting_provider_page_image
                                 Modality.VIDEO -> R.string.setting_provider_page_video
+                                Modality.AUDIO -> R.string.audio
                             }
                         )
                     )
@@ -1182,6 +1183,7 @@ private fun ModelModalitySelector(
                                     Modality.TEXT -> R.string.setting_provider_page_text
                                     Modality.IMAGE -> R.string.setting_provider_page_image
                                     Modality.VIDEO -> R.string.setting_provider_page_video
+                                    Modality.AUDIO -> R.string.audio
                                 }
                             )
                         )

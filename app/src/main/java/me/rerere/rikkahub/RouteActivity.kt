@@ -111,6 +111,7 @@ import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantMcpPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantMemoryPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantPromptPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantRequestPage
+import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantSubQPage
 import me.rerere.rikkahub.ui.pages.backup.BackupPage
 import me.rerere.rikkahub.ui.pages.chat.ChatPage
 import me.rerere.rikkahub.ui.pages.debug.DebugPage
@@ -440,6 +441,10 @@ class RouteActivity : ComponentActivity() {
                                 AssistantOpenAIPage(key.id)
                             }
 
+                            entry<Screen.AssistantSubQ> { key ->
+                                AssistantSubQPage(key.id)
+                            }
+
                             entry<Screen.AssistantQwen> { key ->
                                 AssistantQwenPage(key.id)
                             }
@@ -741,6 +746,9 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data class AssistantOpenAI(val id: String) : Screen
+
+    @Serializable
+    data class AssistantSubQ(val id: String) : Screen
 
     @Serializable
     data class AssistantQwen(val id: String) : Screen

@@ -69,6 +69,8 @@ fun AssistantDetailPage(id: String) {
     val modelParameterEntry = when (selectedModel?.resolveParameterFamily(selectedProvider)) {
         ModelParameterFamily.HUNYUAN -> Triple(Screen.AssistantHunyuan(id),
             R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
+        ModelParameterFamily.SUBQ -> Triple(Screen.AssistantSubQ(id),
+            R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.MINIMAX -> Triple(Screen.AssistantMiniMax(id),
             R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.CLAUDE -> Triple(
@@ -177,6 +179,7 @@ fun AssistantDetailPage(id: String) {
                         headlineContent = { Text(when (inferredFamily) {
                             ModelParameterFamily.MINIMAX -> "MiniMax 参数"
                             ModelParameterFamily.HUNYUAN -> "混元参数"
+                            ModelParameterFamily.SUBQ -> "SubQ Savant 参数"
                             else -> stringResource(modelParameterEntry.second)
                         }) },
                         trailingContent = { Icon(HugeIcons.ArrowRight01, null) },

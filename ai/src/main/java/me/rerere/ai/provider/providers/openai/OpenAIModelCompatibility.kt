@@ -20,6 +20,12 @@ data class OpenAIModelParameterSupport(
     val requiresResponsesForToolCalling: Boolean,
 )
 
+fun isGpt63AstraModel(modelId: String): Boolean =
+    Regex("^gpt-6[.-]3[.-]astra(?:[.-]|$)").containsMatchIn(modelId.normalizedOpenAIModelId())
+
+fun isSubQSavant14Model(modelId: String): Boolean =
+    Regex("^subq[-.]savant[-.]1[.-]4(?:[-.]|$)").containsMatchIn(modelId.normalizedOpenAIModelId())
+
 fun resolveOpenAIModelParameterSupport(modelId: String): OpenAIModelParameterSupport {
     val normalized = modelId.normalizedOpenAIModelId()
     val retired = normalized.isRetiredOpenAITextModel()
@@ -99,6 +105,12 @@ internal fun resolveOpenAIMaximumReasoningEffort(modelId: String): ReasoningLeve
 internal fun resolveOpenAIReasoningLevels(modelId: String): List<ReasoningLevel> {
     val normalized = modelId.normalizedOpenAIModelId().replace('_', '-')
     return when {
+        isSubQSavant14Model(normalized) -> listOf(
+            ReasoningLevel.AUTO,
+            ReasoningLevel.LOW,
+            ReasoningLevel.HIGH,
+            ReasoningLevel.MAX,
+        )
         GPT_6_SERIES.containsMatchIn(normalized) -> buildList {
             if (GPT_6_OPTIONAL_REASONING.containsMatchIn(normalized)) add(ReasoningLevel.OFF)
             addAll(

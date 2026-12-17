@@ -14,6 +14,7 @@ enum class ModelParameterFamily {
     GROK,
     MINIMAX,
     HUNYUAN,
+    SUBQ,
 }
 
 /**
@@ -33,6 +34,7 @@ internal fun inferModelParameterFamily(identifier: String): ModelParameterFamily
         GROK_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.GROK
         MINIMAX_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.MINIMAX
         HUNYUAN_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.HUNYUAN
+        SUBQ_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.SUBQ
         OPENAI_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.OPENAI
         else -> null
     }
@@ -52,6 +54,7 @@ fun Model.supportsReasoningCapability(): Boolean {
             it.supportsAdaptiveThinking || it.supportsManualThinking
         }
         ModelParameterFamily.GROK -> resolveGrokModelParameterSupport(capabilityId).reasoningModel
+        ModelParameterFamily.SUBQ -> true
         else -> false
     }
 }
@@ -72,6 +75,7 @@ fun Model.resolveParameterFamily(provider: ProviderSetting?): ModelParameterFami
 
 fun ProviderSetting?.supportsParameterFamily(family: ModelParameterFamily): Boolean = when (family) {
     ModelParameterFamily.OPENAI,
+    ModelParameterFamily.SUBQ,
     ModelParameterFamily.QWEN,
     ModelParameterFamily.GROK,
         -> this is ProviderSetting.OpenAI
@@ -90,6 +94,7 @@ private val QWEN_FAMILY = Regex("(?:^|[^a-z0-9])(?:qwen(?:[-._]?\\d)?|qwq|qvq)(?
 private val GROK_FAMILY = Regex("(?:^|[^a-z0-9])grok(?:[-._]?\\d)?(?:[^a-z0-9]|$)")
 private val MINIMAX_FAMILY = Regex("(?:^|[^a-z0-9])minimax(?:[^a-z0-9]|$)")
 private val HUNYUAN_FAMILY = Regex("(?:^|[^a-z0-9])(?:hunyuan|hy-?[34]|hy-mt[23])(?:[^a-z0-9]|$)|混元")
+private val SUBQ_FAMILY = Regex("(?:^|[^a-z0-9])subq[-._ ]savant[-._ ]1[-._ ]4(?:[^a-z0-9]|$)")
 private val OPENAI_FAMILY = Regex("(?:^|[^a-z0-9])(?:gpt(?:[-._]?\\d)?|chatgpt|o[1345](?:[-._]?\\d)?)(?:[^a-z0-9]|$)")
 
 /** Normalizes compact aliases frequently returned by compatible model catalogs. */

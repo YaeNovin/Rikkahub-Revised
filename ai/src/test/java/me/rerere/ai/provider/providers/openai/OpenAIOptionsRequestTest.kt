@@ -11,6 +11,7 @@ import me.rerere.ai.provider.BuiltInTools
 import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ModelAbility
 import me.rerere.ai.provider.OpenAIGenerationOptions
+import me.rerere.ai.provider.OpenAIResponseFormat
 import me.rerere.ai.provider.OpenAIParallelToolCalls
 import me.rerere.ai.provider.OpenAIReasoningContext
 import me.rerere.ai.provider.OpenAIReasoningMode
@@ -149,6 +150,36 @@ class OpenAIOptionsRequestTest {
             listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.LOW, ReasoningLevel.MEDIUM,
                 ReasoningLevel.HIGH, ReasoningLevel.XHIGH, ReasoningLevel.MAX),
             resolveOpenAIReasoningLevels("gpt-6.1-terra"),
+        )
+    }
+
+    @Test
+    fun `SubQ Savant exposes only supported reasoning and structured output parameters`() {
+        val model = Model(modelId = "subq-savant-1.4")
+        val params = TextGenerationParams(
+            model = model,
+            temperature = 0.2f,
+            topP = 0.3f,
+            maxTokens = 2048,
+            reasoningLevel = ReasoningLevel.LOW,
+            openAIOptions = OpenAIGenerationOptions(responseFormat = OpenAIResponseFormat.JSON_OBJECT),
+        )
+        val chatProvider = ProviderSetting.OpenAI(baseUrl = "https://api.subq.ai/v1")
+        val chat = buildChatRequest(listOf(UIMessage.user("hello")), params, chatProvider)
+        assertEquals("low", chat["reasoning_effort"]?.jsonPrimitive?.content)
+        assertEquals("json_object", chat["response_format"]?.jsonObject?.get("type")?.jsonPrimitive?.content)
+        assertFalse(chat.containsKey("temperature"))
+        assertFalse(chat.containsKey("top_p"))
+
+        val responseProvider = chatProvider.copy(useResponseApi = true)
+        val response = responseApi.buildRequestBody(responseProvider, listOf(UIMessage.user("hello")), params, false)
+        assertEquals("low", response["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content)
+        assertEquals("json_object", response["text"]?.jsonObject?.get("format")?.jsonObject?.get("type")?.jsonPrimitive?.content)
+        assertFalse(response.containsKey("temperature"))
+        assertFalse(response.containsKey("top_p"))
+        assertEquals(
+            listOf(ReasoningLevel.AUTO, ReasoningLevel.LOW, ReasoningLevel.HIGH, ReasoningLevel.MAX),
+            resolveOpenAIReasoningLevels("subq-savant-1.4"),
         )
     }
 

@@ -29,6 +29,9 @@ class ModelParameterFamilyTest {
         assertEquals(ModelParameterFamily.OPENAI, Model(modelId = "GPT5.4").inferParameterFamily())
         assertEquals(ModelParameterFamily.OPENAI, Model(modelId = "GPT54").inferParameterFamily())
         assertEquals(ModelParameterFamily.QWEN, Model(modelId = "Qwen38-Max").inferParameterFamily())
+        assertEquals(ModelParameterFamily.SUBQ, Model(modelId = "subq-savant-1.4").inferParameterFamily())
+        assertEquals(ModelParameterFamily.SUBQ, Model(modelId = "SubQ Savant 1.4").inferParameterFamily())
+        assertEquals(null, Model(modelId = "subq-savant-1.3").inferParameterFamily())
     }
 
     @Test
@@ -46,6 +49,10 @@ class ModelParameterFamilyTest {
         assertEquals(
             ModelParameterFamily.GEMINI,
             Model(modelId = "gemini-custom-alias").resolveParameterFamily(provider),
+        )
+        assertEquals(
+            ModelParameterFamily.SUBQ,
+            Model(modelId = "subq-savant-1.4").resolveParameterFamily(provider),
         )
     }
 

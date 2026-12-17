@@ -23,8 +23,9 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
     val options = params.openAIOptions
     val family = params.model.inferParameterFamily()
     val genericOptions = family == null || family == ModelParameterFamily.OPENAI
+    val supportsStructuredOutput = genericOptions || family == ModelParameterFamily.SUBQ
     if (vendor in setOf(OfficialChatVendor.MIMO, OfficialChatVendor.KIMI, OfficialChatVendor.GLM)) fields.remove("service_tier")
-    if (genericOptions && options.responseFormat != OpenAIResponseFormat.AUTO) {
+    if (supportsStructuredOutput && options.responseFormat != OpenAIResponseFormat.AUTO) {
         require(options.responseFormat in supportedOpenAIResponseFormats(setting, params.model)) {
             "当前供应商未声明支持此输出格式，请使用 JSON 对象或默认输出。"
         }
@@ -58,6 +59,22 @@ internal fun JsonObject.withOfficialChatContract(setting: ProviderSetting.OpenAI
             (vendor != OfficialChatVendor.OPENAI || allowsOpenAISampling(params))) {
             fields["stop"] = JsonArray(options.stopSequences.filter(String::isNotEmpty)
                 .take(if (vendor == OfficialChatVendor.GLM) 1 else 4).map(::JsonPrimitive))
+        }
+    }
+    if (family == ModelParameterFamily.SUBQ) {
+        // Savant documents temperature=1 or omission only; sampling controls are fixed.
+        listOf("temperature", "top_p", "top_k", "presence_penalty", "frequency_penalty", "seed").forEach(fields::remove)
+        if (responses) {
+            (fields["reasoning"] as? JsonObject)?.let { reasoning ->
+                val effort = reasoning["effort"]?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { it in setOf("low", "high", "max") }
+                fields["reasoning"] = buildJsonObject { effort?.let { put("effort", it) } }
+            }
+        } else {
+            val effort = fields["reasoning_effort"]?.jsonPrimitive?.contentOrNull
+                ?.takeIf { it in setOf("low", "high", "max") }
+            if (effort == null) fields.remove("reasoning_effort")
+            else fields["reasoning_effort"] = JsonPrimitive(effort)
         }
     }
     if (vendor == OfficialChatVendor.MIMO && params.model.isMiMo26()) {

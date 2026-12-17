@@ -3,6 +3,8 @@ package me.rerere.ai.provider
 import kotlinx.serialization.Serializable
 import me.rerere.ai.provider.providers.google.isGeminiModel
 import me.rerere.ai.provider.providers.openai.isAlibabaModelStudioHost
+import me.rerere.ai.provider.providers.openai.isGpt63AstraModel
+import me.rerere.ai.provider.providers.openai.isOfficialOpenAIHost
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** Responses media parts are gateway extensions, not a Google/OpenAI endpoint guarantee. */
@@ -13,6 +15,7 @@ data class MediaInputSupport(
     val audio: Boolean = false,
     val video: Boolean = false,
     val responsesExtensions: Boolean = false,
+    val openAiAudio: Boolean = false,
     val maxInlineBytes: Long? = null,
     val audioFormats: Set<String>? = null,
     val sub2ApiAudio: Boolean = false,
@@ -46,6 +49,15 @@ fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?, resolved
         // Retain the existing Google/Interactions attachment behavior in this first phase.
         return MediaInputSupport(audio = true, video = true)
     }
+    if (effectiveProvider is ProviderSetting.OpenAI && effectiveProvider.useResponseApi &&
+        isOfficialOpenAIHost(effectiveProvider.baseUrl.toHttpUrlOrNull()?.host) &&
+        isGpt63AstraModel(model.parameterModelId())
+    ) return MediaInputSupport(
+        audio = true,
+        openAiAudio = true,
+        maxInlineBytes = RESPONSES_MEDIA_MAX_INLINE_BYTES,
+        audioFormats = setOf("mp3", "wav", "m4a", "webm", "ogg"),
+    )
     val modelId = model.parameterModelId().lowercase()
     val specialPurpose = Regex("(?:^|[-_/ .])(embedding|tts|live|image|robotics)(?:[-_/ .]|$)")
         .containsMatchIn(modelId)

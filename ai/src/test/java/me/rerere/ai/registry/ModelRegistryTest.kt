@@ -50,6 +50,26 @@ class ModelRegistryTest {
     }
 
     @Test
+    fun testGpt63AstraAndSubQSavantModalities() {
+        assertEquals(
+            listOf(Modality.TEXT, Modality.IMAGE, Modality.AUDIO),
+            ModelRegistry.MODEL_INPUT_MODALITIES.getData("gpt-6.3-astra"),
+        )
+        assertEquals(
+            listOf(ModelAbility.TOOL, ModelAbility.REASONING),
+            ModelRegistry.MODEL_ABILITIES.getData("GPT63Astra"),
+        )
+        assertEquals(
+            listOf(Modality.TEXT, Modality.IMAGE),
+            ModelRegistry.MODEL_INPUT_MODALITIES.getData("subq-savant-1.4"),
+        )
+        assertEquals(
+            listOf(ModelAbility.TOOL, ModelAbility.REASONING),
+            ModelRegistry.MODEL_ABILITIES.getData("subq-savant-1.4"),
+        )
+    }
+
+    @Test
     fun testGemini25() {
         assertTrue(ModelRegistry.GEMINI_LATEST.match("gemini-flash-latest"))
         assertTrue(ModelRegistry.GEMINI_LATEST.match("gemini-pro-latest"))
