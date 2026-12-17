@@ -47,6 +47,7 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.service.formatUserFacingError
 import me.rerere.rikkahub.data.datastore.ChatFontFamily
 import me.rerere.rikkahub.data.datastore.DisplaySetting
+import me.rerere.rikkahub.data.render.LocalFontStyle
 import me.rerere.rikkahub.data.files.FileFolders
 import me.rerere.rikkahub.data.files.FileUtils
 import me.rerere.rikkahub.ui.components.nav.BackButton
@@ -285,6 +286,32 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                         }
                     )
                     item(
+                        headlineContent = { Text("中文与日语区域字体") },
+                        supportingContent = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("按应用语言确定只有汉字的段落字形；含假名的句子按日语处理。可分别关闭并恢复系统字形。")
+                                RegionalFontSelector(
+                                    title = "简体中文",
+                                    options = listOf("", LocalFontStyle.WENKAI_GB.id),
+                                    selected = displaySetting.regionalFontZhHans,
+                                    onSelected = { value -> updateDisplaySetting { copy(regionalFontZhHans = value) } },
+                                )
+                                RegionalFontSelector(
+                                    title = "繁体中文",
+                                    options = listOf("", LocalFontStyle.WENKAI_TC.id),
+                                    selected = displaySetting.regionalFontZhHant,
+                                    onSelected = { value -> updateDisplaySetting { copy(regionalFontZhHant = value) } },
+                                )
+                                RegionalFontSelector(
+                                    title = "日语",
+                                    options = listOf("", LocalFontStyle.KLEE_ONE.id, LocalFontStyle.HINA_MINCHO.id),
+                                    selected = displaySetting.regionalFontJapanese,
+                                    onSelected = { value -> updateDisplaySetting { copy(regionalFontJapanese = value) } },
+                                )
+                            }
+                        },
+                    )
+                    item(
                         headlineContent = { Text("新版 Emoji") },
                         supportingContent = { Text("使用随包 Noto Emoji 2D 2.057（Emoji 18.0）；关闭后优先系统字形，缺字仍由随包字体补齐。") },
                         trailingContent = {
@@ -453,6 +480,32 @@ private fun ChatFontFamily.toFontFamilyUI(customFontFamily: FontFamily): FontFam
     ChatFontFamily.MONOSPACE -> FontFamily.Monospace
     ChatFontFamily.HANDWRITING -> customFontFamily
     ChatFontFamily.CUSTOM -> customFontFamily
+}
+
+@Composable
+private fun RegionalFontSelector(
+    title: String,
+    options: List<String>,
+    selected: String,
+    onSelected: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+        Select(
+            options = options,
+            selectedOption = selected.takeIf { it in options } ?: "",
+            onOptionSelected = onSelected,
+            optionToString = { id -> when (id) {
+                "" -> "不使用（系统字形）"
+                LocalFontStyle.WENKAI_GB.id -> "LXGW WenKai GB"
+                LocalFontStyle.WENKAI_TC.id -> "LXGW WenKai TC"
+                LocalFontStyle.KLEE_ONE.id -> "Klee One"
+                LocalFontStyle.HINA_MINCHO.id -> "Hina Mincho"
+                else -> id
+            } },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 private fun importCustomChatFontInternal(context: Context, uri: Uri): ImportedChatFontUI {

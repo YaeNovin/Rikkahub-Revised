@@ -22,6 +22,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.*
 import me.rerere.rikkahub.data.render.LinguisticRenderingSettings
+import me.rerere.rikkahub.data.render.RegionalFontPreferences
 import me.rerere.rikkahub.ui.components.ui.LocalExportContext
 import me.rerere.rikkahub.ui.components.webview.*
 import me.rerere.rikkahub.ui.context.LocalSettings
@@ -58,9 +59,11 @@ internal fun buildAcademicProsePage(
     quoteColor: Color = colors.primary,
     chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
     bundledEmoji: Boolean = true,
+    regionalFonts: RegionalFontPreferences = RegionalFontPreferences(),
+    appLanguageTag: String = "",
 ): String {
-    val markup = academicProseHtml(nodes, settings, math, decorations)
-    return buildAcademicProseMarkupPage(markup, colors, foreground, fontSize, preserveLines, fontWeight, quoteColor, chatFont, bundledEmoji)
+    val markup = academicProseHtml(nodes, settings, math, decorations, regionalFonts, appLanguageTag)
+    return buildAcademicProseMarkupPage(markup, colors, foreground, fontSize, preserveLines, fontWeight, quoteColor, chatFont, bundledEmoji, regionalFonts, appLanguageTag)
 }
 
 /** Call only with HTML already rebuilt by academicProseHtml / academicNotePreview. */
@@ -69,6 +72,8 @@ internal fun buildAcademicProseMarkupPage(
     preserveLines: Boolean = false, fontWeight: Int = 400, quoteColor: Color = colors.primary,
     chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
     bundledEmoji: Boolean = true,
+    regionalFonts: RegionalFontPreferences = RegionalFontPreferences(),
+    appLanguageTag: String = "",
 ): String {
     val assets = "$WEB_VIEW_ASSET_URL/html/renderers"
     val size = fontSize.takeIf { it.isFinite() }?.coerceIn(8f, 96f) ?: 16f
@@ -104,16 +109,21 @@ internal fun AcademicProse(nodes: List<Node>, modifier: Modifier = Modifier, onC
         LocalTextSurfaceBackgrounds.current ?: listOf(colors.surface), textColor)
     val markup = nodes.joinToString("") { it.outerHtml() }
     val localFonts by me.rerere.rikkahub.data.render.LocalFontStyles.registryUpdates.collectAsState()
-    val native = remember(markup, display.linguisticRendering, display.enableLatexRendering, localFonts) {
-        nativeAcademicMarkup(academicProseHtml(nodes, display.linguisticRendering, display.enableLatexRendering))
+    val appLanguageTag = me.rerere.rikkahub.ui.hooks.currentAppLocale().toLanguageTag()
+    val regionalFonts = remember(display.regionalFontZhHans, display.regionalFontZhHant, display.regionalFontJapanese) {
+        RegionalFontPreferences(display.regionalFontZhHans, display.regionalFontZhHant, display.regionalFontJapanese)
+    }
+    val native = remember(markup, display.linguisticRendering, display.enableLatexRendering, localFonts, regionalFonts, appLanguageTag) {
+        nativeAcademicMarkup(academicProseHtml(nodes, display.linguisticRendering, display.enableLatexRendering,
+            regionalFonts = regionalFonts, appLanguageTag = appLanguageTag))
     }
     if (native != null) {
         NativeAcademicProse(native, modifier, onClickCitation)
         return
     }
-    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor, localFonts) {
+    val html = remember(markup, display.linguisticRendering, display.enableLatexRendering, display.chatFontFamily, display.useBundledEmoji, colors, textColor, cssFontSize, preserve, style.fontWeight, decorations, quoteColor, localFonts, regionalFonts, appLanguageTag) {
         buildAcademicProsePage(nodes, display.linguisticRendering, display.enableLatexRendering, colors, textColor, cssFontSize, preserve,
-            style.fontWeight?.weight ?: 400, decorations, quoteColor, display.chatFontFamily, display.useBundledEmoji)
+            style.fontWeight?.weight ?: 400, decorations, quoteColor, display.chatFontFamily, display.useBundledEmoji, regionalFonts, appLanguageTag)
     }
     AcademicProsePage(html, modifier, onClickCitation)
 }
@@ -123,6 +133,7 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
     val density = LocalDensity.current
     val exporting = LocalExportContext.current
     val uriHandler = LocalUriHandler.current
+    val appLanguageTag = me.rerere.rikkahub.ui.hooks.currentAppLocale().toLanguageTag()
     val citationPreview by rememberUpdatedState(LocalCitationPreviewAction.current)
     val clickCitation by rememberUpdatedState(onClickCitation)
     val display by rememberUpdatedState(LocalSettings.current.displaySetting)
@@ -181,8 +192,12 @@ internal fun AcademicProsePage(html: String, modifier: Modifier = Modifier, onCl
         })
     selectedNote?.let { (note, anchor) ->
         ReferenceBubble(anchor, note.title, onDismiss = { selectedNote = null }) {
-            val noteHtml = remember(note, colors, display.chatFontFamily, display.useBundledEmoji) {
-                buildAcademicProseMarkupPage(note.markup, colors, chatFont = display.chatFontFamily, bundledEmoji = display.useBundledEmoji)
+            val noteHtml = remember(note, colors, display.chatFontFamily, display.useBundledEmoji,
+                display.regionalFontZhHans, display.regionalFontZhHant, display.regionalFontJapanese, appLanguageTag) {
+                buildAcademicProseMarkupPage(note.markup, colors, chatFont = display.chatFontFamily,
+                    bundledEmoji = display.useBundledEmoji,
+                    regionalFonts = RegionalFontPreferences(display.regionalFontZhHans, display.regionalFontZhHant, display.regionalFontJapanese),
+                    appLanguageTag = appLanguageTag)
             }
             AcademicProsePage(noteHtml, onClickCitation = onClickCitation)
         }

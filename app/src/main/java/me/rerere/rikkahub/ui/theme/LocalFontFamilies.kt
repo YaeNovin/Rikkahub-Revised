@@ -27,13 +27,16 @@ private val localFamilies = object : LinkedHashMap<LocalFontStyle, FontFamily>(8
 }
 
 @Composable
-internal fun rememberLocalFontFamilies(text: AnnotatedString): Map<LocalFontStyle, FontFamily> {
+internal fun rememberLocalFontFamilies(
+    text: AnnotatedString,
+    additionalStyles: Set<LocalFontStyle> = emptySet(),
+): Map<LocalFontStyle, FontFamily> {
     val context = LocalContext.current.applicationContext
     val registry by LocalFontStyles.registryUpdates.collectAsState()
     val existing = rememberSymbolFonts()
-    val requested = remember(text, registry) { text.getStringAnnotations(
+    val requested = remember(text, registry, additionalStyles) { (text.getStringAnnotations(
         me.rerere.rikkahub.ui.components.richtext.LOCAL_FONT_TAG, 0, text.length
-    ).mapNotNull { registry.resolve(it.item) }.distinct() }
+    ).mapNotNull { registry.resolve(it.item) } + additionalStyles.filter { it in registry.available }).distinct() }
     return remember(context, registry, existing.handwriting, requested) {
         requested.mapNotNull { font ->
             val family = if (font == LocalFontStyle.CAVEAT) existing.handwriting else synchronized(localFamilies) {

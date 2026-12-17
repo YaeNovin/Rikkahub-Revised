@@ -16,7 +16,8 @@ internal fun preprocessMarkdownContent(
     renderMode: MarkdownRenderMode,
 ): String {
     val candidateProtected = if (renderMode == MarkdownRenderMode.STANDARD) protectCandidateBlocks(content) else content
-    val inlineProse = promoteAcademicInlineCode(candidateProtected)
+    val regionalFontProse = if (renderMode == MarkdownRenderMode.STANDARD) unwrapLocalFontOnlyFences(candidateProtected) else candidateProtected
+    val inlineProse = promoteAcademicInlineCode(regionalFontProse)
     val rawSvgProtected = normalizeTypographyBlocks(protectRawSvg(protectAcademicProse(protectProseLiteralHtml(inlineProse))))
     val sourceProtected = if (renderMode == MarkdownRenderMode.USER_MESSAGE) {
         preserveUserMessageSource(rawSvgProtected)

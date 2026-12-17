@@ -6,6 +6,7 @@ import me.rerere.rikkahub.utils.base64Encode
 import me.rerere.rikkahub.utils.toCssHex
 import me.rerere.rikkahub.utils.escapeHtml
 import me.rerere.rikkahub.data.render.LinguisticRenderingSettings
+import me.rerere.rikkahub.data.render.RegionalFontPreferences
 import kotlinx.serialization.json.*
 import org.jsoup.Jsoup
 
@@ -20,16 +21,20 @@ fun buildMarkdownPreviewHtml(context: Context, markdown: String, colorScheme: Co
     linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
     renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD,
     chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
-    bundledEmoji: Boolean = true): String {
+    bundledEmoji: Boolean = true,
+    regionalFonts: RegionalFontPreferences = RegionalFontPreferences(),
+    appLanguageTag: String = ""): String {
     val htmlTemplate = context.assets.open("html/mark.html").bufferedReader().use { it.readText() }
-    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math, renderMode, chatFont, bundledEmoji)
+    return buildMarkdownPreviewHtml(htmlTemplate, markdown, colorScheme, linguistic, math, renderMode, chatFont, bundledEmoji, regionalFonts, appLanguageTag)
 }
 
 internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, colorScheme: ColorScheme,
     linguistic: LinguisticRenderingSettings = LinguisticRenderingSettings(), math: Boolean = true,
     renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD,
     chatFont: me.rerere.rikkahub.data.datastore.ChatFontFamily = me.rerere.rikkahub.data.datastore.ChatFontFamily.DEFAULT,
-    bundledEmoji: Boolean = true): String {
+    bundledEmoji: Boolean = true,
+    regionalFonts: RegionalFontPreferences = RegionalFontPreferences(),
+    appLanguageTag: String = ""): String {
     val inlineProse = promoteAcademicInlineCode(markdown)
     val protected = normalizeTypographyBlocks(protectAcademicProse(protectProseLiteralHtml(inlineProse)))
     val source = if (renderMode == MarkdownRenderMode.USER_MESSAGE) preserveUserMessageSource(protected) else protected
@@ -38,7 +43,8 @@ internal fun buildMarkdownPreviewHtml(htmlTemplate: String, markdown: String, co
     val fragments = linkedMapOf<String, String>()
     val encoded = academicSourcePattern.replace(prepared) { match ->
         val token = prefix + fragments.size + "END"
-        fragments[token] = academicProseHtml(Jsoup.parseBodyFragment(match.value).body().childNodes(), linguistic, math)
+        fragments[token] = academicProseHtml(Jsoup.parseBodyFragment(match.value).body().childNodes(), linguistic, math,
+            regionalFonts = regionalFonts, appLanguageTag = appLanguageTag)
         if (match.groupValues[1] == "div") "\n\n$token\n\n" else token
     }
     val payload = buildJsonObject { fragments.forEach { (token, html) -> put(token, html) } }.toString().toJavaScriptStringLiteral()

@@ -10,12 +10,18 @@ import androidx.compose.ui.text.intl.LocaleList
 import me.rerere.rikkahub.data.render.LocalFontStyle
 import me.rerere.rikkahub.data.render.LocalFontRegistry
 import me.rerere.rikkahub.data.render.LocalFontStyles
+import me.rerere.rikkahub.data.render.RegionalFontPreferences
+import me.rerere.rikkahub.data.render.regionalFontRanges
 import me.rerere.rikkahub.utils.textClusterRanges
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.ASTNode
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import org.intellij.markdown.parser.MarkdownParser
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 
 internal const val LOCAL_FONT_TAG = "rikkahub.local-font"
 internal const val LOCAL_FONT_LANGUAGE_TAG = "rikkahub.local-font-language"
@@ -70,6 +76,59 @@ internal fun localFontTagOffsets(content: String): Set<Int> {
     return offsets
 }
 
+/** Some models wrap regional-font prose in an HTML/plain-text fence. Unwrap only
+ * a body containing ordinary text, valid font spans, and harmless paragraph
+ * breaks. Arbitrary HTML and mixed code samples remain fenced. */
+internal fun unwrapLocalFontOnlyFences(content: String): String {
+    if (!content.contains("data-font", ignoreCase = true) ||
+        !content.contains("```") && !content.contains("~~~")
+    ) return content
+    val fence = Regex("""(?m)^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?\n([\s\S]*?)\r?\n {0,3}(`{3,}|~{3,})[ \t]*(?=\r?\n|$)""")
+    val edits = mutableListOf<Pair<IntRange, String>>()
+    for (match in fence.findAll(content)) {
+        val marker = match.groupValues[1]
+        val closing = match.groupValues[4]
+        if (marker.first() != closing.first() || closing.length < marker.length) continue
+        val info = match.groupValues[2].trim().split(Regex("\\s+"), limit = 2).firstOrNull().orEmpty().lowercase()
+        if (info !in setOf("", "html", "htm", "plaintext", "text", "txt", "xml")) continue
+        val body = match.groupValues[3]
+        if (!body.contains("data-font", ignoreCase = true)) continue
+        val document = Jsoup.parseBodyFragment(body).apply { outputSettings().prettyPrint(false) }
+        val spans = document.select("span[data-font]")
+        fun isAllowedProse(node: Node): Boolean = when (node) {
+            is TextNode -> true
+            is Element -> when {
+                node.normalName() == "span" && node.hasAttr("data-font") ->
+                    node.attributes().asList().all { it.key in setOf("data-font", "lang") } &&
+                        node.childNodes().all { it is TextNode } && localFontForElement(node) != null
+                node.normalName() == "p" -> node.attributes().size() == 0 && node.childNodes().all(::isAllowedProse)
+                node.normalName() == "br" -> node.attributes().size() == 0 && node.childNodes().isEmpty()
+                else -> false
+            }
+            else -> false
+        }
+        if (spans.isEmpty() || document.body().childNodes().any { !isAllowedProse(it) } ||
+            spans.any { element ->
+                element.attributes().asList().any { it.key !in setOf("data-font", "lang") } ||
+                    localFontForElement(element) == null
+            }
+        ) continue
+        if (localFontTagOffsets(body).size != spans.size * 2) continue
+        val prose = buildString {
+            document.body().childNodes().forEach { node ->
+                if (node is Element && node.normalName() == "p") {
+                    node.childNodes().forEach { append(it.outerHtml()) }
+                } else append(node.outerHtml())
+            }
+        }
+        edits += match.range to prose.trim()
+    }
+    if (edits.isEmpty()) return content
+    return StringBuilder(content).apply {
+        edits.asReversed().forEach { (range, replacement) -> replace(range.first, range.last + 1, replacement) }
+    }.toString()
+}
+
 /** Annotation offsets refer to displayed text. Literal code and inline objects retain their fonts. */
 internal fun AnnotatedString.withLocalFontStyles(caveatFont: FontFamily): AnnotatedString {
     return withLocalFontStyles(mapOf(LocalFontStyle.CAVEAT to caveatFont))
@@ -116,6 +175,47 @@ internal fun AnnotatedString.withLocalFontStyles(
                 cursor = maxOf(cursor, literal.end).coerceAtMost(span.end)
             }
             if (cursor < span.end) appendCompleteClusters(cursor, span.end)
+        }
+    }.toAnnotatedString()
+}
+
+/** Apply user-selected language faces to prose while leaving code, inline objects,
+ * and model-controlled local font spans under their existing rendering rules. */
+internal fun AnnotatedString.withRegionalFontStyles(
+    fonts: Map<LocalFontStyle, FontFamily>,
+    appLanguageTag: String,
+    preferences: RegionalFontPreferences,
+    registry: LocalFontRegistry = LocalFontStyles.registry,
+): AnnotatedString {
+    if (fonts.isEmpty() || text.isEmpty()) return this
+    val blocked = getStringAnnotations(0, length).filter {
+        it.tag == CHAT_LITERAL_TAG || it.tag == LOCAL_FONT_TAG ||
+            it.tag == "androidx.compose.foundation.text.inlineContent"
+    }
+    val clusters = text.textClusterRanges()
+    val boundaries = clusters.flatMap { listOf(it.first, it.last + 1) }.toHashSet()
+    val ranges = regionalFontRanges(text, appLanguageTag, preferences)
+    if (ranges.isEmpty()) return this
+    return AnnotatedString.Builder(this).apply {
+        ranges.forEach { range ->
+            if (range.start !in boundaries || range.end !in boundaries ||
+                blocked.any { it.start < range.end && it.end > range.start }
+            ) return@forEach
+            val language = getStringAnnotations(LOCAL_FONT_LANGUAGE_TAG, range.start, range.end)
+                .lastOrNull { it.start <= range.start && it.end >= range.end }?.item
+            // Explicit non-CJK language tags suppress application-locale guessing.
+            if (language != null && !language.startsWith("ja", true) && !language.startsWith("zh", true)) return@forEach
+            val font = registry.resolve(range.fontId) ?: return@forEach
+            val family = fonts[font] ?: return@forEach
+            if (spanStyles.any { it.item.fontFamily != null && it.start < range.end && it.end > range.start }) return@forEach
+            addStyle(
+                SpanStyle(fontFamily = family, localeList = LocaleList(font.shapingLocale),
+                    fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal,
+                    fontSynthesis = FontSynthesis.None, fontFeatureSettings = "'locl' 1"),
+                range.start,
+                range.end,
+            )
+            addStringAnnotation(RESOLVED_LOCAL_FONT_TAG, font.id, range.start, range.end)
         }
     }.toAnnotatedString()
 }

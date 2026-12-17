@@ -1,6 +1,7 @@
 package me.rerere.rikkahub.ui.components.richtext
 
 import java.util.Base64
+import java.util.IdentityHashMap
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
@@ -11,6 +12,8 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 import me.rerere.rikkahub.data.render.LinguisticRenderingSettings
+import me.rerere.rikkahub.data.render.RegionalFontPreferences
+import me.rerere.rikkahub.data.render.regionalFontRanges
 import me.rerere.rikkahub.utils.escapeHtml
 import me.rerere.rikkahub.utils.webLinkUrl
 import me.rerere.rikkahub.utils.takeTextClusters
@@ -138,24 +141,79 @@ internal fun academicNotePreview(encodedSource: String, settings: LinguisticRend
 
 /** Rebuild an allowlisted DOM. Original style, URLs, event handlers and namespace declarations never survive. */
 internal fun academicProseHtml(nodes: List<Node>, settings: LinguisticRenderingSettings, math: Boolean,
-    decorations: ChatInlineOptions = ChatInlineOptions()): String {
+    decorations: ChatInlineOptions = ChatInlineOptions(),
+    regionalFonts: RegionalFontPreferences = RegionalFontPreferences(),
+    appLanguageTag: String = ""): String {
     // Pretty printing collapses consecutive spaces in code fragments and annotated prose.
     val output = Document("").apply { outputSettings().prettyPrint(false) }.appendElement("div")
+    data class RegionalTextLeaf(val node: TextNode, val value: String)
+    val regionalRangesByText = IdentityHashMap<TextNode, List<me.rerere.rikkahub.data.render.RegionalFontRange>>()
+    val regionalLeaves = mutableListOf<RegionalTextLeaf>()
+    var regionalLanguage: String? = null
+    fun flushRegionalText() {
+        if (regionalLeaves.isEmpty()) return
+        val source = regionalLeaves.joinToString("") { it.value }
+        val ranges = regionalFontRanges(source, appLanguageTag, regionalFonts, regionalLanguage)
+        var offset = 0
+        regionalLeaves.forEach { leaf ->
+            val end = offset + leaf.value.length
+            regionalRangesByText[leaf.node] = ranges.mapNotNull { range ->
+                val start = maxOf(offset, range.start)
+                val clippedEnd = minOf(end, range.end)
+                if (start >= clippedEnd) null else me.rerere.rikkahub.data.render.RegionalFontRange(
+                    start - offset, clippedEnd - offset, range.fontId,
+                )
+            }
+            offset = end
+        }
+        regionalLeaves.clear()
+        regionalLanguage = null
+    }
+    val regionalBlockedTags = setOf("a", "code", "pre", "samp", "kbd", "ruby", "rt", "svg", "script", "style")
+    val regionalBlockTags = setOf("p", "div", "li", "td", "th", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6")
+    fun collectRegionalText(node: Node, inheritedLanguage: String? = null) {
+        if (node is TextNode) {
+            val language = inheritedLanguage
+            if (regionalLeaves.isNotEmpty() && regionalLanguage != language) flushRegionalText()
+            regionalLanguage = language
+            regionalLeaves += RegionalTextLeaf(node, node.wholeText)
+            return
+        }
+        if (node !is Element || node.normalName() in regionalBlockedTags || node.hasClass("ipa") ||
+            node.hasClass("prose-math") || node.hasAttr("data-font")
+        ) return
+        val ownLanguage = node.attr("lang").takeIf { Regex("[A-Za-z0-9-]{1,48}").matches(it) }
+        val language = ownLanguage ?: inheritedLanguage
+        val isBlock = node.normalName() in regionalBlockTags
+        if (isBlock) flushRegionalText()
+        node.childNodes().forEach { collectRegionalText(it, language) }
+        if (isBlock || ownLanguage != null) flushRegionalText()
+    }
+    nodes.forEach { collectRegionalText(it) }
+    flushRegionalText()
     var count = 0
     fun append(node: Node, parent: Element, depth: Int) {
         if (++count > 4096 || depth > 32) { parent.appendText("[内容过长，请拆分段落]"); return }
         if (node is TextNode) {
             val value = node.wholeText
-            if ((!decorations.hexSwatches && !decorations.quotedText) || parent.closest("code,kbd,ruby,rt,a,.ipa") != null) {
+            val fontable = parent.closest("code,kbd,ruby,rt,a,.ipa,.prose-math,[data-font]") == null
+            val fontRanges = if (!fontable) emptyList() else regionalRangesByText[node]
+                ?: regionalFontRanges(value, appLanguageTag, regionalFonts, parent.closest("[lang]")?.attr("lang"))
+            if ((!decorations.hexSwatches && !decorations.quotedText && fontRanges.isEmpty()) || !fontable) {
                 parent.appendText(value); return
             }
             val plan = analyzeChatInline(androidx.compose.ui.text.AnnotatedString(value), decorations)
-            val marks = plan.quotes.flatMap { listOf(it.start, it.end) } + plan.hexSwatches.flatMap { listOf(it.start, it.end) }
+            val marks = plan.quotes.flatMap { listOf(it.start, it.end) } +
+                plan.hexSwatches.flatMap { listOf(it.start, it.end) } +
+                fontRanges.flatMap { listOf(it.start, it.end) }
             var cursor = 0
             (marks + value.length).distinct().sorted().forEach { end ->
                 if (end <= cursor) return@forEach
                 val literal = value.substring(cursor, end)
-                val target = if (plan.quotes.any { cursor >= it.start && end <= it.end }) parent.appendElement("span").addClass("quote-accent") else parent
+                var target = if (plan.quotes.any { cursor >= it.start && end <= it.end }) parent.appendElement("span").addClass("quote-accent") else parent
+                fontRanges.firstOrNull { cursor >= it.start && end <= it.end }?.let { range ->
+                    target = target.appendElement("span").addClass("rikka-local-font-${range.fontId}")
+                }
                 val swatch = plan.hexSwatches.firstOrNull { it.start == cursor && it.end == end }
                 if (swatch != null) target.appendElement("span").addClass("hex-swatch").attr("aria-hidden", "true")
                     .attr("style", "background:$literal")
