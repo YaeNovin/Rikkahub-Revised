@@ -50,6 +50,7 @@ import me.rerere.ai.provider.isMiniMaxMultimodal
 import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.withMiniMaxOptions
 import me.rerere.ai.provider.supportsFunctionCalling
+import me.rerere.ai.provider.withAgnesRequestOptions
 import me.rerere.ai.provider.supportsNativeWebSearch
 import me.rerere.ai.provider.ModelDiscoveryProtocol
 import me.rerere.ai.provider.ModelAbility
@@ -689,6 +690,7 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
                 hasTools = toolDefinitions.isNotEmpty(),
             )
         }.mergeCustomBody(params.customBody).withModernVendorOptions(params, "anthropic").withMiniMaxOptions(params, "anthropic")
+            .withAgnesRequestOptions(params, "messages")
             .withCurrentClaudeOptions(params, providerSetting.baseUrl).withOfficialMessagesContract(providerSetting, params)
             .withHunyuanOptions(params, providerSetting.baseUrl, "anthropic")
     }

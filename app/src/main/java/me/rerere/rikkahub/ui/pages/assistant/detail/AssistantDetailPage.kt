@@ -67,6 +67,8 @@ fun AssistantDetailPage(id: String) {
     val selectedProvider = selectedModel?.findProvider(providers)
     val inferredFamily = selectedModel?.inferParameterFamily()
     val modelParameterEntry = when (selectedModel?.resolveParameterFamily(selectedProvider)) {
+        ModelParameterFamily.AGNES -> Triple(Screen.AssistantAgnes(id),
+            R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.HUNYUAN -> Triple(Screen.AssistantHunyuan(id),
             R.string.assistant_page_tab_model_parameters, R.string.assistant_detail_compatible_parameters_desc)
         ModelParameterFamily.SUBQ -> Triple(Screen.AssistantSubQ(id),
@@ -180,6 +182,7 @@ fun AssistantDetailPage(id: String) {
                             ModelParameterFamily.MINIMAX -> "MiniMax 参数"
                             ModelParameterFamily.HUNYUAN -> "混元参数"
                             ModelParameterFamily.SUBQ -> "SubQ Savant 参数"
+                            ModelParameterFamily.AGNES -> "Agnes 参数"
                             else -> stringResource(modelParameterEntry.second)
                         }) },
                         trailingContent = { Icon(HugeIcons.ArrowRight01, null) },

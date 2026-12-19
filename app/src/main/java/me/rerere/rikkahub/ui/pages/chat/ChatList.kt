@@ -863,7 +863,8 @@ private fun extractMatchingSnippet(
 private fun buildHighlightedText(
     text: String,
     query: String,
-    highlightColor: Color
+    highlightColor: Color,
+    highlightForeground: Color,
 ): AnnotatedString {
     if (query.isBlank()) {
         return AnnotatedString(text)
@@ -881,7 +882,7 @@ private fun buildHighlightedText(
             withStyle(
                 style = SpanStyle(
                     background = highlightColor,
-                    color = Color.Black
+                    color = highlightForeground
                 )
             ) {
                 append(text.substring(index, index + query.length))
@@ -992,7 +993,14 @@ private fun ChatListPreview(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val highlightColor = MaterialTheme.colorScheme.tertiaryContainer
-                            val highlightedText = remember(searchQuery, message) {
+                            val messageContainer = if (isUser) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.secondaryContainer
+                            val highlightForeground = me.rerere.rikkahub.ui.components.message.readableSearchHighlightForeground(
+                                highlight = highlightColor,
+                                underlays = listOf(messageContainer),
+                                preferredForeground = MaterialTheme.colorScheme.onTertiaryContainer,
+                            )
+                            val highlightedText = remember(searchQuery, message, highlightColor, highlightForeground) {
                                 val fullText = message.toText().trim().ifBlank { "[...]" }
                                 val messageText = extractMatchingSnippet(
                                     text = fullText,
@@ -1001,7 +1009,8 @@ private fun ChatListPreview(
                                 buildHighlightedText(
                                     text = messageText,
                                     query = searchQuery,
-                                    highlightColor = highlightColor
+                                    highlightColor = highlightColor,
+                                    highlightForeground = highlightForeground,
                                 )
                             }
                             Text(

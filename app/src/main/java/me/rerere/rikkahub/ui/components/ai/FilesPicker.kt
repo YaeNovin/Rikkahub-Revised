@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -616,11 +617,12 @@ fun VideoPickButton(onClick: () -> Unit = {}) {
 
 @Composable
 fun AudioPickButton(onClick: () -> Unit = {}) {
+    val label = stringResource(R.string.audio)
     BigIconTextButton(icon = {
-        Icon(HugeIcons.MusicNote03, null)
+        Icon(HugeIcons.MusicNote03, contentDescription = label)
     }, text = {
-        Text(stringResource(R.string.audio))
-    }) {
+        Text(label)
+    }, modifier = Modifier.semantics { contentDescription = label }) {
         onClick()
     }
 }

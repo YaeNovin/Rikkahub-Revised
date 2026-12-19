@@ -154,6 +154,24 @@ class OpenAIOptionsRequestTest {
     }
 
     @Test
+    fun `Agnes requests use documented thinking and output limits on both OpenAI routes`() {
+        val provider = ProviderSetting.OpenAI(baseUrl = "https://apihub.agnes-ai.com/v1")
+        for (id in listOf("agnes-3-flash", "agnes-3.0-flash", "agnes-3.0-pro", "agnes-2.5-pro-theta")) {
+            val params = TextGenerationParams(model = Model(modelId = id), maxTokens = 999999,
+                temperature = 0.3f, topP = 0.7f, reasoningLevel = ReasoningLevel.HIGH)
+            val chat = buildChatRequest(listOf(UIMessage.user("hello")), params, provider)
+            assertEquals(id, chat["model"]?.jsonPrimitive?.content)
+            assertEquals("true", chat["chat_template_kwargs"]?.jsonObject?.get("enable_thinking")?.jsonPrimitive?.content)
+            assertFalse(chat.containsKey("reasoning_effort"))
+            assertEquals(if (id == "agnes-3.0-pro") "256000" else "65536", chat["max_tokens"]?.jsonPrimitive?.content)
+            val response = responseApi.buildRequestBody(provider.copy(useResponseApi = true), listOf(UIMessage.user("hello")), params, stream = false)
+            assertFalse(response.containsKey("reasoning"))
+            assertFalse(response.containsKey("chat_template_kwargs"))
+            assertEquals(if (id == "agnes-3.0-pro") "256000" else "65536", response["max_output_tokens"]?.jsonPrimitive?.content)
+        }
+    }
+
+    @Test
     fun `SubQ Savant exposes only supported reasoning and structured output parameters`() {
         val model = Model(modelId = "subq-savant-1.4")
         val params = TextGenerationParams(

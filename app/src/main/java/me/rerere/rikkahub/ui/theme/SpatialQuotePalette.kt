@@ -31,6 +31,9 @@ import me.rerere.rikkahub.ui.components.ui.GlassBackdrop
 import me.rerere.material3.hctColorFromArgb
 
 internal val LocalSpatialQuotePalette = compositionLocalOf<SpatialQuotePalette?> { null }
+/** Optional observer scoped to a synthetic Debug fixture; no global logging or user text capture. */
+internal val LocalQuoteMaskObserver = staticCompositionLocalOf<((QuoteMaskBrush, Boolean) -> Unit)?> { null }
+internal val LocalQuotePipelineObserver = staticCompositionLocalOf<((String) -> Unit)?> { null }
 internal val LocalQuoteSurfaceTint = compositionLocalOf { Color.Transparent }
 
 internal fun spatialQuotesEnabled(mode: TextColorMode, source: String?, opacity: Float, gradient: Boolean,
@@ -70,9 +73,9 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
         QuoteGlyphSampler(bitmap.width, bitmap.height, pixels, base)
     } }
     suspend fun glyphSampler(): QuoteGlyphSampler = glyphStatistics.await()
-    suspend fun gradient(tint: Color, emPx: Float): QuoteGradientField {
+    suspend fun gradient(tint: Color, emPx: Float, preview: Boolean = false): QuoteGradientField {
         val sampler = glyphSampler()
-        val key = QuoteGradientKey(tint, quoteGradientRadius(emPx, geometry.size.width, sampler.width))
+        val key = QuoteGradientKey(tint, quoteGradientRadius(emPx, geometry.size.width, sampler.width), preview)
         while (true) {
             var pending: Deferred<QuoteGradientField>? = null
             val task = mutex.withLock {
@@ -89,9 +92,10 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
                     }
                 }
                 gradients[key] ?: scope.async {
-                    val size = quoteFallbackSize(sampler.width, sampler.height)
-                    // Reuse the bounded sampler resolution. A second 512px resize
-                    // erased narrow coherent regions after glyph-area filtering.
+                    // Retain full bounded resolution for narrow coherent features.
+                    val factor = if (preview) minOf(1.0, 128.0 / maxOf(sampler.width, sampler.height)) else 1.0
+                    val size = (sampler.width * factor).toInt().coerceAtLeast(1) to
+                        (sampler.height * factor).toInt().coerceAtLeast(1)
                     val width = size.first
                     val height = size.second
                     val pixels = IntArray(width*height)
@@ -101,9 +105,18 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
                         for (x in 0 until width) {
                             val sample = quoteGradientSample(sampler,(x+.5f)*sampler.width/width,
                                 (y+.5f)*sampler.height/height,key.radius.toFloat())
+                            val painted = sample.mean.mix(overlay,tint.alpha.toDouble())
+                            val luminance = painted.luminance()
+                            // Keep one foreground polarity for the whole captured
+                            // background. The 3.1.1 path did this through the
+                            // configured readability color; deciding polarity for
+                            // every pixel makes a glyph flip between black and
+                            // white when a small bright feature crosses it, which
+                            // appears as broken strokes. Local luminance still
+                            // controls the tone and hue continuously.
                             pixels[y*width+x] = continuousQuoteRgb(sample.mean,
-                                sample.mean.mix(overlay,tint.alpha.toDouble()).luminance(), fallbackHue,lut,preferLight,
-                                sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+                                luminance, fallbackHue, lut, preferLight,
+                                sample.deviation * .25 * (1-tint.alpha)).toColor().toArgb()
                         }
                     }
                     QuoteGradientField(Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888))
@@ -171,7 +184,10 @@ internal fun rememberSpatialQuotePalette(spec: AppearanceBackgroundSpec, geometr
     val preferLight = spec.readability?.foreground?.let { wcagRelativeLuminance(it) >= .179f } ?: true
     val key = listOf(enabled, spec.background, spec.opacity, spec.blurRadius, base, dimensions, layer, ready, geometry.imageGeneration)
     val state = remember(key) { mutableStateOf<Pair<ImageBitmap, MaterialQuoteLut>?>(null) }
+    val assets = androidx.compose.ui.platform.LocalContext.current.assets
+    val observer = LocalQuotePipelineObserver.current
     LaunchedEffect(key) {
+        observer?.invoke("background:enabled=$enabled:ready=$ready:size=$dimensions")
         if (!enabled || !ready || layer == null || dimensions.width <= 0 || dimensions.height <= 0 ||
             dimensions.width.toLong() * dimensions.height > 8_000_000L) return@LaunchedEffect
         try {
@@ -179,7 +195,12 @@ internal fun rememberSpatialQuotePalette(spec: AppearanceBackgroundSpec, geometr
             // No capture/decoding takes place during ordinary chat scrolling.
             delay(360)
             withFrameNanos { }; withFrameNanos { }
-            state.value = layer.toImageBitmap() to MaterialQuoteLut.get()
+            observer?.invoke("capture-and-lut-start")
+            val capturedLayer = layer.toImageBitmap()
+            observer?.invoke("background-captured")
+            val lut = MaterialQuoteLut.get(assets) { status -> observer?.invoke(status) }
+            state.value = capturedLayer to lut
+            observer?.invoke("capture-and-lut-ready")
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: RuntimeException) { /* Keep the established static quote color. */ }
         catch (_: OutOfMemoryError) { /* Do not retry an oversized texture. */ }
@@ -217,16 +238,36 @@ internal fun rememberQuoteColorField(enabled: Boolean, needsTexture: Boolean = t
 @Composable
 internal fun rememberPositionedQuoteStyle(enabled: Boolean, emPx: Float = 48f): PositionedQuoteStyle {
     val (palette, field) = rememberQuoteColorField(enabled, false) ?: return PositionedQuoteStyle(null, Modifier)
+    val pipelineObserver = LocalQuotePipelineObserver.current
     val gradient by produceState<QuoteGradientField?>(null, palette, field.tint, emPx) {
-        try { value = palette.gradient(field.tint,emPx) }
+        try {
+            pipelineObserver?.invoke("gradient-start")
+            value = palette.gradient(field.tint,emPx,preview = true)
+            pipelineObserver?.invoke("gradient-preview-ready")
+            value = palette.gradient(field.tint,emPx)
+            pipelineObserver?.invoke("gradient-ready")
+        }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: RuntimeException) { value = null }
-        catch (_: OutOfMemoryError) { value = null }
+        catch (_: RuntimeException) { /* Retain an already displayed preview. */ }
+        catch (_: OutOfMemoryError) { /* Retain an already displayed preview. */ }
     }
     val texture = gradient ?: return PositionedQuoteStyle(null, Modifier)
     val view = androidx.compose.ui.platform.LocalView.current
-    val brush = remember(field, palette, texture, view) {
+    val brush = remember(field, palette, view) {
         QuoteMaskBrush(field.lut.color(field.fallbackHue,.1,field.preferLight),texture,palette.geometry,view)
+    }
+    val transition = remember(brush) { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(brush, texture) {
+        if (brush.updateField(texture)) {
+            transition.snapTo(0f)
+            transition.animateTo(1f, androidx.compose.animation.core.tween(240))
+            brush.finishTransition()
+        }
+    }
+    val observer = LocalQuoteMaskObserver.current
+    DisposableEffect(brush, observer) {
+        observer?.invoke(brush, true)
+        onDispose { observer?.invoke(brush, false) }
     }
     val target = remember(brush) { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     val movement = remember(brush) { mutableStateOf<Pair<Offset,Offset>?>(null) }
@@ -243,7 +284,7 @@ internal fun rememberPositionedQuoteStyle(enabled: Boolean, emPx: Float = 48f): 
             val scale = me.rerere.rikkahub.ui.components.ui.glassScreenScale(origin,
                 coordinates.localToScreen(Offset(coordinates.size.width.toFloat(), 0f)),
                 coordinates.localToScreen(Offset(0f, coordinates.size.height.toFloat())), coordinates.size)
-            brush.draw(this,origin,scale) { drawContent() }
+            brush.draw(this,origin,scale,transition.value) { drawContent() }
         } else {
             brush.fallback()
             drawContent()

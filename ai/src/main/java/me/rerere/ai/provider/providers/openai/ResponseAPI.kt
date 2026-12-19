@@ -41,6 +41,7 @@ import me.rerere.ai.provider.wireParameters
 import me.rerere.ai.provider.officialChatVendor
 import me.rerere.ai.provider.OfficialChatVendor
 import me.rerere.ai.provider.supportsFunctionCalling
+import me.rerere.ai.provider.withAgnesRequestOptions
 import me.rerere.ai.provider.ModelAbility
 import me.rerere.ai.provider.ModelParameterFamily
 import me.rerere.ai.provider.ProviderRequestDiagnostics
@@ -436,7 +437,7 @@ class ResponseAPI(
                     }
                 }
             }
-        }.mergeCustomBody(params.customBody).withModernVendorOptions(params, "responses")
+        }.mergeCustomBody(params.customBody).withAgnesRequestOptions(params, "responses").withModernVendorOptions(params, "responses")
             .withMiniMaxOptions(params, "responses")
             .withNewOfficialModelOptions(params, host, responses = true)
             .withOfficialChatContract(providerSetting, params, responses = true)

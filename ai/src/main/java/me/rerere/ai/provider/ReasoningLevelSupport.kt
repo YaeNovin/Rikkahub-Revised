@@ -52,6 +52,13 @@ fun resolveReasoningLevelSupport(
     model: Model,
     provider: ProviderSetting?,
 ): ReasoningLevelSupport {
+    if (model.agnesModelSpec() != null && (provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude)) {
+        return ReasoningLevelSupport(
+            levels = if (provider is ProviderSetting.OpenAI && provider.useResponseApi) listOf(ReasoningLevel.AUTO)
+                else listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.HIGH),
+            modelSpecific = true, compatibleEndpoint = true,
+        )
+    }
     model.stepModelSupport()?.let { return ReasoningLevelSupport(it.efforts, modelSpecific = true,
         compatibleEndpoint = provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude) }
     if ((provider is ProviderSetting.OpenAI || provider is ProviderSetting.Claude) && model.hunyuanModel() != null) {
@@ -356,6 +363,7 @@ private fun resolveCompatibleReasoningLevelSupport(model: Model): ReasoningLevel
         ModelParameterFamily.MINIMAX -> model.modernVendorReasoningLevels() ?: listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
         ModelParameterFamily.HUNYUAN -> listOf(ReasoningLevel.AUTO, ReasoningLevel.OFF)
         ModelParameterFamily.SUBQ -> listOf(ReasoningLevel.AUTO, ReasoningLevel.LOW, ReasoningLevel.HIGH, ReasoningLevel.MAX)
+        ModelParameterFamily.AGNES -> listOf(ReasoningLevel.OFF, ReasoningLevel.AUTO, ReasoningLevel.HIGH)
         null -> enabledEffortLevels(ReasoningLevel.HIGH)
     }
     return ReasoningLevelSupport(

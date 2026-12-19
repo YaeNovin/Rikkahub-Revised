@@ -104,6 +104,25 @@ object ModelRegistry {
         toolReasoningAbility()
     }
 
+    private val AGNES_3 = defineModel {
+        tokens("agnes", "3", "0", "flash|pro")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
+    private val AGNES_3_ALIAS = defineModel {
+        tokens("agnes", "3", "flash|pro")
+        input(Modality.TEXT, Modality.IMAGE, Modality.VIDEO)
+        toolReasoningAbility()
+    }
+
+    private val AGNES_25_PRO = defineModel {
+        tokens("agnes", "2", "5", "pro")
+        notTokens("alpha")
+        visionInput()
+        toolReasoningAbility()
+    }
+
     val SUBQ_SAVANT_14 = defineModel {
         tokens("subq", "savant", "1", "4")
         visionInput()
@@ -780,6 +799,9 @@ object ModelRegistry {
         GPT_6_3_ASTRA,
         GPT_6,
         SUBQ_SAVANT_14,
+        AGNES_3,
+        AGNES_3_ALIAS,
+        AGNES_25_PRO,
         GEMINI_20_FLASH,
         GEMINI_2_5_FLASH,
         GEMINI_2_5_PRO,

@@ -31,6 +31,8 @@ import java.io.File
 class BackdropAppearanceRegressionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        QuoteProbeDiagnostics.brushes.clear()
+        QuoteProbeDiagnostics.events.clear()
         val scenario = intent.getStringExtra("scenario") ?: "dialog"
         if (intent.getBooleanExtra("compatQuotes", false)) QuoteShaderRuntime.failed = true
         val material = BackgroundSurfaceStyle.entries.firstOrNull { it.name == intent.getStringExtra("material") }
@@ -57,8 +59,11 @@ class BackdropAppearanceRegressionActivity : ComponentActivity() {
                     globalBackground = fixture.toURI().toString(), globalBackgroundOpacity = 1f,
                     pageSurfaceStyle = BackgroundSurfaceStyle.TRANSLUCENT,
                 )) } }
-            RikkahubThemeContent(settings, ColorMode.DARK, false, false) {
-                CompositionLocalProvider(LocalSettings provides settings) {
+            RikkahubThemeContent(settings, if (intent.getBooleanExtra("light", false)) ColorMode.LIGHT else ColorMode.DARK, false, false) {
+                CompositionLocalProvider(LocalSettings provides settings,
+                    LocalQuotePipelineObserver provides { stage ->
+                        QuoteProbeDiagnostics.events.add(android.os.SystemClock.uptimeMillis() to stage)
+                    }) {
                     if (scenario in setOf("quotes", "quotes-static", "web-quotes")) QuoteProbe(settings, scenario == "web-quotes", scenario != "quotes-static")
                     else OverlayProbe(settings, scenario, material)
                 }
@@ -129,6 +134,9 @@ private fun QuoteProbe(settings: Settings, web: Boolean, dynamic: Boolean) {
     val spec = AppearanceBackgroundSpec(background.background, background.opacity, 0f, readability = readability)
     val palette = rememberSpatialQuotePalette(spec, geometry).takeIf { dynamic }
     CompositionLocalProvider(LocalGlassBackdrop provides geometry, LocalAppearanceBackground provides spec,
+        LocalQuoteMaskObserver provides { brush, attached ->
+            if (attached) QuoteProbeDiagnostics.brushes.add(brush) else QuoteProbeDiagnostics.brushes.remove(brush)
+        },
         LocalSpatialQuotePalette provides palette, me.rerere.rikkahub.ui.context.LocalGlobalBackgroundActive provides true) {
         Box(Modifier.fillMaxSize()) {
             AssistantBackground(settings, Modifier.fillMaxSize())
@@ -144,4 +152,9 @@ private fun QuoteProbe(settings: Settings, web: Boolean, dynamic: Boolean) {
             }
         }
     }
+}
+
+internal object QuoteProbeDiagnostics {
+    val brushes: MutableSet<QuoteMaskBrush> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+    val events = java.util.concurrent.CopyOnWriteArrayList<Pair<Long, String>>()
 }

@@ -1,10 +1,14 @@
 #include <jni.h>
 #include <android/log.h>
+#include <algorithm>
+#include <cstdint>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <sys/ioctl.h>
+#include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <termios.h>
@@ -14,12 +18,44 @@
 #define LOG_TAG "RikkaTermuxJni"
 
 static char *copy_java_string(JNIEnv *env, jstring value) {
-    if (value == nullptr) return nullptr;
-    const char *chars = env->GetStringUTFChars(value, nullptr);
+    if (value == nullptr) {
+        env->ThrowNew(env->FindClass("java/lang/IllegalArgumentException"), "Terminal process strings must not be null");
+        return nullptr;
+    }
+    const jsize length = env->GetStringLength(value);
+    const jchar *chars = env->GetStringChars(value, nullptr);
     if (chars == nullptr) return nullptr;
-    char *copy = strdup(chars);
-    env->ReleaseStringUTFChars(value, chars);
-    return copy;
+    std::string utf8;
+    utf8.reserve(static_cast<size_t>(length) * 3);
+    for (jsize i = 0; i < length; ++i) {
+        uint32_t codepoint = chars[i];
+        if (codepoint == 0) {
+            env->ReleaseStringChars(value, chars);
+            env->ThrowNew(env->FindClass("java/lang/IllegalArgumentException"), "Terminal process strings cannot contain NUL");
+            return nullptr;
+        }
+        if (codepoint >= 0xD800 && codepoint <= 0xDBFF) {
+            if (i + 1 < length && chars[i + 1] >= 0xDC00 && chars[i + 1] <= 0xDFFF) {
+                codepoint = 0x10000 + ((codepoint - 0xD800) << 10) + (chars[++i] - 0xDC00);
+            } else codepoint = 0xFFFD;
+        } else if (codepoint >= 0xDC00 && codepoint <= 0xDFFF) codepoint = 0xFFFD;
+        if (codepoint <= 0x7F) utf8.push_back(static_cast<char>(codepoint));
+        else if (codepoint <= 0x7FF) {
+            utf8.push_back(static_cast<char>(0xC0 | (codepoint >> 6)));
+            utf8.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+        } else if (codepoint <= 0xFFFF) {
+            utf8.push_back(static_cast<char>(0xE0 | (codepoint >> 12)));
+            utf8.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+            utf8.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+        } else {
+            utf8.push_back(static_cast<char>(0xF0 | (codepoint >> 18)));
+            utf8.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
+            utf8.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+            utf8.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+        }
+    }
+    env->ReleaseStringChars(value, chars);
+    return strdup(utf8.c_str());
 }
 
 static std::vector<char *> copy_java_string_array(JNIEnv *env, jobjectArray values) {
@@ -74,6 +110,16 @@ Java_com_termux_terminal_JNI_createSubprocess(
     char *working_dir = copy_java_string(env, cwd);
     std::vector<char *> java_args = copy_java_string_array(env, args);
     std::vector<char *> java_env = copy_java_string_array(env, envVars);
+    if (env->ExceptionCheck() || command == nullptr || working_dir == nullptr ||
+        std::any_of(java_args.begin(), java_args.end(), [](char *value) { return value == nullptr; }) ||
+        std::any_of(java_env.begin(), java_env.end(), [](char *value) { return value == nullptr; })) {
+        close(master);
+        free(command);
+        free(working_dir);
+        free_string_vector(java_args);
+        free_string_vector(java_env);
+        return -1;
+    }
 
     std::vector<char *> argv;
     argv.reserve(java_args.size() + 2);
@@ -97,7 +143,7 @@ Java_com_termux_terminal_JNI_createSubprocess(
     }
 
     if (pid == 0) {
-        setsid();
+        if (setsid() < 0) _exit(127);
         const int slave = open(slave_name, O_RDWR);
         if (slave < 0) _exit(127);
         ioctl(slave, TIOCSCTTY, 0);
@@ -113,8 +159,8 @@ Java_com_termux_terminal_JNI_createSubprocess(
         if (slave > STDERR_FILENO) close(slave);
         close(master);
 
-        if (working_dir != nullptr && working_dir[0] != '\0') {
-            chdir(working_dir);
+        if (working_dir[0] != '\0' && chdir(working_dir) != 0) {
+            _exit(127);
         }
 
         execve(command, argv.data(), java_env.data());
@@ -122,6 +168,17 @@ Java_com_termux_terminal_JNI_createSubprocess(
     }
 
     if (processId != nullptr) {
+        if (env->GetArrayLength(processId) < 1) {
+            kill(-pid, SIGKILL);
+            waitpid(pid, nullptr, 0);
+            close(master);
+            free(command);
+            free(working_dir);
+            free_string_vector(java_args);
+            free_string_vector(java_env);
+            env->ThrowNew(env->FindClass("java/lang/IllegalArgumentException"), "processId array must have one element");
+            return -1;
+        }
         jint process_ids[1] = {static_cast<jint>(pid)};
         env->SetIntArrayRegion(processId, 0, 1, process_ids);
     }

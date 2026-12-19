@@ -15,6 +15,7 @@ enum class ModelParameterFamily {
     MINIMAX,
     HUNYUAN,
     SUBQ,
+    AGNES,
 }
 
 /**
@@ -27,6 +28,7 @@ fun Model.inferParameterFamily(): ModelParameterFamily? {
 
 internal fun inferModelParameterFamily(identifier: String): ModelParameterFamily? {
     return when {
+        resolveAgnesModelSpec(identifier) != null -> ModelParameterFamily.AGNES
         CLAUDE_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.CLAUDE
         GEMINI_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.GEMINI
         DEEPSEEK_FAMILY.containsMatchIn(identifier) -> ModelParameterFamily.DEEPSEEK
@@ -85,6 +87,7 @@ fun ProviderSetting?.supportsParameterFamily(family: ModelParameterFamily): Bool
     ModelParameterFamily.DEEPSEEK -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
     ModelParameterFamily.MINIMAX -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
     ModelParameterFamily.HUNYUAN -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
+    ModelParameterFamily.AGNES -> this is ProviderSetting.OpenAI || this is ProviderSetting.Claude
 }
 
 private val CLAUDE_FAMILY = Regex("(?:^|[^a-z0-9])(?:claude(?:[-._]?\\d)?|anthropic)(?:[^a-z0-9]|$)")

@@ -136,7 +136,11 @@ class LocalFontStylesTest {
             source,
             LinguisticRenderingSettings(),
             math = true,
-            regionalFonts = RegionalFontPreferences(),
+            regionalFonts = RegionalFontPreferences(
+                simplifiedChinese = LocalFontStyle.WENKAI_GB.id,
+                traditionalChinese = LocalFontStyle.WENKAI_TC.id,
+                japanese = LocalFontStyle.KLEE_ONE.id,
+            ),
             appLanguageTag = "zh-Hans-CN",
         ))
         assertTrue(rendered.select(".rikka-local-font-klee-one").text().contains("漢字"))

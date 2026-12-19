@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 
 internal const val QUOTE_LUT_WIDTH = 362 // Wrapped hue columns on both sides.
 internal const val QUOTE_LUT_HEIGHT = 256
+internal const val QUOTE_GRADIENT_MIN_CONTRAST = 4.6
 
 internal fun quoteSourceHue(hue: Double, chroma: Double, fallback: Double): Double {
     val fraction = ((chroma - 4) / 8).coerceIn(0.0, 1.0)
@@ -37,23 +38,23 @@ internal fun quoteForegroundTone(luminance: Double, preferLight: Boolean): Doubl
     return if (preferLight) tone.coerceIn(60.0, 90.0) else tone.coerceIn(25.0, 50.0)
 }
 
-/** Retain a monotone local response after the contrast bank reaches its limit.
- * Hard clipping erased all luminance detail in neutral/light wallpaper. Keep
- * the common ink polarity, but mix in a bounded perceptual luminance ramp. */
+/** Use the local background luminance to reach normal-text contrast instead of
+ * clamping mid-tone photos to decorative, low-contrast text tones. */
 internal fun quoteGradientForegroundTone(luminance: Double, preferLight: Boolean): Double {
     val y=luminance.coerceIn(0.0,1.0)
-    val ramp=(if(preferLight) 60.0 else 20.0)+36.0*quoteToneFromLuminance(y)/100.0
-    return .7*quoteForegroundTone(y,preferLight)+.3*ramp
+    val target = if (preferLight) (y + .05) * QUOTE_GRADIENT_MIN_CONTRAST - .05
+        else (y + .05) / QUOTE_GRADIENT_MIN_CONTRAST - .05
+    return quoteToneFromLuminance(target.coerceIn(0.0,1.0))
 }
 
 /** This table is indexed by color, not screen position. Its resolution does not
  * define the glyph/background region; no spatial sampling grid is enlarged. */
-internal class MaterialQuoteLut private constructor(val pixels: IntArray) {
+internal class MaterialQuoteLut private constructor(val pixels: IntArray, private val bundled: Map<Int, IntArray> = emptyMap()) {
     val bitmap: Bitmap by lazy { Bitmap.createBitmap(pixels, QUOTE_LUT_WIDTH, QUOTE_LUT_HEIGHT, Bitmap.Config.ARGB_8888) }
 
-    private val neutral by lazy { buildPixels(0.0) }
-    private val moderate by lazy { buildPixels(24.0) }
-    private val colorful by lazy { buildPixels(64.0) }
+    private val neutral by lazy { bundled[0] ?: buildPixels(0.0) }
+    private val moderate by lazy { bundled[24] ?: buildPixels(24.0) }
+    private val colorful by lazy { bundled[64] ?: buildPixels(64.0) }
 
     fun continuousColor(hue: Double, luminance: Double, preferLight: Boolean, chroma: Double = 120.0): QuoteRgb {
         if(chroma<24.0) return interpolate(neutral,hue,luminance,preferLight).mix(
@@ -95,8 +96,48 @@ internal class MaterialQuoteLut private constructor(val pixels: IntArray) {
 
     companion object {
         // Shared color tables stay bounded and are reused by every paragraph.
-        private val shared by lazy { build() }
-        suspend fun get(): MaterialQuoteLut = withContext(Dispatchers.Default) { shared }
+        private var shared: MaterialQuoteLut? = null
+        private val sharedLock = Any()
+        suspend fun get(assets: android.content.res.AssetManager? = null,
+            onAssetStatus: ((String) -> Unit)? = null): MaterialQuoteLut = withContext(Dispatchers.Default) {
+            synchronized(sharedLock) {
+                shared ?: (if (assets != null) try {
+                    val loaded = assets.open("colors/quote-material-hct-v1.bin").use(::fromCompressed)
+                    onAssetStatus?.invoke("lut-asset-loaded")
+                    loaded
+                } catch (error: java.io.IOException) {
+                    onAssetStatus?.invoke("lut-asset-fallback:${error.javaClass.simpleName}:${error.message}")
+                    null
+                } catch (error: IllegalArgumentException) {
+                    onAssetStatus?.invoke("lut-asset-fallback:${error.javaClass.simpleName}:${error.message}")
+                    null
+                } else null)
+                    .let { it ?: build() }.also { shared = it }
+            }
+        }
+        /** Exact MCU results precomputed on the host; format and size are bounded.
+         * A missing asset retains the existing deterministic runtime algorithm. */
+        internal fun fromCompressed(source: java.io.InputStream): MaterialQuoteLut {
+            // AAPT removes the .gz suffix and decompresses the asset in the APK.
+            // Host tests/reproducible generation still use the compressed file.
+            val buffered = source.buffered()
+            buffered.mark(2)
+            val gzip = buffered.read() == 0x1f && buffered.read() == 0x8b
+            buffered.reset()
+            val decoded = if (gzip) java.util.zip.GZIPInputStream(buffered) else buffered
+            return java.io.DataInputStream(decoded).use { input ->
+                require(input.readInt() == 0x514C5554 && input.readInt() == 1)
+                require(input.readInt() == QUOTE_LUT_WIDTH && input.readInt() == QUOTE_LUT_HEIGHT)
+                require(input.readInt() == 4)
+                val banks = linkedMapOf<Int, IntArray>()
+                for (expected in listOf(120, 0, 24, 64)) {
+                    require(input.readInt() == expected)
+                    banks[expected] = IntArray(QUOTE_LUT_WIDTH * QUOTE_LUT_HEIGHT) { input.readInt() }
+                }
+                require(input.read() == -1)
+                MaterialQuoteLut(banks.getValue(120), banks)
+            }
+        }
         internal fun build(): MaterialQuoteLut {
             return MaterialQuoteLut(buildPixels(120.0))
         }

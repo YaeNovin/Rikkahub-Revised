@@ -34,7 +34,7 @@ internal fun quoteGradientText(value: String): Boolean = value.isNotBlank() &&
 /** TextPaint uses this stable shader only as an on/off mask. The spatial shader
  * is evaluated outside Android's padded font canvas, in the enclosing paragraph.
  * Original Text retains selection, links, Emoji and inline composable children. */
-internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientField,
+internal class QuoteMaskBrush(initial: Int, private var field: QuoteGradientField,
     private val background: GlassBackdrop, private val view: android.view.View) : ShaderBrush() {
     private val pixel = Bitmap.createBitmap(1,1,Bitmap.Config.ARGB_8888).apply { eraseColor(initial) }
     private val solid = BitmapShader(pixel,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
@@ -45,15 +45,17 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
         private val shader=BitmapShader(bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
         override fun createShader(size: Size): Shader = shader
     }
-    private val colorShader = BitmapShader(field.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
+    private var colorShader = BitmapShader(field.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
     private val colorPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = colorShader }
+    private var previousField: QuoteGradientField? = null
+    private var previousShader: BitmapShader? = null
+    private val previousPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val maskPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
     private val matrix = Matrix()
     private val matrixValues = FloatArray(9)
     private val clip = android.graphics.Rect()
     private val windowPosition = IntArray(2)
     private val bounds = android.graphics.RectF()
-    private var failed = false
     private val fallbackColor = initial
     private var hidden = false
     private var input: TextLayoutResult? = null
@@ -81,6 +83,15 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
     }
     override fun createShader(size: Size): Shader = solid
     fun fallback() = setHidden(false)
+    fun updateField(next: QuoteGradientField): Boolean {
+        if (field === next) return false
+        previousField=field; previousShader=colorShader
+        field=next
+        colorShader=BitmapShader(next.bitmap,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP)
+        colorPaint.shader=colorShader
+        return true
+    }
+    fun finishTransition() { previousField=null; previousShader=null; previousPaint.shader=null }
     private fun setHidden(value: Boolean) {
         if (hidden != value) { hidden=value; pixel.eraseColor(if(value) android.graphics.Color.TRANSPARENT else fallbackColor) }
     }
@@ -94,27 +105,43 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
             // Keep all shaping/font spans and placeholders. Drop interactive
             // annotations so a hovered/pressed link cannot recolor this mask.
             val styles=value.text.spanStyles.map { range ->
-                AnnotatedString.Range(range.item.copy(color=Color.Transparent,background=Color.Transparent,shadow=null),range.start,range.end)
+                // A mask must keep shaping metrics while removing every paint
+                // source from the original span. Retaining the old brush here
+                // makes TextMeasurer produce a different layout on some Android
+                // font stacks and sends the whole quote back to solid fallback.
+                AnnotatedString.Range(range.item.copy(brush=null).copy(
+                    color=Color.Transparent,
+                    background=Color.Transparent,
+                    shadow=null,
+                ),range.start,range.end)
             }.toMutableList()
             value.text.getLinkAnnotations(0,value.text.length).forEach { link ->
                 link.item.styles?.style?.let { style -> styles.add(AnnotatedString.Range(
-                    style.copy(color=Color.Transparent,background=Color.Transparent,shadow=null),link.start,link.end)) }
+                    style.copy(brush=null).copy(color=Color.Transparent,background=Color.Transparent,shadow=null),link.start,link.end)) }
             }
             value.text.spanStyles.filter { it.item.brush === this }.forEach { range ->
                 styles.add(AnnotatedString.Range(SpanStyle(brush=whiteBrush,alpha=1f),range.start,range.end))
             }
             val text=AnnotatedString(value.text.text,styles,value.text.paragraphStyles)
             val mask=TextMeasurer(value.fontFamilyResolver,value.density,value.layoutDirection,cacheSize=0).measure(
-                text=text,style=value.style.copy(color=Color.Transparent,shadow=null),
+                text=text,style=value.style.copy(brush=null).copy(color=Color.Transparent,shadow=null),
                 overflow=value.overflow,softWrap=value.softWrap,maxLines=value.maxLines,
                 placeholders=value.placeholders,constraints=value.constraints)
             // An unsupported link metric or asynchronous font must fall back to
             // visible solid text, rather than painting a shifted/empty mask.
-            val matches=mask.size == layout.size && mask.lineCount == layout.lineCount &&
-                mask.placeholderRects == layout.placeholderRects && (0 until mask.lineCount).all {
-                    kotlin.math.abs(mask.getLineBaseline(it)-layout.getLineBaseline(it)) < .01f &&
-                        kotlin.math.abs(mask.getLineLeft(it)-layout.getLineLeft(it)) < .01f &&
-                        kotlin.math.abs(mask.getLineRight(it)-layout.getLineRight(it)) < .01f &&
+            val matches=kotlin.math.abs(mask.size.width-layout.size.width) <= 1 &&
+                kotlin.math.abs(mask.size.height-layout.size.height) <= 1 &&
+                mask.lineCount == layout.lineCount &&
+                mask.placeholderRects.size == layout.placeholderRects.size &&
+                mask.placeholderRects.zip(layout.placeholderRects).all { (a,b) ->
+                    val right = b
+                    if (a == null || right == null) a == null && right == null else
+                        kotlin.math.abs(a.left-right.left) <= 1f && kotlin.math.abs(a.top-right.top) <= 1f &&
+                            kotlin.math.abs(a.right-right.right) <= 1f && kotlin.math.abs(a.bottom-right.bottom) <= 1f
+                } && (0 until mask.lineCount).all {
+                    kotlin.math.abs(mask.getLineBaseline(it)-layout.getLineBaseline(it)) <= 1f &&
+                        kotlin.math.abs(mask.getLineLeft(it)-layout.getLineLeft(it)) <= 1f &&
+                        kotlin.math.abs(mask.getLineRight(it)-layout.getLineRight(it)) <= 1f &&
                         mask.getLineStart(it) == layout.getLineStart(it) && mask.getLineEnd(it) == layout.getLineEnd(it)
                 }
             if (matches) maskLayout=mask else layoutMismatch=true
@@ -122,7 +149,7 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
         catch (_: OutOfMemoryError) { maskLayout=null }
     }
 
-    fun draw(scope: ContentDrawScope, origin: Offset, scale: Offset, content: () -> Unit) {
+    fun draw(scope: ContentDrawScope, origin: Offset, scale: Offset, blend: Float = 1f, content: () -> Unit) {
         lastDrawUsedGradient=false
         val mask=maskLayout
         val transform=quoteGradientTransform(origin,scale,background.origin,background.screenScale,background.size,
@@ -141,12 +168,24 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
             mask.size.width+ink.toInt(),mask.size.height+ink.toInt()) && viewport != null &&
             clip.intersect(floor(viewport.left).toInt(),floor(viewport.top).toInt(),
                 ceil(viewport.right).toInt(),ceil(viewport.bottom).toInt())
-        if (failed || mask == null || transform == null || !visible) { fallback(); content(); return }
+        if (mask == null || transform == null || !visible) { fallback(); content(); return }
         // BitmapShader maps source pixels to paragraph coordinates. Filtering
         // interpolates continuously at fractional positions without lagging text.
         matrixValues[0]=1/transform.step.x; matrixValues[2]=-transform.offset.x/transform.step.x
         matrixValues[4]=1/transform.step.y; matrixValues[5]=-transform.offset.y/transform.step.y; matrixValues[8]=1f
         matrix.setValues(matrixValues); colorShader.setLocalMatrix(matrix)
+        val priorField=previousField
+        val priorShader=previousShader
+        val blending=priorField != null && priorShader != null && blend < 1f
+        if (blending) {
+            val prior=quoteGradientTransform(origin,scale,background.origin,background.screenScale,background.size,
+                IntSize(priorField!!.bitmap.width,priorField.bitmap.height))!!
+            matrixValues[0]=1/prior.step.x; matrixValues[2]=-prior.offset.x/prior.step.x
+            matrixValues[4]=1/prior.step.y; matrixValues[5]=-prior.offset.y/prior.step.y
+            matrix.setValues(matrixValues); priorShader!!.setLocalMatrix(matrix)
+            previousPaint.shader=priorShader
+        }
+        colorPaint.alpha=if(blending) (blend.coerceIn(0f,1f)*255).toInt() else 255
         // Both offscreen buffers are bounded by the visible canvas clip, never
         // by a potentially thousands-of-lines-long message's full height.
         setHidden(true)
@@ -164,6 +203,7 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
                 try {
                     canvas.clipRect(bounds)
                     canvas.saveLayer(bounds,null)
+                    if (blending) canvas.drawRect(bounds,previousPaint)
                     canvas.drawRect(bounds,colorPaint)
                     val inner=canvas.saveLayer(bounds,maskPaint)
                     try { with(scope) { drawText(mask) } }
@@ -173,10 +213,16 @@ internal class QuoteMaskBrush(initial: Int, private val field: QuoteGradientFiel
             }
             lastDrawUsedGradient=true
         } catch (_: RuntimeException) {
-            failed=true
+            // Keep the established readable solid fallback for this frame, but
+            // retry on the next draw. A transient hardware layer failure must
+            // not permanently disable gradients for the rest of the message.
+            fallback()
+            content()
+            return
         } catch (_: OutOfMemoryError) {
-            failed=true
+            fallback()
+            content()
+            return
         }
-        if (failed) { fallback(); content() }
     }
 }

@@ -178,6 +178,20 @@ class ExampleUnitTest {
     }
 
     @Test
+    fun commandUsesUtf8ForArgumentsAndOutput() {
+        assumeFalse(isWindows())
+        val baseDir = Files.createTempDirectory("workspace-utf8-test").toFile()
+        val manager = WorkspaceManager(baseDir)
+        val root = "test-workspace"
+        manager.ensureWorkspace(root)
+
+        val result = manager.executeCommand(root, "printf '你好，workspace 🙂'")
+
+        assertEquals(0, result.exitCode)
+        assertEquals("你好，workspace 🙂", result.stdout)
+    }
+
+    @Test
     fun prootRunnerRequiresRootfs() {
         val baseDir = Files.createTempDirectory("workspace-proot-test").toFile()
         val manager = WorkspaceManager(
@@ -263,6 +277,63 @@ class ExampleUnitTest {
         assertTrue(File(linuxDir, "tmp").canWrite())
         assertTrue(File(linuxDir, "var/tmp").canWrite())
         assertTrue(File(linuxDir, "root").isDirectory)
+    }
+
+    @Test
+    fun rootfsPatcherReplacesConfigSymlinksWithoutWritingThroughThem() {
+        assumeTrue(symlinksSupported())
+        val linuxDir = Files.createTempDirectory("rootfs-patch-symlinks").toFile()
+        val etc = File(linuxDir, "etc").apply { mkdirs() }
+        val outside = Files.createTempFile("rootfs-patch-outside", ".txt")
+        Files.writeString(outside, "outside sentinel")
+        listOf("resolv.conf", "hosts", "hostname", "group").forEach { name ->
+            Files.createSymbolicLink(File(etc, name).toPath(), outside)
+        }
+
+        RootfsPatcher().patch(
+            linuxDir,
+            RootfsPatchOptions(nameservers = listOf("9.9.9.9"), hostname = "safe-host", groupIds = listOf(12345)),
+        )
+
+        assertEquals("outside sentinel", Files.readString(outside))
+        listOf("resolv.conf", "hosts", "hostname", "group").forEach { name ->
+            assertFalse(Files.isSymbolicLink(File(etc, name).toPath()))
+        }
+        assertTrue(File(etc, "hostname").readText().contains("safe-host"))
+        assertTrue(File(etc, "group").readText().contains("android_gid_12345:x:12345:"))
+    }
+
+    @Test
+    fun rootfsPatcherRejectsEtcSymlinkThatEscapesRootfs() {
+        assumeTrue(symlinksSupported())
+        val linuxDir = Files.createTempDirectory("rootfs-patch-etc-link").toFile()
+        val outside = Files.createTempDirectory("rootfs-patch-etc-outside")
+        Files.writeString(outside.resolve("hostname"), "outside-host")
+        Files.createSymbolicLink(File(linuxDir, "etc").toPath(), outside)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            RootfsPatcher().patch(linuxDir, RootfsPatchOptions(hostname = "must-not-write"))
+        }
+        assertEquals("outside-host", Files.readString(outside.resolve("hostname")))
+    }
+
+    @Test
+    fun commandOutputTruncationDoesNotSplitUtf8SupplementaryCharacters() {
+        assumeFalse(isWindows())
+        val baseDir = Files.createTempDirectory("workspace-utf8-truncation-test").toFile()
+        val manager = WorkspaceManager(baseDir)
+        val root = "test-workspace"
+        manager.ensureWorkspace(root)
+
+        val result = manager.executeCommand(
+            root,
+            "head -c ${MAX_OUTPUT_CHARS - 1} /dev/zero | tr '\\000' a; printf '🙂'",
+        )
+
+        assertEquals(0, result.exitCode)
+        assertTrue(result.truncated)
+        assertEquals(MAX_OUTPUT_CHARS - 1, result.stdout.length)
+        assertFalse(result.stdout.last().isHighSurrogate())
     }
 
     private fun tarGz(vararg entries: TarTestEntry): ByteArray {

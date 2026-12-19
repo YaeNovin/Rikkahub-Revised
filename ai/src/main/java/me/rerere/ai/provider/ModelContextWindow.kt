@@ -79,7 +79,7 @@ internal fun JsonObject.contextWindowTokensOrNull(): Int? {
 internal fun JsonObject.contextWindowTokensOrNull(
     modelId: String,
     protocol: ModelDiscoveryProtocol,
-): Int? = contextWindowTokensOrNull() ?: when (protocol) {
+): Int? = contextWindowTokensOrNull() ?: resolveAgnesModelSpec(modelId)?.contextWindow ?: when (protocol) {
     ModelDiscoveryProtocol.OPENAI -> knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: knownOpenAIContextWindowTokens(modelId)
         ?: knownGoogleContextWindowTokens(modelId)
         ?: knownAnthropicContextWindowTokens(modelId)
@@ -109,7 +109,7 @@ fun mergeDiscoveredContextWindows(
 
 /** Returns a conservative known capacity for manual model configuration. */
 fun inferContextWindowTokens(modelId: String): Int? =
-    knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: (if (isDecisionModelId(modelId)) 65_536 else null)
+    resolveAgnesModelSpec(modelId)?.contextWindow ?: knownHunyuanContext(modelId) ?: knownModernVendorContext(modelId) ?: knownAdditionalContext(modelId) ?: (if (isDecisionModelId(modelId)) 65_536 else null)
         ?: knownOpenAIContextWindowTokens(modelId)
         ?: knownGoogleContextWindowTokens(modelId)
         ?: knownAnthropicContextWindowTokens(modelId)

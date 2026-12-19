@@ -3,9 +3,11 @@ package me.rerere.rikkahub.data.render
 import java.util.Locale
 
 data class RegionalFontPreferences(
-    val simplifiedChinese: String = LocalFontStyle.WENKAI_GB.id,
-    val traditionalChinese: String = LocalFontStyle.WENKAI_TC.id,
-    val japanese: String = LocalFontStyle.KLEE_ONE.id,
+    // Custom regional faces are opt-in. An empty ID means use the platform
+    // font and also makes absent fields in old persisted settings safe.
+    val simplifiedChinese: String = "",
+    val traditionalChinese: String = "",
+    val japanese: String = "",
 )
 
 data class RegionalFontRange(val start: Int, val end: Int, val fontId: String)

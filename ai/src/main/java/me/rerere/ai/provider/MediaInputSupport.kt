@@ -45,6 +45,9 @@ fun ProviderSetting.OpenAI.canUseGeminiResponsesMedia(): Boolean {
 fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?, resolvedGateway: GatewayType? = null): MediaInputSupport {
     if (model == null || model.type != ModelType.CHAT) return MediaInputSupport()
     val effectiveProvider = model.providerOverwrite ?: provider
+    model.agnesModelSpec()?.let { spec ->
+        return MediaInputSupport(video = spec.videoInput && effectiveProvider is ProviderSetting.OpenAI && !effectiveProvider.useResponseApi)
+    }
     if (effectiveProvider is ProviderSetting.Google) {
         // Retain the existing Google/Interactions attachment behavior in this first phase.
         return MediaInputSupport(audio = true, video = true)

@@ -41,6 +41,13 @@ class ChatContentPreferencesTest {
         assertTrue(decodeDisplaySetting("{}").usesQuoteGradient())
     }
 
+    @Test fun `missing regional font fields keep the system font on upgrade`() {
+        val restored = decodeDisplaySetting("{}")
+        assertEquals("", restored.regionalFontZhHans)
+        assertEquals("", restored.regionalFontZhHant)
+        assertEquals("", restored.regionalFontJapanese)
+    }
+
     @Test fun `solid and disabled quotes never request background gradient fields`() {
         assertFalse(DisplaySetting(quoteHighlightStyle=QuoteHighlightStyle.SOLID).usesQuoteGradient())
         assertFalse(DisplaySetting(highlightQuotedText=false).usesQuoteGradient())

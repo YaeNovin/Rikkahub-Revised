@@ -578,12 +578,16 @@ internal fun MessagePartsBlock(
                         val theme = me.rerere.rikkahub.ui.theme.LocalBaseThemeColorScheme.current
                             ?: MaterialTheme.colorScheme
                         val themeText = if (isUserMessage) theme.onPrimaryContainer else theme.onSurface
-                        val hasWallpaper = settings.hasActiveChatBackground()
                         val backgroundSamples = me.rerere.rikkahub.ui.components.ui.LocalAppearanceBackground.current?.readability?.backgrounds
                         val paintedContainer = if (isUserMessage || shouldRenderAssistantMessageBubble(settings))
                             bubbleAppearance.color else Color.Transparent
                         val textPalette = rememberMessageTextPalette(paintedContainer,
-                            backgroundSamples?.takeIf { hasWallpaper && it.isNotEmpty() }
+                            // Keep the sampled assistant/global background for
+                            // transparent replies even when the resolved setting
+                            // updates one frame after the background layer. This
+                            // prevents an unbubbled model answer from briefly
+                            // inheriting a black/white theme color over a photo.
+                            backgroundSamples?.takeIf { it.isNotEmpty() }
                                 ?: listOf(theme.background.copy(alpha = 1f)), themeText)
                         val bubbleText = textPalette.foreground
                         val textBackgrounds = textPalette.backgrounds

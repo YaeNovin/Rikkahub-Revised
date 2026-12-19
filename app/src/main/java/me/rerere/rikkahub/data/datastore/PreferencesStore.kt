@@ -1386,9 +1386,13 @@ data class DisplaySetting(
     val chatFontFamily: ChatFontFamily = ChatFontFamily.DEFAULT,
     val chatCustomFontPath: String = "",
     val chatCustomFontName: String = "",
-    val regionalFontZhHans: String = "lxgw-wenkai-gb",
-    val regionalFontZhHant: String = "lxgw-wenkai-tc",
-    val regionalFontJapanese: String = "klee-one",
+    // Regional fonts are opt-in. Keeping these empty is important for users
+    // upgrading from a version that did not have this setting: a missing
+    // field must resolve to the system font instead of silently changing the
+    // appearance of Chinese or Japanese text on first launch.
+    val regionalFontZhHans: String = "",
+    val regionalFontZhHant: String = "",
+    val regionalFontJapanese: String = "",
     val useBundledEmoji: Boolean = true,
     val enableVolumeKeyScroll: Boolean = false,
     val volumeKeyScrollRatio: Float = 1.0f,

@@ -14,6 +14,7 @@ fun computeAIIconByName(name: String): String? {
 
     val lowerName = name.lowercase()
     val result = when {
+        PATTERN_AGNES.containsMatchIn(lowerName) -> "agnes.svg"
         PATTERN_OPENAI.containsMatchIn(lowerName) -> "openai.svg"
         PATTERN_GEMINI.containsMatchIn(lowerName) -> "gemini-color.svg"
         PATTERN_CLAUDE.containsMatchIn(lowerName) -> "claude-color.svg"
@@ -81,6 +82,7 @@ fun computeAIIconByName(name: String): String? {
 }
 
 private val PATTERN_RIKKAHUB = Regex("rikka|^auto$")
+private val PATTERN_AGNES = Regex("(?:^|[^a-z0-9])agnes(?=$|[- ._/\\d])")
 private val PATTERN_SUBQ = Regex("(?:^|[^a-z0-9])(?:subq(?:[- _]?savant)?|subquadratic)(?=$|[^a-z0-9])")
 private val PATTERN_OPENAI = Regex("(?:^|[^a-z0-9])(?:gpt(?=[- ._\\d]|$)|chatgpt|o[1345](?=[- ._]|$))")
 private val PATTERN_OPENAI_PROVIDER = Regex("openai")

@@ -5,7 +5,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RegionalFontPolicyTest {
-    private val preferences = RegionalFontPreferences()
+    private val preferences = RegionalFontPreferences(
+        simplifiedChinese = LocalFontStyle.WENKAI_GB.id,
+        traditionalChinese = LocalFontStyle.WENKAI_TC.id,
+        japanese = LocalFontStyle.KLEE_ONE.id,
+    )
+
+    @Test fun `default regional preferences keep all scripts on the system font`() {
+        val defaults = RegionalFontPreferences()
+        assertTrue(regionalFontRanges("简体中文。繁體中文。日本語。", "zh-Hans-CN", defaults).isEmpty())
+        assertTrue(regionalFontRanges("簡単な日本語。", "ja-JP", defaults).isEmpty())
+    }
 
     @Test fun `application locale selects Han face and kana identifies Japanese sentences`() {
         val text = "繁體漢字。日本語の文章。"

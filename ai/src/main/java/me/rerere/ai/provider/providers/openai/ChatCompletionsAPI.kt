@@ -44,6 +44,8 @@ import me.rerere.ai.provider.modernVendorModel
 import me.rerere.ai.provider.hunyuanModel
 import me.rerere.ai.provider.isMiniMaxM3
 import me.rerere.ai.provider.supportsFunctionCalling
+import me.rerere.ai.provider.agnesModelSpec
+import me.rerere.ai.provider.withAgnesRequestOptions
 import me.rerere.ai.provider.ModelAbility
 import me.rerere.ai.provider.ModelParameterFamily
 import me.rerere.ai.provider.ProviderRequestDiagnostics
@@ -368,6 +370,11 @@ class ChatCompletionsAPI(
         messages: List<UIMessage>, params: TextGenerationParams, providerSetting: ProviderSetting.OpenAI,
         stream: Boolean = false, checkCancelled: () -> Unit = {},
     ): JsonObject {
+        params.model.agnesModelSpec()?.let { spec ->
+            require(messages.none { message -> message.parts.any {
+                it is UIMessagePart.Audio || (it is UIMessagePart.Video && !spec.videoInput)
+            } }) { "此 Agnes 模型不支持当前音频或视频输入。" }
+        }
         if (isGpt63AstraModel(params.model.parameterModelId()) &&
             messages.any { message -> message.parts.any { it is UIMessagePart.Audio || it is UIMessagePart.Video } }
         ) {
@@ -417,7 +424,7 @@ class ChatCompletionsAPI(
                     includeOpenRouterReasoningDetails = isOpenRouter,
                     supportInputModalities = params.model.inputModalities,
                     deepSeekImageDetail = params.deepSeekImageDetail(),
-                    qwenVideoInput = (isAlibabaModelStudioHost(host) && isQwen4Max(parameterModelId)) ||
+                    qwenVideoInput = params.model.agnesModelSpec()?.videoInput == true || (isAlibabaModelStudioHost(host) && isQwen4Max(parameterModelId)) ||
                         officialChatVendor(providerSetting.baseUrl) in setOf(OfficialChatVendor.MIMO, OfficialChatVendor.MINIMAX),
                     mimoAudioInput = officialChatVendor(providerSetting.baseUrl) == OfficialChatVendor.MIMO,
                     mediaParts = media,
@@ -776,7 +783,7 @@ class ChatCompletionsAPI(
                 if (host == "openrouter.ai") JsonObject(filtered + ("reasoning" to buildJsonObject { put("effort", effort) }))
                 else JsonObject(filtered + ("reasoning_effort" to JsonPrimitive(effort)))
             } else body
-        }.withDeepSeekExperimentalOptions(providerSetting, params)
+        }.withDeepSeekExperimentalOptions(providerSetting, params).withAgnesRequestOptions(params, "chat")
     }
 
     private fun isModelAllowTemperature(params: TextGenerationParams): Boolean {

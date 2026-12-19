@@ -3,6 +3,8 @@ package me.rerere.workspace
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
 interface WorkspaceShellRunner {
@@ -28,19 +30,16 @@ class HostShellRunner : WorkspaceShellRunner {
         // caller-controlled PATH. Use a deterministic Toybox path for host
         // commands so Android 9-17 behave consistently.
         val shell = defaultShell()
-        val process = ProcessBuilder(shell, "-c", context.command)
-            .directory(context.workingDir)
-            .redirectErrorStream(false)
-            .apply {
-                environment()["PATH"] = "/system/bin:/system/xbin:/vendor/bin:/bin:/usr/bin"
-                environment()["SHELL"] = shell
-                environment()["HOME"] = context.workingDir.absolutePath
-                environment()["TMPDIR"] = context.tempDir.absolutePath
-                environment()["LANG"] = "C"
-                environment()["LC_ALL"] = "C"
-                environment()["TERM"] = "dumb"
-            }
-            .start()
+        val command = listOf(shell, "-c", context.command)
+        val process = startWorkspaceProcess(command, context.workingDir) { environment ->
+            environment["PATH"] = "/system/bin:/system/xbin:/vendor/bin:/bin:/usr/bin"
+            environment["SHELL"] = shell
+            environment["HOME"] = context.workingDir.absolutePath
+            environment["TMPDIR"] = context.tempDir.absolutePath
+            environment["LANG"] = "C.UTF-8"
+            environment["LC_ALL"] = "C.UTF-8"
+            environment["TERM"] = "dumb"
+        }
         return process.readResult(context.timeoutMillis, context.stdin)
     }
 
@@ -67,19 +66,35 @@ fun Process.readResult(timeoutMillis: Long, stdin: ByteArray? = null): Workspace
     val stdinWriter = stdin?.let { bytes -> StreamWriter(outputStream, bytes) }
     if (stdinWriter == null) runCatching { outputStream.close() }
     try {
-        val finished = waitFor(timeoutMillis.coerceAtLeast(1L), TimeUnit.MILLISECONDS)
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis.coerceAtLeast(1L))
+        var finished = false
+        while (!finished) {
+            if (Thread.currentThread().isInterrupted) throw InterruptedException("Workspace command interrupted")
+            val remainingNanos = deadline - System.nanoTime()
+            if (remainingNanos <= 0) break
+            finished = waitFor(minOf(remainingNanos, TimeUnit.MILLISECONDS.toNanos(PROCESS_WAIT_POLL_MILLIS)), TimeUnit.NANOSECONDS)
+        }
+        if (finished) (this as? WorkspaceProcessGroupLifecycle)?.cleanupProcessGroup()
         if (!finished) {
-            // Android may leave descendants holding stdout/stderr after a direct forcible kill.
-            // Give the process a graceful stop first, then force-kill and reap it briefly.
+            // Native Android launches own a process group; terminate the whole command tree,
+            // allowing children to flush and exit before escalating to SIGKILL.
             destroy()
             if (!waitFor(PROCESS_TERMINATION_GRACE_MILLIS, TimeUnit.MILLISECONDS)) {
                 destroyForcibly()
                 runCatching { waitFor(PROCESS_TERMINATION_GRACE_MILLIS, TimeUnit.MILLISECONDS) }
             }
+            (this as? WorkspaceProcessGroupLifecycle)?.cleanupProcessGroup()
         }
         stdinWriter?.join(1_000)
         stdout.join(1_000)
         stderr.join(1_000)
+        // A command that escaped its process group must not leave collector threads blocked
+        // forever on inherited descriptors after the command deadline has elapsed.
+        runCatching { inputStream.close() }
+        runCatching { errorStream.close() }
+        runCatching { outputStream.close() }
+        stdout.join(250)
+        stderr.join(250)
         return WorkspaceCommandResult(
             exitCode = if (finished) exitValue() else -1,
             stdout = stdout.text(),
@@ -88,17 +103,31 @@ fun Process.readResult(timeoutMillis: Long, stdin: ByteArray? = null): Workspace
             truncated = stdout.truncated || stderr.truncated,
         )
     } catch (e: InterruptedException) {
-        // 调用方线程被中断（如协程取消时的 runInterruptible），杀掉进程避免命令继续执行
-        destroyForcibly()
-        // 进程被杀后 stdout/stderr 会关闭, 这里 join 回收两个采集线程, 避免每次取消泄漏一对线程
-        stdinWriter?.join(1_000)
-        stdout.join(1_000)
-        stderr.join(1_000)
+        // Coroutine cancellation interrupts this worker. Restore the flag after reaping so
+        // the caller still observes cancellation rather than a normal command result.
+        val restoreInterrupt = Thread.interrupted()
+        try {
+            destroy()
+            val finished = runCatching { waitFor(PROCESS_TERMINATION_GRACE_MILLIS, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+            if (!finished) {
+                destroyForcibly()
+                runCatching { waitFor(PROCESS_TERMINATION_GRACE_MILLIS, TimeUnit.MILLISECONDS) }
+            }
+        } finally {
+            runCatching { inputStream.close() }
+            runCatching { errorStream.close() }
+            runCatching { outputStream.close() }
+            stdinWriter?.join(1_000)
+            stdout.join(1_000)
+            stderr.join(1_000)
+            if (restoreInterrupt) Thread.currentThread().interrupt()
+        }
         throw e
     }
 }
 
 private const val PROCESS_TERMINATION_GRACE_MILLIS = 250L
+private const val PROCESS_WAIT_POLL_MILLIS = 50L
 
 private class StreamWriter(
     private val stream: java.io.OutputStream,
@@ -133,20 +162,32 @@ private class StreamCollector(
 
     private val thread = Thread {
         try {
-            stream.bufferedReader().use { reader ->
+            InputStreamReader(stream, StandardCharsets.UTF_8).buffered().use { reader ->
                 val buffer = CharArray(4096)
                 while (true) {
                     val read = reader.read(buffer)
                     if (read < 0) break
                     // 超出上限后继续读到 EOF 并丢弃，否则管道写满会阻塞子进程导致其无法退出
                     synchronized(builder) {
-                        val remaining = maxChars - builder.length
-                        if (remaining > 0) {
-                            builder.append(buffer, 0, minOf(read, remaining))
+                        var offset = 0
+                        if (builder.isNotEmpty() && builder.last().isHighSurrogate() &&
+                            read > 0 && buffer[0].isLowSurrogate()) {
+                            if (builder.length < maxChars) {
+                                builder.append(buffer[0])
+                            } else {
+                                // Do not leave half of a supplementary Unicode character at the cap.
+                                builder.setLength(builder.length - 1)
+                                truncated = true
+                            }
+                            offset = 1
                         }
-                        if (read > remaining) {
-                            truncated = true
+                        val remaining = (maxChars - builder.length).coerceAtLeast(0)
+                        var count = minOf(read - offset, remaining)
+                        if (count > 0 && offset + count < read && buffer[offset + count - 1].isHighSurrogate()) {
+                            count--
                         }
+                        if (count > 0) builder.append(buffer, offset, count)
+                        if (offset + count < read) truncated = true
                     }
                 }
             }

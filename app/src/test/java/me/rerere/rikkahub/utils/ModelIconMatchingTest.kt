@@ -27,6 +27,8 @@ class ModelIconMatchingTest {
             "阿里云百炼 Qwen4 Max" to "qwen-color.svg", "Hy-MT3-Pro" to "hunyuan-color.svg",
             "subq-savant-1.4" to "subq-color.svg", "SUBQ SAVANT LATEST" to "subq-color.svg",
             "subquadratic/subq-savant-1.4" to "subq-color.svg", "Subquadratic" to "subq-color.svg",
+            "agnes-3-flash" to "agnes.svg", "Agnes 3.0 Flash" to "agnes.svg",
+            "Agnes/agnes-2.5-pro-theta" to "agnes.svg", "OpenAI Agnes 3.0 Pro" to "agnes.svg",
         )
         examples.forEach { (name, icon) -> assertEquals(name, icon, computeAIIconByName(name)) }
     }

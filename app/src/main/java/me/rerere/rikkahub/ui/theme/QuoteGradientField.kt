@@ -28,7 +28,7 @@ internal fun quoteGradientSample(sampler: QuoteGlyphSampler, x: Float, y: Float,
     return QuoteGlyphStatistics(mean, mean.luminance(), deviation)
 }
 
-internal data class QuoteGradientKey(val tint: androidx.compose.ui.graphics.Color, val radius: Int)
+internal data class QuoteGradientKey(val tint: androidx.compose.ui.graphics.Color, val radius: Int, val preview: Boolean = false)
 
 internal class QuoteGradientField(val bitmap: Bitmap) {
     val dataUrl: String by lazy {
