@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.OutputStream
+import java.nio.file.Files
 import java.util.zip.GZIPOutputStream
 
 class RootfsInstallerTest {
@@ -63,7 +64,50 @@ class RootfsInstallerTest {
         }
     }
 
+    @Test
+    fun `extract parses PAX path length as UTF-8 bytes`() {
+        val archive = tmp.newFile("pax-unicode.tar.gz")
+        val expectedPath = "packages/${"目录".repeat(31)}/𠮷-工具.txt"
+        val pax = paxRecord("path", expectedPath)
+        GZIPOutputStream(archive.outputStream()).use { out ->
+            out.writeTarEntry("PaxHeaders/entry", 'x', pax)
+            out.writeTarEntry("fallback-name", '0', "utf8-ok".toByteArray(Charsets.UTF_8))
+            out.write(ByteArray(TAR_BLOCK * 2))
+        }
+        val target = tmp.newFolder("pax-output")
+
+        createInstaller().extractTar(archive, target) {}
+
+        assertEquals("utf8-ok", File(target, expectedPath).readText(Charsets.UTF_8))
+        assertFalse(File(target, "fallback-name").exists())
+    }
+
+    @Test
+    fun `extract rejects malformed UTF-8 byte-length PAX record`() {
+        val archive = tmp.newFile("pax-invalid.tar.gz")
+        GZIPOutputStream(archive.outputStream()).use { out ->
+            out.writeTarEntry("PaxHeaders/entry", 'x', "12 path=目录\n".toByteArray(Charsets.UTF_8))
+            out.writeTarEntry("fallback-name", '0', byteArrayOf(1))
+            out.write(ByteArray(TAR_BLOCK * 2))
+        }
+
+        assertThrows(IllegalArgumentException::class.java) {
+            createInstaller().extractTar(archive, tmp.newFolder("pax-invalid-output")) {}
+        }
+    }
+
     private fun createInstaller() = RootfsInstaller(WorkspaceManager(tmp.newFolder()))
+
+    private fun paxRecord(key: String, value: String): ByteArray {
+        val payload = "$key=$value\n".toByteArray(Charsets.UTF_8)
+        var length = payload.size + 2
+        while (true) {
+            val updated = length.toString().length + 1 + payload.size
+            if (updated == length) break
+            length = updated
+        }
+        return "$length ".toByteArray(Charsets.US_ASCII) + payload
+    }
 
     private fun OutputStream.writeTarEntry(
         name: String,

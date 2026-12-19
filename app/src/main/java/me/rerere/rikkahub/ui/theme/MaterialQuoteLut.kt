@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 
 internal const val QUOTE_LUT_WIDTH = 362 // Wrapped hue columns on both sides.
 internal const val QUOTE_LUT_HEIGHT = 256
+internal const val QUOTE_GRADIENT_MIN_CONTRAST = 4.6
 
 internal fun quoteSourceHue(hue: Double, chroma: Double, fallback: Double): Double {
     val fraction = ((chroma - 4) / 8).coerceIn(0.0, 1.0)
@@ -37,13 +38,13 @@ internal fun quoteForegroundTone(luminance: Double, preferLight: Boolean): Doubl
     return if (preferLight) tone.coerceIn(60.0, 90.0) else tone.coerceIn(25.0, 50.0)
 }
 
-/** Retain a monotone local response after the contrast bank reaches its limit.
- * Hard clipping erased all luminance detail in neutral/light wallpaper. Keep
- * the common ink polarity, but mix in a bounded perceptual luminance ramp. */
+/** Use the local background luminance to reach normal-text contrast instead of
+ * clamping mid-tone photos to decorative, low-contrast text tones. */
 internal fun quoteGradientForegroundTone(luminance: Double, preferLight: Boolean): Double {
     val y=luminance.coerceIn(0.0,1.0)
-    val ramp=(if(preferLight) 60.0 else 20.0)+36.0*quoteToneFromLuminance(y)/100.0
-    return .7*quoteForegroundTone(y,preferLight)+.3*ramp
+    val target = if (preferLight) (y + .05) * QUOTE_GRADIENT_MIN_CONTRAST - .05
+        else (y + .05) / QUOTE_GRADIENT_MIN_CONTRAST - .05
+    return quoteToneFromLuminance(target.coerceIn(0.0,1.0))
 }
 
 /** This table is indexed by color, not screen position. Its resolution does not

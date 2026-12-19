@@ -72,12 +72,15 @@ class MaterialQuoteLutTest {
         assertNotEquals(light, dark)
     }
 
-    @Test fun `gradient tone keeps neutral detail in both polarity banks without a threshold flip`() {
-        for(light in listOf(true,false)) {
-            val tones=(0..10000).map { quoteGradientForegroundTone(it/10000.0,light) }
-            assertTrue(tones.zipWithNext().all { (a,b) -> b>a && b-a<.2 })
-            assertTrue(tones.all { if(light) it in 60.0..96.0 else it in 20.0..56.0 })
+    @Test fun `gradient tones reach the contrast target on each polarity bank`() {
+        for (light in listOf(true, false)) {
+            val range = if (light) 0..1789 else 1790..10000
+            val tones = range.map { quoteGradientForegroundTone(it / 10000.0, light) }
+            assertTrue(tones.zipWithNext().all { (a, b) -> b >= a && b - a < .2 })
+            assertTrue(tones.all { it in 0.0..100.0 })
         }
+        assertTrue(quoteGradientForegroundTone(.1789, true) > 95.0)
+        assertTrue(quoteGradientForegroundTone(.1790, false) < 5.0)
     }
 
     @Test fun `gradient chroma interpolation is continuous across every LUT bank`() {

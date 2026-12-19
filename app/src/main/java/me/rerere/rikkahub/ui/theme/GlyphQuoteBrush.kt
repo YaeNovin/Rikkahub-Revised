@@ -165,8 +165,8 @@ internal fun resolveQuoteGlyphColors(glyphs: List<QuoteGlyph>, bounds: List<Rect
         if (box.right < 0 || box.bottom < 0 || box.left > sampler.width || box.top > sampler.height) return@map outside
         val sample=sampler.sample(box)
         val painted=sample.mean.mix(tint,field.tint.alpha.toDouble())
-        continuousQuoteRgb(sample.mean,painted.luminance(),field.fallbackHue,field.lut,field.preferLight,
-            sample.deviation*(1-field.tint.alpha))
+        continuousQuoteRgb(sample.mean,painted.luminance(),field.fallbackHue,field.lut,
+            quotePrefersLightInk(painted.luminance()),sample.deviation*.25*(1-field.tint.alpha))
     }
     return colors.mapIndexed { i,color ->
         val current=glyphs[i]

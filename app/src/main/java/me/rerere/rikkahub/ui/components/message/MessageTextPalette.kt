@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.compositeOver
 import me.rerere.rikkahub.data.datastore.TextColorMode
 import me.rerere.rikkahub.ui.theme.LocalTextColorMode
 import me.rerere.rikkahub.ui.theme.TextContrastSurface
+import me.rerere.rikkahub.ui.theme.contrastingTextColor
 import me.rerere.rikkahub.ui.theme.currentTextPaletteSeed
 import me.rerere.rikkahub.ui.theme.textForegroundFor
 
@@ -15,6 +16,16 @@ internal fun messageTextPalette(mode: TextColorMode, container: Color, underlays
     val backgrounds = underlays.map { container.compositeOver(it) }
     return TextContrastSurface(container, if (mode == TextColorMode.THEME) themeForeground
         else textForegroundFor(backgrounds, seed, themeForeground), backgrounds)
+}
+
+/** Keep chat search highlights readable across light and dark message bubbles. */
+internal fun readableSearchHighlightForeground(
+    highlight: Color,
+    underlays: List<Color>,
+    preferredForeground: Color,
+): Color {
+    val backgrounds = (underlays.ifEmpty { listOf(Color.White) }).map { highlight.compositeOver(it.copy(alpha = 1f)) }
+    return contrastingTextColor(preferredForeground, backgrounds)
 }
 
 @Composable

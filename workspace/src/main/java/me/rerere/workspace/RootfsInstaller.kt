@@ -7,9 +7,12 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
 import java.nio.file.Files
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.StandardCopyOption
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.zip.GZIPInputStream
@@ -177,19 +180,19 @@ class RootfsInstaller(
                 }
                 if (header.type == TarEntryType.LONG_NAME) {
                     require(header.size <= MAX_METADATA_ENTRY_BYTES) { "Rootfs long-name entry is too large" }
-                    pendingName = input.readExactly(header.size).toString(Charsets.UTF_8).trimEnd('\u0000', '\n')
+                    pendingName = input.readExactly(header.size).decodeUtf8().trimEnd('\u0000', '\n')
                     input.skipFully(header.size.paddingSize())
                     continue
                 }
                 if (header.type == TarEntryType.LONG_LINK) {
                     require(header.size <= MAX_METADATA_ENTRY_BYTES) { "Rootfs long-link entry is too large" }
-                    pendingLinkName = input.readExactly(header.size).toString(Charsets.UTF_8).trimEnd('\u0000', '\n')
+                    pendingLinkName = input.readExactly(header.size).decodeUtf8().trimEnd('\u0000', '\n')
                     input.skipFully(header.size.paddingSize())
                     continue
                 }
                 if (header.type == TarEntryType.PAX) {
                     require(header.size <= MAX_METADATA_ENTRY_BYTES) { "Rootfs PAX entry is too large" }
-                    val pax = parsePax(input.readExactly(header.size).toString(Charsets.UTF_8))
+                    val pax = parsePax(input.readExactly(header.size))
                     pendingName = pax["path"]
                     pendingLinkName = pax["linkpath"]
                     input.skipFully(header.size.paddingSize())
@@ -307,20 +310,33 @@ class RootfsInstaller(
         )
     }
 
-    private fun parsePax(text: String): Map<String, String> {
+    private fun parsePax(bytes: ByteArray): Map<String, String> {
         val result = mutableMapOf<String, String>()
-        var index = 0
-        while (index < text.length) {
-            val space = text.indexOf(' ', index)
-            if (space < 0) break
-            val length = text.substring(index, space).toIntOrNull() ?: break
-            val end = (index + length).coerceAtMost(text.length)
-            val record = text.substring(space + 1, end).trimEnd('\n')
-            val equals = record.indexOf('=')
-            if (equals > 0) {
-                result[record.substring(0, equals)] = record.substring(equals + 1)
+        var offset = 0
+        while (offset < bytes.size) {
+            val space = (offset until bytes.size).firstOrNull { bytes[it] == ' '.code.toByte() }
+                ?: throw IllegalArgumentException("Invalid PAX record length")
+            require(space > offset) { "Invalid PAX record length" }
+            var length = 0L
+            for (index in offset until space) {
+                val digit = bytes[index].toInt() - '0'.code
+                require(digit in 0..9) { "Invalid PAX record length" }
+                require(length <= (Long.MAX_VALUE - digit) / 10) { "PAX record length overflows" }
+                length = length * 10 + digit
             }
-            index += length
+            val prefixLength = space - offset + 1
+            require(length >= prefixLength + 2) { "PAX record is too short" }
+            require(length <= bytes.size - offset) { "PAX record exceeds metadata entry" }
+            val end = offset + length.toInt()
+            require(bytes[end - 1] == '\n'.code.toByte()) { "PAX record is not newline terminated" }
+            val payload = StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes, space + 1, end - space - 2))
+                .toString()
+            val equals = payload.indexOf('=')
+            if (equals > 0) result[payload.substring(0, equals)] = payload.substring(equals + 1)
+            offset = end
         }
         return result
     }
@@ -395,12 +411,9 @@ class RootfsInstaller(
     }
 
     private fun normalizeTarPath(path: String): String {
-        val normalized = path
-            .replace('\\', '/')
-            .trim()
-            .trimStart('/')
-            .removePrefix("./")
-        require(normalized.isNotBlank()) { "Rootfs entry path is blank" }
+        var normalized = path.replace('\\', '/').trimStart('/')
+        while (normalized.startsWith("./")) normalized = normalized.removePrefix("./")
+        require(normalized.isNotEmpty()) { "Rootfs entry path is blank" }
         require(!normalized.contains('\u0000')) { "Rootfs entry path contains invalid character" }
         require(normalized.split('/').none { it == ".." }) { "Rootfs entry escapes target directory: $path" }
         return normalized
@@ -419,8 +432,14 @@ class RootfsInstaller(
         val end = (offset until offset + length)
             .firstOrNull { this[it] == 0.toByte() }
             ?: (offset + length)
-        return copyOfRange(offset, end).toString(Charsets.UTF_8).trim()
+        return copyOfRange(offset, end).decodeUtf8()
     }
+
+    private fun ByteArray.decodeUtf8(): String = StandardCharsets.UTF_8.newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .onUnmappableCharacter(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(this))
+        .toString()
 
     private fun ByteArray.octal(offset: Int, length: Int): Long {
         val value = string(offset, length)

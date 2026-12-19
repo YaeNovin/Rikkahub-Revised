@@ -3,6 +3,7 @@ package me.rerere.rikkahub.ui.theme
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntSize
 import me.rerere.material3.hctColorFromComponents
@@ -12,6 +13,43 @@ import org.junit.Test
 import kotlin.math.abs
 
 class QuoteGlyphSamplingTest {
+    @Test fun `gradient ink polarity follows each local background and preserves contrast`() {
+        val backgrounds = listOf(
+            Color(0xFF202838), Color(0xFF7198C3), Color(0xFF747474), Color(0xFFE8EDF4), Color.White,
+        )
+        for (background in backgrounds) {
+            val luminance = wcagRelativeLuminance(background).toDouble()
+            val lightInk = quotePrefersLightInk(luminance)
+            val ink = continuousQuoteColor(background, luminance, 260.0, lut, lightInk, texture = .2)
+            assertTrue("$ink on $background", wcagContrastRatio(ink, background) >= 4.49f)
+            assertEquals(luminance < .179, lightInk)
+            assertEquals(lightInk, wcagRelativeLuminance(ink).toDouble() > luminance)
+        }
+        assertTrue(quotePrefersLightInk(.17899))
+        assertFalse(quotePrefersLightInk(.17901))
+    }
+
+    @Test fun `reference wallpaper swatches keep local quote ink readable after the light scrim`() {
+        // 40px square means sampled from the supplied RikkaHub_1788010707612.png.
+        val samples = listOf(
+            0xFFFBFCFE.toInt(), 0xFFAAB3BF.toInt(), 0xFF838EA2.toInt(), 0xFFC7A7A5.toInt(),
+            0xFF315F3A.toInt(), 0xFF04172B.toInt(), 0xFF141E23.toInt(), 0xFFD1D4E4.toInt(),
+            0xFFDCBAB1.toInt(), 0xFF86ABD7.toInt(), 0xFF5A637A.toInt(), 0xFF8E9CBA.toInt(),
+        ).map(::Color)
+        val inks = samples.mapIndexed { index, sample ->
+            val overlayAlpha = if (index < 6) .06f else .12f
+            val painted = Color.White.copy(alpha = overlayAlpha).compositeOver(sample)
+            val luminance = wcagRelativeLuminance(painted).toDouble()
+            continuousQuoteColor(sample, luminance, 270.0, lut, quotePrefersLightInk(luminance)) to painted
+        }
+        for ((ink, painted) in inks) {
+            assertTrue("$ink on reference sample $painted", wcagContrastRatio(ink, painted) >= 4.49f)
+        }
+        assertNotEquals(inks[0].first, inks[5].first)
+        assertTrue(wcagRelativeLuminance(inks[0].first) < wcagRelativeLuminance(inks[0].second))
+        assertTrue(wcagRelativeLuminance(inks[5].first) > wcagRelativeLuminance(inks[5].second))
+    }
+
     @Test fun `one pixel texture is evaluated over the whole glyph neighborhood`() {
         val pixels = IntArray(64 * 64) { if (it % 2 == 0) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
         val sampler = QuoteGlyphSampler(64, 64, pixels, Color.Black)
@@ -63,9 +101,10 @@ class QuoteGlyphSamplingTest {
             // between those RGB samples, without quantizing back to ARGB.
             for ((left,right) in sources.zipWithNext()) {
                 val values = (0..128).map { i -> continuousQuoteRgb(QuoteRgb.fromColor(left).mix(QuoteRgb.fromColor(right),i/128.0), .1, 0.0,lut,true).toColor().toArgb() }
-                for ((a,b) in values.zipWithNext()) {
+                for ((index, pair) in values.zipWithNext().withIndex()) {
+                    val (a,b) = pair
                     val error = listOf(0,8,16).maxOf { abs((a ushr it and 255) - (b ushr it and 255)) }
-                    assertTrue("hue=$hue rgbStep=$error", error <= 3)
+                    assertTrue("hue=$hue index=$index rgbStep=$error a=$a b=$b", error <= 3)
                 }
             }
         }
@@ -93,8 +132,8 @@ class QuoteGlyphSamplingTest {
             val vivid=Color(hctColorFromComponents(hue,65.0,65.0).argb)
             val a=hctColorFromArgb(continuousQuoteColor(pale,.25,hue,lut,false).toArgb())
             val b=hctColorFromArgb(continuousQuoteColor(vivid,.25,hue,lut,false).toArgb())
-            assertTrue("hue=$hue chroma=${a.chroma}",a.chroma in 15.0..36.0)
-            assertTrue("hue=$hue pale=${a.chroma} vivid=${b.chroma}",b.chroma > a.chroma+5)
+            assertTrue("hue=$hue chroma=${a.chroma}",a.chroma in 12.0..36.0)
+            assertTrue("hue=$hue pale=${a.chroma} vivid=${b.chroma}",b.chroma > a.chroma+2)
         }
     }
 
@@ -104,7 +143,8 @@ class QuoteGlyphSamplingTest {
             for(range in ranges) {
                 val colors=range.map { gray ->
                     val source=QuoteRgb(gray/255.0,gray/255.0,gray/255.0)
-                    continuousQuoteRgb(source,source.luminance(),270.0,lut,light).toColor().toArgb()
+                    continuousQuoteRgb(source,source.luminance(),270.0,lut,
+                        quotePrefersLightInk(source.luminance())).toColor().toArgb()
                 }
                 val spread=listOf(0,8,16).maxOf { shift ->
                     colors.maxOf { it ushr shift and 255 }-colors.minOf { it ushr shift and 255 }

@@ -86,6 +86,10 @@ internal data class QuoteRgb(val red: Double, val green: Double, val blue: Doubl
 
 internal data class QuoteGlyphStatistics(val mean: QuoteRgb, val luminance: Double, val deviation: Double)
 
+/** The text ink with the strongest contrast changes polarity at the WCAG
+ * crossover. Use a glyph-area luminance, not the average of the whole photo. */
+internal fun quotePrefersLightInk(luminance: Double): Boolean = luminance.coerceIn(0.0, 1.0) < .179
+
 /** Blend rendered RGB results instead of shortest-arc angles. In particular,
  * crossing the opposite hue at partial confidence can never select a new arc. */
 internal fun continuousQuoteColor(source: Color, luminance: Double, fallbackHue: Double,
@@ -96,13 +100,37 @@ internal fun continuousQuoteRgb(source: QuoteRgb, luminance: Double, fallbackHue
     lut: MaterialQuoteLut, preferLight: Boolean, texture: Double = 0.0): QuoteRgb {
     val hct = quoteCam16(source)
     val confidence = ((hct.second - 2.0) / 8.0).coerceIn(0.0, 1.0).let { it * it * (3 - 2 * it) }
-    val y = (luminance + (if (preferLight) 1 else -1) * texture * .35).coerceIn(0.0, 1.0)
-    // Local pale colors must not be promoted to the maximum-gamut LUT bank.
-    // Keep a colored neutral fallback, and let saturation track source chroma.
-    val chroma = (6.0 + hct.second*.85).coerceIn(8.0,56.0)
-    val actual = lut.continuousColor(hct.first, y, preferLight, chroma)
-    val fallback = lut.continuousColor(fallbackHue, y, preferLight, 8.0)
-    return fallback.mix(actual, confidence)
+    val y = luminance.coerceIn(0.0, 1.0)
+    // High local texture reduces chroma; it must not brighten or darken the
+    // ink independently of the actual background under the glyph.
+    val texturePenalty = texture.coerceIn(0.0, .5)
+    val chroma = (6.0 + hct.second * .7).coerceIn(8.0, 44.0) * (1.0 - texturePenalty)
+    // A small quantization margin keeps the final 8-bit wallpaper texture
+    // above normal-text contrast after it is encoded to ARGB.
+    val contrastFloor = QUOTE_GRADIENT_MIN_CONTRAST
+    fun candidate(atChroma: Double): QuoteRgb {
+        val fallback = lut.continuousColor(fallbackHue, y, preferLight, minOf(8.0, atChroma))
+        val actual = lut.continuousColor(hct.first, y, preferLight, atChroma)
+        return fallback.mix(actual, confidence)
+    }
+    fun readable(color: QuoteRgb) = contrastFromLuminances(color.luminance().toFloat(), y.toFloat()) >= contrastFloor
+    val full = candidate(chroma)
+    if (readable(full)) return full
+    val neutral = candidate(0.0)
+    if (readable(neutral)) {
+        // Find the most saturated readable color continuously. Quantized chroma
+        // steps created visible hue jumps while a glyph crossed narrow features.
+        var low = 0.0
+        var high = chroma
+        repeat(12) {
+            val middle = (low + high) * .5
+            if (readable(candidate(middle))) low = middle else high = middle
+        }
+        return candidate(low)
+    }
+    // The neutral endpoint always offers a readable foreground, even for
+    // mid-tone pixels where a saturated ink cannot meet the contrast target.
+    return if (preferLight) QuoteRgb.fromColor(Color.White) else QuoteRgb.fromColor(Color.Black)
 }
 
 private val quoteViewingConditions by lazy { defaultCam16ShaderParameters() }

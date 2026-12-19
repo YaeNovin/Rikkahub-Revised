@@ -129,23 +129,20 @@ class ProotShellRunner(
             )
         val preparedMounts = prepareWorkspaceBindMounts(context.bindMounts, context.tempDir)
         try {
-            val process = ProcessBuilder(buildCommand(context, proot, preparedMounts.mounts))
-                .directory(context.filesDir)
-                .redirectErrorStream(false)
-            .apply {
-                environment()["PROOT_LOADER"] = loader.absolutePath
-                environment()["PROOT_TMP_DIR"] = context.tempDir.absolutePath
-                environment()["TMPDIR"] = context.tempDir.absolutePath
-                environment()["HOME"] = "/root"
-                environment()["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-                environment()["TERM"] = "xterm-256color"
-                environment()["LANG"] = "C.UTF-8"
-                environment()["LC_ALL"] = "C.UTF-8"
-                environment()["USER"] = "root"
-                environment()["LOGNAME"] = "root"
-                environment()["SHELL"] = rootfsShell
+            val command = buildCommand(context, proot, preparedMounts.mounts)
+            val process = startWorkspaceProcess(command, context.filesDir) { environment ->
+                environment["PROOT_LOADER"] = loader.absolutePath
+                environment["PROOT_TMP_DIR"] = context.tempDir.absolutePath
+                environment["TMPDIR"] = context.tempDir.absolutePath
+                environment["HOME"] = "/root"
+                environment["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+                environment["TERM"] = "xterm-256color"
+                environment["LANG"] = "C.UTF-8"
+                environment["LC_ALL"] = "C.UTF-8"
+                environment["USER"] = "root"
+                environment["LOGNAME"] = "root"
+                environment["SHELL"] = rootfsShell
             }
-            .start()
 
             return process.readResult(context.timeoutMillis, context.stdin)
         } finally {

@@ -101,9 +101,11 @@ internal class SpatialQuotePalette(private val image: ImageBitmap, private val l
                         for (x in 0 until width) {
                             val sample = quoteGradientSample(sampler,(x+.5f)*sampler.width/width,
                                 (y+.5f)*sampler.height/height,key.radius.toFloat())
+                            val painted = sample.mean.mix(overlay,tint.alpha.toDouble())
+                            val luminance = painted.luminance()
                             pixels[y*width+x] = continuousQuoteRgb(sample.mean,
-                                sample.mean.mix(overlay,tint.alpha.toDouble()).luminance(), fallbackHue,lut,preferLight,
-                                sample.deviation*sample.deviation*2*(1-tint.alpha)).toColor().toArgb()
+                                luminance, fallbackHue,lut,quotePrefersLightInk(luminance),
+                                sample.deviation * .25 * (1-tint.alpha)).toColor().toArgb()
                         }
                     }
                     QuoteGradientField(Bitmap.createBitmap(pixels,width,height,Bitmap.Config.ARGB_8888))
