@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,9 @@ import androidx.compose.ui.util.fastForEach
 import androidx.core.graphics.toColorInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.rikkahub.ui.components.table.DataTable
@@ -253,26 +257,38 @@ private fun MarkdownNewBody(content: String, modifier: Modifier, style: TextStyl
     var snapshot by remember(renderMode) { mutableStateOf(cachedHtmlSnapshot(content, renderMode)) }
     val latestCitationHandler = rememberUpdatedState(onClickCitation)
     val citationHandler = remember { { target: String -> latestCitationHandler.value(target) } }
-    var parseFailed by remember(content, renderMode) { mutableStateOf(false) }
-    var parseRetry by remember(content, renderMode) { mutableStateOf(0) }
+    val updatedContent by rememberUpdatedState(content)
+    var parseFailed by remember(renderMode) { mutableStateOf(false) }
+    var parseRetry by remember(renderMode) { mutableStateOf(0) }
     val streaming = LocalRichTextStreaming.current
+    val scrolling = LocalRichTextScrollInProgress.current
     val repositoryCards = LocalGitHubCardsEnabled.current && !LocalRichTextStreaming.current && content.contains("github.com", ignoreCase = true)
 
-    LaunchedEffect(content, renderMode, parseRetry, repositoryCards, streaming) {
-        parseFailed = false
-        if (streaming && cachedHtmlSnapshot(content, renderMode) == null) delay(STREAMING_MARKDOWN_PARSE_INTERVAL_MS)
-        try {
-            val previous = snapshot?.blocks.orEmpty()
-            snapshot = withContext(RichTextParsingDispatcher) {
-                val document = preloadMarkdownDocument(content, renderMode).let { if (repositoryCards) withGitHubRepositoryCards(it) else it }
-                htmlRenderSnapshot(document, previous)
+    LaunchedEffect(renderMode, parseRetry, repositoryCards, streaming, scrolling) {
+        if (!shouldRunRichTextWork(scrolling)) return@LaunchedEffect
+        snapshotFlow { updatedContent }
+            .distinctUntilChanged()
+            .conflate()
+            .collect { source ->
+                parseFailed = false
+                if (streaming && cachedHtmlSnapshot(source, renderMode) == null) {
+                    delay(streamingMarkdownParseIntervalMs(source))
+                }
+                val targetContent = updatedContent
+                try {
+                    val previous = snapshot?.blocks.orEmpty()
+                    snapshot = withContext(RichTextParsingDispatcher) {
+                        val document = preloadMarkdownDocument(targetContent, renderMode)
+                            .let { if (repositoryCards) withGitHubRepositoryCards(it) else it }
+                        htmlRenderSnapshot(document, previous)
+                    }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (exception: Exception) {
+                    me.rerere.rikkahub.data.render.RenderDiagnostics.report("Markdown HTML", "parse", exception.javaClass.simpleName, exception)
+                    parseFailed = true
+                }
             }
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (exception: Exception) {
-            me.rerere.rikkahub.data.render.RenderDiagnostics.report("Markdown HTML", "parse", exception.javaClass.simpleName, exception)
-            parseFailed = true
-        }
     }
 
     // Mount bounded groups on successive real frames; a long response may

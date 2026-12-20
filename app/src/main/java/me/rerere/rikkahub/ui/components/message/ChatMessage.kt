@@ -64,6 +64,8 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -429,6 +431,19 @@ private fun messageBubbleAppearance(
     }
 }
 
+@Composable
+private fun rememberScrollDeferredText(text: String, deferUpdates: Boolean): String {
+    val latestText by rememberUpdatedState(text)
+    var displayedText by remember { mutableStateOf(text) }
+    LaunchedEffect(deferUpdates) {
+        if (deferUpdates) return@LaunchedEffect
+        snapshotFlow { latestText }
+            .distinctUntilChanged()
+            .collect { displayedText = it }
+    }
+    return displayedText
+}
+
 @OptIn(FlowPreview::class)
 @Composable
 internal fun MessagePartsBlock(
@@ -566,13 +581,23 @@ internal fun MessagePartsBlock(
                 when (val part = block.part) {
                     is UIMessagePart.Text -> {
                         val isUserMessage = role == MessageRole.USER
+                        val deferAssistantTextUpdates = role == MessageRole.ASSISTANT &&
+                            me.rerere.rikkahub.ui.components.richtext.LocalRichTextScrollInProgress.current
+                        val displayedText = rememberScrollDeferredText(part.text, deferAssistantTextUpdates)
+                        val renderedText = remember(displayedText, assistant, isUserMessage) {
+                            displayedText.replaceRegexes(
+                                assistant = assistant,
+                                scope = if (isUserMessage) AssistantAffectScope.USER else AssistantAffectScope.ASSISTANT,
+                                visual = true,
+                            )
+                        }
                         val bubbleAppearance = messageBubbleAppearance(
                             settings = settings,
                             isUser = isUserMessage,
                             hazeState = hazeState,
                             allowLiveBlur = canUseLiveChatBubbleBlur(
                                 isUser = isUserMessage,
-                                text = part.text,
+                                text = renderedText,
                             ),
                         )
                         val theme = me.rerere.rikkahub.ui.theme.LocalBaseThemeColorScheme.current
@@ -611,11 +636,7 @@ internal fun MessagePartsBlock(
                                     ) {
                                         MarkdownBlock(
                                             style = bubbleTextStyle,
-                                            content = part.text.replaceRegexes(
-                                                assistant = assistant,
-                                                scope = AssistantAffectScope.USER,
-                                                visual = true,
-                                            ),
+                                            content = renderedText,
                                             onClickCitation = handleClickCitation,
                                             renderMode = MarkdownRenderMode.USER_MESSAGE,
                                         )
@@ -639,11 +660,7 @@ internal fun MessagePartsBlock(
                                         ) {
                                             MarkdownBlock(
                                                 style = bubbleTextStyle,
-                                                content = part.text.replaceRegexes(
-                                                    assistant = assistant,
-                                                    scope = AssistantAffectScope.ASSISTANT,
-                                                    visual = true,
-                                                ),
+                                                content = renderedText,
                                                 onClickCitation = handleClickCitation,
                                             )
                                         }
@@ -651,11 +668,7 @@ internal fun MessagePartsBlock(
                                 } else {
                                     MarkdownBlock(
                                         style = bubbleTextStyle,
-                                        content = part.text.replaceRegexes(
-                                            assistant = assistant,
-                                            scope = AssistantAffectScope.ASSISTANT,
-                                            visual = true,
-                                        ),
+                                        content = renderedText,
                                         onClickCitation = handleClickCitation,
                                         modifier = Modifier,
                                     )

@@ -22,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.serialization.json.*
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
@@ -40,6 +42,8 @@ import java.io.File
 class RenderStressActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val tokenRate = intent.getIntExtra("tokensPerSecond", 35).coerceIn(30, 40)
+        val runSeconds = intent.getIntExtra("durationSeconds", 60).coerceIn(15, 300)
         val folder = File(filesDir, "render-stress").apply { mkdirs() }
         val focused = intent.getStringExtra("renderer")?.let { RendererCatalog.find(it) }
         val image = File(folder, "fixture.png")
@@ -63,6 +67,7 @@ class RenderStressActivity : ComponentActivity() {
                 }
                 appendLine("| Key | Value | State |\n|---|---:|---|\n| frame | $section | **ready** |\n| memory | 128 | `bounded` |")
                 appendLine("\n- [x] completed **bold** and *italic*\n- [ ] pending\n\n> Multiline quoted content with `inline code`.\n")
+                appendLine("\nInline HTML rich text: <span data-font=\"caveat\">handwritten local font</span> with Markdown **bold**.\n")
                 appendLine("\n```kotlin\n// ordinary code fence $section\ndata class Frame(val id: Int, val label: String)\n" +
                     (1..12).joinToString("\n") { "val frame$it = Frame($it, \"section-$section\") // comment" } + "\n```\n")
                 appendLine("\n```json\n{\"section\":$section,\"ok\":true,\"values\":[1,2,3],\"escaped\":\"line\\nquote\\\"\"}\n```\n")
@@ -75,11 +80,19 @@ class RenderStressActivity : ComponentActivity() {
             }
             appendLine("\n# END OF COMPLETE OUTPUT\n")
         }
+        // Whitespace-delimited chunks provide a stable synthetic token event rate
+        // without claiming to match any provider's tokenizer.
+        val streamTokens = Regex("\\S+\\s*").findAll(content).map { it.value }.toList()
+            .take(tokenRate * runSeconds)
         File(folder, "message.md").writeText(content)
         File(folder, "manifest.json").writeText(buildJsonObject {
             put("chars", content.length); put("utf8_bytes", content.toByteArray().size)
             put("whitespace_words", content.split(Regex("\\s+")).size)
-            put("stream_chunk_chars", 1024); put("stream_interval_ms", 50)
+            put("stream_basis", "whitespace-delimited synthetic token events")
+            put("target_tokens_per_second", tokenRate)
+            put("duration_seconds", runSeconds)
+            put("stream_token_count", streamTokens.size)
+            put("tool_call", "search_web")
             put("renderer_ids", JsonArray(RendererCatalog.entries.map { JsonPrimitive(it.id) }))
         }.toString())
         val assistant = Assistant(name = "Synthetic renderer stress", enableRollingContextCompression = false)
@@ -97,12 +110,30 @@ class RenderStressActivity : ComponentActivity() {
                     val haze = dev.chrisbanes.haze.rememberHazeState()
                     var running by remember { mutableStateOf(false) }
                     var status by remember { mutableStateOf(if (focused == null) "READY" else "FOCUSED ${focused.id}") }
+                    var scrollBursts by remember { mutableIntStateOf(0) }
                     var conversation by remember { mutableStateOf(Conversation(assistantId = assistant.id,
                         messageNodes = listOf(UIMessage.user("Generate a mixed long output locally.").toMessageNode(), UIMessage.assistant(if (focused == null) "" else content).toMessageNode()))) }
-                    fun publishState(phase: String, elapsed: Long = 0) {
+                    LaunchedEffect(list) {
+                        var wasScrolling = false
+                        snapshotFlow { list.isScrollInProgress }.distinctUntilChanged().collect { scrolling ->
+                            if (scrolling && !wasScrolling) scrollBursts++
+                            wasScrolling = scrolling
+                        }
+                    }
+                    fun publishState(
+                        phase: String,
+                        elapsed: Long = 0,
+                        emittedTokens: Int = 0,
+                        toolState: String = "not-started",
+                    ) {
                         File(folder, "state.json").writeText(buildJsonObject {
                             put("phase", phase); put("elapsed_ms", elapsed); put("messages", conversation.messageNodes.size)
                             put("copies", conversation.messageNodes.count { it.currentMessage.parts.filterIsInstance<UIMessagePart.Text>().any { part -> part.text == content } })
+                            put("target_tokens_per_second", tokenRate)
+                            put("emitted_tokens", emittedTokens)
+                            put("measured_tokens_per_second", if (elapsed > 0) emittedTokens * 1000.0 / elapsed else 0.0)
+                            put("tool_state", toolState)
+                            put("scroll_gesture_count", scrollBursts)
                         }.toString())
                     }
                     Surface(Modifier.fillMaxSize()) {
@@ -111,15 +142,56 @@ class RenderStressActivity : ComponentActivity() {
                             Row {
                                 TextButton(enabled = !running, modifier = Modifier.semantics { contentDescription = "stress_start" }, onClick = {
                                     scope.launch {
-                                        running = true; status = "STREAMING"; publishState("STREAMING")
+                                        running = true; status = "STREAMING $tokenRate tokens/s"; publishState("STREAMING")
                                         val start = SystemClock.elapsedRealtime()
-                                        for (end in 1024..content.length + 1023 step 1024) {
-                                            val text = content.take(end.coerceAtMost(content.length))
+                                        val initialMessage = conversation.messageNodes.last().currentMessage
+                                        val initialMessageId = initialMessage.id
+                                        val text = StringBuilder()
+                                        var tool: UIMessagePart.Tool? = null
+                                        val toolCallAt = (streamTokens.size / 3).coerceAtLeast(1)
+                                        val toolResultAt = (toolCallAt + tokenRate * 2).coerceAtMost(streamTokens.lastIndex)
+                                        streamTokens.forEachIndexed { index, token ->
+                                            text.append(token)
+                                            if (index == toolCallAt) {
+                                                tool = UIMessagePart.Tool(
+                                                    toolCallId = "render-stress-search",
+                                                    toolName = "search_web",
+                                                    input = "{\"query\":\"rich text streaming performance\"}",
+                                                )
+                                            }
+                                            if (index == toolResultAt) {
+                                                tool = requireNotNull(tool).copy(
+                                                    output = listOf(UIMessagePart.Text("Search completed with three fixture results.")),
+                                                )
+                                            }
+                                            val parts = buildList {
+                                                add(UIMessagePart.Text(text.toString()))
+                                                tool?.let(::add)
+                                            }
+                                            val nextMessage = UIMessage.assistant(text.toString()).copy(
+                                                id = initialMessageId,
+                                                parts = parts,
+                                            )
                                             conversation = conversation.copy(messageNodes = conversation.messageNodes.dropLast(1) +
-                                                conversation.messageNodes.last().copy(messages = listOf(UIMessage.assistant(text).copy(id = conversation.messageNodes.last().currentMessage.id))))
-                                            delay(50)
+                                                conversation.messageNodes.last().copy(messages = listOf(nextMessage)))
+                                            if ((index + 1) % (tokenRate * 5) == 0) {
+                                                val elapsed = SystemClock.elapsedRealtime() - start
+                                                val currentToolState = when {
+                                                    tool == null -> "not-started"
+                                                    tool?.isExecuted == true -> "completed"
+                                                    else -> "pending"
+                                                }
+                                                status = "STREAMING ${index + 1}/${streamTokens.size} · $currentToolState"
+                                                publishState("STREAMING", elapsed, index + 1, currentToolState)
+                                            }
+                                            val targetElapsed = (index + 1) * 1_000L / tokenRate
+                                            val wait = targetElapsed - (SystemClock.elapsedRealtime() - start)
+                                            if (wait > 0) delay(wait)
                                         }
-                                        running = false; status = "DONE"; publishState("DONE", SystemClock.elapsedRealtime()-start)
+                                        val elapsed = SystemClock.elapsedRealtime() - start
+                                        running = false; status = "DONE · ${streamTokens.size} tokens · $scrollBursts scrolls"
+                                        val finalToolState = if (tool?.isExecuted == true) "completed" else "incomplete"
+                                        publishState("DONE", elapsed, streamTokens.size, finalToolState)
                                     }
                                 }) { Text("Stream") }
                                 TextButton(enabled = !running && status != "READY", modifier = Modifier.semantics { contentDescription = "stress_copy" }, onClick = {

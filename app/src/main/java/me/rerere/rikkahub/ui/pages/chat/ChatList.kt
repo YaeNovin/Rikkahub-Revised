@@ -149,7 +149,13 @@ private const val ScrollBottomKey = "ScrollBottomKey"
 private const val HISTORY_PRELOAD_BEFORE_COUNT = 2
 private const val HISTORY_PRELOAD_AFTER_COUNT = 2
 private const val HISTORY_PRELOAD_CHAR_BUDGET = 256 * 1024
+private const val HISTORY_PRELOAD_IDLE_DEBOUNCE_MS = 240L
 private const val STREAMING_SCROLL_INTERVAL_MS = 96L
+
+private class MessageNodeListIdentity(val nodes: List<MessageNode>) {
+    override fun equals(other: Any?): Boolean = other is MessageNodeListIdentity && nodes === other.nodes
+    override fun hashCode(): Int = System.identityHashCode(nodes)
+}
 
 private data class StreamingOutputRevision(
     val messageCount: Int,
@@ -371,8 +377,21 @@ private fun ChatListNormal(
 ) {
     val scope = rememberCoroutineScope()
     val loadingState by rememberUpdatedState(loading)
+    val richTextScrollInProgress by androidx.compose.runtime.produceState(false, state) {
+        snapshotFlow { state.isScrollInProgress }.collectLatest { scrolling ->
+            if (!scrolling) delay(300)
+            value = scrolling
+        }
+    }
     var isRecentScroll by remember { mutableStateOf(false) }
     val conversationUpdated by rememberUpdatedState(conversation)
+    var displayedMessageNodes by remember(conversation.id) { mutableStateOf(conversation.messageNodes) }
+    LaunchedEffect(conversation.id, richTextScrollInProgress) {
+        if (richTextScrollInProgress) return@LaunchedEffect
+        snapshotFlow { MessageNodeListIdentity(conversationUpdated.messageNodes) }
+            .distinctUntilChanged()
+            .collect { displayedMessageNodes = it.nodes }
+    }
     val density = LocalDensity.current
     val activity = LocalActivity.current as? me.rerere.rikkahub.RouteActivity
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -423,7 +442,7 @@ private fun ChatListNormal(
     ImeLazyListAutoScroller(lazyListState = state, enabled = allowAutomaticScroll)
 
     // 对话大小警告对话框
-    val sizeInfo = rememberConversationSizeInfo(conversation)
+    val sizeInfo = rememberConversationSizeInfo(conversation.copy(messageNodes = displayedMessageNodes))
     var showSizeWarningDialog by rememberSaveable(conversation.id) { mutableStateOf(true) }
     if (sizeInfo.showWarning && showSizeWarningDialog) {
         ConversationSizeWarningDialog(
@@ -441,14 +460,15 @@ private fun ChatListNormal(
             .flatMap { it.models }
             .associateBy { it.id }
     }
-    val lastMessageIndex = conversation.messageNodes.lastIndex
+    val lastMessageIndex = displayedMessageNodes.lastIndex
     val captureProgress = LocalScrollCaptureInProgress.current
-    val hasCurrentSuggestions = remember(conversation.id, conversation.messageNodes, conversation.chatSuggestionItems, conversation.chatSuggestions, conversation.suggestionSession.target, conversation.memoryMode) {
-        conversation.currentChatSuggestions().isNotEmpty()
+    val visibleConversation = conversation.copy(messageNodes = displayedMessageNodes)
+    val hasCurrentSuggestions = remember(conversation.id, displayedMessageNodes, conversation.chatSuggestionItems, conversation.chatSuggestions, conversation.suggestionSession.target, conversation.memoryMode) {
+        visibleConversation.currentChatSuggestions().isNotEmpty()
     }
-    val showSuggestions = conversation.suggestionConfig(settings).options.trigger != SuggestionTrigger.DISABLED &&
+    val showSuggestions = visibleConversation.suggestionConfig(settings).options.trigger != SuggestionTrigger.DISABLED &&
         !conversation.suggestionSession.paused && !conversation.suggestionSession.collapsed && !loading && !imageGenerationLoading && !captureProgress && !selecting &&
-        conversation.suggestionSourceMessage() != null &&
+        visibleConversation.suggestionSourceMessage() != null &&
         (hasCurrentSuggestions || conversation.suggestionSession.info?.error != null || suggestionGenerationState != me.rerere.rikkahub.service.SuggestionGenerationState.IDLE)
     // The suggestion footer now reserves the composer inset itself. Do not count it twice.
     val messageOverlayPadding = remember(innerPadding, showSuggestions) {
@@ -467,7 +487,7 @@ private fun ChatListNormal(
             val lastVisibleMessage = visibleItems.lastOrNull {
                 it.index in 0 until messageCount
             }?.index
-            if (firstVisibleMessage == null || lastVisibleMessage == null) {
+            val visibleRange = if (firstVisibleMessage == null || lastVisibleMessage == null) {
                 null
             } else {
                 Triple(
@@ -476,10 +496,14 @@ private fun ChatListNormal(
                     messageCount,
                 )
             }
+            state.isScrollInProgress to visibleRange
         }
             .distinctUntilChanged()
-            .collectLatest { visibleRange ->
+            .collectLatest { (scrolling, visibleRange) ->
+                if (scrolling) return@collectLatest
                 if (visibleRange == null) return@collectLatest
+                delay(HISTORY_PRELOAD_IDLE_DEBOUNCE_MS)
+                if (state.isScrollInProgress) return@collectLatest
                 val nodes = conversationUpdated.messageNodes
                 val assistantSnapshot = assistantUpdated
                 // Capture immutable UI state here; transforms and parsing belong to workers.
@@ -508,7 +532,7 @@ private fun ChatListNormal(
         bottomPadding = composerPadding,
         suggestions = {
             ChatSuggestions(
-                conversation = conversation,
+                conversation = visibleConversation,
                 settings = settings,
                 generationState = suggestionGenerationState,
                 actions = suggestionActions,
@@ -599,7 +623,7 @@ private fun ChatListNormal(
                     .hazeSource(state = hazeState),
             ) {
             if (
-                conversation.messageNodes.isEmpty() &&
+                displayedMessageNodes.isEmpty() &&
                 !loading &&
                 !imageGenerationLoading &&
                 !captureProgress &&
@@ -618,7 +642,7 @@ private fun ChatListNormal(
             }
 
             itemsIndexed(
-                items = conversation.messageNodes,
+                items = displayedMessageNodes,
                 key = { index, item -> item.id },
                 contentType = { _, _ -> "ChatMessage" },
             ) { index, node ->
@@ -638,6 +662,8 @@ private fun ChatListNormal(
                         androidx.compose.runtime.CompositionLocalProvider(
                             me.rerere.rikkahub.ui.components.richtext.LocalRichTextLayoutReadiness provides
                                 previewReturn?.takeIf { it.anchor?.key == node.id.toString() }?.layoutReadiness,
+                            me.rerere.rikkahub.ui.components.richtext.LocalRichTextScrollInProgress provides
+                                richTextScrollInProgress,
                         ) {
                         ChatMessage(
                             node = node,
@@ -670,8 +696,8 @@ private fun ChatListNormal(
                             onShare = {
                                 selecting = true  // 使用 CoroutineScope 延迟状态更新
                                 selectedItems.clear()
-                                selectedItems.addAll(conversation.messageNodes.map { it.id }
-                                    .subList(0, conversation.messageNodes.indexOf(node) + 1))
+                                selectedItems.addAll(displayedMessageNodes.map { it.id }
+                                    .subList(0, displayedMessageNodes.indexOf(node) + 1))
                             },
                             onUpdate = {
                                 onUpdateMessage(it)
@@ -782,7 +808,7 @@ private fun ChatListNormal(
                                 if (selectedItems.isNotEmpty()) {
                                     selectedItems.clear()
                                 } else {
-                                    selectedItems.addAll(conversation.messageNodes.map { it.id })
+                                    selectedItems.addAll(displayedMessageNodes.map { it.id })
                                 }
                             }
                         ) {
