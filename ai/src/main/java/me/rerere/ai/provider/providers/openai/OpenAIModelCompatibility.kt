@@ -18,6 +18,7 @@ data class OpenAIModelParameterSupport(
     val supportsReasoningMode: Boolean,
     val supportsUltrafast: Boolean,
     val requiresResponsesForToolCalling: Boolean,
+    val supportsToolSearch: Boolean,
 )
 
 fun isGpt63AstraModel(modelId: String): Boolean =
@@ -42,6 +43,7 @@ fun resolveOpenAIModelParameterSupport(modelId: String): OpenAIModelParameterSup
         supportsReasoningMode = isTextModel && !retired && supportsPersistentReasoning,
         supportsUltrafast = ULTRAFAST_MODELS.any { normalized == it || normalized.startsWith("$it-") },
         requiresResponsesForToolCalling = isTextModel && !retired && isGpt6,
+        supportsToolSearch = isTextModel && !retired && GPT_5_4_OR_LATER.containsMatchIn(normalized),
     )
 }
 
@@ -203,6 +205,7 @@ private val GPT_6_OPTIONAL_REASONING = Regex("^gpt-6(?:[.-](?:sol|luna)|[.-]1[.-
 private val GPT_6_CHAT_TOOLS_WITHOUT_REASONING = Regex("^gpt-6[.-](?:sol|luna)(?:[.-]|$)")
 private val ULTRAFAST_MODELS = setOf("gpt-5.6-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6-1-sol", "gpt-6.2-astra", "gpt-6-2-astra", "gpt-6.2-sol", "gpt-6-2-sol")
 private val GPT_5_2_OR_LATER = Regex("^gpt-5[.-](?:[2-9]|\\d{2,})(?:[.-]|$)")
+private val GPT_5_4_OR_LATER = Regex("^(?:gpt-5[.-](?:[4-9]|\\d{2,})|gpt-6)(?:[.-]|$)")
 private val OPENAI_REASONING_MODEL = Regex("^o(?:1|3|4)(?:[-.]|$)")
 
 private val OPENAI_NON_TEXT_MODEL_MARKERS = setOf(

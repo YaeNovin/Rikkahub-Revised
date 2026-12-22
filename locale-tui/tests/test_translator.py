@@ -5,6 +5,8 @@ Run with: uv run pytest tests/test_translator.py -v
 """
 
 import sys
+import os
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -15,12 +17,18 @@ from config import Config
 from services.translator import AITranslator
 
 CONFIG_PATH = Path(__file__).parent.parent / "config.yml"
+pytestmark = pytest.mark.skipif(
+    not os.getenv("OPENAI_API_KEY") and not os.getenv("OPENAI_BASE_URL"),
+    reason="Set OPENAI_API_KEY or configure a keyless OPENAI_BASE_URL for live translation integration tests",
+)
 
 
 @pytest.fixture(scope="module")
 def translator():
     config = Config.load(CONFIG_PATH)
-    return AITranslator(config)
+    instance = AITranslator(config)
+    yield instance
+    asyncio.run(instance.aclose())
 
 
 @pytest.mark.asyncio

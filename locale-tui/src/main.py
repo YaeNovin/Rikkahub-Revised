@@ -3,6 +3,7 @@
 
 import sys
 import asyncio
+import json
 from pathlib import Path
 
 # Add src to path for imports
@@ -12,7 +13,9 @@ import click
 from config import Config
 from app import LocaleTuiApp
 from services.xml_parser import StringsXmlParser
-from services.translator import AITranslator
+from services.translator import AITranslator, TranslationError
+from services.translation_tool import validate_translation_request
+from services.mcp_server import run_stdio_server
 from models.entry import TranslationEntry
 
 
@@ -30,10 +33,6 @@ def load_config() -> Config:
     except Exception as e:
         click.echo(f"错误：加载配置失败 - {e}", err=True)
         sys.exit(1)
-
-    # Validate configuration
-    if not config.openai_api_key:
-        click.echo("警告：未设置 OPENAI_API_KEY。AI 翻译功能将无法使用。", err=True)
 
     return config
 
@@ -62,18 +61,18 @@ def test_connection():
     """
     config = load_config()
 
-    if not config.openai_api_key:
-        click.echo("错误：未设置 OPENAI_API_KEY，无法测试连接。", err=True)
-        sys.exit(1)
-
     click.echo("AI 服务配置：")
     click.echo(f"  Base URL: {config.openai_base_url}")
     click.echo(f"  Model: {config.translation_model}")
+    click.echo(f"  Authentication: {'API key configured' if config.openai_api_key else 'keyless endpoint'}")
     click.echo("正在测试连接...")
 
     async def test_async():
         translator = AITranslator(config)
-        return await translator.test_connection()
+        try:
+            return await translator.test_connection()
+        finally:
+            await translator.aclose()
 
     try:
         content = asyncio.run(test_async())
@@ -176,8 +175,11 @@ def add(key: str, value: str, module: str, skip_translate: bool):
                 except Exception as e:
                     return lang_code, lang_name, None, str(e)
 
-            tasks = [translate_one(lang_code) for lang_code in target_languages]
-            results = await asyncio.gather(*tasks)
+            try:
+                tasks = [translate_one(lang_code) for lang_code in target_languages]
+                results = await asyncio.gather(*tasks)
+            finally:
+                await translator.aclose()
 
             for lang_code, lang_name, translated_value, error in results:
                 click.echo(f"翻译到 {lang_name}...", nl=False)
@@ -196,6 +198,41 @@ def add(key: str, value: str, module: str, skip_translate: bool):
 
         asyncio.run(translate_async())
         click.echo("完成！")
+
+
+@cli.command("translate-batch")
+@click.option("--language", "target_language", required=True, help="Configured target locale, e.g. values-zh-rTW")
+@click.argument("entries_file", type=click.File("r", encoding="utf-8"), default="-")
+def translate_batch_command(target_language: str, entries_file):
+    """Translate a JSON object from a file or stdin and print JSON only.
+
+    This command is intended for automation and model-driven CLI calls. It only
+    returns translated strings; it does not edit resource files.
+    """
+    config = load_config()
+    try:
+        entries = json.load(entries_file)
+        language_name, entries = validate_translation_request(config, target_language, entries)
+    except (json.JSONDecodeError, TranslationError) as error:
+        raise click.ClickException(f"Invalid translation request: {error}") from error
+
+    async def translate_async():
+        translator = AITranslator(config)
+        try:
+            return await translator.translate_batch(entries, language_name)
+        finally:
+            await translator.aclose()
+
+    try:
+        click.echo(json.dumps(asyncio.run(translate_async()), ensure_ascii=True))
+    except Exception as error:
+        raise click.ClickException(str(error)) from error
+
+
+@cli.command("mcp-serve")
+def mcp_serve():
+    """Serve the read-only translate_strings tool over MCP stdio."""
+    run_stdio_server(load_config())
 
 
 @cli.command()

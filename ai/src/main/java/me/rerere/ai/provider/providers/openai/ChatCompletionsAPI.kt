@@ -378,7 +378,7 @@ class ChatCompletionsAPI(
         if (isGpt63AstraModel(params.model.parameterModelId()) &&
             messages.any { message -> message.parts.any { it is UIMessagePart.Audio || it is UIMessagePart.Video } }
         ) {
-            error("GPT-6.3 Astra 的音频输入需要 OpenAI Responses API。请启用 Responses 并使用官方 OpenAI 端点。")
+            error("GPT-6.3 Astra 的音频输入需要 Responses API。请启用 Responses 后重试。")
         }
         if (isSubQSavant14Model(params.model.parameterModelId())) {
             require(!messages.any { message -> message.parts.any { it is UIMessagePart.Audio || it is UIMessagePart.Video } }) {

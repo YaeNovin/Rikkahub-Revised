@@ -105,6 +105,7 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
                             id = callId,
                             name = item["name"]?.jsonPrimitive?.contentOrNull ?: "",
                             initialInput = item["arguments"]?.toToolArgumentString() ?: "",
+                            metadata = item.responseToolNamespaceMetadata(),
                         )
                     }
                     "image_generation_call" -> state.startImage(id)
@@ -115,9 +116,11 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
                         ).toMetadata()
                         emptyList()
                     }
-                    else -> if (isOpenAIServerToolCall(type)) {
-                        state.startServerTool(item.toOpenAIServerTool())
-                    } else emptyList()
+                    else -> when {
+                        isOpenAIServerToolOutput(type) -> state.startServerTool(item.toOpenAIServerToolResult())
+                        isOpenAIServerToolCall(type) -> state.startServerTool(item.toOpenAIServerTool())
+                        else -> emptyList()
+                    }
                 }
             }
             "response.output_item.done" -> {
@@ -141,7 +144,15 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
                         addAll(state.endImage(id))
                     }
                     "function_call" -> state.endTool(state.toolCallIdsByItemId.remove(id) ?: id)
-                    else -> if (isOpenAIServerToolCall(type)) {
+                    else -> if (isOpenAIServerToolOutput(type)) {
+                        val tool = item.toOpenAIServerToolResult()
+                        state.endServerTool(
+                            id = tool.toolCallId,
+                            output = tool.output,
+                            status = ServerToolStatus.COMPLETED,
+                            metadata = tool.metadata,
+                        )
+                    } else if (isOpenAIServerToolCall(type)) {
                         val tool = item.toOpenAIServerTool()
                         state.endServerTool(
                             id = tool.toolCallId,
@@ -197,8 +208,10 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
      */
     private fun resolveItemId(payload: JsonObject, event: String): String? {
         val item = payload["item"] as? JsonObject
+        val isToolSearchOutput = item?.get("type")?.jsonPrimitive?.contentOrNull == "tool_search_output"
         val callId = ((payload["call_id"] ?: item?.get("call_id")) as? JsonPrimitive)
             ?.contentOrNull?.takeIf(String::isNotBlank)
+            ?.takeUnless { isToolSearchOutput }
         val actual = (payload["item_id"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
             ?: (item?.get("id") as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
         val index = (payload["output_index"] as? JsonPrimitive)?.intOrNull
@@ -355,8 +368,13 @@ internal class ResponseApiStreamDecoder : StreamChunkDecoder {
 
         fun startImage(id: String) = if (openImageIds.add(id)) listOf(StreamChunk.ImageStart(id)) else emptyList()
         fun endImage(id: String) = if (openImageIds.remove(id)) listOf(StreamChunk.ImageEnd(id)) else emptyList()
-        fun startTool(id: String, name: String, initialInput: String): List<StreamChunk> = buildList {
-            if (openToolIds.add(id)) add(StreamChunk.ToolCallStart(id, name))
+        fun startTool(
+            id: String,
+            name: String,
+            initialInput: String,
+            metadata: JsonObject? = null,
+        ): List<StreamChunk> = buildList {
+            if (openToolIds.add(id)) add(StreamChunk.ToolCallStart(id, name, metadata))
             if (initialInput.isNotEmpty()) addAll(toolDelta(id, initialInput))
         }
         fun toolDelta(id: String, input: String): List<StreamChunk> = buildList {

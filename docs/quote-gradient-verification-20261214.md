@@ -47,7 +47,7 @@
 
 ## 构建与模型适配
 
-使用 `D:/Codex/rikkahub/build-resources` 的本地资源完成独立 Debug 主包和测试包构建。AI 模块 703 项、App 模块 1,705 项 JVM 测试通过，共 2,408 项，失败、错误和跳过均为 0。本轮未重新执行完整 Lint。
+使用预配置的本机 Gradle、JDK、SDK 和依赖资源完成独立 Debug 主包和测试包构建。AI 模块 703 项、App 模块 1,705 项 JVM 测试通过，共 2,408 项，失败、错误和跳过均为 0。本轮未重新执行完整 Lint。
 
 Agnes 已补齐 3 Flash/Pro、2.5 Pro/Beta/Theta 的能力、上下文推断、独立参数页和专用图标。Chat Completions、Responses、Messages 分别处理已确认的参数边界，只有 Agnes 3 的 Chat Completions 开放视频；未开放未经证实的音频能力。详见 [模型适配说明](agnes-model-adaptation-20261214.md)。
 

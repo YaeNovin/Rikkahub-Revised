@@ -183,6 +183,62 @@ class LorebookCompatibilityTest {
         assertTrue(book.entries.single().evaluateKeywords("say alpha beta").matched)
     }
 
+    @Test fun `modern and legacy character filter shapes and serialized flags are imported`() {
+        val modern = imported("""{"entries":[{"key":["forest"],"content":"scene","character_filter":{"names":["Alice"],"tags":["tag-id"],"isExclude":"1"}}]}""")
+            .entries.single()
+        assertEquals(listOf("Alice"), modern.characterFilter)
+        assertEquals(listOf("tag-id"), modern.characterFilterTags)
+        assertTrue(modern.characterFilterExclude)
+
+        val legacy = imported("""{"entries":[{"key":["forest"],"content":"scene","character_filter":"Alice, Bob","character_filter_exclude":"0","character_filter_tags":["Fantasy"]}]}""")
+            .entries.single()
+        assertEquals(listOf("Alice", "Bob"), legacy.characterFilter)
+        assertEquals(listOf("Fantasy"), legacy.characterFilterTags)
+        assertFalse(legacy.characterFilterExclude)
+
+        val tagsOnly = imported("""{"entries":[{"key":["forest"],"content":"scene","characterFilter":{"names":null,"character_names":"Alice;Bob","tags":["Fantasy"]}}]}""")
+            .entries.single()
+        assertEquals(listOf("Alice", "Bob"), tagsOnly.characterFilter)
+        assertEquals(listOf("Fantasy"), tagsOnly.characterFilterTags)
+    }
+
+    @Test fun `legacy probability toggle and omitted toggle keep their source meaning`() {
+        val book = imported("""{"entries":[{"key":["a"],"content":"a","probability":25},{"key":["b"],"content":"b","probability":25,"useProbability":false},{"key":["c"],"content":"c","probability":25,"useProbability":true}]}""")
+        assertEquals(listOf(25, 100, 25), book.entries.map { it.triggerProbability })
+    }
+
+    @Test fun `snake case additional matching sources resolve from extensions`() {
+        val book = imported("""{"entries":[{"keys":["scientist"],"content":"lore","scanDepth":null,"extensions":{"scan_depth":2,"match_character_description":true,"match_character_personality":"1","match_scenario":true,"match_persona_description":true,"match_character_depth_prompt":true,"match_creator_notes":true}}]}""")
+        val rule = book.entries.single()
+        assertEquals(LorebookScanMode.CUSTOM, rule.scanMode)
+        assertEquals(2, rule.scanDepth)
+        assertEquals(
+            setOf("matchCharacterDescription", "matchCharacterPersonality", "matchScenario", "matchPersonaDescription", "matchCharacterDepthPrompt", "matchCreatorNotes"),
+            rule.additionalMatchingSources,
+        )
+    }
+
+    @Test fun `book camel case defaults and regex aliases are imported`() {
+        val book = imported("""{"name":"Regex book","scanDepth":7,"tokenBudget":321,"entries":[{"keywords":["/foo\\/bar, baz/i","/[a/b]+/"],"secondaryKeys":["/rain\\s+storm/i"],"selective":true,"useRegex":"true","content":"scene"}]}""")
+        assertEquals(7, book.defaultScanDepth)
+        assertEquals(321, book.tokenBudget)
+        val rule = book.entries.single()
+        assertEquals(listOf("/foo\\/bar, baz/i", "/[a/b]+/"), rule.keywords)
+        assertEquals(listOf("/rain\\s+storm/i"), rule.sourceData?.get("secondaryKeys")?.jsonArray?.map { it.jsonPrimitive.content })
+        assertTrue(rule.useRegex)
+        assertTrue(rule.evaluateKeywords("FOO/BAR, BAZ rain   storm").matched)
+        assertFalse(rule.evaluateKeywords("FOO/BAR, BAZ").matched)
+    }
+
+    @Test fun `regex metadata null falls through to extension while unknown nested data survives`() {
+        val book = imported("""{"entries":[{"use_regex":null,"keys":["/forest|grove/i"],"content":"scene","extensions":{"use_regex":true,"vendor":{"retain":[1,2]}}}]}""")
+        val rule = book.entries.single()
+        assertTrue(rule.useRegex)
+        assertTrue(rule.evaluateKeywords("GROVE").matched)
+        val restored = decodeLorebookDocument(LorebookSerializer.exportToJson(book), "Book")
+        assertEquals("[1,2]", restored.entries.single().sourceData?.get("extensions")?.jsonObject?.get("vendor")?.jsonObject?.get("retain")?.toString())
+    }
+
     @Test fun `whole word matching avoids partial English words`() {
         val rule = entry().copy(keywords = listOf("cat"), matchWholeWords = true)
         assertFalse(rule.evaluateKeywords("catalog").matched)

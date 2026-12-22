@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.map
 import me.rerere.ai.provider.forProviderScope
 import me.rerere.ai.provider.requestSessionScope
 import me.rerere.ai.provider.withProviderScope
+import me.rerere.ai.provider.supportsNativeToolSearch
 
 import android.content.Context
 import android.util.Log
@@ -639,13 +640,22 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
             val useFunctionTools =
                 (params.model.supportsFunctionCalling() || deepSeekSupport.available) &&
                     params.tools.isNotEmpty()
+            val useNativeToolSearch = useFunctionTools &&
+                supportsNativeToolSearch(providerSetting, params.model) && params.tools.any { it.deferLoading }
             val toolDefinitions = buildList {
                 if (useFunctionTools) {
+                    if (useNativeToolSearch) {
+                        add(buildJsonObject {
+                            put("type", "tool_search_tool_bm25_20251119")
+                            put("name", "tool_search_tool_bm25")
+                        })
+                    }
                     params.tools.forEach { tool ->
                         add(buildJsonObject {
                             put("name", tool.name)
                             put("description", tool.description)
                             put("input_schema", tool.wireParameters())
+                            if (useNativeToolSearch && tool.deferLoading) put("defer_loading", true)
                         })
                     }
                 }
@@ -662,9 +672,15 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
                 }
             }
             if (toolDefinitions.isNotEmpty()) {
+                val promptCacheIndex = if (providerSetting.promptCaching) {
+                    toolDefinitions.indexOfLast { definition ->
+                        definition["defer_loading"]?.jsonPrimitive?.contentOrNull != "true" &&
+                            definition["type"]?.jsonPrimitive?.contentOrNull != "tool_search_tool_bm25_20251119"
+                    }
+                } else -1
                 putJsonArray("tools") {
                     toolDefinitions.forEachIndexed { index, definition ->
-                        if (providerSetting.promptCaching && index == toolDefinitions.lastIndex) {
+                        if (index == promptCacheIndex) {
                             add(JsonObject(
                                 definition + mapOf(
                                     "cache_control" to cacheControlEphemeral(providerSetting.promptCacheTtl)

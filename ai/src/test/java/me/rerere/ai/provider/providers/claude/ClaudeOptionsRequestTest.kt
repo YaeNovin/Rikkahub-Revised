@@ -79,6 +79,26 @@ class ClaudeOptionsRequestTest {
         assertFalse(opus46.supportsManualThinking)
         assertTrue(opus46.supportsAdaptiveThinking)
         assertTrue(opus46.supportsSamplingParameters)
+        assertTrue(resolveClaudeModelParameterSupport("claude-sonnet-4-5-20250929").supportsToolSearch)
+        assertTrue(resolveClaudeModelParameterSupport("claude-haiku-5-5").supportsToolSearch)
+        assertFalse(resolveClaudeModelParameterSupport("claude-sonnet-4-4").supportsToolSearch)
+    }
+
+    @Test
+    fun `Claude Messages adds native search only for supported official models`() {
+        val model = Model(modelId = "claude-sonnet-4-5-20250929", abilities = listOf(ModelAbility.TOOL))
+        val eager = testTool().copy(name = "get_text_capabilities")
+        val deferred = testTool().copy(name = "workspace_execute", deferLoading = true)
+        val body = buildRequest(
+            model = model,
+            tools = listOf(eager, deferred),
+            options = ClaudeGenerationOptions(),
+        )
+        val definitions = body["tools"]!!.jsonArray
+        assertEquals("tool_search_tool_bm25_20251119", definitions.first().jsonObject["type"]!!.jsonPrimitive.content)
+        assertFalse(definitions.first().jsonObject.containsKey("defer_loading"))
+        assertFalse(definitions[1].jsonObject.containsKey("defer_loading"))
+        assertTrue(definitions[2].jsonObject["defer_loading"]!!.jsonPrimitive.boolean)
     }
 
     @Test
@@ -313,6 +333,7 @@ class ClaudeOptionsRequestTest {
         topP: Float? = null,
         tools: List<Tool> = emptyList(),
         options: ClaudeGenerationOptions,
+        providerSetting: ProviderSetting.Claude = ProviderSetting.Claude(baseUrl = "https://api.anthropic.com/v1"),
     ): JsonObject {
         val method = ClaudeProvider::class.java.getDeclaredMethod(
             "buildMessageRequest",
@@ -324,7 +345,7 @@ class ClaudeOptionsRequestTest {
         method.isAccessible = true
         return method.invoke(
             provider,
-            ProviderSetting.Claude(baseUrl = "https://api.anthropic.com/v1"),
+            providerSetting,
             listOf(UIMessage.user("hello")),
             TextGenerationParams(
                 model = model,

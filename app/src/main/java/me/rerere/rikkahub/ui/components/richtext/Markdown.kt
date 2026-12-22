@@ -205,6 +205,8 @@ private const val TABLE_CELL_PRELOAD_LIMIT = 32
 private const val TABLE_CELL_PRELOAD_CHAR_BUDGET = 24 * 1024
 internal const val STREAMING_MARKDOWN_PARSE_INTERVAL_MS = 160L
 internal const val GRAPHICAL_STREAMING_MARKDOWN_PARSE_INTERVAL_MS = 320L
+internal const val STREAMING_MARKDOWN_PARSE_MAX_INTERVAL_MS = 1_200L
+private const val STREAMING_MARKDOWN_PARSE_SIZE_STEP_CHARS = 4 * 1024
 private val markdownParserLock = Any()
 private val markdownParseCache = object : LinkedHashMap<MarkdownParseCacheKey, MarkdownParseResult>(
     MARKDOWN_PARSE_CACHE_ENTRIES,
@@ -232,8 +234,8 @@ internal fun markdownLoadingPlaceholderHeightDp(content: String): Int = when {
     else -> content.lineSequence().take(6).count().coerceAtLeast(1) * 20
 }
 
-internal fun streamingMarkdownParseIntervalMs(content: String): Long =
-    if (
+internal fun streamingMarkdownParseIntervalMs(content: String): Long {
+    val base = if (
         GRAPHICAL_CODE_FENCE_REGEX.containsMatchIn(content) ||
         content.contains("<svg", ignoreCase = true)
     ) {
@@ -241,6 +243,18 @@ internal fun streamingMarkdownParseIntervalMs(content: String): Long =
     } else {
         STREAMING_MARKDOWN_PARSE_INTERVAL_MS
     }
+    val sizeSteps = content.length / STREAMING_MARKDOWN_PARSE_SIZE_STEP_CHARS
+    return (base * (1L + sizeSteps)).coerceAtMost(STREAMING_MARKDOWN_PARSE_MAX_INTERVAL_MS)
+}
+
+internal fun shouldRunRichTextWork(isScrollInProgress: Boolean): Boolean = !isScrollInProgress
+
+internal fun shouldReportRichTextLayoutLoading(
+    hasParsedContent: Boolean,
+    parsedContentMatches: Boolean,
+    isScrollInProgress: Boolean,
+    parseFailed: Boolean,
+): Boolean = !parseFailed && (!hasParsedContent || (!parsedContentMatches && !isScrollInProgress))
 
 private fun cachedMarkdownParse(content: String, renderMode: MarkdownRenderMode = MarkdownRenderMode.STANDARD): MarkdownParseResult? =
     synchronized(markdownParseCache) {
@@ -486,11 +500,13 @@ private fun MarkdownBlockBody(
     var parseFailed by remember { mutableStateOf(false) }
     var parseRetry by remember { mutableIntStateOf(0) }
     val streaming = LocalRichTextStreaming.current
+    val scrolling = LocalRichTextScrollInProgress.current
 
     // Conflate continuous token updates and parse them sequentially. The previous successful tree
     // stays composed while a new one is prepared, so completed WebViews are never replaced by a
     // loading placeholder merely because trailing text arrived.
-    LaunchedEffect(parseRetry, renderMode, streaming) {
+    LaunchedEffect(parseRetry, renderMode, streaming, scrolling) {
+        if (!shouldRunRichTextWork(scrolling)) return@LaunchedEffect
         snapshotFlow { updatedContent }
             .distinctUntilChanged()
             .conflate()
@@ -515,7 +531,15 @@ private fun MarkdownBlockBody(
     }
 
     val parsed = data
-    ReportRichTextLayoutLoading(!parseFailed && (parsed == null || parsed.source != content))
+    val parsedMatchesCurrentContent = parsed?.source == content
+    ReportRichTextLayoutLoading(
+        shouldReportRichTextLayoutLoading(
+            hasParsedContent = parsed != null,
+            parsedContentMatches = parsedMatchesCurrentContent,
+            isScrollInProgress = scrolling,
+            parseFailed = parseFailed,
+        )
+    )
     me.rerere.rikkahub.ui.components.ui.AwaitExportRender(!parseFailed && (parsed == null || parsed.source != content))
     val diffParts = parsed?.diffParts.orEmpty()
     if (diffParts.isNotEmpty()) {

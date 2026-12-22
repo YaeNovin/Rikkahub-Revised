@@ -44,7 +44,10 @@ class AcademicProseDeviceTest {
     private var opened: String? = null
 
     @Before fun launch() {
-        check(instrumentation.targetContext.packageName.endsWith(".citationqa")) { "Use independent citationqa debug package" }
+        check(instrumentation.targetContext.packageName in setOf(
+            "me.rerere.rikkahub.revised.citationqa",
+            "me.rerere.rikkahub.revised.debug",
+        )) { "Use an isolated citation QA or standalone Debug package" }
         android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
             "am start -W -f 0x10008000 -n ${instrumentation.targetContext.packageName}/androidx.activity.ComponentActivity"
         )).use { it.readBytes() }

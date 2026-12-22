@@ -44,7 +44,7 @@ languages:
   - code: "values-zh"
     name: "Chinese (Simplified)"
   - code: "values-zh-rTW"
-    name: "Chinese (Traditional)"
+    name: "Chinese (Traditional, Taiwan)"
   - code: "values-ja"
     name: "Japanese"
   - code: "values-ko-rKR"
@@ -70,6 +70,7 @@ translation:
     4. For UI text, keep it concise
     5. Do not translate brand names or technical terms that should remain in English (e.g. OpenAI, Anthropic, Token, API)
     6. Use AI/LLM-specific terminology: translate "prompt" as "提示词" (not "提示"), "context" as "上下文", "model" as "模型", "inference" as "推理"
+    7. For Chinese (Traditional, Taiwan), use Taiwan-localized Traditional Chinese (zh-TW): use Traditional characters, Taiwan software terminology, and natural Taiwan UI phrasing; do not use Mainland Simplified Chinese vocabulary. Prefer terms such as 使用者, 助理, 設定, 檔案, 網路, 伺服器, 資料, 畫面, 匯入, 匯出, 儲存, 訊息, and 提示詞 where appropriate. Keep established product names and API terms unchanged.
 
     Source strings (JSON format):
     {source_strings}
