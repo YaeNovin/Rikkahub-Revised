@@ -7,6 +7,8 @@ import org.jsoup.parser.Parser
 internal const val MAX_DIAGRAM_SOURCE_LENGTH = 128 * 1024
 
 internal val LocalRichTextStreaming = androidx.compose.runtime.compositionLocalOf { false }
+/** Expensive rich-text work waits for an active chat-list gesture to settle. */
+internal val LocalRichTextScrollInProgress = androidx.compose.runtime.compositionLocalOf { false }
 
 internal fun canRenderFinishedJsonFence(language: String, code: String, streaming: Boolean): Boolean {
     if (streaming || code.length > MAX_DIAGRAM_SOURCE_LENGTH) return false

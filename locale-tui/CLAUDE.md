@@ -49,8 +49,10 @@ uv run textual run --dev src/main.py
 **config.yml**: Defines modules (res paths, source patterns), languages, translation settings
 
 **Environment variables** (`.env`):
-- `OPENAI_API_KEY`: Required for AI translation
-- `OPENAI_BASE_URL`: API endpoint (defaults to OpenAI)
+- `OPENAI_API_KEY`: Optional for endpoints that allow keyless requests; the official OpenAI endpoint requires a valid key
+- `OPENAI_BASE_URL`: OpenAI-compatible chat-completions endpoint (defaults to OpenAI)
+
+The `translate-batch` CLI command and `mcp-serve` stdio server expose read-only translation results. They accept a configured target locale and bounded resource-key/string batches; they do not write resource files.
 
 ## Key Technologies
 

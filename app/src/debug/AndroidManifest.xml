@@ -28,6 +28,7 @@
         <!-- Fixed, non-sensitive visual fixture; absent from QA and release builds. -->
         <activity android:name="me.rerere.rikkahub.MicaPreviewActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.AcrylicPreviewActivity" android:exported="true" />
+        <activity android:name="me.rerere.rikkahub.QuoteGlassTextExperimentActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.FormalAppearancePreviewActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.HighlightPalettePreviewActivity" android:exported="true" />
         <activity android:name="me.rerere.rikkahub.RichTextRegressionActivity" android:exported="true" />

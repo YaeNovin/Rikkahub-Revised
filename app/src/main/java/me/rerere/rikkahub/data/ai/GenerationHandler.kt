@@ -76,6 +76,8 @@ import me.rerere.rikkahub.data.ai.tools.CURRENT_CAPABILITY_TOOL_NAMES
 import me.rerere.rikkahub.data.ai.tools.SEARCH_WEB_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.withSearchWebCitationMetadata
 import me.rerere.rikkahub.data.ai.tools.withSessionCapabilitiesTool
+import me.rerere.ai.provider.supportsNativeToolSearch
+import me.rerere.ai.provider.forNativeToolSearch
 import me.rerere.rikkahub.data.ai.tools.withRenderingTools
 import me.rerere.rikkahub.data.ai.tools.withTextGenerationTool
 import me.rerere.rikkahub.data.ai.tools.TextGenerationRuntime
@@ -253,7 +255,7 @@ class GenerationHandler(
                     suggestionCapabilities = suggestionConversation?.let { source ->
                         { details -> source.suggestionCapabilities(settings, details, enabledKnowledgeBaseIds.isNotEmpty()) }
                     },
-                )
+                ).forNativeToolSearch(supportsNativeToolSearch(provider, model))
             } else {
                 emptyList()
             }

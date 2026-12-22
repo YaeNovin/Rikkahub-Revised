@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 import me.rerere.ai.provider.providers.google.isGeminiModel
 import me.rerere.ai.provider.providers.openai.isAlibabaModelStudioHost
 import me.rerere.ai.provider.providers.openai.isGpt63AstraModel
-import me.rerere.ai.provider.providers.openai.isOfficialOpenAIHost
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** Responses media parts are gateway extensions, not a Google/OpenAI endpoint guarantee. */
@@ -53,7 +52,6 @@ fun resolveMediaInputSupport(model: Model?, provider: ProviderSetting?, resolved
         return MediaInputSupport(audio = true, video = true)
     }
     if (effectiveProvider is ProviderSetting.OpenAI && effectiveProvider.useResponseApi &&
-        isOfficialOpenAIHost(effectiveProvider.baseUrl.toHttpUrlOrNull()?.host) &&
         isGpt63AstraModel(model.parameterModelId())
     ) return MediaInputSupport(
         audio = true,

@@ -13,6 +13,17 @@ import org.junit.Test
 import kotlin.math.abs
 
 class QuoteGlyphSamplingTest {
+    @Test fun `RGB interpolation includes green and preserves both endpoints`() {
+        val start = QuoteRgb(.12, .22, .32)
+        val end = QuoteRgb(.82, .72, .62)
+        for (fraction in listOf(0.0, .25, .5, 1.0)) {
+            val mixed = start.mix(end, fraction)
+            assertEquals(start.red * (1 - fraction) + end.red * fraction, mixed.red, 1e-12)
+            assertEquals(start.green * (1 - fraction) + end.green * fraction, mixed.green, 1e-12)
+            assertEquals(start.blue * (1 - fraction) + end.blue * fraction, mixed.blue, 1e-12)
+        }
+    }
+
     @Test fun `gradient ink polarity follows each local background and preserves contrast`() {
         val backgrounds = listOf(
             Color(0xFF202838), Color(0xFF7198C3), Color(0xFF747474), Color(0xFFE8EDF4), Color.White,

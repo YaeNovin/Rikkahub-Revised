@@ -3,6 +3,28 @@ package me.rerere.rikkahub.data.export
 import kotlinx.serialization.json.*
 import me.rerere.rikkahub.data.model.*
 
+private fun JsonElement?.lorebookBoolean(): Boolean? {
+    val primitive = this as? JsonPrimitive ?: return null
+    return primitive.booleanOrNull ?: when (primitive.contentOrNull?.trim()?.lowercase()) {
+        "true", "1", "yes", "on" -> true
+        "false", "0", "no", "off" -> false
+        else -> null
+    }
+}
+
+private fun lorebookStringList(value: JsonElement?): List<String> = when (value) {
+    is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+    is JsonPrimitive -> {
+        val content = value.contentOrNull.orEmpty().trim()
+        val serializedArray = if (content.startsWith("[") && content.endsWith("]")) {
+            runCatching { ExportSerializer.DefaultJson.parseToJsonElement(content) as? JsonArray }.getOrNull()
+        } else null
+        serializedArray?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            ?: content.split(',', ';', '\n')
+    }
+    else -> emptyList()
+}.map(String::trim).filter(String::isNotBlank).distinct()
+
 internal fun readLorebookJson(input: java.io.InputStream): String {
     val output = java.io.ByteArrayOutputStream()
     val buffer = ByteArray(8192)
@@ -24,19 +46,24 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
         else -> throw IllegalArgumentException("世界书缺少有效的 entries 列表")
     }
     require(raw.size <= 10000) { "世界书最多支持 10000 个条目" }
-    fun bookValue(vararg keys: String): JsonPrimitive? = keys.firstNotNullOfOrNull { key -> (book[key] ?: (book["extensions"] as? JsonObject)?.get(key)) as? JsonPrimitive }
-    fun bookFlag(vararg keys: String): Boolean? = bookValue(*keys)?.booleanOrNull
-        ?: bookValue(*keys)?.contentOrNull?.trim()?.lowercase()?.let { value ->
-            when (value) { "true", "1", "yes", "on" -> true; "false", "0", "no", "off" -> false; else -> null }
-        }
+    fun bookRaw(vararg keys: String): JsonElement? = keys.firstNotNullOfOrNull { key ->
+        book[key]?.takeUnless { it is JsonNull }
+            ?: (book["extensions"] as? JsonObject)?.get(key)?.takeUnless { it is JsonNull }
+    }
+    fun bookValue(vararg keys: String): JsonPrimitive? = bookRaw(*keys) as? JsonPrimitive
+    fun bookFlag(vararg keys: String): Boolean? = bookRaw(*keys).lorebookBoolean()
     val entries = raw.mapIndexedNotNull { index, element ->
         val entry = element as? JsonObject ?: run { warnings += "第 ${index + 1} 项不是有效条目，已跳过"; return@mapIndexedNotNull null }
         val extensions = entry["extensions"] as? JsonObject ?: JsonObject(emptyMap())
-        fun value(vararg keys: String): JsonPrimitive? = keys.firstNotNullOfOrNull { key ->
-            ((entry[key]?.takeUnless { it is JsonNull } ?: extensions[key]) as? JsonPrimitive)?.takeUnless { it is JsonNull }
+        fun raw(vararg keys: String): JsonElement? = keys.firstNotNullOfOrNull { key ->
+            entry[key]?.takeUnless { it is JsonNull }
+                ?: extensions[key]?.takeUnless { it is JsonNull }
         }
-        fun number(vararg keys: String) = value(*keys)?.intOrNull
-        fun flag(vararg keys: String) = value(*keys)?.booleanOrNull ?: value(*keys)?.contentOrNull?.trim()?.lowercase()?.let { when (it) { "true", "1", "yes", "on" -> true; "false", "0", "no", "off" -> false; else -> null } }
+        fun value(vararg keys: String): JsonPrimitive? = raw(*keys) as? JsonPrimitive
+        fun number(vararg keys: String) = value(*keys)?.let { primitive ->
+            primitive.intOrNull ?: primitive.doubleOrNull?.takeIf { it.isFinite() }?.toInt()
+        }
+        fun flag(vararg keys: String) = raw(*keys).lorebookBoolean()
         fun text(vararg keys: String) = value(*keys)?.contentOrNull
         fun words(vararg keys: String): List<String> {
             fun normalizeTerm(value: String): String = value
@@ -151,14 +178,14 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
                 }
                 else -> emptyList()
             }
-            return keys.asSequence().mapNotNull { key -> entry[key] ?: extensions[key] }.firstOrNull()?.let(::decode)
+            return raw(*keys)?.let(::decode)
                 .orEmpty().map(::normalizeTerm).filter(String::isNotBlank).distinct()
         }
         fun triggers(vararg keys: String): Set<LorebookGenerationTrigger> {
-            val raw = keys.asSequence().mapNotNull { key -> entry[key] ?: extensions[key] }.firstOrNull() ?: return emptySet()
-            val values = when (raw) {
-                is JsonArray -> raw.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-                is JsonPrimitive -> raw.contentOrNull.orEmpty().split(',', ' ', ';')
+            val triggerValue = raw(*keys) ?: return emptySet()
+            val values = when (triggerValue) {
+                is JsonArray -> triggerValue.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                is JsonPrimitive -> triggerValue.contentOrNull.orEmpty().split(',', ' ', ';')
                 else -> emptyList()
             }
             return values.mapNotNull { value ->
@@ -173,12 +200,12 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
                 }
             }.toSet()
         }
-        val primary = words("keys", "key")
-        val secondary = words("secondary_keys", "keysecondary")
+        val primary = words("keys", "key", "keywords")
+        val secondary = words("secondary_keys", "secondaryKeys", "keysecondary", "keySecondary")
         fun List<String>.expression(join: String) = joinToString(" $join ") { quoteLorebookKeyword(it) }
         val useRegex = flag("use_regex", "useRegex") ?: false
         val v3Regex = sourceFormat == LorebookSourceFormat.CHARACTER_CARD_V3 && useRegex
-        val constant = !v3Regex && (flag("constant") ?: false)
+        val constant = !v3Regex && (flag("constant", "constantActive") ?: false)
         val enabled = flag("enabled") ?: !(flag("disable") ?: false)
         val content = text("content").orEmpty()
         if (enabled && (content.isBlank() || (!constant && primary.isEmpty()))) warnings += "第 ${index + 1} 项缺少正文或关键词，已保留，请检查触发条件"
@@ -210,8 +237,7 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
                 InjectionPosition.AFTER_SYSTEM_PROMPT
             }
         }
-        val group = text("group").orEmpty()
-        val groups = group.split(',', '，').map(String::trim).filter(String::isNotBlank).distinct()
+        val groups = lorebookStringList(raw("group")).flatMap { it.split(',', '，') }.map(String::trim).filter(String::isNotBlank).distinct()
         if (flag("vectorized") == true) warnings += "第 ${index + 1} 项启用向量触发；需在来源与绑定页显式开启语义匹配并配置向量模型"
         if (!text("automationId", "automation_id").isNullOrBlank()) warnings += "第 ${index + 1} 项包含 automationId；当前仅保留标记，未执行 STscript 自动化"
         val importedRole = when (text("role")?.lowercase()) {
@@ -220,6 +246,32 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
             "1", "user" -> me.rerere.ai.core.MessageRole.USER
             null -> if (sourceFormat == LorebookSourceFormat.SILLY_TAVERN) me.rerere.ai.core.MessageRole.SYSTEM else me.rerere.ai.core.MessageRole.USER
             else -> { if (position == InjectionPosition.AT_DEPTH) warnings += "第 ${index + 1} 项独立消息角色暂不支持，按用户消息导入"; me.rerere.ai.core.MessageRole.USER }
+        }
+        val characterFilterRaw = raw("character_filter", "characterFilter")
+        val characterFilter = characterFilterRaw as? JsonObject
+        fun JsonObject.firstLorebookField(vararg keys: String): JsonElement? = keys.firstNotNullOfOrNull { key ->
+            this[key]?.takeUnless { it is JsonNull }
+        }
+        val filterNames = characterFilter?.firstLorebookField("names", "character_names", "characterFilterNames")
+            ?.let(::lorebookStringList)?.takeIf { it.isNotEmpty() }
+            ?: lorebookStringList(characterFilterRaw).takeIf { characterFilter == null && it.isNotEmpty() }
+            ?: words("character_filter_names", "characterFilterNames", "character_names", "characterNames")
+        val filterTags = characterFilter?.firstLorebookField("tags", "character_tags", "characterFilterTags")
+            ?.let(::lorebookStringList)?.takeIf { it.isNotEmpty() }
+            ?: words("character_filter_tags", "characterFilterTags", "character_tags", "characterTags")
+        val filterExclude = characterFilter?.firstLorebookField("isExclude", "is_exclude", "exclude")
+            .lorebookBoolean()
+            ?: flag("character_filter_exclude", "characterFilterExclude", "character_filter_exclude_mode")
+            ?: false
+        val useProbability = flag("useProbability", "use_probability")
+        val probability = if (useProbability == true || (useProbability == null && number("probability") != null)) {
+            number("probability") ?: 100
+        } else 100
+        if (filterTags.isNotEmpty() && characterFilter != null) {
+            warnings += "第 ${index + 1} 项包含来源角色过滤标签；原始标签标识已保留，但无法自动映射到应用内标签名称，请在编辑器中核对"
+        }
+        if (filterNames.isNotEmpty() && characterFilter != null) {
+            warnings += "第 ${index + 1} 项角色过滤名称来自来源角色文件标识；应用内按助手名称匹配，请确认名称一致"
         }
         val result = PromptInjection.RegexInjection(
             name = text("name", "comment")?.ifBlank { null } ?: primary.firstOrNull() ?: "条目 ${index + 1}",
@@ -231,10 +283,10 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
             injectDepth = number("depth") ?: 4,
             role = importedRole,
             scanMode = if (number("scan_depth", "scanDepth") == null) LorebookScanMode.INHERIT else LorebookScanMode.CUSTOM,
-            scanDepth = number("scan_depth", "scanDepth") ?: (book["scan_depth"] as? JsonPrimitive)?.intOrNull ?: 4,
+            scanDepth = number("scan_depth", "scanDepth") ?: bookValue("scan_depth", "scanDepth")?.intOrNull ?: 4,
             useRegex = useRegex,
             caseSensitive = flag("case_sensitive", "caseSensitive") ?: bookFlag("case_sensitive", "caseSensitive") ?: false,
-            triggerProbability = if (flag("useProbability", "use_probability") == true) number("probability") ?: 100 else 100,
+            triggerProbability = probability,
             stickyTurns = number("sticky") ?: 0, cooldownTurns = number("cooldown") ?: 0,
             timingUnit = LorebookTimingUnit.MESSAGES,
             delayMessages = (number("delay") ?: 0).coerceIn(0, 10000),
@@ -247,18 +299,25 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
             delayUntilRecursion = (flag("delayUntilRecursion", "delay_until_recursion") ?: false) || (number("delayUntilRecursion", "delay_until_recursion") ?: 0) > 0,
             recursionLevel = (number("recursionLevel", "recursion_level") ?: number("delayUntilRecursion", "delay_until_recursion") ?: 0).coerceIn(0, 1000),
             useGroupScoring = flag("useGroupScoring", "use_group_scoring") ?: false,
-            outletName = text("outlet", "outlet_name").orEmpty().trim(),
+            outletName = text("outlet", "outlet_name", "outletName").orEmpty().trim(),
             exclusiveGroup = groups.firstOrNull().orEmpty(),
             inclusionGroups = groups,
             groupOverride = flag("groupOverride", "group_override") ?: false,
             prioritizeInclusion = flag("prioritizeInclusion", "prioritize_inclusion") ?: false,
             ignoreBudget = flag("ignoreBudget", "ignore_budget") ?: false,
             selectionWeight = if (groups.isEmpty() || flag("groupOverride", "group_override") == true || flag("prioritizeInclusion", "prioritize_inclusion") == true) 0 else (number("groupWeight", "group_weight") ?: 100).coerceIn(0, 10000),
-            characterFilter = words("character_filter", "characterFilter", "character_names", "characterNames"),
-            characterFilterExclude = flag("character_filter_exclude", "characterFilterExclude", "character_filter_exclude_mode") ?: false,
-            characterFilterTags = words("character_filter_tags", "characterFilterTags", "character_tags", "characterTags"),
+            characterFilter = filterNames,
+            characterFilterExclude = filterExclude,
+            characterFilterTags = filterTags,
             vectorized = flag("vectorized") ?: false,
-            additionalMatchingSources = setOf("matchCharacterDescription", "matchCharacterPersonality", "matchScenario", "matchPersonaDescription", "matchCharacterDepthPrompt", "matchCreatorNotes").filter { flag(it) == true }.toSet(),
+            additionalMatchingSources = mapOf(
+                "matchCharacterDescription" to listOf("matchCharacterDescription", "match_character_description"),
+                "matchCharacterPersonality" to listOf("matchCharacterPersonality", "match_character_personality"),
+                "matchScenario" to listOf("matchScenario", "match_scenario"),
+                "matchPersonaDescription" to listOf("matchPersonaDescription", "match_persona_description"),
+                "matchCharacterDepthPrompt" to listOf("matchCharacterDepthPrompt", "match_character_depth_prompt"),
+                "matchCreatorNotes" to listOf("matchCreatorNotes", "match_creator_notes"),
+            ).filterValues { aliases -> aliases.any { flag(it) == true } }.keys,
             generationTriggers = triggers("triggers", "generationTriggers", "generation_types", "generationTypes"),
         )
         result.validationErrors(true).forEach { warnings += "${result.name}：$it" }
@@ -266,11 +325,13 @@ internal fun decodeTavernLorebook(book: JsonObject, fallbackName: String, source
         result.copy(scanDepth = result.scanDepth.coerceIn(0, 1000), injectDepth = result.injectDepth.coerceIn(0, 1000),
             triggerProbability = result.triggerProbability.coerceIn(0, 100), stickyTurns = result.stickyTurns.coerceIn(0, 10000), cooldownTurns = result.cooldownTurns.coerceIn(0, 10000))
     }
-    fun bookNumber(vararg keys: String): Int? = bookValue(*keys)?.intOrNull
-    return Lorebook(name = (book["name"] as? JsonPrimitive)?.contentOrNull?.ifBlank { null } ?: fallbackName,
-        description = (book["description"] as? JsonPrimitive)?.contentOrNull.orEmpty(), entries = entries,
-        tokenBudget = ((book["token_budget"] as? JsonPrimitive)?.intOrNull ?: 0).coerceIn(0, 1000000),
-        defaultScanDepth = ((book["scan_depth"] as? JsonPrimitive)?.intOrNull ?: 4).coerceIn(0, 1000),
+    fun bookNumber(vararg keys: String): Int? = bookValue(*keys)?.let { primitive ->
+        primitive.intOrNull ?: primitive.doubleOrNull?.takeIf { it.isFinite() }?.toInt()
+    }
+    return Lorebook(name = bookValue("name")?.contentOrNull?.ifBlank { null } ?: fallbackName,
+        description = bookValue("description")?.contentOrNull.orEmpty(), entries = entries,
+        tokenBudget = (bookNumber("token_budget", "tokenBudget") ?: 0).coerceIn(0, 1000000),
+        defaultScanDepth = (bookNumber("scan_depth", "scanDepth") ?: 4).coerceIn(0, 1000),
         importWarnings = warnings.distinct(), sourceFormat = sourceFormat, sourceData = JsonObject(book - "entries"),
         recursiveScanning = bookFlag("recursive_scanning", "recursiveScanning", "recursive") ?: false,
         maxRecursionSteps = (bookNumber("max_recursion_steps", "maxRecursionSteps") ?: 0).coerceIn(0, 1000),

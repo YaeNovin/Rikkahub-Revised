@@ -4,7 +4,7 @@ import argparse
 import json
 import subprocess
 import time
-from local_build_resources import load_resources
+from local_build_resources import resolve_adb
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'me.rerere.rikkahub.revised.debug'
@@ -13,10 +13,11 @@ PACKAGE = 'me.rerere.rikkahub.revised.debug'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', required=True)
+    parser.add_argument('--adb', default='adb')
     parser.add_argument('--skip-install', action='store_true')
     parser.add_argument('--light', action='store_true')
     args = parser.parse_args()
-    adb = str(Path(load_resources(ROOT)['androidSdk']) / 'platform-tools/adb.exe')
+    adb = resolve_adb(args.adb, ROOT)
     output = ROOT / 'build/quote-production-device'
     if args.light:
         output = output / 'light'

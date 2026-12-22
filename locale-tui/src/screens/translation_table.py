@@ -333,6 +333,7 @@ class TranslationTableScreen(Screen):
         except Exception as e:
             self.notify(f"Translation failed: {e}", severity="error")
         finally:
+            await translator.aclose()
             progress.display = False
 
     def action_save_all(self) -> None:
