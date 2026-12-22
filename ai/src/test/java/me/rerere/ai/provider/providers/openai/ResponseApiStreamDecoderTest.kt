@@ -30,12 +30,79 @@ import org.junit.Test
 class ResponseApiStreamDecoderTest {
     private val api = ResponseAPI(OkHttpClient())
 
+    @Test fun `streamed namespaced function call survives message merge and history replay`() {
+        val functionItem = buildJsonObject {
+            put("id", "function-item")
+            put("type", "function_call")
+            put("call_id", "call_workspace_1")
+            put("name", "workspace_execute")
+            put("namespace", "rikkahub")
+            put("arguments", "{}")
+        }
+        val events = listOf(
+            buildJsonObject {
+                put("type", "response.output_item.added")
+                put("output_index", 0)
+                put("item", functionItem)
+            }.toString(),
+            buildJsonObject {
+                put("type", "response.output_item.done")
+                put("output_index", 0)
+                put("item", functionItem)
+            }.toString(),
+            buildJsonObject {
+                put("type", "response.completed")
+                put("response", buildJsonObject {
+                    put("id", "resp_stream_namespace")
+                    put("status", "completed")
+                })
+            }.toString(),
+        )
+        val decoder = ResponseApiStreamDecoder()
+        val handler = StreamChunkHandler(Model(modelId = "gpt-5.4"))
+        val messages = events.flatMap { decoder.accept(SseEvent(data = it)).chunks }
+            .fold(listOf(UIMessage.user("run pwd"))) { acc, chunk -> handler.handle(acc, chunk) }
+        val call = messages.last().parts.filterIsInstance<UIMessagePart.Tool>().single()
+        assertEquals("rikkahub", call.metadata?.get(RESPONSE_TOOL_NAMESPACE_METADATA_KEY)?.jsonPrimitive?.content)
+
+        val executedCallMessage = messages.last().copy(
+            parts = messages.last().parts.map { part ->
+                if (part is UIMessagePart.Tool) part.copy(output = listOf(UIMessagePart.Text("/workspace"))) else part
+            },
+        )
+        val replayedCall = api.buildMessages(messages.dropLast(1) + executedCallMessage)
+            .map { it.jsonObject }
+            .single { it["type"]?.jsonPrimitive?.content == "function_call" }
+        assertEquals("rikkahub", replayedCall["namespace"]?.jsonPrimitive?.content)
+        assertEquals("workspace_execute", replayedCall["name"]?.jsonPrimitive?.content)
+    }
+
     @Test fun `gateway call id on outer item event is preserved for the tool result`() {
         val decoder = ResponseApiStreamDecoder()
         val start = decoder.accept(SseEvent(data = """{"type":"response.output_item.added","call_id":"outer-call","item":{"type":"function_call","name":"search"}}"""))
         assertEquals("outer-call", start.chunks.filterIsInstance<StreamChunk.ToolCallStart>().single().id)
         val delta = decoder.accept(SseEvent(data = """{"type":"response.function_call_arguments.delta","call_id":"outer-call","delta":"{}"}"""))
         assertEquals("outer-call", delta.chunks.filterIsInstance<StreamChunk.ToolCallDelta>().single().id)
+    }
+
+    @Test fun `tool search call and output survive streaming history merge`() {
+        val decoder = ResponseApiStreamDecoder()
+        val events = listOf(
+            """{"type":"response.output_item.added","output_index":0,"item":{"id":"search-item","type":"tool_search_call","call_id":"call_search_1","status":"completed","execution":"server"}}""",
+            """{"type":"response.output_item.done","output_index":0,"item":{"id":"search-item","type":"tool_search_call","call_id":"call_search_1","status":"completed","execution":"server"}}""",
+            """{"type":"response.output_item.added","output_index":1,"item":{"id":"search-output","type":"tool_search_output","call_id":"call_search_1","tools":[{"type":"function","name":"workspace_execute"}]}}""",
+            """{"type":"response.output_item.done","output_index":1,"item":{"id":"search-output","type":"tool_search_output","call_id":"call_search_1","tools":[{"type":"function","name":"workspace_execute"}]}}""",
+            """{"type":"response.completed","response":{"status":"completed"}}""",
+        )
+        val handler = StreamChunkHandler(Model(modelId = "gpt-5.4"))
+        val messages = events.flatMap { decoder.accept(SseEvent(data = it)).chunks }
+            .fold(listOf(UIMessage.user("find a file"))) { acc, chunk -> handler.handle(acc, chunk) }
+        val tool = messages.last().parts.single() as UIMessagePart.ServerTool
+        val metadata = tool.metadataAs<ServerToolMetadata>()
+        assertEquals("call_search_1", tool.toolCallId)
+        assertEquals("tool_search_call", metadata?.call?.get("type")?.jsonPrimitive?.content)
+        assertEquals("tool_search_output", metadata?.result?.get("type")?.jsonPrimitive?.content)
+        assertEquals(ServerToolStatus.COMPLETED, tool.status)
     }
 
     @Test fun `parallel gateway tools resolve call id only deltas without mixing arguments`() {

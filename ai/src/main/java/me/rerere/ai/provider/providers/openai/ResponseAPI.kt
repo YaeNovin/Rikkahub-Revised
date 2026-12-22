@@ -47,6 +47,7 @@ import me.rerere.ai.provider.ModelParameterFamily
 import me.rerere.ai.provider.ProviderRequestDiagnostics
 import me.rerere.ai.provider.ProviderRequestOperation
 import me.rerere.ai.provider.ProviderSetting
+import me.rerere.ai.provider.supportsNativeToolSearch
 import me.rerere.ai.provider.providerRequestFailure
 import me.rerere.ai.provider.TextGenerationResult
 import me.rerere.ai.provider.TextGenerationParams
@@ -93,6 +94,7 @@ import okhttp3.sse.EventSources
 import kotlin.time.Clock
 
 private const val TAG = "ResponseAPI"
+internal const val RESPONSE_TOOL_NAMESPACE_METADATA_KEY = "openai_response_tool_namespace"
 
 class ResponseAPI(
     private val client: OkHttpClient,
@@ -291,6 +293,8 @@ class ResponseAPI(
         val useFunctionTools =
                 (params.model.supportsFunctionCalling() || deepSeekSupport.available) &&
                 params.tools.isNotEmpty()
+        val useNativeToolSearch = useFunctionTools &&
+            supportsNativeToolSearch(providerSetting, params.model) && params.tools.any { it.deferLoading }
         val hasAnyTools = useFunctionTools || params.model.tools.isNotEmpty()
         val toolCount = (if (useFunctionTools) params.tools.size else 0) + params.model.tools.size
         return buildJsonObject {
@@ -401,19 +405,23 @@ class ResponseAPI(
             if (hasAnyTools) {
                 putJsonArray("tools") {
                     if (useFunctionTools) {
-                        params.tools.forEach { tool ->
+                        val eagerTools = if (useNativeToolSearch) params.tools.filterNot { it.deferLoading } else params.tools
+                        val deferredTools = params.tools.filter { useNativeToolSearch && it.deferLoading }
+                        eagerTools.forEach { tool -> add(tool.toResponsesFunction()) }
+                        if (deferredTools.isNotEmpty()) {
                             add(buildJsonObject {
-                                put("type", "function")
-                                put("name", tool.name)
-                                put("description", tool.description)
-                                // ask_user has type-specific optional fields. Do not normalize
-                                // every field to required (including hidden question parameters).
-                                put("strict", false)
-                                put(
-                                    "parameters",
-                                    tool.wireParameters()
-                                )
+                                put("type", "namespace")
+                                put("name", "rikkahub")
+                                put("description", "RikkaHub app tools for image generation, rendering, entertainment, workspace, knowledge, and other assistant features. Search this namespace when a task needs one of these capabilities.")
+                                putJsonArray("tools") {
+                                    deferredTools.forEach { tool ->
+                                        add(tool.toResponsesFunction().let { function ->
+                                            JsonObject(function + ("defer_loading" to JsonPrimitive(true)))
+                                        })
+                                    }
+                                }
                             })
+                            add(buildJsonObject { put("type", "tool_search") })
                         }
                     }
                     // built-in tools
@@ -446,6 +454,16 @@ class ResponseAPI(
             .withCompatibleGemini4ResponsesOptions(params)
     }
 
+    private fun me.rerere.ai.core.Tool.toResponsesFunction(): JsonObject = buildJsonObject {
+        put("type", "function")
+        put("name", name)
+        put("description", description)
+        // ask_user has type-specific optional fields. Do not normalize
+        // every field to required (including hidden question parameters).
+        put("strict", false)
+        put("parameters", wireParameters())
+    }
+
     internal fun buildMessages(
         messages: List<UIMessage>,
         deepSeekImageDetail: String? = null,
@@ -475,6 +493,19 @@ class ResponseAPI(
     ) {
         val groups = groupPartsByToolBoundary(message.parts)
         val contentBuffer = mutableListOf<UIMessagePart>()
+        val serverToolBuffer = mutableListOf<UIMessagePart.ServerTool>()
+
+        fun flushServerTools() {
+            if (serverToolBuffer.isEmpty()) return
+            val blocks = serverToolBuffer.flatMap { it.openAIHistoryBlocks() }
+            val orderedBlocks = if (blocks.isNotEmpty() && blocks.all { it.second != null }) {
+                blocks.sortedBy { it.second }
+            } else {
+                blocks
+            }
+            orderedBlocks.forEach { add(it.first) }
+            serverToolBuffer.clear()
+        }
 
         for (group in groups) {
             when (group) {
@@ -483,6 +514,7 @@ class ResponseAPI(
                     group.parts.forEach { part ->
                         when (part) {
                             is UIMessagePart.Reasoning -> {
+                                flushServerTools()
                                 val reasoningMetadata = part.metadataAs<OpenAIReasoningMetadata>()
                                 val reasoningId = reasoningMetadata?.reasoningId
                                 if (reasoningId != null && !emittedReasoningIds.add(reasoningId)) {
@@ -535,6 +567,7 @@ class ResponseAPI(
                             }
 
                             is UIMessagePart.Image -> {
+                                flushServerTools()
                                 if (contentBuffer.isNotEmpty()) {
                                     addContentItem(MessageRole.ASSISTANT, contentBuffer, deepSeekImageDetail)
                                     contentBuffer.clear()
@@ -543,6 +576,7 @@ class ResponseAPI(
                             }
 
                             is UIMessagePart.Text -> {
+                                flushServerTools()
                                 contentBuffer.add(part)
                             }
 
@@ -551,15 +585,17 @@ class ResponseAPI(
                                     addContentItem(MessageRole.ASSISTANT, contentBuffer, deepSeekImageDetail)
                                     contentBuffer.clear()
                                 }
-                                addServerToolItem(part)
+                                serverToolBuffer.add(part)
                             }
 
-                            else -> {}
+                            else -> flushServerTools()
                         }
                     }
+                    flushServerTools()
                 }
 
                 is PartGroup.Tools -> {
+                    flushServerTools()
                     // 先输出累积的内容
                     if (contentBuffer.isNotEmpty()) {
                         addContentItem(MessageRole.ASSISTANT, contentBuffer, deepSeekImageDetail)
@@ -572,6 +608,9 @@ class ResponseAPI(
                             put("type", "function_call")
                             put("call_id", tool.toolCallId)
                             put("name", tool.toolName)
+                            tool.metadata?.get(RESPONSE_TOOL_NAMESPACE_METADATA_KEY)
+                                ?.jsonPrimitive?.contentOrNull?.takeIf(String::isNotBlank)
+                                ?.let { put("namespace", it) }
                             // 使用 inputAsJson() 归一化，避免流式中断导致的残缺 JSON 被发送
                             put("arguments", tool.inputAsJson().toString())
                         })
@@ -623,28 +662,31 @@ class ResponseAPI(
         }
     }
 
-    private fun JsonArrayBuilder.addServerToolItem(tool: UIMessagePart.ServerTool) {
-        val metadata = tool.metadataAs<ServerToolMetadata>()
+    private fun UIMessagePart.ServerTool.openAIHistoryBlocks(): List<Pair<JsonObject, Int?>> {
+        val metadata = metadataAs<ServerToolMetadata>()
         val protocol = metadata?.protocol
-        if (protocol != null && protocol != ServerToolProtocol.OPENAI_RESPONSES) return
+        if (protocol != null && protocol != ServerToolProtocol.OPENAI_RESPONSES) return emptyList()
 
         val rawCall = metadata?.call.takeIf { protocol == ServerToolProtocol.OPENAI_RESPONSES }
-        if (rawCall != null) {
-            add(rawCall)
-            return
+        val rawResult = metadata?.result.takeIf { protocol == ServerToolProtocol.OPENAI_RESPONSES }
+        if (rawCall != null || rawResult != null) {
+            return buildList {
+                rawCall?.let { add(it to metadata?.callIndex) }
+                rawResult?.let { add(it to metadata?.resultIndex) }
+            }
         }
 
-        add(buildJsonObject {
-            put("type", "${tool.toolName.removeSuffix("_call")}_call")
-            put("id", tool.toolCallId)
-            put("status", tool.status.toOpenAIStatus())
-            tool.input?.let { input ->
-                if (tool.toolName.removeSuffix("_call") == "web_search") put("action", input)
+        return listOf(buildJsonObject {
+            put("type", "${toolName.removeSuffix("_call")}_call")
+            put("id", toolCallId)
+            put("status", status.toOpenAIStatus())
+            input?.let { input ->
+                if (toolName.removeSuffix("_call") == "web_search") put("action", input)
                 else if (input is JsonObject) input.forEach { (key, value) -> put(key, value) }
                 else put("input", input)
             }
-            tool.output?.let { put("output", it) }
-        })
+            output?.let { put("output", it) }
+        } to metadata?.callIndex)
     }
 
     private fun JsonArrayBuilder.addUserItems(
@@ -718,7 +760,7 @@ class ResponseAPI(
         val outputs = jsonObject["output"]?.jsonArray ?: error("output not found")
         val parts = arrayListOf<UIMessagePart>()
 
-        outputs.forEach { outputItem ->
+        outputs.forEachIndexed { outputIndex, outputItem ->
             val output = outputItem.jsonObject
             val type = output["type"]?.jsonPrimitive?.content ?: error("output type not found")
             when (type) {
@@ -781,9 +823,37 @@ class ResponseAPI(
                             toolCallId = callId,
                             toolName = name,
                             input = arguments,
-                            output = emptyList()
+                            output = emptyList(),
+                            metadata = output.responseToolNamespaceMetadata(),
                         )
                     )
+                }
+
+                "tool_search_output" -> {
+                    val result = output.toOpenAIServerToolResult(outputIndex)
+                    val existingIndex = parts.indexOfLast { part ->
+                        part is UIMessagePart.ServerTool &&
+                            part.toolCallId == result.toolCallId &&
+                            part.toolName == "tool_search" &&
+                            part.metadataAs<ServerToolMetadata>()?.result == null
+                    }
+                    if (existingIndex >= 0) {
+                        val existing = parts[existingIndex] as UIMessagePart.ServerTool
+                        val existingMetadata = existing.metadataAs<ServerToolMetadata>()
+                        parts[existingIndex] = existing.copy(
+                            output = result.output,
+                            status = ServerToolStatus.COMPLETED,
+                            metadata = ServerToolMetadata(
+                                protocol = ServerToolProtocol.OPENAI_RESPONSES,
+                                call = existingMetadata?.call,
+                                callIndex = existingMetadata?.callIndex,
+                                result = output,
+                                resultIndex = outputIndex,
+                            ).toMetadata(),
+                        )
+                    } else {
+                        parts.add(result)
+                    }
                 }
 
                 "message" -> {
@@ -807,7 +877,7 @@ class ResponseAPI(
                 }
 
                 else -> if (isOpenAIServerToolCall(type)) {
-                    parts.add(output.toOpenAIServerTool())
+                    parts.add(output.toOpenAIServerTool(callIndex = outputIndex))
                 }
             }
         }
@@ -837,6 +907,12 @@ class ResponseAPI(
     }
 }
 
+internal fun JsonObject.responseToolNamespaceMetadata(): JsonObject? {
+    val namespace = this["namespace"]?.jsonPrimitive?.contentOrNull
+        ?.takeIf(String::isNotBlank) ?: return null
+    return buildJsonObject { put(RESPONSE_TOOL_NAMESPACE_METADATA_KEY, namespace) }
+}
+
 internal fun isOpenAIServerToolCall(type: String): Boolean =
     type.endsWith("_call") && type !in setOf(
         "function_call",
@@ -847,13 +923,16 @@ internal fun isOpenAIServerToolCall(type: String): Boolean =
         "image_generation_call",
     )
 
-internal fun JsonObject.toOpenAIServerTool(): UIMessagePart.ServerTool {
+internal fun isOpenAIServerToolOutput(type: String): Boolean = type == "tool_search_output"
+
+internal fun JsonObject.toOpenAIServerTool(callIndex: Int? = null): UIMessagePart.ServerTool {
     val type = get("type")?.jsonPrimitive?.contentOrNull ?: "server_tool_call"
-    val protocolFields = setOf("type", "id", "status", "result", "output")
+    val protocolFields = setOf("type", "id", "call_id", "status", "result", "output")
     val input = get("action") ?: JsonObject(filterKeys { it !in protocolFields })
         .takeUnless { it.isEmpty() }
     return UIMessagePart.ServerTool(
-        toolCallId = get("id")?.jsonPrimitive?.contentOrNull ?: "",
+        toolCallId = get("call_id")?.jsonPrimitive?.contentOrNull
+            ?: get("id")?.jsonPrimitive?.contentOrNull ?: "",
         toolName = type.removeSuffix("_call"),
         input = input,
         output = get("output") ?: get("result"),
@@ -861,6 +940,23 @@ internal fun JsonObject.toOpenAIServerTool(): UIMessagePart.ServerTool {
         metadata = ServerToolMetadata(
             protocol = ServerToolProtocol.OPENAI_RESPONSES,
             call = this,
+            callIndex = callIndex,
+        ).toMetadata(),
+    )
+}
+
+internal fun JsonObject.toOpenAIServerToolResult(resultIndex: Int? = null): UIMessagePart.ServerTool {
+    val callId = get("call_id")?.jsonPrimitive?.contentOrNull
+        ?: get("id")?.jsonPrimitive?.contentOrNull ?: ""
+    return UIMessagePart.ServerTool(
+        toolCallId = callId,
+        toolName = "tool_search",
+        output = this,
+        status = ServerToolStatus.COMPLETED,
+        metadata = ServerToolMetadata(
+            protocol = ServerToolProtocol.OPENAI_RESPONSES,
+            result = this,
+            resultIndex = resultIndex,
         ).toMetadata(),
     )
 }

@@ -46,7 +46,10 @@ class BundledFontsDeviceTest {
     )
 
     @Before fun launch() {
-        check(instrumentation.targetContext.packageName.endsWith(".fontfoundationqa"))
+        check(instrumentation.targetContext.packageName in setOf(
+            "me.rerere.rikkahub.revised.fontfoundationqa",
+            "me.rerere.rikkahub.revised.debug",
+        )) { "Use an isolated font QA or standalone Debug package" }
         android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
             "am start -W -f 0x10008000 -n ${instrumentation.targetContext.packageName}/me.rerere.rikkahub.FontFoundationQaActivity"
         )).use { it.readBytes() }

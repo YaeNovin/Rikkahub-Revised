@@ -82,8 +82,12 @@ class RenderStressActivity : ComponentActivity() {
         }
         // Whitespace-delimited chunks provide a stable synthetic token event rate
         // without claiming to match any provider's tokenizer.
-        val streamTokens = Regex("\\S+\\s*").findAll(content).map { it.value }.toList()
-            .take(tokenRate * runSeconds)
+        val sourceTokens = Regex("\\S+\\s*").findAll(content).map { it.value }.toList()
+        // Keep a long multi-renderer fixture for post-stream copy/scroll stress,
+        // while the real-clock stream itself completes within the requested
+        // duration. The final event closes that streamed response explicitly.
+        val streamTokens = sourceTokens.take((tokenRate * runSeconds - 1).coerceAtLeast(1)) +
+            "\n\n# END OF COMPLETE OUTPUT\n"
         File(folder, "message.md").writeText(content)
         File(folder, "manifest.json").writeText(buildJsonObject {
             put("chars", content.length); put("utf8_bytes", content.toByteArray().size)
@@ -200,7 +204,14 @@ class RenderStressActivity : ComponentActivity() {
                                 }) { Text("Copy ×4") }
                                 TextButton(modifier = Modifier.semantics { contentDescription = "stress_top" }, onClick = { scope.launch { list.scrollToItem(0) } }) { Text("Top") }
                                 TextButton(modifier = Modifier.semantics { contentDescription = "stress_next" }, onClick = { scope.launch { list.scrollToItem((list.firstVisibleItemIndex+1).coerceAtMost(conversation.messageNodes.lastIndex)) } }) { Text("Next") }
-                                TextButton(modifier = Modifier.semantics { contentDescription = "stress_bottom" }, onClick = { scope.launch { list.scrollToItem(conversation.messageNodes.size + 5) } }) { Text("Last") }
+                                TextButton(modifier = Modifier.semantics { contentDescription = "stress_bottom" }, onClick = {
+                                    scope.launch {
+                                        val lastMessage = conversation.messageNodes.lastIndex
+                                        if (lastMessage >= 0) {
+                                            list.scrollToItem(lastMessage)
+                                        }
+                                    }
+                                }) { Text("Last") }
                             }
                             Box(Modifier.weight(1f).fillMaxWidth()) {
                                 ChatList(PaddingValues(8.dp), conversation, list, running,

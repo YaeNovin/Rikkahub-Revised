@@ -1,13 +1,19 @@
-"""AI translation service using OpenAI SDK."""
+"""OpenAI-compatible translation service with optional bearer authentication."""
 
 import json
+import re
+from collections import Counter
+from urllib.parse import urlparse
 from typing import Optional, Callable, TYPE_CHECKING
 
-from openai import AsyncOpenAI
+import httpx
 
 if TYPE_CHECKING:
     from config import Config
     from models.entry import TranslationEntry
+
+
+_FORMAT_PLACEHOLDER = re.compile(r"%(?:\d+\$)?[-#+ 0,(<]*\d*(?:\.\d+)?[tT]?[a-zA-Z%]")
 
 
 class TranslationError(Exception):
@@ -17,35 +23,71 @@ class TranslationError(Exception):
 
 
 class AITranslator:
-    """AI translation service."""
+    """OpenAI-compatible chat-completions translator.
 
-    def __init__(self, config: "Config"):
+    API keys are optional for endpoints that do not require authentication. No
+    placeholder Authorization header is sent when the configured key is empty.
+    """
+
+    def __init__(self, config: "Config", client: httpx.AsyncClient | None = None):
         self.config = config
-        self.client = AsyncOpenAI(
-            api_key=config.openai_api_key, base_url=config.openai_base_url
-        )
+        self._owns_client = client is None
+        self.endpoint_url = config.openai_base_url.rstrip("/") + "/chat/completions"
+        headers = {}
+        if config.openai_api_key:
+            headers["Authorization"] = f"Bearer {config.openai_api_key}"
+        if client is not None:
+            self.client = client
+            if config.openai_api_key:
+                self.client.headers["Authorization"] = headers["Authorization"]
+            else:
+                self.client.headers.pop("Authorization", None)
+        else:
+            self.client = httpx.AsyncClient(
+                headers=headers,
+                timeout=httpx.Timeout(120.0, connect=15.0),
+            )
+
+    async def aclose(self) -> None:
+        """Close the internally created HTTP client."""
+        if self._owns_client:
+            await self.client.aclose()
+
+    def _validate_endpoint(self) -> None:
+        if not self.config.translation_model.strip():
+            raise TranslationError("No translation model is configured")
+        if self.config.openai_api_key:
+            return
+
+        hostname = (urlparse(self.config.openai_base_url).hostname or "").lower()
+        if hostname == "api.openai.com":
+            raise TranslationError(
+                "OPENAI_API_KEY is required by the official OpenAI endpoint. "
+                "Set a key or configure an OpenAI-compatible endpoint that allows keyless requests."
+            )
 
     async def test_connection(self) -> str | None:
         """Test whether the configured AI service is reachable."""
         try:
-            response = await self.client.chat.completions.create(
-                model=self.config.translation_model,
-                messages=[
-                    {
+            self._validate_endpoint()
+            response = await self.client.post(
+                self.endpoint_url,
+                json={
+                    "model": self.config.translation_model,
+                    "messages": [{
                         "role": "user",
                         "content": "Reply exactly with OK to confirm the connection.",
-                    }
-                ],
-                temperature=0,
-                max_tokens=16,
+                    }],
+                    "temperature": 0,
+                    "max_tokens": 16,
+                },
             )
-
-            if not response.choices:
-                raise TranslationError("No choices in API response")
-
-            content = response.choices[0].message.content
+            payload = self._read_response(response)
+            content = self._message_content(payload)
             return content.strip() if content else None
         except Exception as e:
+            if isinstance(e, TranslationError):
+                raise
             raise TranslationError(f"Connection test failed: {e}")
 
     async def translate_batch(
@@ -60,13 +102,17 @@ class AITranslator:
         )
 
         try:
-            response = await self.client.chat.completions.create(
-                model=self.config.translation_model,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=1.0,
+            self._validate_endpoint()
+            response = await self.client.post(
+                self.endpoint_url,
+                json={
+                    "model": self.config.translation_model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 1.0,
+                },
             )
-
-            content = response.choices[0].message.content
+            payload = self._read_response(response)
+            content = self._message_content(payload)
             if not content:
                 raise TranslationError("Empty response from API")
 
@@ -78,12 +124,57 @@ class AITranslator:
                 content = "\n".join(lines[1:-1])
 
             result = json.loads(content)
+            if not isinstance(result, dict):
+                raise TranslationError("Translation response must be a JSON object")
+            if set(result) != set(entries):
+                raise TranslationError("Translation response keys do not match the request")
+            if any(not isinstance(value, str) or not value.strip() for value in result.values()):
+                raise TranslationError("Translation response contains an empty or non-text value")
+            for key, source in entries.items():
+                if Counter(_FORMAT_PLACEHOLDER.findall(source)) != Counter(
+                    _FORMAT_PLACEHOLDER.findall(result[key])
+                ):
+                    raise TranslationError(
+                        f"Translation response changed formatting placeholders for {key!r}"
+                    )
             return result
 
+        except TranslationError:
+            raise
         except json.JSONDecodeError as e:
             raise TranslationError(f"Failed to parse response: {e}")
         except Exception as e:
             raise TranslationError(f"Translation failed: {e}")
+
+    @staticmethod
+    def _read_response(response: httpx.Response) -> dict:
+        if response.is_error:
+            raise TranslationError(f"Translation endpoint returned HTTP {response.status_code}")
+        try:
+            payload = response.json()
+        except ValueError as e:
+            raise TranslationError("Translation endpoint returned invalid JSON") from e
+        if not isinstance(payload, dict):
+            raise TranslationError("Translation endpoint response must be a JSON object")
+        return payload
+
+    @staticmethod
+    def _message_content(payload: dict) -> str | None:
+        choices = payload.get("choices")
+        if not isinstance(choices, list) or not choices:
+            raise TranslationError("No choices in API response")
+        choice = choices[0]
+        message = choice.get("message") if isinstance(choice, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            return "".join(
+                part.get("text", "")
+                for part in content
+                if isinstance(part, dict) and isinstance(part.get("text", ""), str)
+            )
+        return None
 
     async def translate_all_missing(
         self,
