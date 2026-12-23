@@ -19,6 +19,7 @@ data class ClaudeModelParameterSupport(
     val supportsFastMode: Boolean = false,
     val supportsBetweenTools: Boolean = false,
     val supportsBindingControls: Boolean = false,
+    val supportsToolSearch: Boolean = false,
     val defaultEffort: String? = null,
     val maximumOutputTokens: Int? = null,
 )
@@ -86,6 +87,7 @@ fun resolveClaudeModelParameterSupport(modelId: String): ClaudeModelParameterSup
         supportsFastMode = is52 || (family == "opus" && is55),
         supportsBetweenTools = family == "sonnet" && is55,
         supportsBindingControls = is55 || is52,
+        supportsToolSearch = available && version?.atLeast(4, 5) == true,
         defaultEffort = if (is55 && family in setOf("opus", "haiku")) "medium" else "high".takeIf { supportsEffort },
         maximumOutputTokens = 128_000.takeIf { is55 || is52 },
     )

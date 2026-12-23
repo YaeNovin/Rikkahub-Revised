@@ -54,7 +54,7 @@ class ResponsesMediaTest {
         }
     }
 
-    @Test fun `GPT six point three Astra accepts native audio only through official Responses`() {
+    @Test fun `GPT six point three Astra exposes audio for compatible Responses endpoints`() {
         val model = Model(modelId = "gpt-6.3-astra")
         val officialResponses = ProviderSetting.OpenAI(baseUrl = "https://api.openai.com/v1", useResponseApi = true)
         val support = resolveMediaInputSupport(model, officialResponses)
@@ -62,7 +62,14 @@ class ResponsesMediaTest {
         assertTrue(support.openAiAudio)
         assertFalse(support.video)
         assertFalse(resolveMediaInputSupport(model, officialResponses.copy(useResponseApi = false)).audio)
-        assertFalse(resolveMediaInputSupport(model, provider).audio)
+        val compatibleResponses = ProviderSetting.OpenAI(baseUrl = "https://relay.example/v1", useResponseApi = true)
+        val compatibleSupport = resolveMediaInputSupport(model, compatibleResponses)
+        assertTrue(compatibleSupport.audio)
+        assertTrue(compatibleSupport.openAiAudio)
+        assertFalse(compatibleSupport.video)
+        assertFalse(resolveMediaInputSupport(model, compatibleResponses.copy(useResponseApi = false)).audio)
+        assertFalse(resolveMediaInputSupport(Model(modelId = "gpt-6.2"), compatibleResponses).audio)
+        assertTrue(resolveMediaInputSupport(model, provider).audio)
 
         val request = ResponseAPI(OkHttpClient()).buildRequestBody(
             officialResponses,
@@ -76,6 +83,16 @@ class ResponsesMediaTest {
         assertEquals("low", request["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
         assertFalse(request.containsKey("temperature"))
 
+        val compatibleRequest = ResponseAPI(OkHttpClient()).buildRequestBody(
+            compatibleResponses,
+            listOf(message(UIMessagePart.Audio("data:audio/mpeg;base64,YWJj"))),
+            TextGenerationParams(model),
+            false,
+        )
+        val compatibleAudio = compatibleRequest["input"]!!.jsonArray.single().jsonObject["content"]!!.jsonArray.single().jsonObject
+        assertEquals("input_audio", compatibleAudio["type"]!!.jsonPrimitive.content)
+        assertEquals("data:audio/mpeg;base64,YWJj", compatibleAudio["audio_url"]!!.jsonPrimitive.content)
+
         val chatError = assertThrows(IllegalStateException::class.java) {
             ChatCompletionsAPI(OkHttpClient(), me.rerere.ai.util.KeyRoulette.default()).buildMediaChatCompletionRequest(
                 listOf(message(UIMessagePart.Audio("data:audio/mpeg;base64,YWJj"))),
@@ -83,6 +100,13 @@ class ResponsesMediaTest {
             )
         }
         assertTrue(chatError.message!!.contains("Responses API"))
+        val compatibleChatError = assertThrows(IllegalStateException::class.java) {
+            ChatCompletionsAPI(OkHttpClient(), me.rerere.ai.util.KeyRoulette.default()).buildMediaChatCompletionRequest(
+                listOf(message(UIMessagePart.Audio("data:audio/mpeg;base64,YWJj"))),
+                TextGenerationParams(model), compatibleResponses.copy(useResponseApi = false),
+            )
+        }
+        assertTrue(compatibleChatError.message!!.contains("Responses API"))
     }
 
     @Test fun `model override and native Google retain their own routing`() {

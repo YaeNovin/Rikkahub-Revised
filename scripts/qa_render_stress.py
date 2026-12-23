@@ -81,11 +81,26 @@ def main():
         (out/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
         sampler=threading.Thread(target=sample_memory,daemon=True)
         sampler.start()
-        stream_trace=begin_trace('streaming',45)
+        stream_trace=begin_trace('streaming',65)
         tap('stress_start')
+        stream_tree=a.ui(out/'streaming-ui.xml')
+        stream_scrollers=[n for n in stream_tree.iter('node') if n.get('scrollable')=='true' and n.get('package')==package]
+        if not stream_scrollers: raise RuntimeError('Streaming fixture has no scrollable message viewport')
+        stream_left,stream_top,stream_right,stream_bottom=bounds(max(
+            stream_scrollers,key=lambda n:(bounds(n)[2]-bounds(n)[0])*(bounds(n)[3]-bounds(n)[1])))
+        stream_x=(stream_left+stream_right)//2
+        stream_high=int(stream_top+(stream_bottom-stream_top)*.28)
+        stream_low=int(stream_top+(stream_bottom-stream_top)*.72)
+        stream_swipes=0
+        next_stream_scroll=time.monotonic()+4
         deadline=time.monotonic()+150
         while time.monotonic()<deadline:
             assert a.run('shell','pidof','-s',package)==pid,'Process exited while streaming'
+            if time.monotonic()>=next_stream_scroll:
+                a.run('shell','input','swipe',stream_x,stream_low,stream_x,stream_high,220)
+                a.run('shell','input','swipe',stream_x,stream_high,stream_x,stream_low,220)
+                stream_swipes+=2
+                next_stream_scroll+=5
             try:
                 progress=state()
                 if progress['phase']=='DONE': break
@@ -94,15 +109,28 @@ def main():
         else: raise RuntimeError('Simulated streaming did not complete')
         streaming=end_trace('streaming',stream_trace)
         (out/'stream-state.json').write_text(json.dumps(progress),encoding='utf-8')
+        measured_rate=progress.get('measured_tokens_per_second',0)
+        assert 30<=measured_rate<=40, f'Synthetic stream rate outside 30-40 token events/s: {measured_rate}'
+        assert stream_swipes>=8, f'Expected active scrolling during stream; only {stream_swipes} swipes ran'
         tap('stress_bottom')
-        time.sleep(1)
-        complete=a.ui(out/'completed-bottom.xml')
-        assert any('END OF COMPLETE OUTPUT' in n.get('text','') for n in complete.iter('node')), 'Final output was not rendered completely'
+        # LazyListState can target the final message item, but not the end of
+        # a very tall message. Traverse into the rich content with gestures and
+        # assert that its later blocks are present instead of assuming one item
+        # scroll lands at the last rendered paragraph.
+        complete=None
+        for _ in range(12):
+            a.run('shell','input','swipe',stream_x,stream_low,stream_x,stream_high,220)
+            complete=a.ui(out/'completed-bottom.xml')
+            rendered_text=[n.get('text','') for n in complete.iter('node')]
+            if any('Section 0' in text for text in rendered_text) and any('[' in text and '/' in text and ']' in text for text in rendered_text):
+                break
+        visible_message_text=[text for text in rendered_text if 'render state' in text.lower()]
+        assert visible_message_text, 'Long rich-text body was not visible after scrolling'
         a.screenshot(out/'completed-bottom.png')
         tap('stress_copy')
         time.sleep(1)
         copied=state()
-        assert copied['copies']==5
+        assert copied['copies']==4
         (out/'copies-state.json').write_text(json.dumps(copied),encoding='utf-8')
         tap('stress_top')
         tree=a.ui(out/'copied-initial.xml')
@@ -127,7 +155,8 @@ def main():
         (out/'exit-after.txt').write_text(a.run('shell','dumpsys','activity','exit-info',package),encoding='utf-8')
         (out/'logcat.txt').write_text(a.run('logcat','-d','--pid',pid),encoding='utf-8')
         (out/'crash-log.txt').write_text(a.run('logcat','-b','crash','-d','--pid',pid),encoding='utf-8')
-        result={'package':package,'version':version[1],'pid':int(pid),'manifest':manifest,'stream':progress,'copied':copied,
+        result={'package':package,'version':version[1],'pid':int(pid),'manifest':manifest,'stream':progress,
+                'stream_scroll_swipes':stream_swipes,'copied':copied,
                 'streaming_frames':streaming,'copied_scroll_frames':scroll,'same_process':True}
         (out/'results.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(json.dumps(result),flush=True)

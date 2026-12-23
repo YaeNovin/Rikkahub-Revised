@@ -11,14 +11,14 @@
 
 ## 构建与测试
 
-构建使用 `D:/Codex/rikkahub/build-resources` 中的本地 Gradle、JDK、SDK 和依赖资源。
+构建使用预配置的本机 Gradle、JDK、SDK 和依赖资源。
 
 - 正式 ARM64 APK：`app-arm64-v8a-release-3.1.3.apk`，87,713,170 字节。
 - SHA-256：`2C3191715CD87807F5ADFB635DAD8B6F8A2DCA79E5DC3C66DB0265478AC49D92`。
 - 包名为 `me.rerere.rikkahub.revised`，版本名 `3.1.3`，版本码 `201`，最低 API 26，目标 API 37。
 - `apksigner` 已确认正式证书 SHA-256 为 `6C:69:B3:B5:F8:20:6C:C7:21:08:D7:81:4E:76:0A:D6:2D:3D:8D:92:E3:02:02:03:B1:25:0C:E3:76:50:E6:FE`，与 3.1.2 一致。
 - `assembleRelease` 和 `lintVitalRelease` 通过；完整 JVM `test` 通过 2,768 项，失败 0、错误 0、跳过 6 项（Workspace 的平台条件测试）。
-- 本轮使用本地 `D:/Codex/rikkahub/build-resources`，未下载新的 Gradle、JDK 或 SDK。
+- 本轮使用预配置的本地构建资源，未下载新的 Gradle、JDK 或 SDK。
 
 ## 发布范围
 

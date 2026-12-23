@@ -48,7 +48,10 @@ class PendingFeaturesDeviceTest {
     private lateinit var host: ComponentActivity
 
     @Before fun launch() {
-        check(instrumentation.targetContext.packageName.endsWith(".fontfoundationqa"))
+        check(instrumentation.targetContext.packageName in setOf(
+            "me.rerere.rikkahub.revised.fontfoundationqa",
+            "me.rerere.rikkahub.revised.debug",
+        )) { "Use an isolated font QA or standalone Debug package" }
         android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
             "am start -W -f 0x10008000 -n ${instrumentation.targetContext.packageName}/androidx.activity.ComponentActivity"
         )).use { it.readBytes() }
@@ -86,6 +89,11 @@ class PendingFeaturesDeviceTest {
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             return layouts.single().layoutInput.text.getStringAnnotations(RESOLVED_LOCAL_FONT_TAG, 0, sample.length).map { it.item }
         }
+        assertTrue("Upgrades must keep system fonts by default", resolved().isEmpty())
+        compose.runOnIdle { settings = settings.copy(displaySetting = settings.displaySetting.copy(
+            regionalFontZhHans = LocalFontStyle.WENKAI_GB.id,
+            regionalFontZhHant = LocalFontStyle.WENKAI_TC.id,
+            regionalFontJapanese = LocalFontStyle.KLEE_ONE.id)) }
         assertEquals(listOf(LocalFontStyle.WENKAI_GB.id, LocalFontStyle.KLEE_ONE.id), resolved())
         compose.runOnIdle {
             language = "zh-TW"

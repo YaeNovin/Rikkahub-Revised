@@ -259,6 +259,9 @@ class OpenAIOptionsRequestTest {
         assertTrue(astra.supportsReasoningContext)
         assertTrue(astra.supportsReasoningMode)
         assertTrue(astra.requiresResponsesForToolCalling)
+        assertTrue(resolveOpenAIModelParameterSupport("gpt-5.4").supportsToolSearch)
+        assertTrue(resolveOpenAIModelParameterSupport("gpt-5.6").supportsToolSearch)
+        assertFalse(resolveOpenAIModelParameterSupport("gpt-5.3").supportsToolSearch)
         assertEquals(
             listOf(
                 ReasoningLevel.AUTO,
